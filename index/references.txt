@@ -20377,7 +20377,6 @@ CVE-2014-4925 - http://packetstormsecurity.com/files/129864/Good-For-Enterprise-
 CVE-2014-4925 - http://seclists.org/fulldisclosure/2015/Jan/17
 CVE-2014-4927 - http://packetstormsecurity.com/files/127544/ACME-micro_httpd-Denial-Of-Service.html
 CVE-2014-4930 - http://packetstormsecurity.com/files/128012/ManageEngine-EventLog-Analyzer-7-Cross-Site-Scripting.html
-CVE-2014-4936 - http://blog.0x3a.com/post/104954032239/cve-2014-4936-malwarebytes-anti-malware-and
 CVE-2014-4936 - http://packetstormsecurity.com/files/130244/Malwarebytes-Anti-Malware-Anti-Exploit-Update-Remote-Code-Execution.html
 CVE-2014-4943 - http://www.exploit-db.com/exploits/36267
 CVE-2014-4944 - http://packetstormsecurity.com/files/127407/WordPress-BSK-PDF-Manager-1.3.2-SQL-Injection.html
