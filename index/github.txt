@@ -14510,7 +14510,6 @@ CVE-2023-5612 - https://github.com/TopskiyPavelQwertyGang/Review.CVE-2023-5612
 CVE-2023-5717 - https://github.com/uthrasri/CVE-2023-5717
 CVE-2023-5808 - https://github.com/Arszilla/CVE-2023-5808
 CVE-2023-5961 - https://github.com/HadessCS/CVE-2023-5961
-CVE-2023-6000 - https://github.com/RonF98/CVE-2023-6000-POC
 CVE-2023-6000 - https://github.com/rxerium/CVE-2023-6000
 CVE-2023-6019 - https://github.com/Clydeston/CVE-2023-6019
 CVE-2023-6019 - https://github.com/FireWolfWang/CVE-2023-6019
