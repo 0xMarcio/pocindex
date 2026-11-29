@@ -29027,7 +29027,6 @@ CVE-2025-71384 - https://github.com/Scorpion-Security-Labs/CVE-2025-71384
 CVE-2026-110264 - https://github.com/mohammadzarnian1357/Exploit-CVE-2026-110264-GitLab-CE-EE-RCE
 CVE-2026-76466 - https://github.com/dinosn/cve-2026-76466
 CVE-2026-96054 - https://github.com/kagancapar/CVE-2026-96054
-CVE-2026-123158 - https://github.com/zanarelkov/CVE-2026-123158_SSHole_PoC
 CVE-2024-23897 - https://github.com/d4ytox/CVE-2024-23897
 CVE-2026-43499 - https://github.com/Repobor/ghostlock-cve-2026-43499-4.19-thyme
 CVE-2026-111190 - https://github.com/im0xfay/CVE-ARFORMS
