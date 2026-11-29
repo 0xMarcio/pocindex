@@ -1,7 +1,7 @@
 {
-  "checked": "2026-11-28T12:57:40.402773+00:00",
-  "cursor": "pwndorei/cve-2023-36407",
-  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/Tenda/FH/FH1203/formQuickIndex.md",
-  "reference_cursor": "https://youtu.be/GePBmsNJw6Y?t=1763",
+  "checked": "2026-11-29T12:59:29.797294+00:00",
+  "cursor": "soundarkutty/file-upload-restriction-bypass",
+  "recovery_cursor": "https://github.com/zzonce/cve/issues/1",
+  "reference_cursor": "http://seclists.org/fulldisclosure/2014/Nov/74",
   "repository_recovery_cursor": "zzonce/cve"
 }

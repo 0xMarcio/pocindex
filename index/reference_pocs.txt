@@ -38721,3 +38721,7 @@ CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51
 CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
 CVE-2025-14566 - https://github.com/Anti1i/cve/issues/2
 CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
+CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
+CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
+CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
+CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13

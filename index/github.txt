@@ -29269,7 +29269,6 @@ CVE-2026-117378 - https://github.com/p0et08/ShopXO
 CVE-2026-132825 - https://github.com/evenomn/CVE-2026-132825
 CVE-2025-24983 - https://github.com/sote-CJ/CVE-2025-24983-1Day
 CVE-2020-24986 - https://github.com/Rickert155/CVE-2020-24986-Exploit
-CVE-2022-39802 - https://github.com/redrays-io/CVE-2022-39802
 CVE-2024-21626 - https://github.com/n3d-d3v/Multi-Tenant-FaaS-Security-Lab-CVE-2024-21626
 CVE-2024-50848 - https://github.com/SN4K3N/CVE-2024-50848
 CVE-2026-108474 - https://github.com/DeeBumG/CVE-2026-108474-POC
