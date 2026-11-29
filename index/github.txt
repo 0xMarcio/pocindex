@@ -29930,3 +29930,4 @@ CVE-2026-133336 - https://github.com/Rayaauy/CVE-2026-133336
 CVE-2026-48907 - https://github.com/aramosf/poc-cve-2026-48907
 CVE-2026-137907 - https://github.com/googlesky/CVE-2026-137907
 CVE-2026-43366 - https://github.com/hiighbob/yoc-probe
+CVE-2026-123158 - https://github.com/diogo-bellini/sshole-cve
