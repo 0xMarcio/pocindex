@@ -1,7 +1,7 @@
 {
-  "checked": "2026-11-29T12:59:29.797294+00:00",
-  "cursor": "soundarkutty/file-upload-restriction-bypass",
-  "recovery_cursor": "https://github.com/zzonce/cve/issues/1",
-  "reference_cursor": "http://seclists.org/fulldisclosure/2014/Nov/74",
+  "checked": "2026-11-30T14:48:15.053264+00:00",
+  "cursor": "wongwaituck/cve-2021-4034",
+  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/Tenda/F/F1202/fromAddressNat_page.md",
+  "reference_cursor": "http://www.tenable.com/security/tns-2014-08",
   "repository_recovery_cursor": "zzonce/cve"
 }

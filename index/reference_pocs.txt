@@ -744,9 +744,6 @@ CVE-2006-1954 - https://www.exploit-db.com/exploits/1699
 CVE-2006-1955 - https://www.exploit-db.com/exploits/1699
 CVE-2006-1978 - http://www.securityfocus.com/archive/1/431156/100/0/threaded
 CVE-2006-1978 - https://www.exploit-db.com/exploits/1686
-CVE-2006-1986 - http://security-protocols.com/poc/sp-x26-1.html
-CVE-2006-1987 - http://security-protocols.com/poc/sp-x26-4.html
-CVE-2006-1988 - http://security-protocols.com/poc/sp-x26-2.html
 CVE-2006-1995 - http://downloads.securityfocus.com/vulnerabilities/exploits/17649-directory-traversal.exploit
 CVE-2006-2004 - http://www.securityfocus.com/archive/1/431868/100/0/threaded
 CVE-2006-2008 - https://www.exploit-db.com/exploits/1711

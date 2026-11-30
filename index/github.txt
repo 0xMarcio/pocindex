@@ -29366,7 +29366,6 @@ CVE-2026-116261 - https://github.com/bohmiiidd/CVE2XPL-libimobiledevice
 CVE-2026-98260 - https://github.com/okk30721-cell/cve-2026-98260-ksu
 CVE-2026-120984 - https://github.com/youssefmohamed552/KeyCloak-CVE-2026-120984-poc
 CVE-2026-125396 - https://github.com/ashrafzaryouh/CVE-2026-125396
-CVE-2019-8942 - https://github.com/tuannq2299/CVE-2019-8942
 CVE-2021-1905 - https://github.com/Gonvar/movistar-home-root
 CVE-2026-117425 - https://github.com/0x5t4l1n/CVE-2026-117425
 CVE-2026-29905 - https://github.com/0x5t4l1n/CVE-2026-29905
@@ -30005,3 +30004,4 @@ CVE-2026-88775 - https://github.com/CompleteTech-Security/netscaler-cve-2026-887
 CVE-2026-88776 - https://github.com/CompleteTech-Security/netscaler-cve-2026-88776-check
 CVE-2026-88777 - https://github.com/CompleteTech-Security/netscaler-cve-2026-88777-check
 CVE-2026-88778 - https://github.com/CompleteTech-Security/netscaler-cve-2026-88778-check
+CVE-2026-48908 - https://github.com/theendofabbys/CVE-2026-48908
