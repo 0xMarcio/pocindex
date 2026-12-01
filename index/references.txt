@@ -34176,7 +34176,6 @@ CVE-2018-12025 - https://medium.com/secbit-media/bugged-smart-contract-f-e-how-c
 CVE-2018-12029 - https://pulsesecurity.co.nz/advisories/phusion-passenger-priv-esc
 CVE-2018-1203 - https://www.coresecurity.com/advisories/dell-emc-isilon-onefs-multiple-vulnerabilities
 CVE-2018-1203 - https://www.exploit-db.com/exploits/44039/
-CVE-2018-12030 - https://edricteo.com/chevereto-free-xss-vulnerability-in-version-1.0.12/
 CVE-2018-12034 - https://bnbdr.github.io/posts/swisscheese/
 CVE-2018-12034 - https://github.com/VirusTotal/yara/issues/891
 CVE-2018-12034 - https://github.com/bnbdr/swisscheese
@@ -53089,7 +53088,6 @@ CVE-2021-32612 - https://trovent.github.io/security-advisories/TRSA-2105-01/TRSA
 CVE-2021-32612 - https://trovent.io/security-advisory-2105-01
 CVE-2021-32617 - https://github.com/Exiv2/exiv2/pull/1657
 CVE-2021-3262 - https://susos.co/blog/f/cve-disclosureuncovered-sql-injection-in-tripspark-veo-transport
-CVE-2021-32633 - https://cyllective.com/blog/post/plone-authenticated-rce-cve-2021-32633/
 CVE-2021-32640 - https://github.com/websockets/ws/commit/00c425ec77993773d823f018f64a5c44e17023ff
 CVE-2021-32640 - https://github.com/websockets/ws/security/advisories/GHSA-6fc8-4gx4-v693
 CVE-2021-32682 - http://packetstormsecurity.com/files/164173/elFinder-Archive-Command-Injection.html
@@ -91613,7 +91611,6 @@ CVE-2023-6103 - https://www.youtube.com/watch?v=BFoGAuEGpvI
 CVE-2023-6159 - https://hackerone.com/reports/2251278
 CVE-2023-6188 - https://github.com/GetSimpleCMS/GetSimpleCMS/issues/1358
 CVE-2023-6195 - https://hackerone.com/reports/2249268
-CVE-2023-6298 - https://drive.google.com/drive/folders/1OBAeGH_rNfa1os6g6QlIt4pL-2NKHZm_?usp=sharing
 CVE-2023-6299 - https://drive.google.com/file/d/1_jeD7SvuliKc_02pPTPbfSnqAErzmFny/view?usp=sharing
 CVE-2023-6302 - https://github.com/t34t/CVE/blob/main/CSZCMS/Code-Execution-Vulnerability-in-cszcmsV1.3.0.md
 CVE-2023-6303 - https://github.com/t34t/CVE/blob/main/CSZCMS/0-Store-XSS-Vulnerability-in-cszcmsV1.3.0.md
@@ -98447,7 +98444,6 @@ CVE-2013-4619 - http://sourceforge.net/p/openemr/code/ci/8a8a4607ba5ae2b9eb6b6a3
 CVE-2013-4619 - http://sourceforge.net/p/openemr/discussion/202506/thread/4854b2b1/#9658
 CVE-2013-4620 - http://sourceforge.net/p/openemr/code/ci/8a8a4607ba5ae2b9eb6b6a3b1b8ed7c6ea7e03b1/
 CVE-2013-4620 - http://sourceforge.net/p/openemr/discussion/202506/thread/4854b2b1/#9658
-CVE-2013-4653 - http://www3.alcatel-lucent.com/wps/DocumentStreamerServlet?LMSG_CABINET=Corporate&LMSG_CONTENT_FILE=Support/Security/2013001.htm
 CVE-2013-4669 - http://www.fortiguard.com/advisory/Potential-Man-In-The-Middle-Vulnerability-in-FortiClient-VPN/
 CVE-2013-4670 - http://www.symantec.com/security_response/securityupdates/detail.jsp?fid=security_advisory&pvid=security_advisory&year=&suid=20130725_00
 CVE-2013-4671 - http://www.symantec.com/security_response/securityupdates/detail.jsp?fid=security_advisory&pvid=security_advisory&year=&suid=20130725_00
@@ -111460,11 +111456,6 @@ CVE-2026-85399 - https://github.com/lccc-t/CVE/issues/4
 CVE-2026-85401 - https://github.com/Dolibarr/dolibarr/issues/38963
 CVE-2026-85402 - https://github.com/lccc-t/CVE/issues/5
 CVE-2026-85403 - https://github.com/lccc-t/CVE/issues/6
-CVE-2026-85405 - https://drive.google.com/file/d/17NWYXc8_i8be0Ndk0txZ7A0hLEtci9xI/view?usp=sharing
-CVE-2026-85406 - https://drive.google.com/file/d/12AssEiP2iGOM9UwkXM39TwGoPxOexHX2/view?usp=sharing
-CVE-2026-85407 - https://drive.google.com/file/d/12yNkuZNJ79dpsKECbR_U7L4KCGRnYA8D/view?usp=sharing
-CVE-2026-85408 - https://drive.google.com/file/d/1fVUqrUoO29zkq2Ib_TXFNavX9yDo-Vp6/view?usp=sharing
-CVE-2026-85409 - https://drive.google.com/file/d/1fCPpqzYyoII_lfC6iXy-hLd1YpJcgmgR/view?usp=sharing
 CVE-2026-85438 - https://www.vulncheck.com/advisories/moos-ivp-through-24.8.1-out-of-bounds-write-via-unvalidated-ivp-payload-counts
 CVE-2026-50554 - https://github.com/advisories/GHSA-588f-fvcv-xhvf
 CVE-2026-53728 - https://github.com/advisories/GHSA-m44r-7c5h-m6mj
@@ -113038,12 +113029,6 @@ CVE-2026-101081 - https://github.com/Vivi-Xray/Xray-s-cve-/blob/main/menu_nat_mo
 CVE-2026-101105 - https://github.com/KaranParelkar/Matrimonial_system_sqli/blob/main/sqli_createprofile/fname_parameter/Readme.md
 CVE-2026-101132 - https://github.com/deepseek-ai/deepseek-harness/discussions/3354
 CVE-2026-101139 - https://drive.google.com/file/d/1ymuUIZJaHZ7oDyebyLKn9RfRPAzDKMmm/view
-CVE-2026-101141 - https://drive.google.com/file/d/1gPjhTSB7uWmsnBlfq5h9h6qzJj9j_Lxo/view?usp=sharing
-CVE-2026-101142 - https://drive.google.com/file/d/1n6_L39uJ9mMteDwx4Z2XVnwsAZTbnf9s/view?usp=sharing
-CVE-2026-101143 - https://drive.google.com/file/d/1qKulZLn6xxT3ePlV__Q-0MKLhlWmRI_U/view?usp=sharing
-CVE-2026-101144 - https://drive.google.com/file/d/16y5IDrRDrARBtGETXUHhkSgFN38b-c6C/view?usp=sharing
-CVE-2026-101145 - https://drive.google.com/file/d/1DZ44Uq3fy7pQYcKwWB4A2gYGFYn1dZSo/view?usp=sharing
-CVE-2026-101146 - https://drive.google.com/file/d/18fGYUBefbMreujzivIfFpPE8kWDLQCCU/view?usp=sharing
 CVE-2026-101187 - https://github.com/Wlz1112/ZHOME_A0101/blob/main/pop_usb_device_path_command_injection.md
 CVE-2026-101188 - https://github.com/l22Heart/cve_report/blob/main/Netcore_POWER13_Unauthenticated_routerd_passwd_set_Password_Reset_Vulnerability.md
 CVE-2026-101260 - https://github.com/waltz-sketch/Ziroom/blob/main/firstlogin_command_injection.md
@@ -115972,3 +115957,18 @@ CVE-2026-94565 - https://github.com/advisories/GHSA-662q-v5rm-78gm
 CVE-2026-94566 - https://github.com/advisories/GHSA-ccf2-6mf6-j78j
 CVE-2026-94567 - https://github.com/advisories/GHSA-cp55-wmv6-wxpp
 CVE-2026-94599 - https://github.com/advisories/GHSA-3q6c-wfxw-7hj6
+CVE-2017-7571 - https://github.com/ladybirdweb/faveo-helpdesk/issues/446
+CVE-2017-8401 - https://github.com/matthiaskramm/swftools/issues/14
+CVE-2018-12583 - https://github.com/p8w/akcms/issues/2
+CVE-2021-32435 - https://github.com/leesavide/abcm2ps/issues/84
+CVE-2021-39575 - https://github.com/matthiaskramm/swftools/issues/128
+CVE-2021-39588 - https://github.com/matthiaskramm/swftools/issues/131
+CVE-2021-39590 - https://github.com/matthiaskramm/swftools/issues/137
+CVE-2021-39596 - https://github.com/matthiaskramm/swftools/issues/146
+CVE-2021-42199 - https://github.com/matthiaskramm/swftools/issues/173
+CVE-2023-35839 - https://github.com/noear/solon/issues/145
+CVE-2024-25165 - https://github.com/matthiaskramm/swftools/issues/217
+CVE-2025-11018 - https://github.com/MMarch7/CVE/issues/1
+CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132
+CVE-2025-4880 - https://github.com/Schatten-42/MyCVE/issues/8
+CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3

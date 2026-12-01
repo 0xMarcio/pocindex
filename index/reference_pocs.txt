@@ -20645,7 +20645,6 @@ CVE-2023-6292 - https://wpscan.com/vulnerability/d4cf799e-2571-4b96-a303-78dcafb
 CVE-2023-6294 - https://wpscan.com/vulnerability/eaeb5706-b19c-4266-b7df-889558ee2614/
 CVE-2023-6295 - https://wpscan.com/vulnerability/adc9ed9f-55b4-43a9-a79d-c7120764f47c
 CVE-2023-6297 - https://github.com/dhabaleshwar/niv_testing_rxss/blob/main/exploit.md
-CVE-2023-6298 - https://drive.google.com/drive/folders/1OBAeGH_rNfa1os6g6QlIt4pL-2NKHZm_?usp=sharing
 CVE-2023-6299 - https://drive.google.com/file/d/1_jeD7SvuliKc_02pPTPbfSnqAErzmFny/view?usp=sharing
 CVE-2023-6300 - https://github.com/BigTiger2020/2023/blob/main/best-courier-management-system/best-courier-management-system%20-%20reflected%20xss.md
 CVE-2023-6301 - https://github.com/BigTiger2020/2023/blob/main/best-courier-management-system/best-courier-management-system-reflected%20xss2.md
@@ -35447,11 +35446,6 @@ CVE-2026-85399 - https://github.com/lccc-t/CVE/issues/4
 CVE-2026-85401 - https://github.com/Dolibarr/dolibarr/issues/38963
 CVE-2026-85402 - https://github.com/lccc-t/CVE/issues/5
 CVE-2026-85403 - https://github.com/lccc-t/CVE/issues/6
-CVE-2026-85405 - https://drive.google.com/file/d/17NWYXc8_i8be0Ndk0txZ7A0hLEtci9xI/view?usp=sharing
-CVE-2026-85406 - https://drive.google.com/file/d/12AssEiP2iGOM9UwkXM39TwGoPxOexHX2/view?usp=sharing
-CVE-2026-85407 - https://drive.google.com/file/d/12yNkuZNJ79dpsKECbR_U7L4KCGRnYA8D/view?usp=sharing
-CVE-2026-85408 - https://drive.google.com/file/d/1fVUqrUoO29zkq2Ib_TXFNavX9yDo-Vp6/view?usp=sharing
-CVE-2026-85409 - https://drive.google.com/file/d/1fCPpqzYyoII_lfC6iXy-hLd1YpJcgmgR/view?usp=sharing
 CVE-2026-85438 - https://www.vulncheck.com/advisories/moos-ivp-through-24.8.1-out-of-bounds-write-via-unvalidated-ivp-payload-counts
 CVE-2025-15693 - https://wpscan.com/vulnerability/73e664a8-9075-4fe6-9af4-b6f5d2ccfe3c/
 CVE-2025-15694 - https://wpscan.com/vulnerability/9ebaf1aa-eb8b-4c62-bbd0-07918503fbf1/
@@ -36683,12 +36677,6 @@ CVE-2026-101081 - https://github.com/Vivi-Xray/Xray-s-cve-/blob/main/menu_nat_mo
 CVE-2026-101105 - https://github.com/KaranParelkar/Matrimonial_system_sqli/blob/main/sqli_createprofile/fname_parameter/Readme.md
 CVE-2026-101132 - https://github.com/deepseek-ai/deepseek-harness/discussions/3354
 CVE-2026-101139 - https://drive.google.com/file/d/1ymuUIZJaHZ7oDyebyLKn9RfRPAzDKMmm/view
-CVE-2026-101141 - https://drive.google.com/file/d/1gPjhTSB7uWmsnBlfq5h9h6qzJj9j_Lxo/view?usp=sharing
-CVE-2026-101142 - https://drive.google.com/file/d/1n6_L39uJ9mMteDwx4Z2XVnwsAZTbnf9s/view?usp=sharing
-CVE-2026-101143 - https://drive.google.com/file/d/1qKulZLn6xxT3ePlV__Q-0MKLhlWmRI_U/view?usp=sharing
-CVE-2026-101144 - https://drive.google.com/file/d/16y5IDrRDrARBtGETXUHhkSgFN38b-c6C/view?usp=sharing
-CVE-2026-101145 - https://drive.google.com/file/d/1DZ44Uq3fy7pQYcKwWB4A2gYGFYn1dZSo/view?usp=sharing
-CVE-2026-101146 - https://drive.google.com/file/d/18fGYUBefbMreujzivIfFpPE8kWDLQCCU/view?usp=sharing
 CVE-2026-101187 - https://github.com/Wlz1112/ZHOME_A0101/blob/main/pop_usb_device_path_command_injection.md
 CVE-2026-101188 - https://github.com/l22Heart/cve_report/blob/main/Netcore_POWER13_Unauthenticated_routerd_passwd_set_Password_Reset_Vulnerability.md
 CVE-2026-101260 - https://github.com/waltz-sketch/Ziroom/blob/main/firstlogin_command_injection.md
@@ -38722,3 +38710,5 @@ CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
+CVE-2025-11018 - https://github.com/MMarch7/CVE/issues/1
+CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3

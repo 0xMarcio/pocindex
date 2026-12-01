@@ -29416,7 +29416,6 @@ CVE-2014-6287 - https://github.com/xyzzklk/HFS_Strike
 CVE-2017-2636 - https://github.com/OYMMYO/n_hdlc-cve-2017-2636
 CVE-2019-0708 - https://github.com/binddns/bluekeep_CVE-2019-0708_poc_to_exploit
 CVE-2019-2215 - https://github.com/RxinnotRstar/CVE-2019-2215-ForMIpad4-NEW-GUI
-CVE-2020-10770 - https://github.com/0xlyvio/CVE-2020-10770-keycloak-exploit-poc
 CVE-2023-33107 - https://github.com/TaTrap/Pixel4XL_GPU_TempRoot
 CVE-2024-30804 - https://github.com/ekfkawl/CVE-2024-30804
 CVE-2025-21479 - https://github.com/xianwan1314/cheese-app
@@ -30043,3 +30042,4 @@ CVE-2026-98260 - https://github.com/askyh-aa/ROL-W60-temp-root
 CVE-2026-98260 - https://github.com/cv-superding/vivo-pad5-temp-root
 CVE-2026-99362 - https://github.com/dinosn/CVE-2026-99362
 CVE-2026-99477 - https://github.com/Adiakys/CVE-2026-99477
+CVE-2026-123158 - https://github.com/zanarelkov/CVE-2026-123158_SSHole_PoC
