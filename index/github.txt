@@ -15352,7 +15352,6 @@ CVE-2024-27954 - https://github.com/AlienTec1908/Matrioshka_HackMyVM_Medium
 CVE-2024-27954 - https://github.com/gh-ost00/CVE-2024-27954
 CVE-2024-27954 - https://github.com/r0otk3r/CVE-2024-27954
 CVE-2024-27956 - https://github.com/7aRanchi/CVE-2024-27956-for-fscan
-CVE-2024-27956 - https://github.com/AiGptCode/WordPress-Auto-Admin-Account-and-Reverse-Shell-cve-2024-27956
 CVE-2024-27956 - https://github.com/AlienTec1908/Matrioshka_HackMyVM_Medium
 CVE-2024-27956 - https://github.com/amessedad/autoexploitGPT
 CVE-2024-27956 - https://github.com/Cappricio-Securities/CVE-2024-27956
@@ -16736,7 +16735,6 @@ CVE-2024-6387 - https://github.com/0x4D31/cve-2024-6387_hassh
 CVE-2024-6387 - https://github.com/4lxprime/regreSSHive
 CVE-2024-6387 - https://github.com/acrono/cve-2024-6387-poc
 CVE-2024-6387 - https://github.com/ahlfors/CVE-2024-6387
-CVE-2024-6387 - https://github.com/AiGptCode/ssh_exploiter_CVE-2024-6387
 CVE-2024-6387 - https://github.com/alex14324/ssh_poc2024
 CVE-2024-6387 - https://github.com/anhvutuan/CVE-2024-6387-poc-1
 CVE-2024-6387 - https://github.com/awusan125/test_for6387
@@ -22343,7 +22341,6 @@ CVE-2025-14847 - https://github.com/NoNameError/MongoBLEED---CVE-2025-14847-POC-
 CVE-2025-14847 - https://github.com/ProbiusOfficial/CVE-2025-14847
 CVE-2025-14847 - https://github.com/Rishi-kaul/CVE-2025-14847-MongoBleed
 CVE-2025-14847 - https://github.com/Security-Phoenix-demo/mongobleed-exploit-CVE-2025-14847
-CVE-2025-14847 - https://github.com/alexcyberx/CVE-2025-14847_Expolit
 CVE-2025-14847 - https://github.com/cybertechajju/CVE-2025-14847_Expolit
 CVE-2025-14847 - https://github.com/franksec42/mongobleed-exploit-CVE-2025-14847
 CVE-2025-14847 - https://github.com/im-hanzou/mongobleed
@@ -26160,7 +26157,6 @@ CVE-2026-13355 - https://github.com/murrez/CVE-2026-13355
 CVE-2026-19658 - https://github.com/murrez/CVE-2026-19658
 CVE-2017-7117 - https://github.com/TanKanT97/vue-after-free_TanKanTZBuild
 CVE-2018-4441 - https://github.com/TanKanT97/vue-after-free_TanKanTZBuild
-CVE-2021-44228 - https://github.com/binhlam/log4j-shell-poc-azure
 CVE-2024-4367 - https://github.com/Eib98/miro-desktop-poc
 CVE-2019-9053 - https://github.com/4nner/CVE-2019-9053
 CVE-2023-4762 - https://github.com/zined/CVE-2023-4762
@@ -29606,14 +29602,6 @@ CVE-2026-123010 - https://github.com/Ahmedhassanelf/CVE-2026-123010-Security-Res
 CVE-2026-126714 - https://github.com/cybervidhi-192/phpAfterShell-CVE-2026-126714
 CVE-2026-29000 - https://github.com/0o176/CVE-2026-29000_PoC
 CVE-2015-3306 - https://github.com/cveForge/CVE-2015-3306
-CVE-2022-0725 - https://github.com/ByteHackr/keepass_poc
-CVE-2023-0156 - https://github.com/b0marek/CVE-2023-0156
-CVE-2023-0157 - https://github.com/b0marek/CVE-2023-0157
-CVE-2023-4279 - https://github.com/b0marek/CVE-2023-4279
-CVE-2023-4281 - https://github.com/b0marek/CVE-2023-4281
-CVE-2023-43263 - https://github.com/b0marek/CVE-2023-43263
-CVE-2023-4631 - https://github.com/b0marek/CVE-2023-4631
-CVE-2023-4800 - https://github.com/b0marek/CVE-2023-4800
 CVE-2023-54391 - https://github.com/a0www/CVE-2023-54391-RCE
 CVE-2024-10441 - https://github.com/cveForge/CVE-2024-10441
 CVE-2026-101862 - https://github.com/cveForge/CVE-2026-101862
@@ -30093,3 +30081,6 @@ CVE-2026-98260 - https://github.com/GSvegetable/TimerRoot-vivo
 CVE-2026-98260 - https://github.com/kirito787-neet/k90-temp-root
 CVE-2026-99223 - https://github.com/0xdeadcat/CVE-2026-99223
 CVE-2026-99362 - https://github.com/0xBlackash/CVE-2026-99362
+CVE-2024-31317 - https://github.com/chengfeng30121/CVE-2024-31317-PoC
+CVE-2025-69413 - https://github.com/fuad00/CVE-2025-69413-PoC
+CVE-2026-76023 - https://github.com/Hexxit6/kali-privesc

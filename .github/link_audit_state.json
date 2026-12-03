@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-01T22:07:34.767529+00:00",
-  "cursor": "adminininin/blob",
-  "recovery_cursor": "https://hackmd.io/@haind-pwn/libsidplayfp-psid-dataoffset-underflow-oob-read",
-  "reference_cursor": "https://github.com/Darry-lang1/vuln/tree/main/Tenda/AX1803/1",
+  "checked": "2026-12-03T03:15:04.050774+00:00",
+  "cursor": "charondefalt/juniper-exploit-cve-2023-36845",
+  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/Tenda/AC7/v1/formWriteFacMac.md",
+  "reference_cursor": "https://github.com/anhdq201/netbox/issues/1",
   "repository_recovery_cursor": "zzonce/cve"
 }

@@ -25291,7 +25291,6 @@ CVE-2025-11354 - https://github.com/zhicat/C/issues/31
 CVE-2025-11356 - https://github.com/cymiao1978/cve/blob/main/12.md
 CVE-2025-11357 - https://github.com/QuJun1/cve/issues/1
 CVE-2025-11358 - https://github.com/QuJun1/cve/issues/2
-CVE-2025-11359 - https://github.com/ceeeeb-hao/cve/issues/1
 CVE-2025-11363 - https://wpscan.com/vulnerability/b2eadb7a-30a4-44c7-a420-849484faccf4/
 CVE-2025-11370 - https://github.com/nguy3nB4oo11/depicter-vuln-repro/blob/main/RulesAjaxController.php
 CVE-2025-11370 - https://github.com/nguy3nB4oo11/depicter-vuln-repro/blob/main/ajax.php
@@ -35711,7 +35710,6 @@ CVE-2026-87927 - https://github.com/EviL0rd/maxsite-cve1/blob/main/2026.09.08-ma
 CVE-2026-87928 - https://github.com/EviL0rd/maxsite-cve2/blob/main/2026.09.08-maxsite-cms-arbitrary-file-write-stored-xss.md
 CVE-2026-87929 - https://github.com/EviL0rd/maxsite-cve4/blob/main/2026.09.08-maxsite-cms-hardcoded-session-key-auth-bypass.md
 CVE-2026-87930 - https://github.com/EviL0rd/maxsite-cve6/blob/main/2026.09.08-maxsite-cms-unsafe-unserialize-object-injection.md
-CVE-2026-87933 - https://github.com/DaveGamble/cJSON/issues/1060
 CVE-2025-15695 - https://wpscan.com/vulnerability/423b6be0-e0f2-42c0-8b40-4015e4a0e670/
 CVE-2026-14559 - https://wpscan.com/vulnerability/90cbbed5-9662-4405-88b8-bd55854dccdf/
 CVE-2026-14560 - https://wpscan.com/vulnerability/aba51906-91dc-4e75-ad44-373fe128deee/
@@ -38661,12 +38659,10 @@ CVE-2026-97190 - https://wpscan.com/vulnerability/9e35af14-3981-4751-a08a-98431c
 CVE-2026-97191 - https://wpscan.com/vulnerability/3eb847d4-6649-4f71-8dc7-e739a6317409/
 CVE-2025-5081 - https://github.com/wzylky/CVE/issues/1
 CVE-2026-56712 - https://github.com/SaiTeja-Erukude/CVE-2026-56712-cog-ssrf
-CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588
 CVE-2026-105437 - https://hackerone.com/reports/4044249
 CVE-2026-115252 - https://wpscan.com/vulnerability/aebe20c3-bc02-4082-bda8-bbaa01550925/
 CVE-2026-126997 - https://github.com/dingpotian/cve-vul/blob/main/jeecgboot/advisory-01-airag-flow-ssrf.md
 CVE-2026-10661 - https://github.com/ahujasid/blender-mcp/issues/202
-CVE-2026-3616 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/1#issue-3972001812
 CVE-2026-129254 - https://drive.google.com/file/d/13Hq-o7MxVw-gw6gI1aZtelqIUt7hR3AE/view?usp=sharing
 CVE-2026-124002 - https://www.vulncheck.com/blog/copeland-xweb-evo-unauthenticated-root
 CVE-2026-123751 - https://wpscan.com/vulnerability/3a3556f0-fc36-4f68-b826-406a7b4c3f9e/
@@ -38712,3 +38708,4 @@ CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2025-11018 - https://github.com/MMarch7/CVE/issues/1
 CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
+CVE-2026-6958 - https://olografix.org/acme/_poc/CVE-2026-6958.pdf
