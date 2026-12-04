@@ -26322,7 +26322,6 @@ CVE-2020-14008 - https://github.com/raflesiait/CVE-2020-14008---ManageEngine
 CVE-2023-41612 - https://github.com/4onurdemir/anyka-ak3918-gt111a-root-decloud
 CVE-2024-37054 - https://github.com/0o176/CVE-2024-37054_PoC_HTB_SmartHire
 CVE-2026-93399 - https://github.com/josemour8/CVE-2026-93399
-CVE-2025-21479 - https://github.com/diyiqiuye/CVE-2025-21479-FX5P
 CVE-2026-12227 - https://github.com/be-keb/CVE-2026-12227
 CVE-2026-34990 - https://github.com/0xc4rc3l/CVE-2026-34990-poc
 CVE-2025-4802 - https://github.com/betizzel/CVE-2025-4802-Proof-of-Concept
@@ -27071,7 +27070,6 @@ CVE-2010-2075 - https://github.com/Jacked-cpu/samba
 CVE-2014-6271 - https://github.com/CodeStartUp/New-cve
 CVE-2016-4437 - https://github.com/nizexu04/work1-api
 CVE-2017-0143 - https://github.com/Jacked-cpu/samba
-CVE-2018-5767 - https://github.com/e76f01z/tenda-ac15-httpd-rce
 CVE-2019-2215 - https://github.com/kilokite/old-phone-temp-root
 CVE-2020-0796 - https://github.com/Jacked-cpu/samba
 CVE-2020-7062 - https://github.com/bastet-ai/php-firing-range
@@ -29746,7 +29744,6 @@ CVE-2022-0543 - https://github.com/K3ysTr0K3R/CVE-2022-0543
 CVE-2022-22706 - https://github.com/color88/CVE-2022-22706-CVE-2026-43499-y70t
 CVE-2022-33891 - https://github.com/K3ysTr0K3R/CVE-2022-33891-EXPLOIT
 CVE-2022-34753 - https://github.com/K3ysTr0K3R/CVE-2022-34753-EXPLOIT
-CVE-2022-42889 - https://github.com/engranaabubakar/CVE-2022-42889
 CVE-2023-23752 - https://github.com/K3ysTr0K3R/CVE-2023-23752-EXPLOIT
 CVE-2023-32315 - https://github.com/K3ysTr0K3R/CVE-2023-32315-EXPLOIT
 CVE-2023-43208 - https://github.com/K3ysTr0K3R/CVE-2023-43208-EXPLOIT
@@ -29777,7 +29774,6 @@ CVE-2026-134262 - https://github.com/ShoIsMyName/CVE-2026-134262
 CVE-2026-135164 - https://github.com/googlesky/CVE-2026-135164
 CVE-2026-19478 - https://github.com/punitdarji/Gitlab-CVE-2026-19478
 CVE-2026-24061 - https://github.com/K3ysTr0K3R/CVE-2026-24061
-CVE-2026-26331 - https://github.com/dxlerYT/CVE-2026-26331
 CVE-2026-29053 - https://github.com/K3ysTr0K3R/CVE-2026-29053
 CVE-2026-31431 - https://github.com/K3ysTr0K3R/CVE-2026-31431-EXPLOIT
 CVE-2026-31816 - https://github.com/K3ysTr0K3R/CVE-2026-31816
@@ -30323,3 +30319,4 @@ CVE-2026-98432 - https://github.com/achrafzaryouh/CVE-2026-98432
 CVE-2026-99362 - https://github.com/CaptainAI-Labs/CVE-2026-99362
 CVE-2026-99362 - https://github.com/achrafzaryouh/CVE-2026-99362
 CVE-2026-99491 - https://github.com/miaocuijiaoo/CVE-2026-99491-Root
+CVE-2026-46331 - https://github.com/theendofabbys/pedit-cow

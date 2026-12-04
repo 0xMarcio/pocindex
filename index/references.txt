@@ -23985,7 +23985,6 @@ CVE-2015-3900 - https://hackerone.com/reports/103993
 CVE-2015-3903 - http://packetstormsecurity.com/files/131954/phpMyAdmin-4.4.6-Man-In-The-Middle.html
 CVE-2015-3904 - http://packetstormsecurity.com/files/131934/WordPress-Roomcloud-1.1-Cross-Site-Scripting.html
 CVE-2015-3904 - http://seclists.org/fulldisclosure/2015/May/40
-CVE-2015-3905 - https://github.com/kohler/t1utils/blob/master/NEWS
 CVE-2015-3905 - https://github.com/kohler/t1utils/issues/4
 CVE-2015-3908 - http://www.openwall.com/lists/oss-security/2015/07/14/4
 CVE-2015-3921 - http://packetstormsecurity.com/files/132004/Coppermine-Gallery-1.5.34-XSS-Open-Redirection.html
@@ -25880,7 +25879,6 @@ CVE-2016-10512 - https://packetstormsecurity.com/files/139844/Multitech-RightFax
 CVE-2016-10513 - https://github.com/Piwigo/Piwigo/commit/9a93d1f44b06605af84520509e7a0e8b64ab0c05
 CVE-2016-10517 - https://www.reddit.com/r/redis/comments/5r8wxn/redis_327_is_out_important_security_fixes_inside/
 CVE-2016-10518 - https://gist.github.com/c0nrad/e92005446c480707a74a
-CVE-2016-10519 - https://github.com/feross/bittorrent-dht/issues/87
 CVE-2016-10523 - https://github.com/mqttjs/mqtt-packet/pull/8
 CVE-2016-10541 - https://github.com/advisories/GHSA-qg8p-v9q4-gh34
 CVE-2016-10547 - https://github.com/matt-/nunjucks_test
@@ -32261,7 +32259,6 @@ CVE-2017-7692 - http://openwall.com/lists/oss-security/2017/04/19/6
 CVE-2017-7692 - https://legalhackers.com/advisories/SquirrelMail-Exploit-Remote-Code-Exec-CVE-2017-7692-Vuln.html
 CVE-2017-7692 - https://www.exploit-db.com/exploits/41910/
 CVE-2017-7696 - https://erpscan.io/advisories/erpscan-17-001-sap-java-dos-bc-iam-sso-otp-package-use-qr-servlet/
-CVE-2017-7697 - https://github.com/erikd/libsamplerate/issues/11
 CVE-2017-7719 - http://lists.openwall.net/full-disclosure/2017/04/09/1
 CVE-2017-7720 - https://www.exploit-db.com/exploits/41916/
 CVE-2017-7725 - http://hyp3rlinx.altervista.org/advisories/CONCRETE5-v8.1.0-HOST-HEADER-INJECTION.txt
@@ -34608,7 +34605,6 @@ CVE-2018-13416 - https://www.exploit-db.com/exploits/45133/
 CVE-2018-13417 - http://seclists.org/fulldisclosure/2018/Aug/2
 CVE-2018-13417 - https://www.exploit-db.com/exploits/45145/
 CVE-2018-13418 - https://blog.securityevaluators.com/vulnerabilities-in-terramaster-tos-3-1-03-fb99cf88b86a
-CVE-2018-13419 - https://github.com/erikd/libsndfile/issues/398
 CVE-2018-13434 - https://gist.github.com/tanprathan/f5133651e438b2ad1b39172d52b56115
 CVE-2018-13435 - https://gist.github.com/tanprathan/19165c43ade898ab8b664098fb171f49
 CVE-2018-13439 - https://packetstormsecurity.com/files/148390/WeChat-Pay-SDK-XXE-Injection.html
@@ -41298,7 +41294,6 @@ CVE-2019-17426 - https://github.com/Automattic/mongoose/issues/8222
 CVE-2019-17427 - https://github.com/RealLinkers/CVE-2019-17427
 CVE-2019-17428 - https://know.bishopfox.com/advisories
 CVE-2019-17428 - https://know.bishopfox.com/advisories/solismed-critical
-CVE-2019-17430 - https://github.com/eyoucms/eyoucms/issues/1
 CVE-2019-17449 - https://safebreach.com/Post/Avira-Antivirus-2019-4-Services-DLL-Preloading-and-Potential-Abuses-CVE-2019-17449
 CVE-2019-17450 - https://sourceware.org/bugzilla/show_bug.cgi?id=25078
 CVE-2019-17451 - https://sourceware.org/bugzilla/show_bug.cgi?id=25070
@@ -71459,7 +71454,6 @@ CVE-2024-10426 - https://github.com/ppp-src/CVE/issues/21
 CVE-2024-10427 - https://github.com/ppp-src/CVE/issues/22
 CVE-2024-10430 - https://github.com/ppp-src/CVE/issues/23
 CVE-2024-10431 - https://github.com/ppp-src/CVE/issues/24
-CVE-2024-10435 - https://github.com/didi/super-jacoco/issues/48
 CVE-2024-10448 - https://github.com/bevennyamande/bloodbank_delete_csrf_attack
 CVE-2024-10449 - https://github.com/ppp-src/CVE/issues/25
 CVE-2024-10450 - https://github.com/will121351/wenqin.webray.com.cn/blob/main/CVE-project/Advocate-office-management-system.md
@@ -71569,7 +71563,6 @@ CVE-2024-10892 - https://wpscan.com/vulnerability/ff1f5b84-a8cf-4574-a713-53d357
 CVE-2024-10893 - https://wpscan.com/vulnerability/a230a552-3fda-4145-810f-58af540107db/
 CVE-2024-10896 - https://wpscan.com/vulnerability/1304c2b6-922d-455e-bae8-d6bf855eddd9/
 CVE-2024-10903 - https://wpscan.com/vulnerability/39027390-ce01-4dd5-a979-426785aa7acb/
-CVE-2024-10919 - https://github.com/didi/super-jacoco/issues/49
 CVE-2024-10926 - https://docs.google.com/document/d/1h9LlTV1FVvOSDBWc7qwU_5qcboCKd6H99Oqg3rZdBRQ/edit?usp=sharing
 CVE-2024-10939 - https://wpscan.com/vulnerability/fcf50077-b360-4b63-bece-9806b4bc8bea/
 CVE-2024-10941 - https://bugzilla.mozilla.org/show_bug.cgi?id=1880879
@@ -72622,7 +72615,6 @@ CVE-2024-24753 - https://github.com/brefphp/bref/security/advisories/GHSA-99f9-g
 CVE-2024-24754 - https://github.com/brefphp/bref/security/advisories/GHSA-82vx-mm6r-gg8w
 CVE-2024-24756 - https://github.com/crafatar/crafatar/security/advisories/GHSA-5cxq-25mp-q5f2
 CVE-2024-24762 - https://github.com/Kludex/python-multipart/security/advisories/GHSA-2jv5-9r88-3w3p
-CVE-2024-24762 - https://github.com/encode/starlette/security/advisories/GHSA-93gm-qmq6-w238
 CVE-2024-24765 - https://github.com/IceWhaleTech/CasaOS-UserService/security/advisories/GHSA-h5gf-cmm8-cg7c
 CVE-2024-24766 - https://github.com/IceWhaleTech/CasaOS-UserService/security/advisories/GHSA-c967-2652-gfjm
 CVE-2024-24767 - https://github.com/IceWhaleTech/CasaOS-UserService/security/advisories/GHSA-c69x-5xmw-v44x
@@ -84163,7 +84155,6 @@ CVE-2026-7205 - https://github.com/duartium/papers-mcp-server/issues/1
 CVE-2026-7206 - https://github.com/dubydu/sqlite-mcp/issues/1
 CVE-2026-7211 - https://github.com/dvladimirov/MCP/issues/2
 CVE-2026-7212 - https://github.com/edvardlindelof/notes-mcp/issues/2
-CVE-2026-7214 - https://github.com/eghuzefa/engineer-your-data-mcp/issues/1
 CVE-2026-7215 - https://github.com/egtai/gmx-vmd-mcp/issues/2
 CVE-2026-7216 - https://github.com/donchelo/processing-claude-mcp-bridge/issues/1
 CVE-2026-7217 - https://github.com/Deepractice/PromptX/issues/571
@@ -84895,7 +84886,6 @@ CVE-2017-12199 - https://github.com/ning1022/cve/blob/master/wordpress-product-c
 CVE-2017-12200 - https://github.com/ning1022/cve/blob/master/wordpress-product-catalog.md
 CVE-2019-15943 - https://github.com/bi7s/CVEs/blob/master/CVE-2019-15943/README.md
 CVE-2019-16294 - https://github.com/bi7s/CVEs/tree/master/CVE-2019-16294
-CVE-2020-13898 - https://github.com/konatabrk/POC-exploits/tree/master/janus-webrtc/CVE-2020-13898
 CVE-2020-21725 - https://github.com/CoCoCoCoCoColi/CVE/issues/1
 CVE-2020-21726 - https://github.com/CoCoCoCoCoColi/CVE/issues/2
 CVE-2020-21729 - https://github.com/CoCoCoCoCoColi/CVE/issues/3
@@ -92620,8 +92610,6 @@ CVE-2024-3737 - https://github.com/cym1102/nginxWebUI/files/14818455/nginxwebui.
 CVE-2024-3738 - https://github.com/cym1102/nginxWebUI/files/14818455/nginxwebui.rce.3.9.9.pdf
 CVE-2024-3739 - https://github.com/cym1102/nginxWebUI/files/14818455/nginxwebui.rce.3.9.9.pdf
 CVE-2024-3740 - https://github.com/cym1102/nginxWebUI/files/14818455/nginxwebui.rce.3.9.9.pdf
-CVE-2024-37569 - https://github.com/kwburns/CVE/blob/main/Mitel/5.0.0.1018/code/exploit-provis.py
-CVE-2024-37570 - https://github.com/kwburns/CVE/blob/main/Mitel/5.0.0.1018/code/exploit-firmware.py
 CVE-2024-3762 - https://github.com/fubxx/CVE/blob/main/Emlog-XSS.md
 CVE-2024-37629 - https://grumpz.net/cve-2024-37629-simple-xss-payload-exploits-0day-vulnerability-in-10000-web-apps
 CVE-2024-3763 - https://github.com/fubxx/CVE/blob/main/Emlog-XSS2.md
@@ -98080,7 +98068,6 @@ CVE-2011-1414 - http://www.tibco.com/services/support/advisories/tibbr-tibbr-ser
 CVE-2011-1484 - https://bugzilla.redhat.com/show_bug.cgi?id=692421
 CVE-2011-1498 - http://securityreason.com/securityalert/8298
 CVE-2011-1574 - http://modplug-xmms.git.sourceforge.net/git/gitweb.cgi?p=modplug-xmms/modplug-xmms%3Ba=commit%3Bh=aecef259828a89bb00c2e6f78e89de7363b2237b
-CVE-2011-1589 - https://github.com/kraih/mojo/issues/114
 CVE-2011-1645 - http://www.cisco.com/en/US/products/products_security_advisory09186a0080b7f190.shtml
 CVE-2011-1646 - http://www.cisco.com/en/US/products/products_security_advisory09186a0080b7f190.shtml
 CVE-2011-1647 - http://www.cisco.com/en/US/products/products_security_advisory09186a0080b7f190.shtml
@@ -98701,7 +98688,6 @@ CVE-2014-9489 - https://github.com/gollum/gollum/issues/913
 CVE-2014-9583 - https://support.t-mobile.com/docs/DOC-21994
 CVE-2014-9601 - https://github.com/python-pillow/Pillow/pull/1060
 CVE-2014-9633 - http://forums.comodo.com/news-announcements-feedback-cb/comodo-backup-44123-released-t107293.0.html
-CVE-2014-9714 - https://github.com/facebook/hhvm/issues/4283
 CVE-2014-9720 - https://github.com/tornadoweb/tornado/commit/1c36307463b1e8affae100bf9386948e6c1b2308
 CVE-2014-9731 - https://github.com/torvalds/linux/commit/0e5cc9a40ada6046e6bc3bdfcd0c0d7e4b706b14
 CVE-2014-9736 - http://apps.gehealthcare.com/servlet/ClientServlet/DOC1474072_ATR_InstSvcMan.pdf?REQ=RAA&DIRECTION=DOC1474072&FILENAME=DOC1474072_ATR_InstSvcMan.pdf&FILEREV=--&DOCREV_ORG=--
@@ -101061,7 +101047,6 @@ CVE-2020-27658 - https://www.talosintelligence.com/vulnerability_reports/TALOS-2
 CVE-2020-28723 - https://github.com/CloudAvid/PParam/issues/9
 CVE-2020-28927 - https://akshayj0111.medium.com/cve-2020-28927-6f64c25239bb
 CVE-2020-28954 - https://github.com/bigbluebutton/bigbluebutton/issues/10818
-CVE-2020-29133 - https://github.com/fa1c0n1/fa1c0n-vim/blob/master/temp/core_tmp.md
 CVE-2020-29205 - https://github.com/projectworldsofficial/online-examination-systen-in-php
 CVE-2020-29241 - https://medium.com/@parshwa.fabaf/cross-site-scripting-vulnerability-in-admin-panel-c95bd4ecb6aa
 CVE-2020-29311 - https://drive.google.com/file/d/1iLMFSbY8x1CXIf0uFntovY6yZ7N24dQA/view?usp=sharing
@@ -115642,7 +115627,6 @@ CVE-2026-87008 - https://github.com/advisories/GHSA-85gg-2gfq-q95m
 CVE-2026-94618 - https://github.com/advisories/GHSA-f74m-x83r-c4v4
 CVE-2026-94619 - https://github.com/advisories/GHSA-44r8-3p76-84mw
 CVE-2018-15565 - https://github.com/daveismyname/simple-cms/issues/3
-CVE-2018-19432 - https://github.com/erikd/libsndfile/issues/427
 CVE-2026-0852 - https://github.com/Learner636/CVE-smbmit/issues/2
 CVE-2026-105437 - https://hackerone.com/reports/4044249
 CVE-2026-102650 - https://github.com/advisories/GHSA-xxrh-5hgg-gj4h
@@ -115676,8 +115660,6 @@ CVE-2026-128087 - https://github.com/advisories/GHSA-9264-jvgf-6w2f
 CVE-2026-128088 - https://github.com/advisories/GHSA-736f-c93q-9fwx
 CVE-2026-62683 - https://github.com/advisories/GHSA-pp88-jhwj-5qh5
 CVE-2018-14447 - https://github.com/martinh/libconfuse/issues/109
-CVE-2018-19661 - https://github.com/erikd/libsndfile/issues/429
-CVE-2018-19662 - https://github.com/erikd/libsndfile/issues/429
 CVE-2018-20584 - https://github.com/mdadams/jasper/issues/192
 CVE-2023-5015 - https://github.com/Num-Nine/CVE/issues/3
 CVE-2024-22569 - https://github.com/Num-Nine/CVE/issues/12
@@ -115694,7 +115676,6 @@ CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-6539 - https://github.com/WPO-Foundation/webpagetest/issues/831
 CVE-2019-17371 - https://github.com/glennrp/libpng/issues/307
-CVE-2019-3832 - https://github.com/erikd/libsndfile/issues/456
 CVE-2019-9082 - https://github.com/xiayulei/open_source_bms/issues/33
 CVE-2020-28456 - https://github.com/s-cart/s-cart/issues/52
 CVE-2021-44111 - https://github.com/s-cart/s-cart/issues/102
@@ -115788,7 +115769,6 @@ CVE-2021-37600 - https://github.com/karelzak/util-linux/issues/1395
 CVE-2023-48105 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/2726
 CVE-2023-51075 - https://github.com/dromara/hutool/issues/3421
 CVE-2024-34251 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3347
-CVE-2024-37568 - https://github.com/lepture/authlib/issues/654
 CVE-2025-14582 - https://github.com/CHENCHOUCHOU/vuln/issues/2
 CVE-2025-4332 - https://github.com/ctf2868/pjwww/issues/1
 CVE-2025-8503 - https://github.com/freshfish-hust/my-cves/issues/2
@@ -115808,7 +115788,6 @@ CVE-2026-134543 - https://ucn9h68n9289.feishu.cn/wiki/ZkAEwbKNSitfe4kKz9GcEtNXnY
 CVE-2026-134623 - https://drive.google.com/file/d/12i44uf7aLyHZOWdpJXaXco4mGxdl7bBv/view?usp=drive_link
 CVE-2017-16114 - https://github.com/chjj/marked/issues/937
 CVE-2017-5517 - https://github.com/semplon/GeniXCMS/issues/66
-CVE-2018-20450 - https://github.com/evanmiller/libxls/issues/34
 CVE-2019-12728 - https://github.com/grails/grails-core/issues/11250
 CVE-2022-36255 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
 CVE-2022-36256 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
@@ -115841,7 +115820,6 @@ CVE-2026-101870 - https://github.com/je-lv/eusurvey-security-research
 CVE-2026-63304 - https://github.com/advisories/GHSA-j44m-77cc-p3cc
 CVE-2026-63305 - https://github.com/advisories/GHSA-g9x9-q7qj-6mv5
 CVE-2016-8654 - https://github.com/mdadams/jasper/issues/94
-CVE-2018-20452 - https://github.com/evanmiller/libxls/issues/35
 CVE-2018-20570 - https://github.com/mdadams/jasper/issues/191
 CVE-2020-23534 - https://github.com/gopeak/masterlab/issues/254
 CVE-2021-39557 - https://github.com/matthiaskramm/swftools/issues/97
@@ -115853,7 +115831,6 @@ CVE-2021-42201 - https://github.com/matthiaskramm/swftools/issues/175
 CVE-2022-40009 - https://github.com/matthiaskramm/swftools/issues/190
 CVE-2022-45205 - https://github.com/jeecgboot/jeecg-boot/issues/4128
 CVE-2023-27249 - https://github.com/matthiaskramm/swftools/issues/197
-CVE-2023-34488 - https://github.com/emqx/nanomq/issues/1181
 CVE-2023-42278 - https://github.com/dromara/hutool/issues/3289
 CVE-2024-22911 - https://github.com/matthiaskramm/swftools/issues/216
 CVE-2024-22919 - https://github.com/matthiaskramm/swftools/issues/209
@@ -115952,10 +115929,8 @@ CVE-2026-94565 - https://github.com/advisories/GHSA-662q-v5rm-78gm
 CVE-2026-94566 - https://github.com/advisories/GHSA-ccf2-6mf6-j78j
 CVE-2026-94567 - https://github.com/advisories/GHSA-cp55-wmv6-wxpp
 CVE-2026-94599 - https://github.com/advisories/GHSA-3q6c-wfxw-7hj6
-CVE-2017-7571 - https://github.com/ladybirdweb/faveo-helpdesk/issues/446
 CVE-2017-8401 - https://github.com/matthiaskramm/swftools/issues/14
 CVE-2018-12583 - https://github.com/p8w/akcms/issues/2
-CVE-2021-32435 - https://github.com/leesavide/abcm2ps/issues/84
 CVE-2021-39575 - https://github.com/matthiaskramm/swftools/issues/128
 CVE-2021-39588 - https://github.com/matthiaskramm/swftools/issues/131
 CVE-2021-39590 - https://github.com/matthiaskramm/swftools/issues/137

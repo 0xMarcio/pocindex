@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-03T03:15:04.050774+00:00",
-  "cursor": "charondefalt/juniper-exploit-cve-2023-36845",
-  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/Tenda/AC7/v1/formWriteFacMac.md",
-  "reference_cursor": "https://github.com/anhdq201/netbox/issues/1",
+  "checked": "2026-12-04T05:05:42.455302+00:00",
+  "cursor": "exploitwritter/cve-2021-44132",
+  "recovery_cursor": "https://hackmd.io/@haind-pwn/cgns-adf-node-header-oob-read",
+  "reference_cursor": "https://github.com/linuxadi/40k-nuclei-templates/blob/main/aditya/folder3/CVE-2017-17562-54.yaml",
   "repository_recovery_cursor": "zzonce/cve"
 }

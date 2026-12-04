@@ -21352,7 +21352,6 @@ CVE-2024-10431 - https://github.com/ppp-src/CVE/issues/24
 CVE-2024-10432 - https://github.com/jadu101/CVE/blob/main/project_worlds_simple_web_based_chat_app_index_sqli.md
 CVE-2024-10433 - https://github.com/jadu101/CVE/blob/main/project_worlds_simple_web_based_chat_app_index_xss.md
 CVE-2024-10434 - https://github.com/physicszq/Routers/blob/main/Tenda/README.md
-CVE-2024-10435 - https://github.com/didi/super-jacoco/issues/48
 CVE-2024-10446 - https://github.com/jadu101/CVE/blob/main/project_worlds_online_time_table_generator_add_department_sqli.md
 CVE-2024-10448 - https://github.com/bevennyamande/bloodbank_delete_csrf_attack
 CVE-2024-10449 - https://github.com/ppp-src/CVE/issues/25
@@ -21487,7 +21486,6 @@ CVE-2024-10903 - https://wpscan.com/vulnerability/39027390-ce01-4dd5-a979-426785
 CVE-2024-10914 - https://netsecfish.notion.site/Command-Injection-Vulnerability-in-name-parameter-for-D-Link-NAS-12d6b683e67c80c49ffcc9214c239a07?pvs=4
 CVE-2024-10915 - https://netsecfish.notion.site/Command-Injection-Vulnerability-in-group-parameter-for-D-Link-NAS-12d6b683e67c803fa1a0c0d236c9a4c5?pvs=4
 CVE-2024-10916 - https://netsecfish.notion.site/Information-Disclosure-Vulnerability-Report-in-xml-info-xml-for-D-Link-NAS-12d6b683e67c8019a311e699582f51b6?pvs=4
-CVE-2024-10919 - https://github.com/didi/super-jacoco/issues/49
 CVE-2024-10920 - https://github.com/mariazevedo88/travels-java-api/issues/23
 CVE-2024-10924 - https://github.com/JoshuaProvoste/0-click-RCE-Exploit-for-CVE-2024-10924
 CVE-2024-10925 - https://hackerone.com/reports/2818270
@@ -22872,8 +22870,6 @@ CVE-2024-3753 - https://wpscan.com/vulnerability/e140e109-4176-4b26-bf63-198262a
 CVE-2024-3754 - https://wpscan.com/vulnerability/8c6f3e3e-3047-4446-a190-750a60c29fa3/
 CVE-2024-3755 - https://wpscan.com/vulnerability/d34caeaf-2ecf-44a2-b308-e940bafd402c/
 CVE-2024-3756 - https://wpscan.com/vulnerability/b28d0dca-2df1-4925-be81-dd9c46859c38/
-CVE-2024-37569 - https://github.com/kwburns/CVE/blob/main/Mitel/5.0.0.1018/code/exploit-provis.py
-CVE-2024-37570 - https://github.com/kwburns/CVE/blob/main/Mitel/5.0.0.1018/code/exploit-firmware.py
 CVE-2024-3762 - https://github.com/fubxx/CVE/blob/main/Emlog-XSS.md
 CVE-2024-37629 - https://grumpz.net/cve-2024-37629-simple-xss-payload-exploits-0day-vulnerability-in-10000-web-apps
 CVE-2024-3763 - https://github.com/fubxx/CVE/blob/main/Emlog-XSS2.md
@@ -34273,7 +34269,6 @@ CVE-2026-7205 - https://github.com/duartium/papers-mcp-server/issues/1
 CVE-2026-7206 - https://github.com/dubydu/sqlite-mcp/issues/1
 CVE-2026-7211 - https://github.com/dvladimirov/MCP/issues/2
 CVE-2026-7212 - https://github.com/edvardlindelof/notes-mcp/issues/2
-CVE-2026-7214 - https://github.com/eghuzefa/engineer-your-data-mcp/issues/1
 CVE-2026-7215 - https://github.com/egtai/gmx-vmd-mcp/issues/2
 CVE-2026-7216 - https://github.com/donchelo/processing-claude-mcp-bridge/issues/1
 CVE-2026-7217 - https://github.com/Deepractice/PromptX/issues/571
