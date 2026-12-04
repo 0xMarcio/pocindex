@@ -115998,3 +115998,11 @@ CVE-2026-64671 - https://github.com/advisories/GHSA-7w94-hxwm-gg99
 CVE-2026-64858 - https://github.com/advisories/GHSA-6v6c-4cxg-cc93
 CVE-2020-12763 - https://payatu.com/blog/munawwar/trendNet-wireless-camera-buffer-overflow-vulnerability
 CVE-2026-6958 - https://olografix.org/acme/_poc/CVE-2026-6958.pdf
+CVE-2026-140000 - https://github.com/advisories/GHSA-j7r2-xppq-m353
+CVE-2026-140391 - https://github.com/advisories/GHSA-qm7q-q8h9-jg8q
+CVE-2026-141546 - https://github.com/advisories/GHSA-wfmg-598x-58c5
+CVE-2026-141553 - https://github.com/advisories/GHSA-x9x8-xcv7-5x5g
+CVE-2026-141555 - https://github.com/advisories/GHSA-vfhw-gfwp-vxfj
+CVE-2026-142596 - https://github.com/advisories/GHSA-xfcm-rmv3-crmq
+CVE-2026-144292 - https://github.com/advisories/GHSA-hrxw-jjj6-2g2j
+CVE-2026-65840 - https://github.com/advisories/GHSA-vxjw-gv4f-vq58
