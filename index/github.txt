@@ -29758,7 +29758,6 @@ CVE-2024-3273 - https://github.com/K3ysTr0K3R/CVE-2024-3273-EXPLOIT
 CVE-2024-37606 - https://github.com/itwizardo/DCS932L-Emulation-CVE-2024-37606-Attack
 CVE-2024-4577 - https://github.com/K3ysTr0K3R/CVE-2024-4577-EXPLOIT
 CVE-2024-53677 - https://github.com/punitdarji/Apache-struts-cve-2024-53677
-CVE-2024-8949 - https://github.com/gh-ost00/CVE-2024-8949-POC
 CVE-2025-24071 - https://github.com/DAEMON-404/PoC-CVE-2025-24071
 CVE-2025-2825 - https://github.com/punitdarji/crushftp-CVE-2025-2825
 CVE-2025-32463 - https://github.com/K3ysTr0K3R/CVE-2025-32463-EXPLOIT
@@ -29836,7 +29835,6 @@ CVE-2014-6287 - https://github.com/wizardy0ga/THM-Steel_Mountain-CVE-2014-6287
 CVE-2018-16763 - https://github.com/wizardy0ga/THM-Vulnerability_Capstone-CVE-2018-16763
 CVE-2019-15231 - https://github.com/wizardy0ga/THM-Source-CVE-2019-15231
 CVE-2019-16098 - https://github.com/Fl0sec/RTCore64-CVE-2019-16098
-CVE-2020-9442 - https://github.com/hessandrew/CVE-2020-9442
 CVE-2021-21551 - https://github.com/00xAuto/dbutil-2-3-CVE-2021-21551-Documentation
 CVE-2025-67906 - https://github.com/franckferman/CVE-2025-67906
 CVE-2026-111497 - https://github.com/OrnisLab/2shell-advisories

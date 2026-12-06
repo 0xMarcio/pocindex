@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-04T05:05:42.455302+00:00",
-  "cursor": "exploitwritter/cve-2021-44132",
-  "recovery_cursor": "https://hackmd.io/@haind-pwn/cgns-adf-node-header-oob-read",
-  "reference_cursor": "https://github.com/linuxadi/40k-nuclei-templates/blob/main/aditya/folder3/CVE-2017-17562-54.yaml",
+  "checked": "2026-12-06T12:56:27.119197+00:00",
+  "cursor": "ifindu-dk/phpmailer",
+  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/Tenda/AC500/fromSetVlanInfo_vlan.md",
+  "reference_cursor": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2022/CVE-2022-0169.yaml",
   "repository_recovery_cursor": "zzonce/cve"
 }

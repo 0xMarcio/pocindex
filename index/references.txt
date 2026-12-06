@@ -19144,7 +19144,6 @@ CVE-2014-0033 - http://seclists.org/fulldisclosure/2014/Dec/23
 CVE-2014-0038 - http://www.openwall.com/lists/oss-security/2014/01/31/2
 CVE-2014-0038 - https://www.exploit-db.com/exploits/40503/
 CVE-2014-0040 - https://github.com/openstack/heat-templates/commit/65a4f8bebc72da71c616e2e378b7b1ac354db1a3
-CVE-2014-0041 - https://github.com/openstack/heat-templates/commit/65a4f8bebc72da71c616e2e378b7b1ac354db1a3CONFIRM:
 CVE-2014-0042 - https://github.com/openstack/heat-templates/commit/65a4f8bebc72da71c616e2e378b7b1ac354db1a3
 CVE-2014-0050 - http://packetstormsecurity.com/files/127215/VMware-Security-Advisory-2014-0007.html
 CVE-2014-0050 - http://seclists.org/fulldisclosure/2014/Dec/23
@@ -74642,7 +74641,6 @@ CVE-2024-39895 - https://github.com/directus/directus/security/advisories/GHSA-7
 CVE-2024-39899 - https://github.com/PrivateBin/PrivateBin/security/advisories/GHSA-mqqj-fx8h-437j
 CVE-2024-39904 - https://github.com/vnotex/vnote/security/advisories/GHSA-vhh5-8wcv-68gj
 CVE-2024-39907 - https://github.com/1Panel-dev/1Panel/security/advisories/GHSA-5grx-v727-qmq6
-CVE-2024-39909 - https://github.com/openclarity/kubeclarity/security/advisories/GHSA-5248-h45p-9pgw
 CVE-2024-39911 - https://blog.mo60.cn/index.php/archives/1Panel_SQLinjection2Rce.html
 CVE-2024-39912 - https://github.com/web-auth/webauthn-framework/security/advisories/GHSA-875x-g8p7-5w27
 CVE-2024-39914 - https://github.com/FOGProject/fogproject/security/advisories/GHSA-7h44-6vq6-cq8j
@@ -99381,13 +99379,6 @@ CVE-2017-8965 - https://support.hpe.com/hpsc/doc/public/display?docId=emr_na-hpe
 CVE-2017-8966 - https://support.hpe.com/hpsc/doc/public/display?docId=emr_na-hpesbhf03787en_us
 CVE-2017-8967 - https://support.hpe.com/hpsc/doc/public/display?docId=emr_na-hpesbhf03787en_us
 CVE-2017-9100 - https://www.youtube.com/watch?v=waIJKWCpyNQ
-CVE-2017-9110 - https://github.com/openexr/openexr/issues/232
-CVE-2017-9111 - https://github.com/openexr/openexr/issues/232
-CVE-2017-9112 - https://github.com/openexr/openexr/issues/232
-CVE-2017-9113 - https://github.com/openexr/openexr/issues/232
-CVE-2017-9114 - https://github.com/openexr/openexr/issues/232
-CVE-2017-9115 - https://github.com/openexr/openexr/issues/232
-CVE-2017-9116 - https://github.com/openexr/openexr/issues/232
 CVE-2017-9117 - https://gitlab.com/libtiff/libtiff/-/issues/89
 CVE-2017-9227 - https://github.com/kkos/oniguruma/issues/58
 CVE-2017-9262 - https://github.com/ImageMagick/ImageMagick/issues/475
