@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-06T12:56:27.119197+00:00",
-  "cursor": "ifindu-dk/phpmailer",
-  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/Tenda/AC500/fromSetVlanInfo_vlan.md",
-  "reference_cursor": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2022/CVE-2022-0169.yaml",
+  "checked": "2026-12-07T14:43:43.380263+00:00",
+  "cursor": "lockerproject/locker",
+  "recovery_cursor": "https://github.com/zz2266/.github.io/blob/main/AC20/fromSetIpMacBind/readme.md",
+  "reference_cursor": "https://github.com/wsx138/cve/issues/3",
   "repository_recovery_cursor": "zzonce/cve"
 }

@@ -34722,7 +34722,6 @@ CVE-2018-14379 - http://www.openwall.com/lists/oss-security/2018/07/17/1
 CVE-2018-14382 - https://github.com/instantsoft/icms2/issues/892
 CVE-2018-14384 - https://www.wizlynxgroup.com/security-research-advisories/vuln/WLX-2018-005
 CVE-2018-14392 - https://www.exploit-db.com/exploits/45057/
-CVE-2018-14401 - https://github.com/jjanier/axml/issues/1
 CVE-2018-14402 - https://github.com/ytsutano/axmldec/issues/4
 CVE-2018-14403 - http://www.openwall.com/lists/oss-security/2018/07/18/3
 CVE-2018-14417 - http://seclists.org/fulldisclosure/2018/Jul/85
@@ -115997,3 +115996,9 @@ CVE-2026-145368 - https://github.com/advisories/GHSA-r567-vfff-9c27
 CVE-2026-145369 - https://github.com/advisories/GHSA-94hp-7c48-x2x3
 CVE-2026-145370 - https://github.com/advisories/GHSA-7vw6-2xxx-fch6
 CVE-2026-145372 - https://github.com/advisories/GHSA-vwc3-94w5-r373
+CVE-2018-18919 - https://github.com/JaxsonWang/WP-Editor.md/issues/275
+CVE-2020-29394 - https://github.com/GENIVI/dlt-daemon/issues/274
+CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
+CVE-2024-6009 - https://github.com/AutoZhou1/cve/issues/1
+CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
+CVE-2025-6936 - https://github.com/Catcheryp/CVE/issues/2

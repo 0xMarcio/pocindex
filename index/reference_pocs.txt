@@ -38704,3 +38704,4 @@ CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2025-11018 - https://github.com/MMarch7/CVE/issues/1
 CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
 CVE-2026-6958 - https://olografix.org/acme/_poc/CVE-2026-6958.pdf
+CVE-2024-6009 - https://github.com/AutoZhou1/cve/issues/1
