@@ -29901,7 +29901,6 @@ CVE-2026-11824 - https://github.com/googlesky/CVE-2026-11824
 CVE-2026-31431 - https://github.com/1m1ssher/copy-fail-python
 CVE-2026-43499 - https://github.com/Ywbjxk/iQOO-Neo3-temp-root
 CVE-2026-43499 - https://github.com/barmxds6ch/ghostlock-pd2156
-CVE-2026-48908 - https://github.com/theendofabbys/CVE-2026-48908
 CVE-2017-7494 - https://github.com/TarunYenni/Sambacry-exploit-CVE-2017-7494-go
 CVE-2019-8942 - https://github.com/tuannq2299/CVE-2019-8942
 CVE-2021-41773 - https://github.com/Axe1592-code/CVE-2021-41773
@@ -30482,7 +30481,6 @@ CVE-2026-136378 - https://github.com/Lanzinx/security-research
 CVE-2026-137330 - https://github.com/JohnFelixx/CVE-2026-137330-MASS
 CVE-2026-142118 - https://github.com/himfatihoner/CVE-2026-142118
 CVE-2026-142119 - https://github.com/himfatihoner/CVE-2026-142119
-CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC
 CVE-2026-143532 - https://github.com/ilnarildarovuch2/CVE-2026-143532-PoC
 CVE-2026-144503 - https://github.com/pjdelgadov/CVE-2026-144503-Jirafeau
 CVE-2026-145650 - https://github.com/markmini1234/CVE-2026-145650-poc
@@ -30687,3 +30685,12 @@ CVE-2026-39339 - https://github.com/Jonathan1010/CVE-2026-39339
 CVE-2026-39808 - https://github.com/Jonathan1010/CVE-2026-39808
 CVE-2026-39987 - https://github.com/Jonathan1010/CVE-2026-39987
 CVE-2026-40280 - https://github.com/Jonathan1010/CVE-2026-40280
+CVE-2025-47517 - https://github.com/kaiqui/easy-paypal-donation-cwe862-poc
+CVE-2025-68602 - https://github.com/kaiqui/easy-paypal-donation-cwe862-poc
+CVE-2026-142748 - https://github.com/0x0asif/CVE-2026-142748
+CVE-2026-35273 - https://github.com/Jonathan1010/CVE-2026-35273
+CVE-2026-37004 - https://github.com/Jonathan1010/CVE-2026-37004
+CVE-2026-38360 - https://github.com/Jonathan1010/CVE-2026-38360
+CVE-2026-65518 - https://github.com/kaiqui/easy-paypal-donation-cwe862-poc
+CVE-2020-1472 - https://github.com/BegdeBekir/ZeroLogonCheck
+CVE-2026-34910 - https://github.com/Jonathan1010/CVE-2026-34910
