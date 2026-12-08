@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-07T14:43:43.380263+00:00",
-  "cursor": "lockerproject/locker",
-  "recovery_cursor": "https://github.com/zz2266/.github.io/blob/main/AC20/fromSetIpMacBind/readme.md",
-  "reference_cursor": "https://github.com/wsx138/cve/issues/3",
+  "checked": "2026-12-08T15:00:38.231235+00:00",
+  "cursor": "odimarf/blekeep",
+  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/TOTOLINK/LR1200/NTPSyncWithHost.md",
+  "reference_cursor": "https://pierrekim.github.io/blog/2025-04-08-vasion-printerlogic-83-vulnerabilities.html#va-clear-text-password",
   "repository_recovery_cursor": "zzonce/cve"
 }

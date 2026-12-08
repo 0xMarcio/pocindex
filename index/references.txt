@@ -53152,7 +53152,6 @@ CVE-2021-3294 - http://packetstormsecurity.com/files/161421/CASAP-Automated-Enro
 CVE-2021-3294 - https://www.exploit-db.com/exploits/49469
 CVE-2021-32942 - https://www.aveva.com/en/support/cyber-security-updates/
 CVE-2021-3298 - https://www.exploit-db.com/exploits/49468
-CVE-2021-33032 - https://novag.github.io/posts/homematic-unauthenticated-remote-code-execution/
 CVE-2021-33032 - https://www.eq-3.de/downloads/software/HM-CCU2-Firmware_Updates/HM-CCU-2.59.7/HM-CCU2-Changelog.2.59.7.pdf
 CVE-2021-33033 - https://cdn.kernel.org/pub/linux/kernel/v5.x/ChangeLog-5.11.14
 CVE-2021-33033 - https://cdn.kernel.org/pub/linux/kernel/v5.x/ChangeLog-5.11.7
@@ -55843,8 +55842,6 @@ CVE-2021-45429 - https://github.com/VirusTotal/yara/issues/1616
 CVE-2021-45459 - https://github.com/dwisiswant0/advisory/issues/4
 CVE-2021-45461 - https://community.freepbx.org/t/0-day-freepbx-exploit/80092
 CVE-2021-45463 - https://gitlab.gnome.org/GNOME/gegl/-/issues/298
-CVE-2021-45466 - https://octagon.net/blog/2022/01/22/cve-2021-45467-cwp-centos-web-panel-preauth-rce/
-CVE-2021-45467 - https://octagon.net/blog/2022/01/22/cve-2021-45467-cwp-centos-web-panel-preauth-rce/
 CVE-2021-45469 - https://bugzilla.kernel.org/show_bug.cgi?id=215235
 CVE-2021-45480 - https://cdn.kernel.org/pub/linux/kernel/v5.x/ChangeLog-5.15.11
 CVE-2021-45481 - http://www.openwall.com/lists/oss-security/2022/01/21/2
@@ -61833,7 +61830,6 @@ CVE-2022-38534 - https://github.com/Jfox816/TOTOLINK-720R/blob/fb6ba109ba9c5bd1b
 CVE-2022-38535 - https://github.com/Jfox816/TOTOLINK-720R/blob/177ee39a5a8557a6bd19586731b0e624548b67ee/totolink%20720%20RCode%20Execution2.md
 CVE-2022-3855 - https://wpscan.com/vulnerability/ae44f2d8-a452-4310-b616-54d9519867eb
 CVE-2022-38553 - https://github.com/4websecurity/CVE-2022-38553/blob/main/README.md
-CVE-2022-38557 - https://github.com/xxy1126/Vuln/tree/main/3
 CVE-2022-3856 - https://bulletin.iese.de/post/comicbookmanagementsystemweeklypicks_2-0-0_1/
 CVE-2022-3856 - https://wpscan.com/vulnerability/c0f5cf61-b3e2-440f-a185-61df360c1192
 CVE-2022-38562 - https://github.com/xxy1126/Vuln/tree/main/Tenda%20M3/formSetFixTools_lan
@@ -69553,7 +69549,6 @@ CVE-2023-46324 - https://www.gsma.com/security/wp-content/uploads/2023/10/0073-i
 CVE-2023-46331 - https://github.com/WebAssembly/wabt/issues/2310
 CVE-2023-46332 - https://github.com/WebAssembly/wabt/issues/2311
 CVE-2023-4634 - https://packetstormsecurity.com/files/174508/wpmla309-lfiexec.tgz
-CVE-2023-4634 - https://patrowl.io/blog-wordpress-media-library-rce-cve-2023-4634/
 CVE-2023-46344 - https://github.com/vinnie1717/CVE-2023-46344/blob/main/Solar-Log%20XSS
 CVE-2023-46346 - https://security.friendsofpresta.org/modules/2023/10/24/exportproducts.html
 CVE-2023-46347 - https://security.friendsofpresta.org/modules/2023/10/24/ndk_steppingpack.html
@@ -80405,8 +80400,6 @@ CVE-2025-9483 - https://github.com/wudipjq/my_vuln/blob/main/Linksys/vuln_37/37.
 CVE-2025-9487 - https://wpscan.com/vulnerability/b957b7c4-7a7c-497e-b8e4-499c821fb1b0/
 CVE-2025-9492 - https://github.com/skyrainoh/CVE/issues/9
 CVE-2025-9502 - https://github.com/skyrainoh/CVE/issues/10
-CVE-2025-9503 - https://github.com/nobugpal/cve_Vulnerability_application/issues/1
-CVE-2025-9504 - https://github.com/nobugpal/cve_Vulnerability_application/issues/2
 CVE-2025-9505 - https://github.com/Sxxxw/cve/issues/1
 CVE-2025-9506 - https://github.com/1276486/CVE/issues/2
 CVE-2025-9507 - https://github.com/zzb1388/cve/issues/47
@@ -115584,7 +115577,6 @@ CVE-2026-97191 - https://wpscan.com/vulnerability/3eb847d4-6649-4f71-8dc7-e739a6
 CVE-2026-62361 - https://github.com/advisories/GHSA-xgjr-7j9q-2h4r
 CVE-2026-9639 - https://github.com/advisories/GHSA-j93m-3j9p-m5m8
 CVE-2020-20600 - https://github.com/alixiaowei/cve_test/issues/2
-CVE-2025-5081 - https://github.com/wzylky/CVE/issues/1
 CVE-2026-56712 - https://github.com/SaiTeja-Erukude/CVE-2026-56712-cog-ssrf
 CVE-2026-102289 - https://github.com/advisories/GHSA-f42p-wjw5-97qh
 CVE-2026-102339 - https://github.com/advisories/GHSA-6j3h-rp73-6rvf
@@ -115665,7 +115657,6 @@ CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-6539 - https://github.com/WPO-Foundation/webpagetest/issues/831
 CVE-2019-17371 - https://github.com/glennrp/libpng/issues/307
-CVE-2019-9082 - https://github.com/xiayulei/open_source_bms/issues/33
 CVE-2020-28456 - https://github.com/s-cart/s-cart/issues/52
 CVE-2021-44111 - https://github.com/s-cart/s-cart/issues/102
 CVE-2022-4051 - https://github.com/itzmehedi/Hostel-searching-project-using-PHP-Mysql/issues/1
@@ -115878,7 +115869,6 @@ CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
 CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
-CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2025-0564 - https://github.com/LiuSir5211314/-sir/issues/3
 CVE-2025-29568 - https://github.com/secloverwang/-Vulnerability-recurrence/issues/1
 CVE-2025-4192 - https://github.com/XuepengZhao-insp/vuldb/issues/4

@@ -29912,8 +29912,6 @@ CVE-2025-9487 - https://wpscan.com/vulnerability/b957b7c4-7a7c-497e-b8e4-499c821
 CVE-2025-9492 - https://github.com/skyrainoh/CVE/issues/9
 CVE-2025-9501 - https://wpscan.com/vulnerability/6697a2c9-63ae-42f0-8931-f2e5d67d45ae/
 CVE-2025-9502 - https://github.com/skyrainoh/CVE/issues/10
-CVE-2025-9503 - https://github.com/nobugpal/cve_Vulnerability_application/issues/1
-CVE-2025-9504 - https://github.com/nobugpal/cve_Vulnerability_application/issues/2
 CVE-2025-9505 - https://github.com/Sxxxw/cve/issues/1
 CVE-2025-9506 - https://github.com/1276486/CVE/issues/2
 CVE-2025-9507 - https://github.com/zzb1388/cve/issues/47
@@ -38652,7 +38650,6 @@ CVE-2026-89020 - https://gitlab.com/sys65535/CVE-2026-89020-privesc-research
 CVE-2026-97189 - https://wpscan.com/vulnerability/694a3ef1-a4b8-41fc-9630-134d549b4176/
 CVE-2026-97190 - https://wpscan.com/vulnerability/9e35af14-3981-4751-a08a-98431c1ac9cf/
 CVE-2026-97191 - https://wpscan.com/vulnerability/3eb847d4-6649-4f71-8dc7-e739a6317409/
-CVE-2025-5081 - https://github.com/wzylky/CVE/issues/1
 CVE-2026-56712 - https://github.com/SaiTeja-Erukude/CVE-2026-56712-cog-ssrf
 CVE-2026-105437 - https://hackerone.com/reports/4044249
 CVE-2026-115252 - https://wpscan.com/vulnerability/aebe20c3-bc02-4082-bda8-bbaa01550925/
@@ -38698,7 +38695,6 @@ CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
 CVE-2025-14566 - https://github.com/Anti1i/cve/issues/2
 CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
-CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2025-11018 - https://github.com/MMarch7/CVE/issues/1

@@ -8405,7 +8405,6 @@ CVE-2021-3156 - https://github.com/mbcrump/CVE-2021-3156
 CVE-2021-3156 - https://github.com/meowhua15/CVE-2021-3156
 CVE-2021-3156 - https://github.com/Mhackiori/CVE-2021-3156
 CVE-2021-3156 - https://github.com/mr-r3b00t/CVE-2021-3156
-CVE-2021-3156 - https://github.com/mrkronkz/exp
 CVE-2021-3156 - https://github.com/musergi/CVE-2021-3156
 CVE-2021-3156 - https://github.com/mutur4/CVE-2021-3156
 CVE-2021-3156 - https://github.com/Nerix-code/hello
@@ -19992,7 +19991,6 @@ CVE-2026-43499 - https://github.com/HYCQAQ/Logitech-G-Cloud-GhostLock-CVE-2026-4
 CVE-2026-43499 - https://github.com/Kananosa/CVE-2026-43499-For-Xiaomi-17T-chagall
 CVE-2026-43499 - https://github.com/Linuxoid-cn/CVE-2026-43499-Poc-Analysis
 CVE-2026-43499 - https://github.com/Memetic0/Root-My-Galaxy-Payloads
-CVE-2026-43499 - https://github.com/MiaPatsune/cve-2026-43499
 CVE-2026-43499 - https://github.com/MidPanda/GhostLock-for-PKJ110
 CVE-2026-43499 - https://github.com/MobiusM/CVE-2026-43499
 CVE-2026-43499 - https://github.com/NanoTurtle1145/root-my-s24
@@ -22426,7 +22424,6 @@ CVE-2025-2304 - https://github.com/estebanzarate/CVE-2025-2304-Camaleon-CMS-Mass
 CVE-2025-2304 - https://github.com/exploitnotes/security-research
 CVE-2025-2304 - https://github.com/innocentx0/CVE-2025-2304-POC
 CVE-2025-2304 - https://github.com/lil0xplorer/CVE-2025-2304-PoC
-CVE-2025-2304 - https://github.com/mattiapertusati/htb-facts
 CVE-2025-2304 - https://github.com/predyy/CVE-2025-2304
 CVE-2025-2304 - https://github.com/sparrowhawk1113/Exploit-for-CVE-2025-2304
 CVE-2025-2304 - https://github.com/the8frust/CVE-2025-2304
@@ -28454,7 +28451,6 @@ CVE-2026-98258 - https://github.com/imkidz0/poc-CVE-2026-98258
 CVE-2014-0160 - https://github.com/ovopro3223/Portcullis
 CVE-2021-27460 - https://github.com/w0ot-net/factorytalk-assetcentre-rce
 CVE-2021-27466 - https://github.com/w0ot-net/factorytalk-assetcentre-rce
-CVE-2021-44228 - https://github.com/mcpmark-eval-liuhezi/log4shell-research-brief
 CVE-2024-23222 - https://github.com/aesaganda/coruna
 CVE-2026-107406 - https://github.com/maxprog-svg/CVE-2026-107406
 CVE-2025-1974 - https://github.com/Ghost-Bx1/cve-2025-1974-ingress-nginx-rce
@@ -29857,7 +29853,6 @@ CVE-2026-61725 - https://github.com/pluto-chou/CVE-2026-61725_sevenz-rust2
 CVE-2026-0087 - https://github.com/helloguy1234/CVE-2026-0087_PoC
 CVE-2026-125396 - https://github.com/0xcomrade/upload2shell
 CVE-2026-93479 - https://github.com/googlesky/CVE-2026-93479
-CVE-2017-7529 - https://github.com/Mipa97/CVE-2017-7529
 CVE-2020-9484 - https://github.com/CrieHeiki/Apache-Tomcat-CVE-2020-9484
 CVE-2021-20329 - https://github.com/hugo19941994/CVE-2021-20329-bson-injection
 CVE-2023-0264 - https://github.com/iam-s21-caece/PoC-CVE-2023-0264
@@ -29894,7 +29889,6 @@ CVE-2026-99233 - https://github.com/gsymasd/CVE-2026-99233
 CVE-2026-126259 - https://github.com/mein-0/FortiMeow
 CVE-2026-87933 - https://github.com/yjc-0000/Poc
 CVE-2023-23192 - https://github.com/pinarsadioglu/CVE-2023-23192
-CVE-2023-35813 - https://github.com/nmlz/CVE-2023-35813_PoC
 CVE-2024-8517 - https://github.com/mhmoudjma/CVE-2024-8517
 CVE-2026-11551 - https://github.com/Polosss/By-Poloss..-..CVE-2026-11551-PoC
 CVE-2026-129496 - https://github.com/trustrgb/cve-2026-129496-poc
