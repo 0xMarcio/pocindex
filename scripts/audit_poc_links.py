@@ -97,7 +97,8 @@ REPO_FIELDS = (
 )
 
 
-def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = None) -> tuple[set[str], dict[str, list], set[str]]:
+def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = None,
+           suppressed: set[str] | None = None) -> tuple[set[str], dict[str, list], set[str]]:
     """Return the repositories to drop, and stars/last push for the rest.
 
     Dropped means GitHub reports NOT_FOUND, or the repository is bare: no code,
@@ -106,6 +107,7 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
     throttle or an unexpected response, leaves the repository out of both
     results, so an audit failure never drops a link.
     """
+    suppressed = suppressed or set()
     batches = [names[index : index + BATCH] for index in range(0, len(names), BATCH)]
     missing: set[str] = set()
     unavailable: set[str] = set()
@@ -127,7 +129,11 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
         gone: set[str] = set()
         absent: set[str] = set()
         errors = payload.get("errors") or []
-        if any(not entry.get("path") for entry in errors):
+        top_level = [entry for entry in errors if not entry.get("path")]
+        if top_level:
+            print(f"::warning::GitHub repository batch of {len(batch)} deferred: "
+                  f"{str(top_level[0].get('message') or top_level[0].get('type') or 'unknown error')[:200]}",
+                  file=sys.stderr)
             return set(), {}, set()
         found: dict[str, list] = {}
         data = payload.get("data") or {}
@@ -138,7 +144,8 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
             if problems:
                 if (all(entry.get("type") == "NOT_FOUND" and len(entry["path"]) == 1
                         for entry in problems)
-                        and link_health.check_url(f"https://github.com/{name}") is False):
+                        and (name.lower() in suppressed
+                             or link_health.check_url(f"https://github.com/{name}") is False)):
                     gone.add(name)
                     absent.add(name)
                 continue
@@ -146,7 +153,8 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
             if not repo:
                 continue
             if repository_is_nonpublic(repo):
-                if link_health.check_url(f"https://github.com/{name}") is False:
+                if (name.lower() in suppressed
+                        or link_health.check_url(f"https://github.com/{name}") is False):
                     gone.add(name)
                     absent.add(name)
                 continue
@@ -591,7 +599,8 @@ def main() -> int:
                                  str(state.get("repository_recovery_cursor") or ""), 1000)
     recovery = dict.fromkeys(set(recovery_names) | {name for url in recovery_urls
                                                    if (name := link_health.repository(url))})
-    scope = sorted(set(rotating) | set(link_health.load()["repositories"]) | recovery.keys())
+    suppressed = set(link_health.load()["repositories"])
+    scope = sorted(set(rotating) | suppressed | recovery.keys())
     print(f"Checking {len(scope)} repositories starting after {state.get('cursor') or 'the beginning'}")
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
@@ -603,6 +612,7 @@ def main() -> int:
         GitHubClient(token),
         [name for name in scope if name not in blocked],
         recovery=recovery,
+        suppressed=suppressed,
     )
     print(f"{len(missing)} repositories no longer exist or hold nothing runnable")
     if not args.dry_run:
@@ -613,6 +623,7 @@ def main() -> int:
     deferred = set(scope) - missing - metadata.keys()
     if deferred:
         print(f"::warning::{len(deferred)} repository checks were inconclusive; existing links retained")
+        print("Inconclusive repositories: " + ", ".join(sorted(deferred)[:20]))
 
     entries, links, dead_urls = prune_entries(references, missing, dry_run=args.dry_run)
     inventory = prune_inventory(dead_urls, dry_run=args.dry_run)

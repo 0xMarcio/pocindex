@@ -92,6 +92,42 @@ class LinkHealthTests(unittest.TestCase):
                     patch.object(health, 'check_url', return_value=public_result):
                 self.assertEqual(audit.survey(update_cves.GitHubClient('test'), ['owner/poc']), (set(), {}, set()))
 
+    def test_suppressed_repository_stays_unavailable_without_another_get(self):
+        health.record(missing={'owner/gone'})
+        payload = {'data': {'r0': None}, 'errors': [{'type': 'NOT_FOUND', 'path': ['r0']}]}
+        with patch.object(audit, 'http_json', return_value=payload), \
+                patch.object(health, 'check_url') as check:
+            result = audit.survey(update_cves.GitHubClient('test'), ['owner/gone'],
+                                  suppressed=set(health.load()['repositories']))
+        self.assertEqual(result, ({'owner/gone'}, {}, {'owner/gone'}))
+        check.assert_not_called()
+
+    def test_new_repository_still_needs_public_404_before_removal(self):
+        payload = {'data': {'r0': None}, 'errors': [{'type': 'NOT_FOUND', 'path': ['r0']}]}
+        with patch.object(audit, 'http_json', return_value=payload), \
+                patch.object(health, 'check_url', return_value=None) as check:
+            self.assertEqual(audit.survey(update_cves.GitHubClient('test'), ['owner/new'],
+                                          suppressed={'owner/gone'}), (set(), {}, set()))
+        check.assert_called_once_with('https://github.com/owner/new')
+
+    def test_suppressed_repository_restores_when_graphql_finds_it_public(self):
+        health.record(missing={'owner/restored'})
+        repo = {'nameWithOwner': 'owner/restored', 'isPrivate': False,
+                'visibility': 'PUBLIC', 'stargazerCount': 3,
+                'pushedAt': '2026-12-08T00:00:00Z'}
+        recovery = {'owner/restored': None}
+        with patch.object(audit, 'http_json', return_value={'data': {'r0': repo}}), \
+                patch.object(health, 'check_url') as check:
+            missing, metadata, unavailable = audit.survey(
+                update_cves.GitHubClient('test'), ['owner/restored'],
+                recovery=recovery, suppressed=set(health.load()['repositories']))
+        self.assertEqual((missing, metadata, unavailable),
+                         (set(), {'owner/restored': [3, '2026-12-08']}, set()))
+        self.assertEqual(recovery['owner/restored'], repo)
+        check.assert_not_called()
+        health.record(missing=unavailable, healthy=metadata)
+        self.assertFalse(health.unavailable('https://github.com/owner/restored'))
+
     def test_private_repository_visible_to_token_cannot_clear_suppression(self):
         health.record(missing={'owner/private'})
         payload = {'data': {'r0': {'isPrivate': True, 'visibility': 'PRIVATE',
@@ -102,6 +138,37 @@ class LinkHealthTests(unittest.TestCase):
         self.assertEqual((missing, readings, unavailable), ({'owner/private'}, {}, {'owner/private'}))
         health.record(missing=unavailable, healthy=readings)
         self.assertTrue(health.unavailable('https://github.com/owner/private'))
+        with patch.object(audit, 'http_json', return_value=payload), \
+                patch.object(health, 'check_url') as check:
+            self.assertEqual(audit.survey(update_cves.GitHubClient('test'), ['owner/private'],
+                             suppressed=set(health.load()['repositories'])),
+                             ({'owner/private'}, {}, {'owner/private'}))
+        check.assert_not_called()
+
+    def test_audit_main_wires_suppression_without_hiding_new_failures(self):
+        payload = {'data': {'r0': None}, 'errors': [{'type': 'NOT_FOUND', 'path': ['r0']}]}
+        with ExitStack() as stack:
+            stack.enter_context(patch.dict('os.environ', {'GITHUB_TOKEN': 'test'}))
+            stack.enter_context(patch.object(audit, 'collect_repositories',
+                               return_value=({'owner/new': []}, {'owner/new'})))
+            stack.enter_context(patch.object(audit, 'load_state', return_value={}))
+            stack.enter_context(patch('releases.load_ledger', return_value={}))
+            stack.enter_context(patch.object(audit, 'http_json', return_value=payload))
+            stack.enter_context(patch.object(audit, 'prune_entries', return_value=(0, 0, set())))
+            stack.enter_context(patch.object(audit, 'prune_inventory', return_value=0))
+            stack.enter_context(patch.object(audit, 'save_metadata', return_value=0))
+            stack.enter_context(patch.object(audit, 'restore_recovered', return_value=0))
+            stack.enter_context(patch.object(audit, 'prune_unavailable', return_value=(0, 0)))
+            stack.enter_context(patch.object(audit, 'refresh_kev', return_value=0))
+            stack.enter_context(patch.object(audit, 'sync_kev_badges', return_value=(0, 0)))
+            stack.enter_context(patch.object(sys, 'argv', ['audit_poc_links.py', '--dry-run']))
+            check = stack.enter_context(patch.object(health, 'check_url', return_value=None))
+            self.assertEqual(audit.main(), 1)
+            check.assert_called_once_with('https://github.com/owner/new')
+            health.record(missing={'owner/new'})
+            check.reset_mock()
+            self.assertEqual(audit.main(), 0)
+            check.assert_not_called()
 
     def test_invalid_urls_are_inconclusive_without_a_network_request(self):
         with patch.object(health.request, 'urlopen') as fetch:
