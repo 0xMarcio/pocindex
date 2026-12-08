@@ -263,11 +263,13 @@ class HomepageListTests(unittest.TestCase):
             self.assertEqual(build_pages.trend_rows([], mode != "TRENDING"), empty)
         self.assertIn("This list is unavailable", build_pages.homepage(INDEXED, {}, {**FEED, "landed": None}, NOW))
 
-    def test_build_time_is_utc_before_and_after_javascript(self) -> None:
+    def test_refresh_footer_keeps_static_utc_and_live_relative_time(self) -> None:
         feed = {**FEED, "generated": "2026-10-07T01:15:00.123456+02:00"}
         label = "index built 2026-10-06 23:15 UTC"
-        self.assertIn(label, build_pages.homepage(INDEXED, {}, feed, NOW))
-        self.assertEqual(browser(feed)["initial"]["built"], label)
+        page = build_pages.homepage(INDEXED, {}, feed, NOW)
+        self.assertIn(label, page)
+        self.assertNotIn('class="refresh-status"', page)
+        self.assertEqual(browser(feed)["initial"]["built"], "index refreshed 10 hours ago")
 
 
 if __name__ == "__main__":

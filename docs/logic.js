@@ -1724,9 +1724,11 @@ async function loadHomepageFeed(query = '') {
   return feed;
 }
 
-function paintBuildTime(meta) {
-  const utc = new Date(meta.generated).toISOString().slice(0, 16).replace('T', ' ');
-  el.refreshed.textContent = `index built ${utc} UTC`;
+function paintRefreshTime(meta) {
+  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(meta.generated)) / 60000));
+  el.refreshed.textContent = minutes < 60
+    ? `index refreshed ${minutes} minute${minutes === 1 ? '' : 's'} ago`
+    : `index refreshed ${Math.round(minutes / 60)} hour${Math.round(minutes / 60) === 1 ? '' : 's'} ago`;
 }
 
 const DATA_REFRESH_MS = 5 * 60 * 1000;
@@ -1741,6 +1743,7 @@ async function refreshData(force = false) {
   try {
     const feed = await loadHomepageFeed(`?refresh=${lastDataCheck}`);
     if (feed.generated === indexMeta?.generated && state.ready && !enrichmentNotices.size) {
+      paintRefreshTime(feed);
       return false;
     }
     const names = ['CVE_list', 'repo_meta', 'cvss', 'advisories', 'nuclei', 'kev', 'epss'];
@@ -1779,13 +1782,14 @@ async function refreshData(force = false) {
     syncFilterControls();
     document.querySelectorAll('.trend-controls .switch button').forEach(button => { button.disabled = false; });
     paintHeroStats();
-    paintBuildTime(feed);
+    paintRefreshTime(feed);
     render();
     // Optional: until it lands, or if it fails, the previous snapshots stand.
     landArchives(loadJSON(`/archives.json?v=${encodeURIComponent(feed.generated)}`, { cache: 'no-store' }), dataEpoch);
     return true;
   } catch (err) {
     console.warn(`Index refresh deferred: ${err.message}`);
+    if (indexMeta) paintRefreshTime(indexMeta);
     return false;
   } finally {
     refreshingData = false;
@@ -1810,7 +1814,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
   loadHomepageFeed().then(meta => {
     if (dataEpoch) return;
     indexMeta = meta;
-    paintBuildTime(meta);
+    paintRefreshTime(meta);
     document.querySelectorAll('.trend-controls .switch button').forEach(button => { button.disabled = false; });
     paintHeroStats();
     render();

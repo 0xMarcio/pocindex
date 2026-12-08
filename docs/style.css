@@ -371,8 +371,6 @@ a.chip:hover { color: var(--fg); border-color: var(--fg-muted); }
   flex-wrap: wrap;
   margin-bottom: 14px;
 }
-.refresh-status { margin-left: auto; }
-.refresh-status img { display: block; }
 .switch { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
 .switch button {
   border: 0;

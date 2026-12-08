@@ -252,6 +252,7 @@ test('an open tab refreshes one complete data snapshot without losing its search
   const repositories = new Promise(resolve => { finishOldMetadata = resolve; });
   const original = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
   const { context, elements } = startPage(t, { search: '?q=widget&src=github&sort=newest', repositories, trending: original });
+  vm.runInContext("Date.now = () => Date.parse('2026-10-21T12:30:00Z')", context);
   await new Promise(setImmediate);
   vm.runInContext("state.pocOpen.add('CVE-2026-1234')", context);
   const feed = { ...original, generated: '2026-10-21T12:00:00Z' };
@@ -263,7 +264,7 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.equal(await vm.runInContext('refreshData(true)', context), true);
   finishOldMetadata({ 'owner/current': [1, '2020-01-01'] });
   await new Promise(setImmediate);
-  assert.equal(elements.get('[data-refreshed]').textContent, 'index built 2026-10-21 12:00 UTC');
+  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 30 minutes ago');
   assert.equal(vm.runInContext('state.query', context), 'widget');
   assert.equal(vm.runInContext('state.sort', context), 'NEWEST');
   assert.equal(vm.runInContext("[...state.filters.source].join(',')", context), 'GITHUB');
@@ -271,14 +272,19 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.equal(vm.runInContext("repoMeta['owner/current'][0]", context), 42);
   assert.match(elements.get('[data-results]').innerHTML, /42 <span class="star">★/);
   assert.doesNotMatch(elements.get('[data-results]').innerHTML, /href="https:\/\/github.com\/owner\/poc"/);
+  vm.runInContext("Date.now = () => Date.parse('2026-10-21T14:00:00Z')", context);
   assert.equal(await vm.runInContext('refreshData(true)', context), false);
+  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 2 hours ago');
 });
 
 test('failed or mixed-generation refreshes keep the previous searchable data', async t => {
   const original = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
-  const { context } = startPage(t, { search: '?q=widget', trending: original });
+  const { context, elements } = startPage(t, { search: '?q=widget', trending: original });
+  vm.runInContext("Date.now = () => Date.parse('2026-10-21T10:05:00Z')", context);
   await new Promise(setImmediate);
   for (const failure of ['download', 'changed']) {
+    const now = failure === 'download' ? '2026-10-21T16:00:00Z' : '2026-10-21T18:00:00Z';
+    vm.runInContext(`Date.now = () => Date.parse('${now}')`, context);
     let feeds = 0;
     context.fetch = async url => {
       const file = url.split('?')[0];
@@ -291,6 +297,8 @@ test('failed or mixed-generation refreshes keep the previous searchable data', a
     assert.equal(await vm.runInContext('refreshData(true)', context), false);
     assert.equal(vm.runInContext('dataset[0].desc', context), 'widget');
     assert.equal(vm.runInContext('indexMeta.generated', context), original.generated);
+    assert.equal(elements.get('[data-refreshed]').textContent,
+      failure === 'download' ? 'index refreshed 6 hours ago' : 'index refreshed 8 hours ago');
   }
 });
 
@@ -880,8 +888,9 @@ test('unavailable homepage feeds keep the published view until a complete feed a
       const file = url.split('?')[0];
       return { ok: true, json: async () => file === '/trending_poc.json' ? feed : file === '/CVE_list.json' ? [] : {} };
     };
+    vm.runInContext("Date.now = () => Date.parse('2026-10-06T09:05:00Z')", context);
     assert.equal(await vm.runInContext('refreshData(true)', context), true);
-    assert.equal(elements.get('[data-refreshed]').textContent, 'index built 2026-10-06 09:00 UTC');
+    assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 5 minutes ago');
     assert.equal(elements.get('[data-notices]').hidden, true);
     assert.match(elements.get('[data-trend-rows]').innerHTML, /No recent releases in this build\./);
   }
