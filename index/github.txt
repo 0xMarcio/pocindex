@@ -30683,3 +30683,7 @@ CVE-2026-40887 - https://github.com/Jonathan1010/CVE-2026-40887
 CVE-2026-41042 - https://github.com/Jonathan1010/CVE-2026-41042
 CVE-2026-58882 - https://github.com/DeadCoder-404/AndroidExpro-
 CVE-2026-82067 - https://github.com/marcosRMH/POC_VULNERABILIDAD_CVE-2026-82067
+CVE-2026-39339 - https://github.com/Jonathan1010/CVE-2026-39339
+CVE-2026-39808 - https://github.com/Jonathan1010/CVE-2026-39808
+CVE-2026-39987 - https://github.com/Jonathan1010/CVE-2026-39987
+CVE-2026-40280 - https://github.com/Jonathan1010/CVE-2026-40280
