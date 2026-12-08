@@ -30677,3 +30677,9 @@ CVE-2026-41452 - https://github.com/Jonathan1010/CVE-2026-41452
 CVE-2026-142748 - https://github.com/corelight/cve-2026-142748
 CVE-2026-41176 - https://github.com/Jonathan1010/CVE-2026-41176
 CVE-2026-41327 - https://github.com/Jonathan1010/CVE-2026-41327
+CVE-2026-32475 - https://github.com/iratusnet/rvg-poc
+CVE-2026-40281 - https://github.com/Jonathan1010/CVE-2026-40281
+CVE-2026-40887 - https://github.com/Jonathan1010/CVE-2026-40887
+CVE-2026-41042 - https://github.com/Jonathan1010/CVE-2026-41042
+CVE-2026-58882 - https://github.com/DeadCoder-404/AndroidExpro-
+CVE-2026-82067 - https://github.com/marcosRMH/POC_VULNERABILIDAD_CVE-2026-82067
