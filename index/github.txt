@@ -30671,3 +30671,6 @@ CVE-2026-41492 - https://github.com/Jonathan1010/CVE-2026-41492
 CVE-2026-41679 - https://github.com/Jonathan1010/CVE-2026-41679
 CVE-2026-41940 - https://github.com/Jonathan1010/CVE-2026-41940
 CVE-2026-41473 - https://github.com/Jonathan1010/CVE-2026-41473
+CVE-2026-108391 - https://github.com/googlesky/CVE-2026-108391
+CVE-2026-41428 - https://github.com/Jonathan1010/CVE-2026-41428
+CVE-2026-41452 - https://github.com/Jonathan1010/CVE-2026-41452
