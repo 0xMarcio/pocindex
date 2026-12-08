@@ -29348,8 +29348,6 @@ CVE-2026-125396 - https://github.com/9bie/CVE-2026-125396-bomb
 CVE-2022-38694 - https://github.com/DazBot13-boopt/sc9863a-flash-free
 CVE-2026-121716 - https://github.com/googlesky/CVE-2026-121716
 CVE-2026-107853 - https://github.com/googlesky/CVE-2026-107853
-CVE-2018-7600 - https://github.com/K52-ai/K52-CVE-Arsenal
-CVE-2020-36847 - https://github.com/K52-ai/K52-CVE-Arsenal
 CVE-2026-116258 - https://github.com/bohmiiidd/CVE2XPL-libimobiledevice
 CVE-2026-116261 - https://github.com/bohmiiidd/CVE2XPL-libimobiledevice
 CVE-2026-98260 - https://github.com/okk30721-cell/cve-2026-98260-ksu
@@ -30624,3 +30622,7 @@ CVE-2026-99362 - https://github.com/Jonathan1010/CVE-2026-99362
 CVE-2014-6271 - https://github.com/edyekomu/CVE-2014-6271-PoC
 CVE-2026-45140 - https://github.com/Jonathan1010/CVE-2026-45140
 CVE-2026-59167 - https://github.com/googlesky/CVE-2026-59167
+CVE-2026-115689 - https://github.com/oscerd/CVE-2026-115689
+CVE-2026-42647 - https://github.com/Jonathan1010/CVE-2026-42647
+CVE-2026-42796 - https://github.com/Jonathan1010/CVE-2026-42796
+CVE-2026-44262 - https://github.com/Jonathan1010/CVE-2026-44262
