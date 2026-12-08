@@ -38705,3 +38705,4 @@ CVE-2025-11018 - https://github.com/MMarch7/CVE/issues/1
 CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
 CVE-2026-6958 - https://olografix.org/acme/_poc/CVE-2026-6958.pdf
 CVE-2024-6009 - https://github.com/AutoZhou1/cve/issues/1
+CVE-2026-111944 - https://wpscan.com/vulnerability/d2672696-9e53-4517-bb93-3093eef1e8a6/
