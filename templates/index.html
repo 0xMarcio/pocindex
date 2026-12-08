@@ -86,6 +86,9 @@
           <button type="button" data-mode="LANDED" aria-pressed="true" title="Newly released PoCs, newest first">JUST LANDED</button>
           <button type="button" data-mode="TRENDING" aria-pressed="false" title="Recently updated PoCs, stars weighted by time since release" disabled>TRENDING</button>
         </div>
+        <a class="refresh-status" href="${refresh_workflow}" title="Hourly refresh history on GitHub Actions">
+          <img src="${refresh_workflow}/badge.svg?branch=main" alt="View hourly refresh status on GitHub Actions" height="20" />
+        </a>
       </div>
       <div class="panel trending">
         <div class="col-head">
@@ -97,12 +100,11 @@
         <div data-trend-rows>${landed_rows}</div>
       </div>
     </section>
+    <nav class="years" aria-label="Browse by year">
+      <span>browse by year</span>
+      ${year_links}
+    </nav>
   </main>
-
-  <nav class="container years" aria-label="Browse by year">
-    <span>browse by year</span>
-    ${year_links}
-  </nav>
 
   <footer class="site-footer">
     <div class="container">

@@ -86,6 +86,7 @@ const context = vm.createContext({
 vm.runInContext(fs.readFileSync(input.script, 'utf8'), context);
 const view = () => ({
   rows: elements.get('[data-trend-rows]').innerHTML,
+  built: elements.get('[data-refreshed]').textContent,
   date: elements.get('[data-trend-date]').textContent,
   pressed: buttons.map(button => button.pressed),
   disabled: buttons.map(button => button.disabled)
@@ -253,9 +254,20 @@ class HomepageListTests(unittest.TestCase):
         self.assertEqual(cells(views["TRENDING"]["rows"]), cells(self.views["TRENDING"]["rows"]))
 
     def test_an_empty_list_shows_the_empty_state_in_both(self) -> None:
-        empty = build_pages.trend_rows([], True)
-        self.assertIn("No recent PoCs.", empty)
-        self.assertEqual(browser({**FEED, "landed": []})["initial"]["rows"], empty)
+        views = browser({**FEED, "landed": [], "items": []})
+        for mode, message in (("initial", "No recent releases in this build."),
+                              ("RECENT", "No recent releases in this build."),
+                              ("TRENDING", "No trending entries in this build.")):
+            empty = f'<div class="empty">{message}</div>'
+            self.assertEqual(views[mode]["rows"], empty)
+            self.assertEqual(build_pages.trend_rows([], mode != "TRENDING"), empty)
+        self.assertIn("This list is unavailable", build_pages.homepage(INDEXED, {}, {**FEED, "landed": None}, NOW))
+
+    def test_build_time_is_utc_before_and_after_javascript(self) -> None:
+        feed = {**FEED, "generated": "2026-10-07T01:15:00.123456+02:00"}
+        label = "index built 2026-10-06 23:15 UTC"
+        self.assertIn(label, build_pages.homepage(INDEXED, {}, feed, NOW))
+        self.assertEqual(browser(feed)["initial"]["built"], label)
 
 
 if __name__ == "__main__":

@@ -984,7 +984,9 @@ def trend_rows(items: object, landed: bool, now: datetime | None = None, archive
     its Wayback snapshot or a lookup, and its saved files."""
     now = now or datetime.now(timezone.utc)
     archives = archives or {}
-    shown = (items if isinstance(items, list) else [])[:TREND_ROWS]
+    if not isinstance(items, list):
+        return '<div class="empty">This list is unavailable in this build.</div>'
+    shown = items[:TREND_ROWS]
     listed = frozenset(link_identity(str(item.get("url") or "")) for item in shown)
     rows = []
     for item in shown:
@@ -1013,7 +1015,8 @@ def trend_rows(items: object, landed: bool, now: datetime | None = None, archive
             f'{source_files(url, label, archives, listed)}</div></div>'
             f'<span class="trend-desc">{esc(item.get("desc") or "Description unavailable")}</span></div>'
         )
-    return "".join(rows) or '<div class="empty">No recent PoCs.</div>'
+    empty = "No recent releases in this build." if landed else "No trending entries in this build."
+    return "".join(rows) or f'<div class="empty">{empty}</div>'
 
 
 def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None,
@@ -1041,10 +1044,11 @@ def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None,
         brand=esc(BRAND), title=esc(TITLE), subtitle=esc(SUBTITLE),
         description=esc(DESCRIPTION), site=esc(SITE), fonts=FONTS,
         stylesheet_url=asset_url("style.css"), script_url=asset_url("logic.js"),
+        refresh_workflow=f"https://github.com/{SLUG}/actions/workflows/hot_cves.yml",
         sources_line=SOURCES_LINE, project_links=project_links(), website_schema=json_ld(website),
         total_cves=f"{trending['total_cves']:,}", with_pocs=f"{len(indexed):,}", kev=f"{len(kev):,}",
         landed_rows=trend_rows(trending.get("landed"), True, now, archives),
-        generated=esc(generated.strftime("%Y-%m-%d %H:%M UTC")),
+        generated=esc(generated.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
         year_links=" ".join(f'<a href="/{esc(year)}">{esc(year)}</a>' for year in years),
     )
 

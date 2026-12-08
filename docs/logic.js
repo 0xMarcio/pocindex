@@ -1386,11 +1386,12 @@ function renderTrending() {
   // pre-renders it.
   const list = TREND_LISTS[state.mode];
   const landed = list === 'landed';
-  const rows = (Array.isArray(indexMeta[list]) ? indexMeta[list] : []).slice(0, TREND_ROWS);
+  const rows = indexMeta[list].slice(0, TREND_ROWS);
   const listed = new Set(rows.map(item => linkIdentity(String(item.url || ''))));
+  const empty = landed ? 'No recent releases in this build.' : 'No trending entries in this build.';
   el.trendRows.innerHTML = rows.length
     ? rows.map(item => trendRow(item, landed, listed)).join('')
-    : '<div class="empty">No recent PoCs.</div>';
+    : `<div class="empty">${empty}</div>`;
   if (el.trendDate) {
     el.trendDate.textContent = landed ? 'RELEASED' : 'UPDATED';
     el.trendDate.title = landed ? 'First release (UTC)' : 'Latest artifact commit (UTC)';
@@ -1713,11 +1714,19 @@ function publishedSnapshots() {
   return Object.fromEntries(found);
 }
 
-function paintRefreshTime(meta) {
-  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(meta.generated)) / 60000));
-  el.refreshed.textContent = minutes < 60
-    ? `index refreshed ${minutes} minute${minutes === 1 ? '' : 's'} ago`
-    : `index refreshed ${Math.round(minutes / 60)} hour${Math.round(minutes / 60) === 1 ? '' : 's'} ago`;
+async function loadHomepageFeed(query = '') {
+  const feed = await loadJSON(`/trending_poc.json${query}`, { cache: 'no-store' });
+  if (!Array.isArray(feed?.landed) || !Array.isArray(feed.items) ||
+      !Number.isInteger(feed.with_pocs) || !Number.isInteger(feed.total_cves) ||
+      typeof feed.generated !== 'string' || Number.isNaN(Date.parse(feed.generated))) {
+    throw new Error('Incomplete homepage feed');
+  }
+  return feed;
+}
+
+function paintBuildTime(meta) {
+  const utc = new Date(meta.generated).toISOString().slice(0, 16).replace('T', ' ');
+  el.refreshed.textContent = `index built ${utc} UTC`;
 }
 
 const DATA_REFRESH_MS = 5 * 60 * 1000;
@@ -1730,10 +1739,8 @@ async function refreshData(force = false) {
   refreshingData = true;
   lastDataCheck = Date.now();
   try {
-    const feed = await loadJSON(`/trending_poc.json?refresh=${lastDataCheck}`, { cache: 'no-store' });
-    if (!feed.generated) throw new Error('Refresh has no publication timestamp');
+    const feed = await loadHomepageFeed(`?refresh=${lastDataCheck}`);
     if (feed.generated === indexMeta?.generated && state.ready && !enrichmentNotices.size) {
-      paintRefreshTime(feed);
       return false;
     }
     const names = ['CVE_list', 'repo_meta', 'cvss', 'advisories', 'nuclei', 'kev', 'epss'];
@@ -1744,7 +1751,7 @@ async function refreshData(force = false) {
           !value || typeof value !== 'object' || Array.isArray(value))) {
       throw new Error('Incomplete index refresh');
     }
-    const current = await loadJSON(`/trending_poc.json?refresh=${Date.now()}`, { cache: 'no-store' });
+    const current = await loadHomepageFeed(`?refresh=${Date.now()}`);
     if (current.generated !== feed.generated) throw new Error('Publication changed during refresh');
     const nextMetadata = {};
     for (const [id, rows] of Object.entries(scores)) (nextMetadata[id] || (nextMetadata[id] = {})).cvss = rows;
@@ -1772,7 +1779,7 @@ async function refreshData(force = false) {
     syncFilterControls();
     document.querySelectorAll('.trend-controls .switch button').forEach(button => { button.disabled = false; });
     paintHeroStats();
-    paintRefreshTime(feed);
+    paintBuildTime(feed);
     render();
     // Optional: until it lands, or if it fails, the previous snapshots stand.
     landArchives(loadJSON(`/archives.json?v=${encodeURIComponent(feed.generated)}`, { cache: 'no-store' }), dataEpoch);
@@ -1800,14 +1807,14 @@ window.addEventListener?.('focus', () => { refreshData(); });
   render();
 
   // Trending is optional. A slow feed must not hold up a bookmarked search.
-  loadJSON('/trending_poc.json', { cache: 'no-store' }).then(meta => {
+  loadHomepageFeed().then(meta => {
     if (dataEpoch) return;
     indexMeta = meta;
-    paintRefreshTime(meta);
+    paintBuildTime(meta);
     document.querySelectorAll('.trend-controls .switch button').forEach(button => { button.disabled = false; });
     paintHeroStats();
     render();
-  }).catch(err => console.warn(err.message));
+  }).catch(err => enrichmentUnavailable('live homepage feed', err));
 
   // Optional enrichment must not block discovery; unavailable values are explicit.
   loadJSON('/kev.json', { cache: 'no-cache' }).then(data => {

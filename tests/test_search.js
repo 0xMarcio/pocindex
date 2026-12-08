@@ -19,6 +19,7 @@ function startPage(t, { search = '', trending, kev = {}, repositories = {}, arch
     querySelector(selector) {
       if (!elements.has(selector)) elements.set(selector, {
         value: '',
+        textContent: selector === '[data-refreshed]' ? 'index built 2026-10-05 10:00 UTC' : '',
         innerHTML: selector === '[data-trend-rows]' ? '<a href="/CVE-2026-1234">Prerendered PoC</a>' : '',
         addEventListener() {}, setAttribute() {},
         // The snapshot links a prerendered homepage carries.
@@ -262,6 +263,7 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.equal(await vm.runInContext('refreshData(true)', context), true);
   finishOldMetadata({ 'owner/current': [1, '2020-01-01'] });
   await new Promise(setImmediate);
+  assert.equal(elements.get('[data-refreshed]').textContent, 'index built 2026-10-21 12:00 UTC');
   assert.equal(vm.runInContext('state.query', context), 'widget');
   assert.equal(vm.runInContext('state.sort', context), 'NEWEST');
   assert.equal(vm.runInContext("[...state.filters.source].join(',')", context), 'GITHUB');
@@ -282,7 +284,7 @@ test('failed or mixed-generation refreshes keep the previous searchable data', a
       const file = url.split('?')[0];
       if (failure === 'download' && file === '/repo_meta.json') throw new Error('Unavailable');
       const payload = file === '/trending_poc.json'
-        ? { ...original, generated: ++feeds > 1 && failure === 'changed' ? 'newer' : 'new' }
+        ? { ...original, generated: ++feeds > 1 && failure === 'changed' ? '2026-10-21T12:00:00Z' : '2026-10-21T11:00:00Z' }
         : file === '/CVE_list.json' ? [{ cve: 'CVE-2026-1234', desc: 'changed', poc: [] }] : {};
       return { ok: true, json: async () => payload };
     };
@@ -864,16 +866,31 @@ test('newest sorts by publication date rather than identifier allocation order',
   assert.match(elements.get('[data-results]').innerHTML, /PoC observed 2026-10-22/);
 });
 
-test('a failed trending feed preserves the published homepage rows', async t => {
-  const { elements } = startPage(t, { trending: Promise.reject(new Error('Feed unavailable')) });
-  await new Promise(setImmediate);
-  assert.match(elements.get('[data-trend-rows]').innerHTML, /Prerendered PoC/);
+test('unavailable homepage feeds keep the published view until a complete feed arrives', async t => {
+  const feed = { items: [], landed: [], total_cves: 1, with_pocs: 0, generated: '2026-10-06T09:00:00Z' };
+  for (const bad of [new Error('Feed unavailable'), {}, { ...feed, landed: null }, { ...feed, generated: 'invalid' }]) {
+    const { elements, context } = startPage(t, { entries: [], trending: bad instanceof Error ? Promise.reject(bad) : bad });
+    await new Promise(setImmediate);
+    assert.match(elements.get('[data-trend-rows]').innerHTML, /Prerendered PoC/);
+    assert.equal(elements.get('[data-refreshed]').textContent, 'index built 2026-10-05 10:00 UTC');
+    assert.equal(elements.get('[data-notices]').textContent, 'live homepage feed unavailable');
+    assert.equal(elements.get('[data-notices]').hidden, false);
+
+    context.fetch = async url => {
+      const file = url.split('?')[0];
+      return { ok: true, json: async () => file === '/trending_poc.json' ? feed : file === '/CVE_list.json' ? [] : {} };
+    };
+    assert.equal(await vm.runInContext('refreshData(true)', context), true);
+    assert.equal(elements.get('[data-refreshed]').textContent, 'index built 2026-10-06 09:00 UTC');
+    assert.equal(elements.get('[data-notices]').hidden, true);
+    assert.match(elements.get('[data-trend-rows]').innerHTML, /No recent releases in this build\./);
+  }
 });
 
 test('an empty successful feed replaces stale homepage rows', async t => {
-  const { elements } = startPage(t, { trending: { items: [], total_cves: 1, with_pocs: 1, generated: '2026-10-06' } });
+  const { elements } = startPage(t, { trending: { items: [], landed: [], total_cves: 1, with_pocs: 1, generated: '2026-10-06' } });
   await new Promise(setImmediate);
-  assert.match(elements.get('[data-trend-rows]').innerHTML, /No recent PoCs/);
+  assert.equal(elements.get('[data-trend-rows]').innerHTML, '<div class="empty">No recent releases in this build.</div>');
 });
 
 test('an index failure stays visible when the optional trending feed arrives later', async t => {
@@ -883,7 +900,7 @@ test('an index failure stays visible when the optional trending feed arrives lat
   await new Promise(setImmediate);
   assert.match(elements.get('[data-results]').innerHTML, /could not be loaded/);
   assert.equal(elements.get('[data-results]').hidden, false);
-  finishTrending({ items: [], total_cves: 1, with_pocs: 1, generated: '2026-10-06' });
+  finishTrending({ items: [], landed: [], total_cves: 1, with_pocs: 1, generated: '2026-10-06' });
   await new Promise(setImmediate);
   assert.match(elements.get('[data-results]').innerHTML, /could not be loaded/);
   assert.equal(elements.get('[data-results]').hidden, false);
@@ -945,7 +962,7 @@ for (const sort of ['relevance', 'newest']) {
         const data = url === '/epss.json' ? await pendingEpss
           : url === '/CVE_list.json' ? records
           : url === '/trending_poc.json'
-            ? { items: [], generated: '2026-10-06', total_cves: 2, with_pocs: 2 }
+            ? { items: [], landed: [], generated: '2026-10-06', total_cves: 2, with_pocs: 2 }
             : {};
         return { ok: true, json: async () => data };
       }

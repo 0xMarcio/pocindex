@@ -154,7 +154,7 @@ a:hover { color: var(--accent-hover); }
   letter-spacing: .07em;
 }
 .filter-caption { margin-right: 2px; color: var(--neutral); }
-.filter-group { display: flex; align-items: center; gap: 6px; }
+.filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-chips { display: contents; }
 .filter-sep { width: 1px; height: 18px; margin: 0 2px; background: var(--border); }
 /* One chip per value, all of them visible. Nothing lit means everything
@@ -371,6 +371,8 @@ a.chip:hover { color: var(--fg); border-color: var(--fg-muted); }
   flex-wrap: wrap;
   margin-bottom: 14px;
 }
+.refresh-status { margin-left: auto; }
+.refresh-status img { display: block; }
 .switch { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
 .switch button {
   border: 0;
@@ -584,7 +586,7 @@ a.wayback:hover { color: var(--accent); }
 /* ---- narrow viewports --------------------------------------------------- */
 
 @media (max-width: 900px) {
-  .container { padding: 0 16px; }
+  .container { padding-inline: 16px; }
   .hero { gap: 22px; padding: 22px; }
   .hero-radar { display: none; }
   .hero-id h1 { font-size: 27px; }
@@ -609,7 +611,6 @@ a.wayback:hover { color: var(--accent); }
   .poc-row:has(.poc-tag, .plain) .poc-name { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
   .poc-row:has(.plain) :is(.poc-stars, .poc-age) { display: none; }
   .search-status { display: none; }
-  .filter-group { flex-wrap: wrap; }
   .filter-sep { display: none; }
   .filter-clear { margin-left: 0; }
 }
@@ -679,7 +680,7 @@ a.wayback:hover { color: var(--accent); }
   color: var(--danger); background: rgba(248, 81, 73, .12); border: 1px solid rgba(248, 81, 73, .4);
 }
 .hub-neighbours { margin: 24px 0 0; font: 400 12.5px/1 var(--mono); color: var(--neutral); }
-.years { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-bottom: 18px; font: 400 11px/1.6 var(--mono); color: var(--neutral); }
+.years { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 24px; font: 400 11px/1.6 var(--mono); color: var(--neutral); }
 .years a { color: var(--fg-muted); }
 .years a:hover { color: var(--accent); }
 @media (max-width: 700px) {
