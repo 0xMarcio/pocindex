@@ -253,18 +253,21 @@ def load_reviews(path: Path = REVIEWS) -> list[dict]:
 
 
 @lru_cache(maxsize=8)
-def load_exclusions(path: Path | None = None) -> set[tuple[str, str]]:
+def load_exclusions(path: Path | None = None, *, include_poc_only: bool = True) -> set[tuple[str, str]]:
     payload = load_json(path or REVIEWS, {})
     rows = payload.get("exclusions") if isinstance(payload, dict) else None
     if not isinstance(rows, list) or payload.get("version") != 1:
         raise ValueError("Invalid reference exclusion registry")
     for row in rows:
-        if not isinstance(row, dict) or not update_cves.is_valid_cve(row.get("cve", "")) or not isinstance(row.get("url"), str) or not row.get("reason"):
+        if (not isinstance(row, dict) or not update_cves.is_valid_cve(row.get("cve", ""))
+                or not isinstance(row.get("url"), str) or not row.get("reason")
+                or row.get("scope", "all") not in ("all", "poc")):
             raise ValueError("Invalid reference exclusion")
         url = parse.urlsplit(row["url"])
         if url.scheme not in {"http", "https"} or not url.hostname or url.username or url.password:
             raise ValueError("Invalid reference exclusion URL")
-    return {(row["cve"], update_cves.poc_link_key(row["url"])) for row in rows}
+    return {(row["cve"], update_cves.poc_link_key(row["url"])) for row in rows
+            if include_poc_only or row.get("scope", "all") == "all"}
 
 
 def approvals(reviews: list[dict], candidates: dict, checks: dict, previous: dict) -> dict[str, list[str]]:

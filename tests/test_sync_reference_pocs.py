@@ -68,10 +68,39 @@ class ReferencePoCTests(unittest.TestCase):
     def test_malformed_exclusion_registry_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "reviews.json"
-            for payload in ([], {}, {"version": 1, "exclusions": [{}]}):
+            for payload in ([], {}, {"version": 1, "exclusions": [{}]},
+                            {"version": 1, "exclusions": [{"cve": CVE, "url": URL,
+                                                            "reason": "wrong", "scope": "unknown"}]},
+                            {"version": 1, "exclusions": [{"cve": CVE, "url": URL,
+                                                            "reason": "wrong", "scope": []}]}):
                 path.write_text(json.dumps(payload))
                 with self.assertRaises(ValueError):
                     sync.load_exclusions(path)
+
+    def test_poc_only_exclusion_preserves_cve_reference(self):
+        article = "https://example.org/exploit-report"
+        wrong = "https://example.org/wrong-cve-exploit"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reviews.json"
+            path.write_text(json.dumps({"version": 1, "reviews": [], "exclusions": [
+                {"cve": CVE, "url": article, "reason": "Reports exploitation without a PoC", "scope": "poc"},
+                {"cve": CVE, "url": wrong, "reason": "Describes another CVE"},
+            ]}))
+            with patch.object(sync, "REVIEWS", path):
+                sync.load_exclusions.cache_clear()
+                build_site.load_reference_exclusions.cache_clear()
+                try:
+                    self.assertIn((CVE, article), sync.load_exclusions())
+                    self.assertNotIn((CVE, article), sync.load_exclusions(include_poc_only=False))
+                    self.assertEqual(build_site.dedupe_advisories(
+                        [[article, ["Third Party Advisory"]], [wrong, ["Exploit"]]], CVE),
+                        [[article, ["Third Party Advisory"]]])
+                    self.assertFalse(update_cves.reference_is_poc({"url": article}, set(), CVE))
+                    self.assertFalse(build_site.reference_is_verified_poc(
+                        CVE, article, {}, {(CVE, article)}))
+                finally:
+                    sync.load_exclusions.cache_clear()
+                    build_site.load_reference_exclusions.cache_clear()
 
     def test_wrong_cve_exclusion_accepts_research_articles_and_blocks_reingestion(self):
         url = "https://research.checkpoint.com/2025/cve-2025-24054-ntlm-exploit-in-the-wild"
@@ -104,6 +133,41 @@ class ReferencePoCTests(unittest.TestCase):
             self.assertFalse(update_cves.reference_is_poc({"url": url}, set(), CVE))
         self.assertFalse(update_cves.reference_is_poc({"url": "https://example.org/payload.py", "tags": ["exploit", "not-applicable"]}, set(), CVE))
         self.assertTrue(update_cves.reference_is_poc({"url": "https://example.org/payload.py", "tags": ["exploit", "broken-link"]}, set(), CVE))
+
+    def test_affected_product_name_does_not_establish_poc_evidence(self):
+        product = "attested-tls-poc"
+        product_repo = "https://github.com/CCC-Attestation/attested-tls-poc"
+        advisory = "https://www.vulncheck.com/advisories/attested-tls-poc-relay-attack"
+        patch_url = product_repo + "/pull/58"
+        record = {"cveMetadata": {"cveId": CVE, "state": "PUBLISHED"},
+                  "containers": {"cna": {"affected": [{"product": product}], "references": [
+                      {"url": product_repo, "tags": ["product"]},
+                      {"url": advisory, "name": "Advisory: attested tls poc relay attack",
+                       "tags": ["third-party-advisory"]},
+                      {"url": patch_url, "tags": ["related", "patch", "issue-tracking"]},
+                  ]}}}
+        self.assertEqual(update_cves.poc_references(record, set()), [])
+        self.assertFalse(update_cves.reference_is_poc(
+            {"url": product_repo, "tags": ["product", "x_transferred"]}, set(),
+            CVE, trust_exploit_tag=False, products=[product]))
+        self.assertTrue(update_cves.reference_is_poc(
+            {"url": product_repo, "tags": ["exploit", "product", "patch"]}, set(),
+            CVE, products=[product]))
+        self.assertFalse(update_cves.reference_is_poc(
+            {"url": patch_url, "tags": ["related", "patch", "issue-tracking"]}, set(),
+            CVE, products=["contrast"]))
+        self.assertTrue(update_cves.reference_is_poc(
+            {"url": "https://example.org/attested-tls-poc-exploit"}, set(), CVE,
+            products=[product]))
+        self.assertTrue(update_cves.reference_is_poc(
+            {"url": "https://example.org/poc.py", "tags": ["product"]}, set(), CVE,
+            products=[product]))
+        self.assertTrue(update_cves.reference_is_poc(
+            {"url": "https://github.com/kmkz/Exploits/blob/master/2026/CVE-2026-22191-SicuroWeb-ATI-chain.txt",
+             "tags": ["technical-description"]}, set(), "CVE-2026-22191", products=["SicuroWeb"]))
+        self.assertTrue(update_cves.reference_is_poc(
+            {"url": "https://joshua.hu/transmission-cors-rpc-csrf-rce-drive-by-exploit",
+             "tags": ["third-party-advisory"]}, set(), "CVE-2026-116748", products=["Transmission"]))
 
     def test_published_cve_omits_wrong_cve_legacy_reference(self):
         cve = "CVE-2024-23749"

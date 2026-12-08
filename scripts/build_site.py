@@ -329,7 +329,7 @@ def dedupe_advisories(rows: Iterable[list], cve_id: str) -> List[list]:
     for index, row in enumerate(rows):
         if not isinstance(row, list) or not row:
             continue
-        if (cve_id, link_key(str(row[0]))) in load_reference_exclusions():
+        if (cve_id, link_key(str(row[0]))) in load_reference_exclusions(include_poc_only=False):
             continue
         key = link_key(str(row[0]))
         order.setdefault(key, index)
@@ -372,10 +372,10 @@ def reference_is_verified_poc(
     return False
 
 
-@lru_cache(maxsize=1)
-def load_reference_exclusions() -> set[tuple[str, str]]:
+@lru_cache(maxsize=2)
+def load_reference_exclusions(*, include_poc_only: bool = True) -> set[tuple[str, str]]:
     import sync_reference_pocs
-    return sync_reference_pocs.load_exclusions()
+    return sync_reference_pocs.load_exclusions(include_poc_only=include_poc_only)
 
 
 @lru_cache(maxsize=1)

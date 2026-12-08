@@ -1207,6 +1207,7 @@ def reference_is_poc(
     cve_id: str = "",
     advisories: Collection[str] | None = None,
     trust_exploit_tag: bool = True,
+    products: Collection[str] = (),
 ) -> bool:
     url = str(reference.get("url") or "").strip()
     if not url.startswith(("http://", "https://")):
@@ -1226,11 +1227,20 @@ def reference_is_poc(
     tags = [str(tag).lower().replace("-", " ") for tag in reference.get("tags") or []]
     if "not applicable" in tags:
         return False
+    if trust_exploit_tag and any("exploit" in tag for tag in tags):
+        return True
+    if "patch" in tags:
+        return False
     evidence = " ".join(
         [url, str(reference.get("name") or ""), *(tags if trust_exploit_tag else [])]
     )
-    if trust_exploit_tag and any("exploit" in tag for tag in tags):
-        return True
+    for product in products:
+        if not POC_RE.search(product):
+            continue
+        parts = [part for part in re.split(r"[-_\s]+", product.strip()) if part]
+        if len(parts) > 1:
+            pattern = r"(?<!\w)" + r"[-_\s]+".join(map(re.escape, parts)) + r"(?!\w)"
+            evidence = re.sub(pattern, " ", evidence, flags=re.IGNORECASE)
     return any(match.group().lower() not in {"exploitation", "payload"} for match in POC_RE.finditer(evidence)) or bool(
         CODE_FILE_RE.search(urlparse(url).path)
         and re.search(r"\bpayload\b", Path(urlparse(url).path).name, re.IGNORECASE)
@@ -1246,6 +1256,12 @@ def poc_references(
         return []
     blacklist = load_blacklist() if blacklist is None else blacklist
     containers = record.get("containers") or {}
+    products = {
+        value for affected in cna_container(record).get("affected") or []
+        if isinstance(affected, dict)
+        for value in (affected.get("product"), affected.get("packageName"))
+        if isinstance(value, str)
+    }
     candidates = [(cna_container(record), True)] + [
         (container, False)
         for container in containers.get("adp") or []
@@ -1260,6 +1276,7 @@ def poc_references(
                 blacklist,
                 cve_id,
                 trust_exploit_tag=trust_exploit_tag,
+                products=products,
             ):
                 references.append(url)
     return stable_unique_poc_links(references)
