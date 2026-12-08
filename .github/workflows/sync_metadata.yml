@@ -53,7 +53,7 @@ jobs:
         id: references
         continue-on-error: true
         timeout-minutes: 5
-        run: python3 scripts/sync_reference_pocs.py --feed-dir "$RUNNER_TEMP/nvd-feeds" --limit 40
+        run: exec python3 scripts/sync_reference_pocs.py --feed-dir "$RUNNER_TEMP/nvd-feeds" --limit 40
 
       - name: Verify the generated index
         run: |

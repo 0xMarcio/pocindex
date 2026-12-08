@@ -67,7 +67,7 @@ jobs:
         timeout-minutes: 12
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -u scripts/archive_sources.py --limit 100 --requests 800 --max-seconds 600
+        run: exec python3 -u scripts/archive_sources.py --limit 100 --requests 800 --max-seconds 600
       - name: Resume 2026-onward captures within service limits
         id: capture
         continue-on-error: true
@@ -81,14 +81,14 @@ jobs:
         run: |
           case "$ARCHIVE_LIMIT" in 3|10|100|200) ;; *) exit 1 ;; esac
           case "$ARCHIVE_SECONDS" in 300|2100|2400) ;; *) exit 1 ;; esac
-          python3 -u scripts/archive_pocs.py --capture --min-year 2026 --limit "$ARCHIVE_LIMIT" --max-seconds "$ARCHIVE_SECONDS"
+          exec python3 -u scripts/archive_pocs.py --capture --min-year 2026 --limit "$ARCHIVE_LIMIT" --max-seconds "$ARCHIVE_SECONDS"
       - name: Find and verify existing captures across the 2026 backlog
         id: lookup
         continue-on-error: true
         timeout-minutes: 12
         env:
           POCINDEX_CAPTURE_PAUSED_UNTIL: ${{ vars.POCINDEX_CAPTURE_PAUSED_UNTIL }}
-        run: python3 -u scripts/archive_pocs.py --lookup-pages --min-year 2026 --limit 500 --max-seconds 600
+        run: exec python3 -u scripts/archive_pocs.py --lookup-pages --min-year 2026 --limit 500 --max-seconds 600
       - name: Preserve checkpoints even after interruption
         if: always()
         uses: actions/upload-artifact@v6
