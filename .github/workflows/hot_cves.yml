@@ -43,7 +43,7 @@ jobs:
         timeout-minutes: 20
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/update_cves.py --lookback-days 1 --years 2 --skip-cvelist
+        run: exec python3 scripts/update_cves.py --lookback-days 1 --years 2 --skip-cvelist
 
       - name: Refresh repository metadata and remove confirmed dead links
         id: repository_metadata

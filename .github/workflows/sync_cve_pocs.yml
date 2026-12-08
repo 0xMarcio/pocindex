@@ -17,7 +17,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -29,12 +29,22 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Discover and ingest CVE PoCs
+      - name: Ingest CVE List changes
+        id: cvelist
+        timeout-minutes: 8
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: exec python3 scripts/update_cves.py --skip-github
+
+      - name: Discover GitHub PoCs
         id: discovery
+        timeout-minutes: 25
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/update_cves.py --lookback-days 3 --all-years
+          PYTHONUNBUFFERED: '1'
+        run: exec python3 scripts/update_cves.py --skip-cvelist --rotate-older-year --years 2 --lookback-days 3
 
       - name: Verify the generated index
         run: |
@@ -100,6 +110,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run site.yml --ref main
 
-      - name: Report incomplete discovery
-        if: steps.discovery.outcome == 'failure'
+      - name: Report incomplete daily sync
+        if: steps.cvelist.outcome == 'failure' || steps.discovery.outcome == 'failure'
         run: exit 1

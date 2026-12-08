@@ -929,6 +929,7 @@ def discover_github_pocs(
     failures: list[str] | None = None,
     completed_years: set[int] | None = None,
     searched_ends: dict[int, date] | None = None,
+    rotating_year: int | None = None,
 ) -> dict[str, list[str]]:
     client = GitHubClient(token)
     blacklist = load_blacklist()
@@ -981,7 +982,8 @@ def discover_github_pocs(
                 previous = (checkpoints or {}).get(str(year))
                 anchor = min(end, date.fromisoformat(previous)) if previous else end
                 start = anchor - timedelta(days=max(1, lookback_days))
-                year_end = min(end, anchor + timedelta(days=DISCOVERY_WINDOW_DAYS))
+                year_end = (end if year == rotating_year else
+                            min(end, anchor + timedelta(days=DISCOVERY_WINDOW_DAYS)))
             if searched_ends is not None:
                 searched_ends[year] = year_end
             windows = [(start, year_end)]
@@ -989,6 +991,8 @@ def discover_github_pocs(
                 recent_start = max(year_end + timedelta(days=1),
                                    end - timedelta(days=max(1, lookback_days)))
                 windows.append((recent_start, end))
+            for scan_start, scan_end in windows:
+                print(f"GitHub CVE-{year}: {qualifier} {scan_start}..{scan_end}", flush=True)
             for terms in discovery_search_terms(f"CVE-{year}"):
                 for index, (scan_start, scan_end) in enumerate(windows):
                     try:
@@ -2154,6 +2158,16 @@ def load_discovery_state() -> dict[str, Any]:
     return state
 
 
+def select_rotating_year(current_year: int, recent_years: int, checkpoints: dict[str, str]) -> int:
+    older_years = range(1999, current_year - recent_years + 1)
+    if not older_years:
+        raise ValueError("No older CVE year remains outside the recent scan")
+    return min(older_years, key=lambda year: (
+        date.fromisoformat(checkpoints[str(year)]) if str(year) in checkpoints else date.min,
+        -year,
+    ))
+
+
 def write_discovery_state(state: dict[str, Any]) -> None:
     DISCOVERY_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     temporary = DISCOVERY_STATE_FILE.with_suffix(".tmp")
@@ -2177,6 +2191,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--lookback-days", type=int, default=3, help="GitHub pushed-date overlap")
     parser.add_argument("--years", type=int, default=2, help="Number of recent years to scan")
     parser.add_argument("--all-years", action="store_true", help="Scan every CVE year since 1999")
+    parser.add_argument("--rotate-older-year", action="store_true", help="Also scan the least recently completed older CVE year through today")
     parser.add_argument("--cve", action="append", default=[], help="Process one CVE ID")
     parser.add_argument("--skip-github", action="store_true", help="Skip GitHub repository discovery")
     parser.add_argument("--skip-cvelist", action="store_true", help="Skip CVE List V5 references")
@@ -2201,6 +2216,12 @@ def parse_args() -> argparse.Namespace:
         parser.error("--catch-up-dir cannot be filtered, skipped, or combined with backfill/header refresh")
     if args.lookback_days < 1 or args.years < 1:
         parser.error("--lookback-days and --years must be positive")
+    if args.rotate_older_year:
+        if (args.all_years or args.cve or args.backfill_dir or args.skip_github
+                or args.pending_only or args.catch_up_dir or args.bootstrap_delta or args.refresh_headers):
+            parser.error("--rotate-older-year requires unfiltered GitHub discovery")
+        if args.years >= datetime.now(timezone.utc).year - 1998:
+            parser.error("--rotate-older-year needs an older year outside --years")
     return args
 
 
@@ -2256,12 +2277,16 @@ def main() -> int:
     if not args.skip_github:
         token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
         current_year = datetime.now(timezone.utc).year
+        rotating_year = None
         if backfill:
             years = [args.year]
         elif args.all_years:
             years = list(range(current_year, 1998, -1))
         else:
             years = list(range(current_year, current_year - args.years, -1))
+            if getattr(args, "rotate_older_year", False):
+                rotating_year = select_rotating_year(current_year, args.years, discovery_state["years"])
+                years.append(rotating_year)
         github = discover_github_pocs(
             token,
             years=years,
@@ -2274,6 +2299,7 @@ def main() -> int:
             failures=failures,
             completed_years=completed_years,
             searched_ends=searched_ends,
+            rotating_year=rotating_year,
         )
         print(f"GitHub discovery: {sum(len(urls) for urls in github.values())} links for {len(github)} CVEs")
 

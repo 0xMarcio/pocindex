@@ -74,6 +74,80 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertEqual({(start, end) for terms, _, start, end in windows if "2025" in terms},
                          {(date(2026, 10, 2), date(2026, 10, 6))})
 
+    def test_rotating_year_selects_oldest_checkpoint_then_newest_tie(self):
+        checkpoints = {str(year): "2026-11-07" for year in range(1999, 2025)}
+        checkpoints["2025"] = "2026-10-01"
+        self.assertEqual(update_cves.select_rotating_year(2026, 2, checkpoints), 2024)
+        checkpoints["2024"] = "2026-12-08"
+        self.assertEqual(update_cves.select_rotating_year(2026, 2, checkpoints), 2023)
+        del checkpoints["2020"]
+        self.assertEqual(update_cves.select_rotating_year(2026, 2, checkpoints), 2020)
+        with self.assertRaisesRegex(ValueError, "No older CVE year"):
+            update_cves.select_rotating_year(2026, 28, checkpoints)
+
+    def test_rotating_year_scans_full_gap_and_saves_today(self):
+        windows = []
+        searched_ends = {}
+        with patch.object(update_cves, "search_range", side_effect=lambda *args: windows.append(args[2:]) or []), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs("token", years=[2024], lookback_days=3,
+                backfill=False, cve_filter=set(), window_end=date(2026, 12, 8),
+                checkpoints={"2024": "2026-11-07"}, rotating_year=2024,
+                searched_ends=searched_ends)
+        self.assertEqual(windows, [("pushed", date(2026, 11, 4), date(2026, 12, 8))] * 5)
+        self.assertEqual(searched_ends, {2024: date(2026, 12, 8)})
+
+    def test_rotating_year_persists_only_after_completed_scan(self):
+        current_year = datetime.now(timezone.utc).year
+        older = current_year - 2
+        previous = "2026-11-07"
+        original = {"years": {str(year): previous for year in range(1999, current_year + 1)},
+                    "pending": {}}
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps(original))
+
+        def complete(*args, **kwargs):
+            self.assertEqual(kwargs["years"], [current_year, current_year - 1, older])
+            self.assertEqual(kwargs["rotating_year"], older)
+            kwargs["completed_years"].add(older)
+            kwargs["searched_ends"][older] = kwargs["window_end"]
+            return {}
+
+        with patch.object(update_cves, "discover_github_pocs", side_effect=complete):
+            self.assertEqual(self.main(rotate_older_year=True), 0)
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())["years"]
+        self.assertEqual(saved[str(older)], datetime.now(timezone.utc).date().isoformat())
+        self.assertEqual(saved[str(current_year)], previous)
+        self.assertEqual(saved[str(current_year - 1)], previous)
+
+    def test_rotating_year_failure_does_not_complete_year(self):
+        failures, completed = [], set()
+
+        def search(client, terms, qualifier, start, end):
+            if 'CVE-2024' in terms:
+                raise RuntimeError('GitHub search failed')
+            return []
+
+        with patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs("token", years=[2026, 2025, 2024],
+                lookback_days=3, backfill=False, cve_filter=set(),
+                window_end=date(2026, 12, 8),
+                checkpoints={"2026": "2026-12-07", "2025": "2026-12-07", "2024": "2026-11-07"},
+                rotating_year=2024, failures=failures, completed_years=completed)
+        self.assertEqual(completed, {2026, 2025})
+        self.assertEqual(len(failures), len(update_cves.discovery_search_terms('CVE-2024')))
+
+    def test_rotating_year_rejects_conflicting_modes(self):
+        modes = ["--all-years", "--cve CVE-2026-1234", "--backfill-dir . --year 2024",
+                 "--skip-github", "--pending-only", "--catch-up-dir .", "--bootstrap-delta",
+                 "--refresh-headers", f"--years {datetime.now(timezone.utc).year - 1998}"]
+        for mode in modes:
+            with self.subTest(mode=mode), patch.object(sys, "argv", ["update_cves.py", "--rotate-older-year", *mode.split()]):
+                error = io.StringIO()
+                with patch("sys.stderr", error), self.assertRaises(SystemExit):
+                    update_cves.parse_args()
+                self.assertIn("error: --rotate-older-year", error.getvalue())
+
     def test_recent_search_failure_does_not_block_completed_backlog(self):
         failures, completed, searched_ends = [], set(), {}
         def search(client, terms, qualifier, start, end):
