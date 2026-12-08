@@ -36,6 +36,7 @@ KEV_FILE = INDEX / "kev.json"
 DATES_FILE = INDEX / "cve_dates.json"
 RECORD_STATE_FILE = INDEX / "cve_record_state.json"
 DISCOVERY_STATE_FILE = INDEX / "github_discovery_state.json"
+DISCOVERY_WINDOW_DAYS = 7
 RECORD_RETRY_INTERVAL = timedelta(minutes=30)
 RECORD_STATUS_RE = re.compile(r"^<!-- CVE record: ([A-Z]+) -->\r?$", re.MULTILINE)
 PENDING_DESCRIPTION = "Public proof-of-concept links are available. Official CVE details are pending."
@@ -622,9 +623,10 @@ def github_repository_data(payload: dict[str, Any], aliases: Collection[str]) ->
 
 
 class IncompleteSearch(RuntimeError):
-    def __init__(self, message: str, count: int = 0) -> None:
+    def __init__(self, message: str, count: int = 0, *, rest_names: set[str] | None = None) -> None:
         super().__init__(message)
         self.count = count
+        self.rest_names = rest_names
 
 
 class GitHubRateLimitError(RuntimeError):
@@ -657,7 +659,7 @@ class GitHubClient:
         if (not isinstance(payload.get("incomplete_results"), bool) or not isinstance(total, int)
                 or not isinstance(items, list) or any(not isinstance(row, dict) or not row.get("full_name") for row in items)):
             raise RuntimeError("GitHub REST search returned incomplete response data")
-        if payload["incomplete_results"] or len(items) != min(100, max(0, total - (page - 1) * 100)):
+        if payload["incomplete_results"] or len(items) > min(100, max(0, total - (page - 1) * 100)):
             raise IncompleteSearch("GitHub REST search returned incomplete response data", total)
         nodes = [{
             "nameWithOwner": row["full_name"], "url": row.get("html_url"),
@@ -828,6 +830,7 @@ def search_range_pages(
     end: date,
 ) -> Iterator[dict[str, Any]]:
     query_text = build_search_query(search_terms, qualifier, start, end)
+    started_rest = query_text in client.rest_queries
     first_page = client.search_page(query_text)
     count = int(first_page.get("repositoryCount") or 0)
 
@@ -857,9 +860,18 @@ def search_range_pages(
         if query_text not in client.rest_queries:
             print(f"GitHub GraphQL returned only {len(received)} of {count}; retrying complete query through REST")
             client.rest_queries.add(query_text)
-            yield from search_range_pages(client, search_terms, qualifier, start, end)
+            try:
+                yield from search_range_pages(client, search_terms, qualifier, start, end)
+            except IncompleteSearch as exc:
+                if (type(start) is date and start == end
+                        and exc.count == count and exc.rest_names == received):
+                    print(f"::warning::GitHub search count differs from both complete APIs for {query_text}: "
+                          f"reported {count}, returned {len(received)}")
+                    return
+                raise
             return
-        raise IncompleteSearch(f"GitHub search returned only {len(received)} of {count} repositories", count)
+        raise IncompleteSearch(f"GitHub search returned only {len(received)} of {count} repositories", count,
+                               rest_names=received if started_rest else None)
 
 
 def search_without_range(client: GitHubClient, search_terms: str) -> Iterator[dict[str, Any]]:
@@ -916,6 +928,7 @@ def discover_github_pocs(
     artifact_cache_write: bool = True,
     failures: list[str] | None = None,
     completed_years: set[int] | None = None,
+    searched_ends: dict[int, date] | None = None,
 ) -> dict[str, list[str]]:
     client = GitHubClient(token)
     blacklist = load_blacklist()
@@ -962,22 +975,33 @@ def discover_github_pocs(
             if backfill:
                 qualifier = "created"
                 start = date(2008, 1, 1)
+                year_end = end
             else:
                 qualifier = "pushed"
                 previous = (checkpoints or {}).get(str(year))
                 anchor = min(end, date.fromisoformat(previous)) if previous else end
                 start = anchor - timedelta(days=max(1, lookback_days))
+                year_end = min(end, anchor + timedelta(days=DISCOVERY_WINDOW_DAYS))
+            if searched_ends is not None:
+                searched_ends[year] = year_end
+            windows = [(start, year_end)]
+            if not backfill and year_end < end:
+                recent_start = max(year_end + timedelta(days=1),
+                                   end - timedelta(days=max(1, lookback_days)))
+                windows.append((recent_start, end))
             for terms in discovery_search_terms(f"CVE-{year}"):
-                try:
-                    for repo in search_range(client, terms, qualifier, start, end):
-                        remember(repo)
-                except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
-                    if failures is None:
-                        raise
-                    failures.append(f"GitHub {terms}: {exc}")
-                    if github_request_blocked(exc):
-                        return discovered
-                    failed_years.add(year)
+                for index, (scan_start, scan_end) in enumerate(windows):
+                    try:
+                        for repo in search_range(client, terms, qualifier, scan_start, scan_end):
+                            remember(repo)
+                    except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+                        if failures is None:
+                            raise
+                        failures.append(f"GitHub {terms} {scan_start}..{scan_end}: {exc}")
+                        if github_request_blocked(exc):
+                            return discovered
+                        if index == 0:
+                            failed_years.add(year)
 
     # Deferred reviewed work survives the moving search window. Refresh its HEAD
     # before resuming so a stale candidate cache cannot approve changed bytes.
@@ -2187,6 +2211,7 @@ def main() -> int:
     discovery_state = load_discovery_state() if pending_only or (not args.skip_github and not cve_filter) else None
     failures: list[str] = []
     completed_years: set[int] = set()
+    searched_ends: dict[int, date] = {}
     years: list[int] = []
 
     if not args.skip_cvelist:
@@ -2231,6 +2256,7 @@ def main() -> int:
             artifact_cache_write=not args.dry_run,
             failures=failures,
             completed_years=completed_years,
+            searched_ends=searched_ends,
         )
         print(f"GitHub discovery: {sum(len(urls) for urls in github.values())} links for {len(github)} CVEs")
 
@@ -2317,7 +2343,7 @@ def main() -> int:
                     "status": status,
                     "checked": discovery_now.isoformat(),
                 }
-        discovery_state["years"].update({str(year): discovery_end.isoformat() for year in completed_years})
+        discovery_state["years"].update({str(year): searched_ends[year].isoformat() for year in completed_years})
         write_discovery_state(discovery_state)
 
     print(

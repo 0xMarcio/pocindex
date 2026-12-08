@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import ExitStack
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -54,6 +54,7 @@ class DiscoveryStateTests(unittest.TestCase):
 
     def test_outage_search_resumes_each_year_with_overlap(self):
         windows = []
+        searched_ends = {}
         def search(client, terms, qualifier, start, end):
             windows.append((terms, qualifier, start, end))
             return []
@@ -61,10 +62,47 @@ class DiscoveryStateTests(unittest.TestCase):
                 patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
             update_cves.discover_github_pocs("token", years=[2026, 2025], lookback_days=3,
                 backfill=False, cve_filter=set(), window_end=date(2026, 10, 6),
-                checkpoints={"2026": "2026-09-01", "2025": "2026-10-05"})
-        self.assertEqual({start for terms, _, start, _ in windows if "2026" in terms}, {date(2026, 8, 29)})
+                checkpoints={"2026": "2026-09-01", "2025": "2026-10-05"},
+                searched_ends=searched_ends)
+        self.assertEqual({start for terms, _, start, _ in windows if "2026" in terms},
+                         {date(2026, 8, 29), date(2026, 10, 3)})
         self.assertEqual({start for terms, _, start, _ in windows if "2025" in terms}, {date(2026, 10, 2)})
-        self.assertEqual({end for _, _, _, end in windows}, {date(2026, 10, 6)})
+        self.assertEqual(searched_ends, {2026: date(2026, 9, 8), 2025: date(2026, 10, 6)})
+        self.assertEqual({(start, end) for terms, _, start, end in windows if "2026" in terms},
+                         {(date(2026, 8, 29), date(2026, 9, 8)),
+                          (date(2026, 10, 3), date(2026, 10, 6))})
+        self.assertEqual({(start, end) for terms, _, start, end in windows if "2025" in terms},
+                         {(date(2026, 10, 2), date(2026, 10, 6))})
+
+    def test_recent_search_failure_does_not_block_completed_backlog(self):
+        failures, completed, searched_ends = [], set(), {}
+        def search(client, terms, qualifier, start, end):
+            if start == date(2026, 10, 5):
+                raise RuntimeError("recent search failed")
+            return []
+        with patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs("token", years=[2026], lookback_days=1,
+                backfill=False, cve_filter=set(), window_end=date(2026, 10, 6),
+                checkpoints={"2026": "2026-09-01"}, failures=failures,
+                completed_years=completed, searched_ends=searched_ends)
+        self.assertEqual(completed, {2026})
+        self.assertEqual(searched_ends, {2026: date(2026, 9, 8)})
+        self.assertEqual(len(failures), len(update_cves.discovery_search_terms("CVE-2026")))
+
+    def test_backfill_search_keeps_full_created_range(self):
+        windows = []
+        searched_ends = {}
+        def search(client, terms, qualifier, start, end):
+            windows.append((qualifier, start, end))
+            return []
+        with patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs("token", years=[2024], lookback_days=3,
+                backfill=True, cve_filter=set(), window_end=date(2026, 10, 6),
+                searched_ends=searched_ends)
+        self.assertEqual(set(windows), {("created", date(2008, 1, 1), date(2026, 10, 6))})
+        self.assertEqual(searched_ends, {2024: date(2026, 10, 6)})
 
     def test_transient_metadata_failure_is_not_not_found(self):
         with patch.object(update_cves, "http_json", side_effect=TimeoutError("API unavailable")):
@@ -176,12 +214,14 @@ class DiscoveryStateTests(unittest.TestCase):
     def test_checkpoint_commits_after_ingestion_only(self):
         def complete(*args, **kwargs):
             kwargs["completed_years"].update(kwargs["years"])
+            kwargs["searched_ends"].update({year: kwargs["window_end"] - timedelta(days=offset)
+                                             for offset, year in enumerate(kwargs["years"])})
             return {}
         with patch.object(update_cves, "discover_github_pocs", side_effect=complete) as discover:
             self.main()
         state = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
-        end = discover.call_args.kwargs["window_end"].isoformat()
-        self.assertEqual(state["years"], {str(year): end for year in discover.call_args.kwargs["years"]})
+        self.assertEqual(state["years"], {str(year): end.isoformat()
+                                          for year, end in discover.call_args.kwargs["searched_ends"].items()})
 
     def test_failed_ingestion_dry_run_and_filtered_run_preserve_checkpoint(self):
         original = '{"years":{"2025":"2026-09-01"},"pending":{}}'
@@ -199,12 +239,94 @@ class DiscoveryStateTests(unittest.TestCase):
 
     def test_missing_search_results_abort_before_checkpoint(self):
         client = update_cves.GitHubClient("token")
-        with patch.object(client, "search_page", return_value={
-            "repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/poc"}],
-            "pageInfo": {"hasNextPage": False},
-        }):
+        graphql = {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/poc"}],
+                   "pageInfo": {"hasNextPage": False}}
+        rest = {"repositoryCount": 2, "nodes": [{"nameWithOwner": "other/poc"}],
+                "pageInfo": {"hasNextPage": False}}
+        with patch.object(client, "search_page", side_effect=[graphql, rest]):
             with self.assertRaisesRegex(RuntimeError, "only 1 of 2"):
                 list(update_cves.search_range(client, "CVE", "pushed", date(2026, 10, 6), date(2026, 10, 6)))
+
+    def test_single_day_accepts_matching_complete_api_results_with_stale_count(self):
+        query = date(2026, 11, 6)
+        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc"}
+        graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
+                                       "pageInfo": {"hasNextPage": False}},
+                            "rateLimit": {"remaining": 100}}}
+        rest = {"total_count": 2, "incomplete_results": False,
+                "items": [{"full_name": "owner/poc"}]}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
+            rows = list(update_cves.search_range(update_cves.GitHubClient("token"),
+                '"CVE-2026" poc in:readme', "pushed", query, query))
+        self.assertEqual({row["nameWithOwner"] for row in rows}, {"owner/poc"})
+
+    def test_single_day_accepts_matching_paginated_results_with_stale_count(self):
+        query = date(2026, 12, 6)
+        names = [f"owner/poc-{index}" for index in range(100)]
+        graphql = {"data": {"search": {"repositoryCount": 101,
+                                       "nodes": [{"nameWithOwner": name} for name in names],
+                                       "pageInfo": {"hasNextPage": False}},
+                            "rateLimit": {"remaining": 100}}}
+        first = {"total_count": 101, "incomplete_results": False,
+                 "items": [{"full_name": name} for name in names[:99]]}
+        last = {"total_count": 101, "incomplete_results": False,
+                "items": [{"full_name": names[99]}]}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, first, last]), \
+                patch.object(update_cves.time, "sleep"):
+            rows = list(update_cves.search_range(update_cves.GitHubClient("token"),
+                '"CVE-2026" exploit in:readme', "pushed", query, query))
+        self.assertEqual({row["nameWithOwner"] for row in rows}, set(names))
+
+    def test_single_day_rejects_unconfirmed_shortfall(self):
+        query = date(2026, 11, 6)
+        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc"}
+        graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
+                                       "pageInfo": {"hasNextPage": False}},
+                            "rateLimit": {"remaining": 100}}}
+        for rest in ({"total_count": 2, "incomplete_results": True,
+                      "items": [{"full_name": "owner/poc"}]},
+                     {"total_count": 2, "incomplete_results": False,
+                      "items": [{"full_name": "other/poc"}]}):
+            with self.subTest(rest=rest), patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
+                with self.assertRaises(update_cves.IncompleteSearch):
+                    list(update_cves.search_range(update_cves.GitHubClient("token"),
+                        '"CVE-2026" poc in:readme', "pushed", query, query))
+    def test_single_day_accepts_matching_empty_results_with_stale_count(self):
+        query = date(2026, 11, 6)
+        graphql = {"data": {"search": {"repositoryCount": 1, "nodes": [],
+                                       "pageInfo": {"hasNextPage": False}},
+                            "rateLimit": {"remaining": 100}}}
+        rest = {"total_count": 1, "incomplete_results": False, "items": []}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
+            rows = list(update_cves.search_range(update_cves.GitHubClient("token"),
+                '"CVE-2026" poc in:readme', "pushed", query, query))
+        self.assertEqual(rows, [])
+
+    def test_multi_day_rejects_matching_shortfall(self):
+        start, end = date(2026, 11, 6), date(2026, 11, 7)
+        repo = {"nameWithOwner": "owner/poc"}
+        graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
+                                       "pageInfo": {"hasNextPage": False}},
+                            "rateLimit": {"remaining": 100}}}
+        rest = {"total_count": 2, "incomplete_results": False,
+                "items": [{"full_name": "owner/poc"}]}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
+            with self.assertRaises(update_cves.IncompleteSearch):
+                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
+                    '"CVE-2026" poc in:readme', "pushed", start, end))
+
+    def test_single_day_rejects_api_count_disagreement(self):
+        query = date(2026, 11, 6)
+        repo = {"nameWithOwner": "owner/poc"}
+        graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
+                                       "pageInfo": {"hasNextPage": False}},
+                            "rateLimit": {"remaining": 100}}}
+        rest = {"total_count": 3, "incomplete_results": False,
+                "items": [{"full_name": "owner/poc"}]}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
+            with self.assertRaises(update_cves.IncompleteSearch):
+                list(update_cves.search_range(update_cves.GitHubClient("token"),
+                    '"CVE-2026" poc in:readme', "pushed", query, query))
 
     def test_reserved_candidate_is_visible_before_enrichment_and_rejection_withdraws_it(self):
         cve = "CVE-2026-1234"
@@ -318,6 +440,7 @@ class DiscoveryStateTests(unittest.TestCase):
         def discover(*args, **kwargs):
             kwargs["failures"].append("GitHub search: HTTP 502")
             kwargs["completed_years"].add(2025)
+            kwargs["searched_ends"][2025] = kwargs["window_end"]
             return {cve: [f"https://github.com/example/{cve}"]}
         with patch.object(update_cves, "discover_github_pocs", side_effect=discover), \
                 patch.object(update_cves, "http_json", return_value=None):

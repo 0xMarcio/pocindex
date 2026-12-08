@@ -762,15 +762,19 @@ class DiscoveryFailureTests(unittest.TestCase):
         self.assertIn("page=2", fetch.call_args.args[0])
 
     def test_rest_fallback_never_accepts_incomplete_or_short_results(self) -> None:
-        for payload in [
-            {"total_count": 1, "incomplete_results": True, "items": [self.rest_repo(0)]},
-            {"total_count": 2, "incomplete_results": False, "items": [self.rest_repo(0)]},
-        ]:
-            failure = update_cves.error.HTTPError("url", 502, "bad gateway", {}, None)
-            with self.subTest(payload=payload), patch.object(update_cves, "http_json", side_effect=[failure, payload]), \
-                    patch.object(update_cves.time, "sleep"):
-                with self.assertRaisesRegex(RuntimeError, "incomplete response"):
-                    update_cves.GitHubClient("test").search_page("CVE-2026")
+        failure = update_cves.error.HTTPError("url", 502, "bad gateway", {}, None)
+        incomplete = {"total_count": 1, "incomplete_results": True, "items": [self.rest_repo(0)]}
+        with patch.object(update_cves, "http_json", side_effect=[failure, incomplete]), \
+                patch.object(update_cves.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "incomplete response"):
+                update_cves.GitHubClient("test").search_page("CVE-2026")
+
+        failure = update_cves.error.HTTPError("url", 502, "bad gateway", {}, None)
+        short = {"total_count": 2, "incomplete_results": False, "items": [self.rest_repo(0)]}
+        with patch.object(update_cves, "http_json", side_effect=[failure, short]), \
+                patch.object(update_cves.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "only 1 of 2"):
+                list(update_cves.search_without_range(update_cves.GitHubClient("test"), "CVE-2026"))
 
     def test_authentication_failure_does_not_trigger_rest_fallback(self) -> None:
         failure = update_cves.error.HTTPError("url", 403, "forbidden", {}, None)

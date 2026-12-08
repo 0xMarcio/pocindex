@@ -15,7 +15,7 @@ concurrency:
 jobs:
   ScheduledRun:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       PYTHONUNBUFFERED: '1'
     steps:
@@ -40,6 +40,7 @@ jobs:
       - name: Discover this year's PoCs pushed in the last day
         id: discovery
         continue-on-error: true
+        timeout-minutes: 20
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/update_cves.py --lookback-days 1 --years 2 --skip-cvelist
@@ -59,7 +60,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Reserve six minutes for publishing.
-          left=$(( ${JOB_STARTED:?} + 30 * 60 - 6 * 60 - $(date +%s) ))
+          left=$(( ${JOB_STARTED:?} + 45 * 60 - 6 * 60 - $(date +%s) ))
           budget=$(( left < 12 * 60 ? left : 12 * 60 ))
           if [ "$budget" -lt 240 ]; then
             echo "::error title=Trending refresh skipped::Only ${left}s left before the publishing reserve; last hour's tables stay published"

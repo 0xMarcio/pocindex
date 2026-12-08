@@ -3,12 +3,10 @@ name: Pacemaker
 # GitHub's cron scheduler creates this repository's scheduled runs four to
 # five hours late and drops the slots in between, so the hourly refresh cannot
 # come from a cron. A workflow_dispatch call creates a run within seconds, so
-# each pacemaker run sleeps until the next :05, fires the Hot CVEs refresh and
-# its own successor, and the chain keeps time by itself. The cron below only
-# restarts the chain if a link ever fails. While the chain is alive the
-# concurrency group queues the extra run behind the running link, and a link
-# that starts and finds another still waiting steps aside, so the queue never
-# holds more than one.
+# each pacemaker run sleeps until the next :05, starts its own successor and
+# fires the Hot CVEs refresh. The cron restarts the chain if a link ever fails.
+# While the chain is alive, concurrency queues a cron run behind the active
+# link. A link that finds a newer one waiting steps aside.
 on:
   workflow_dispatch:
   schedule:
@@ -30,7 +28,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow pacemaker.yml --status pending --json databaseId --jq 'length')
+          if ! waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow pacemaker.yml --status pending --json databaseId --jq "map(select(.databaseId > $GITHUB_RUN_ID)) | length"); then
+            echo "::warning::Could not inspect pending pacemaker runs; continuing this link"
+            waiting=0
+          fi
           if [ "${waiting:-0}" -gt 0 ]; then
             echo "Another link is already waiting its turn; stepping aside"
             exit 0
@@ -40,5 +41,14 @@ jobs:
           [ "$next" -gt "$now" ] || next=$(( next + 3600 ))
           echo "Sleeping $(( (next - now) / 60 )) minutes until $(date -u -d @"$next" +%H:%M) UTC"
           sleep $(( next - now ))
+          chain=broken
+          for attempt in 1 2 3; do
+            if gh workflow run pacemaker.yml -R "$GITHUB_REPOSITORY" --ref main; then
+              chain=ok
+              break
+            fi
+            echo "::warning::Pacemaker successor dispatch failed (attempt $attempt)"
+            [ "$attempt" -eq 3 ] || sleep 5
+          done
           gh workflow run hot_cves.yml -R "$GITHUB_REPOSITORY" --ref main
-          gh workflow run pacemaker.yml -R "$GITHUB_REPOSITORY" --ref main
+          [ "$chain" = ok ]
