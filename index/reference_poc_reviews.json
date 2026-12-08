@@ -1439,6 +1439,12 @@
   ],
   "exclusions": [
     {
+      "cve": "CVE-2016-15047",
+      "url": "https://www.trendmicro.com/en_us/research/17/c/new-linux-malware-exploits-cgi-vulnerability.html",
+      "reason": "This threat-intelligence article describes exploitation but does not publish a reproducible PoC.",
+      "scope": "poc"
+    },
+    {
       "cve": "CVE-2024-23749",
       "url": "http://seclists.org/fulldisclosure/2024/Feb/14",
       "reason": "This KiTTY hostname/username buffer-overflow report reproduces CVE-2024-25003 and CVE-2024-25004, not the filename command injection in CVE-2024-23749 (reported in Feb/13)."
@@ -1447,6 +1453,66 @@
       "cve": "CVE-2025-52465",
       "url": "https://research.checkpoint.com/2025/cve-2025-24054-ntlm-exploit-in-the-wild",
       "reason": "The article reproduces Windows NTLM credential disclosure CVE-2025-24054. It does not describe or reproduce the GeoServer stored XSS in CVE-2025-52465."
+    },
+    {
+      "cve": "CVE-2026-112377",
+      "url": "https://github.com/CCC-Attestation/attested-tls-poc",
+      "reason": "This is the affected product repository, not a PoC for its vulnerability.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-112377",
+      "url": "https://github.com/CCC-Attestation/attested-tls-poc/pull/58",
+      "reason": "This pull request patches the affected product rather than reproducing the vulnerability.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-112377",
+      "url": "https://github.com/CCC-Attestation/attested-tls-poc/tree/5b6c5374b3fe8b671906c8ab32f6134d9c3da26d/relay-attacks-formal",
+      "reason": "This formal attack model belongs to the affected product and does not publish a runnable PoC.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-112377",
+      "url": "https://www.vulncheck.com/advisories/ccc-attestation-sig-attested-tls-poc-through-commit-731ca82-attestation-relay-attack",
+      "reason": "This advisory describes the affected product and does not publish a reproduction.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-123007",
+      "url": "https://cyberscoop.com/nginx-critical-vulnerabilities-exploits/",
+      "reason": "This news article reports on exploitation but does not publish a reproducible PoC.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-123890",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/armory-castle-exploits-vsphere?e=48754805",
+      "reason": "This threat-intelligence article describes exploitation but does not publish a reproducible PoC.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-129092",
+      "url": "https://github.com/CCC-Attestation/attested-tls-poc",
+      "reason": "This is the affected product repository, not a PoC for its vulnerability.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-129092",
+      "url": "https://www.vulncheck.com/advisories/ccc-attestation-sig-attested-tls-poc-through-commit-731ca82-toctou-via-handshake-only-attestation",
+      "reason": "This advisory describes the affected product and does not publish a reproduction.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-138111",
+      "url": "https://vuldb.com/vuln/445029",
+      "reason": "This vulnerability database entry describes the affected product but has no PoC.",
+      "scope": "poc"
+    },
+    {
+      "cve": "CVE-2026-145829",
+      "url": "https://github.com/CCC-Attestation/attested-tls-poc/pull/58",
+      "reason": "This related pull request patches a different product rather than reproducing this vulnerability.",
+      "scope": "poc"
     }
   ]
 }
