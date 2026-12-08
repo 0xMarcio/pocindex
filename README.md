@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178593-87676-1306" alt="PoC Index" width="100%"></a>
+<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178594-87675-1306" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-08%20Dec%202026%2022%3A13%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612082213)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C676-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C306-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612082213)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-08%20Dec%202026%2023%3A11%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612082311)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C675-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C306-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612082311)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,33 +14,33 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 15m ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-34910](https://github.com/Jonathan1010/CVE-2026-34910) | RCE POC: scanner + exploit for CVE-2026-34910 |
-| 0⭐ | 35m ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-35273](https://github.com/Jonathan1010/CVE-2026-35273) | RCE POC: scanner + exploit for CVE-2026-35273 |
-| 0⭐ | 47m ago | [easy-paypal-donation-cwe862-poc](https://github.com/kaiqui/easy-paypal-donation-cwe862-poc) | PoC: Missing Authorization (CWE-862) in Accept Donations with PayPal & Stripe (easy-paypal-donation) <= 1.5.7 |
-| 0⭐ | 56m ago | [CVE-2026-37004](https://github.com/Jonathan1010/CVE-2026-37004) | RCE POC: scanner + exploit for CVE-2026-37004 |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [ZeroLogonCheck](https://github.com/BegdeBekir/ZeroLogonCheck) | Test domain controllers for ZeroLogon (CVE-2020-1472) the non-destructive way: zero-credential Netlogon… |
-| 0⭐ | 1h ago | [CVE-2026-38360](https://github.com/Jonathan1010/CVE-2026-38360) | RCE POC: scanner + exploit for CVE-2026-38360 |
-| 0⭐ | 1h ago | [CVE-2026-39339](https://github.com/Jonathan1010/CVE-2026-39339) | RCE POC: scanner + exploit for CVE-2026-39339 |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-39808](https://github.com/Jonathan1010/CVE-2026-39808) | RCE POC: scanner + exploit for CVE-2026-39808 |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-39987](https://github.com/Jonathan1010/CVE-2026-39987) | RCE POC: scanner + exploit for CVE-2026-39987 |
-| 0⭐ | 2h ago | [CVE-2026-40280](https://github.com/Jonathan1010/CVE-2026-40280) | RCE POC: scanner + exploit for CVE-2026-40280 |
+| 0⭐ | 16m ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-34486](https://github.com/Jonathan1010/CVE-2026-34486) | RCE POC: scanner + exploit for CVE-2026-34486 |
+| 0⭐ | 32m ago | [CVE-2026-145705-Poc](https://github.com/Ibonok/CVE-2026-145705-Poc) | Poc for CVE-2026-145705 AI slopped |
+| 0⭐ | 52m ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-34908](https://github.com/Jonathan1010/CVE-2026-34908) | RCE POC: scanner + exploit for CVE-2026-34908 |
+| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-34909](https://github.com/Jonathan1010/CVE-2026-34909) | RCE POC: scanner + exploit for CVE-2026-34909 |
+| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-34910](https://github.com/Jonathan1010/CVE-2026-34910) | RCE POC: scanner + exploit for CVE-2026-34910 |
+| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-35273](https://github.com/Jonathan1010/CVE-2026-35273) | RCE POC: scanner + exploit for CVE-2026-35273 |
+| 0⭐ | 1h ago | [easy-paypal-donation-cwe862-poc](https://github.com/kaiqui/easy-paypal-donation-cwe862-poc) | Contributor Cross Site Scripting (XSS) in Accept Donations with PayPal & Stripe <= 1.5.5 versions. |
+| 0⭐ | 1h ago | [CVE-2026-37004](https://github.com/Jonathan1010/CVE-2026-37004) | RCE POC: scanner + exploit for CVE-2026-37004 |
+| 0⭐ | 2h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [ZeroLogonCheck](https://github.com/BegdeBekir/ZeroLogonCheck) | Test domain controllers for ZeroLogon (CVE-2020-1472) the non-destructive way: zero-credential Netlogon… |
+| 0⭐ | 2h ago | [CVE-2026-38360](https://github.com/Jonathan1010/CVE-2026-38360) | RCE POC: scanner + exploit for CVE-2026-38360 |
 
 ## Trending in 2026
 
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
 | 538⭐ | 1d ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
-| 174⭐ | 3d ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
+| 175⭐ | 3d ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
 | 326⭐ | 20d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
-| 30⭐ | 3h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit and Shizuku launcher for the Samsung |
+| 30⭐ | 4h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit and Shizuku launcher for the Samsung |
 | 53⭐ | 4d ago | [CVE-2026-112477](https://github.com/Rust505/CVE-2026-112477) | CVE-2026-112477 - Use-After-Free (UAF) in the `IOSurfaceRootUserClient` surface registry |
 | 316⭐ | 67d ago | [KSuRoot](https://github.com/hmascs/KSuRoot) | KSuRoot 4.0.0 - 基于 CVE-2026-43499(GhostLock) 的一键 KernelSU 提权工具。多内核支持：6.1 / 6.6 / 6.12 三族各有专属基线，另有 50… |
-| 57⭐ | 5d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
+| 58⭐ | 5d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 118⭐ | 23d ago | [CVE-2026-112611](https://github.com/Rust505/CVE-2026-112611) | CVE-2026-112611: OOB Write in CoreGraphics (PDF ShadingType 5) via /N and /C0 array mismatch. Causes heap… |
 | 153⭐ | 45d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell](https://github.com/syrex1013/php2shell) | CVE-2026-109618/109619 PoC - PHP session.upload_progress heap use-after-free (CVSS 9.2) |
-| 9⭐ | 4h ago | [ROOTBEER-Lantern](https://github.com/mlsplays/ROOTBEER-Lantern) | Quest 3/3s exploit based on CVE-2026-98260 |
 | 92⭐ | 31d ago | [portal-root-kiosk-satellite](https://github.com/jxlarrea/portal-root-kiosk-satellite) | Root and provisioning for Meta Portal devices for optimal use with Kiosk Satellite. |
-| 32⭐ | 5d ago | [CVE-2026-124827](https://github.com/joshuavanderpoll/CVE-2026-124827) | CVE-2026-124827 (Django4Shell): Arbitrary file write to RCE via GeoDjango RasterField. PoC exploit, Nmap NSE,… |
+| 32⭐ | 6d ago | [CVE-2026-124827](https://github.com/joshuavanderpoll/CVE-2026-124827) | CVE-2026-124827 (Django4Shell): Arbitrary file write to RCE via GeoDjango RasterField. PoC exploit, Nmap NSE,… |
+| 9⭐ | 5h ago | [ROOTBEER-Lantern](https://github.com/mlsplays/ROOTBEER-Lantern) | Quest 3/3s exploit based on CVE-2026-98260 |
 | 119⭐ | 49d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php-cve-2026-10961x-lab-poc](https://github.com/dinosn/php-cve-2026-10961x-lab-poc/blob/eb8558b04a1bbbd85d2b3a7a64780ab17cccc951/scripts/reproduce.py) | PHP CVE-2026-109618/109619 - self-contained unauthenticated RCE on stock PHP 8.5.11 (in-band PS(id)→cookie… |
 | 118⭐ | 54d ago | [GhostSam](https://github.com/snothin/GhostSam) | Samsung temp root tool (until reboot) - Ghostlock / dirtyfrag exploit chains + manager app. |
 | 40⭐ | 11d ago | [Shark-Moto](https://github.com/CYB3R0ID694/Shark-Moto) | CVE-2026-98260-多机型 Android 一键临时 Root 与管理器切换工具：支持 OnePlus / OPPO / Realme / iQOO/ Motorola，KernelSU / KernelSU… |

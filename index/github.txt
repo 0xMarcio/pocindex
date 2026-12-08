@@ -20833,10 +20833,8 @@ CVE-2026-9256 - https://github.com/W5M1n9/NGINX-ngx_http_rewrite_module-heap-buf
 CVE-2026-9256 - https://github.com/suominen/CVE-2026-9256
 CVE-2026-9277 - https://github.com/DylanZahedi/CVE-2026-9277
 CVE-2026-9290 - https://github.com/shinthink/CVE-2026-9290
-CVE-2026-9490 - https://github.com/ugvxb/CVE-2026-9490
 CVE-2026-9558 - https://github.com/covepseng/cve-2026-9558-poc
 CVE-2026-9560 - https://github.com/HORKimhab/CVE-2026-9560
-CVE-2026-9789 - https://github.com/ugvxb/CVE-2026-9789
 CVE-2026-9806 - https://github.com/aj2108/CVE-2026-9806
 CVE-2026-9809 - https://github.com/aj2108/CVE-2026-9809
 CVE-2026-9811 - https://github.com/aj2108/CVE-2026-9811
@@ -28430,7 +28428,6 @@ CVE-2026-103039 - https://github.com/noxcrypt-x/CVE-2026-103039
 CVE-2026-98432 - https://github.com/googlesky/CVE-2026-98432
 CVE-2026-112816 - https://github.com/dehasoft-tr/cve-2026-112816
 CVE-2026-120218 - https://github.com/capivara-research/CVE-2026-120218
-CVE-2026-89633 - https://github.com/woshigenm/CVE-2026-89633
 CVE-2026-41316 - https://github.com/khushitaliyan23june/deserialization-gadget-lab
 CVE-2026-98937 - https://github.com/woshigenm/CVE-2026-98937
 CVE-2026-88773 - https://github.com/Fyyre/CVE-2026-88773
@@ -30694,3 +30691,8 @@ CVE-2026-38360 - https://github.com/Jonathan1010/CVE-2026-38360
 CVE-2026-65518 - https://github.com/kaiqui/easy-paypal-donation-cwe862-poc
 CVE-2020-1472 - https://github.com/BegdeBekir/ZeroLogonCheck
 CVE-2026-34910 - https://github.com/Jonathan1010/CVE-2026-34910
+CVE-2026-142748 - https://github.com/Scorp10N/iis-fortigate-ips-signatures
+CVE-2026-145705 - https://github.com/Ibonok/CVE-2026-145705-Poc
+CVE-2026-34486 - https://github.com/Jonathan1010/CVE-2026-34486
+CVE-2026-34908 - https://github.com/Jonathan1010/CVE-2026-34908
+CVE-2026-34909 - https://github.com/Jonathan1010/CVE-2026-34909

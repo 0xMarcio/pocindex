@@ -38450,10 +38450,6 @@ CVE-2026-121502 - https://github.com/rmsbpro/Advisory/blob/main/deleteid-sqli-fa
 CVE-2026-121509 - https://app.notion.com/p/Unauthenticated-disclosure-of-draft-private-and-future-post-contentimranhsayed-headless-cms-2-0-4-3f384f1ea6a48057bb67ed0dd89f4157?source=copy_link
 CVE-2026-121517 - https://github.com/dwBruijn/CVEs/blob/main/IrfanView/TIFF/Tiff_Wang.md
 CVE-2026-121524 - https://github.com/Sean-798/cve/issues/1
-CVE-2026-121531 - https://github.com/waterhunter2000-svg/vulnerability-reports/blob/main/03-umami-enforced-2fa-not-applied.md
-CVE-2026-121535 - https://github.com/waterhunter2000-svg/vulnerability-reports/blob/main/04-mirotalk-checkpassword-oracle.md
-CVE-2026-121581 - https://github.com/waterhunter2000-svg/vulnerability-reports/blob/main/06-arcreel-provider-test-ssrf.md
-CVE-2026-121582 - https://github.com/waterhunter2000-svg/vulnerability-reports/blob/main/02-umami-record-unauth-write.md
 CVE-2026-121585 - https://github.com/ZSH402/RAGFlow-Cross-Tenant-Read
 CVE-2026-121597 - https://gist.github.com/H3rmesk1t/49d6ccded59379651568e0bdc6b5624c
 CVE-2026-121598 - https://gist.github.com/H3rmesk1t/e283a4f3224cbd0a57d4392de60bd2c6
