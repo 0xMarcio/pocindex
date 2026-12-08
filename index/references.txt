@@ -117299,3 +117299,13 @@ CVE-2026-64820 - https://github.com/aaronamran/CVE-Disclosures/tree/main/CVE-202
 CVE-2026-76636 - https://signal11.io/advisories/dki-omega-5000-authentication-bypass/
 CVE-2026-76637 - https://signal11.io/advisories/dki-omega-5000-remote-code-execution/
 CVE-2026-76638 - https://signal11.io/advisories/dki-omega-5000-os-command-injection/
+CVE-2026-140118 - https://github.com/advisories/GHSA-343g-5v7x-x325
+CVE-2026-140119 - https://github.com/advisories/GHSA-5qxq-cgm8-6j7r
+CVE-2026-145478 - https://github.com/advisories/GHSA-qchf-7rv9-8wmm
+CVE-2026-59972 - https://github.com/advisories/GHSA-2756-j7rr-9464
+CVE-2026-62970 - https://github.com/advisories/GHSA-x88r-fhx7-52h6
+CVE-2026-64854 - https://github.com/advisories/GHSA-h9jm-vfr6-ppcp
+CVE-2026-67533 - https://github.com/advisories/GHSA-8q49-2h5h-434x
+CVE-2026-81193 - https://github.com/advisories/GHSA-374v-j3m9-frpm
+CVE-2026-81492 - https://github.com/advisories/GHSA-4h7c-rcfg-mqmw
+CVE-2026-84991 - https://github.com/advisories/GHSA-647v-fx48-f595
