@@ -55,13 +55,13 @@ jobs:
       - name: Rebuild the trending PoC table
         id: trending
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 18
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Reserve six minutes for publishing.
           left=$(( ${JOB_STARTED:?} + 45 * 60 - 6 * 60 - $(date +%s) ))
-          budget=$(( left < 12 * 60 ? left : 12 * 60 ))
+          budget=$(( left < 16 * 60 ? left : 16 * 60 ))
           if [ "$budget" -lt 240 ]; then
             echo "::error title=Trending refresh skipped::Only ${left}s left before the publishing reserve; last hour's tables stay published"
             exit 1
