@@ -12,16 +12,13 @@ import importlib.util
 import json
 import os
 import sys
-from urllib import request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
 BUILD_SITE = os.path.join(ROOT, "scripts", "build_site.py")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
-from brand import BRAND, SITE, SUBTITLE, host
+from brand import BRAND, SUBTITLE, host
 
-LIVE_STATS = f"{SITE}/trending_poc.json"
-LIVE_KEV = f"{SITE}/kev.json"
 HERO = os.path.join(ROOT, "docs", "hero.svg")
 SOCIAL = os.path.join(ROOT, "docs", "social-card.svg")
 STATS = os.path.join(ROOT, "docs", "stats.json")
@@ -38,54 +35,24 @@ DANGER = "#f85149"
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
 
-def corpus_counts() -> dict | None:
+def corpus_counts() -> dict:
     """Count the index the same way the site build does.
 
     The banner and the site header have to agree, so this reuses build_site's
     own parser instead of a second guess at what counts as a PoC. Roughly
     fifteen seconds over the whole corpus.
     """
-    try:
-        spec = importlib.util.spec_from_file_location("build_site", BUILD_SITE)
-        build_site = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(build_site)
-        entries, total = build_site.build_cve_list(build_site.load_blacklist())
-    except Exception as problem:
-        print(f"corpus count failed: {problem}")
-        return None
+    spec = importlib.util.spec_from_file_location("build_site", BUILD_SITE)
+    build_site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build_site)
+    entries, total = build_site.build_cve_list(build_site.load_blacklist())
     if not total:
-        return None
+        raise ValueError("Cannot render banner from an empty CVE corpus")
     return {
         "total_cves": total,
         "with_pocs": len(entries),
         "kev": len(build_site.build_kev(entries)),
     }
-
-
-def live_stats() -> dict | None:
-    """What the deployed site is currently serving.
-
-    Only reached when the corpus itself will not parse, which on a normal
-    checkout means something is broken rather than something is missing.
-    """
-    try:
-        with request.urlopen(LIVE_STATS, timeout=20) as response:
-            data = json.load(response)
-        total = int(data.get("total_cves") or 0)
-        pocs = int(data.get("with_pocs") or 0)
-    except Exception as problem:
-        print(f"live stats failed: {problem}")
-        return None
-    if not total or not pocs:
-        return None
-    try:
-        # the site's copy, already narrowed to CVEs the index carries, so this
-        # path reports the same figure the corpus count would
-        with request.urlopen(LIVE_KEV, timeout=20) as response:
-            kev = len(json.load(response))
-    except Exception:
-        kev = 0
-    return {"total_cves": total, "with_pocs": pocs, "kev": kev}
 
 
 def group(value: int) -> str:
@@ -204,11 +171,7 @@ def render(counts: dict) -> None:
 
 
 def main() -> int:
-    counts = corpus_counts() or live_stats()
-    if not counts:
-        # Drawing zeros would be worse than leaving the previous banner in place.
-        print("no usable counts, leaving the existing banner alone")
-        return 1
+    counts = corpus_counts()
     render(counts)
     print(f"Wrote {HERO}, {SOCIAL} and {STATS}: {group(counts['total_cves'])} CVEs, "
           f"{group(counts['with_pocs'])} with PoCs, {group(counts['kev'])} known exploited")
