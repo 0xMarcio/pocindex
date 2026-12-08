@@ -30626,3 +30626,6 @@ CVE-2026-115689 - https://github.com/oscerd/CVE-2026-115689
 CVE-2026-42647 - https://github.com/Jonathan1010/CVE-2026-42647
 CVE-2026-42796 - https://github.com/Jonathan1010/CVE-2026-42796
 CVE-2026-44262 - https://github.com/Jonathan1010/CVE-2026-44262
+CVE-2026-42271 - https://github.com/Jonathan1010/CVE-2026-42271
+CVE-2026-42281 - https://github.com/Jonathan1010/CVE-2026-42281
+CVE-2026-42589 - https://github.com/Jonathan1010/CVE-2026-42589

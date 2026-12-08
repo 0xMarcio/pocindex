@@ -2,7 +2,7 @@
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178572-87653-1306" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-08%20Dec%202026%2015%3A48%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612081548)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C653-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C306-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612081548)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-08%20Dec%202026%2016%3A36%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612081636)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C653-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C306-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612081636)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,34 +14,34 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 24m ago | [CVE-2026-42647](https://github.com/Jonathan1010/CVE-2026-42647) | RCE POC: scanner + exploit for CVE-2026-42647 |
-| 0⭐ | 34m ago | [CVE-2026-42796](https://github.com/Jonathan1010/CVE-2026-42796) | RCE POC: scanner + exploit for CVE-2026-42796 |
-| 0⭐ | 43m ago | [CVE-2026-44262](https://github.com/Jonathan1010/CVE-2026-44262) | RCE POC: scanner + exploit for CVE-2026-44262 |
-| 0⭐ | 1h ago | [CVE-2026-115689](https://github.com/oscerd/CVE-2026-115689) | Reproducer for CVE-2026-115689 - Apache Camel camel-netty-http endpoint security options mutate… |
-| 0⭐ | 1h ago | [CVE-2026-45140](https://github.com/Jonathan1010/CVE-2026-45140) | RCE POC: scanner + exploit for CVE-2026-45140 |
-| 0⭐ | 1h ago | [CVE-2026-59167](https://github.com/googlesky/CVE-2026-59167) | SunEditor sanitizer bypass (CVE-2026-59167, CRITICAL): namespaced tags such as a:b keep event-handler… |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-45247](https://github.com/Jonathan1010/CVE-2026-45247) | RCE POC: scanner + exploit for CVE-2026-45247 |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2014-6271-PoC](https://github.com/edyekomu/CVE-2014-6271-PoC) | Proof-of-Concept environment and exploit script for CVE-2014-6271 (Shellshock) |
-| 0⭐ | 2h ago | [CVE-2026-45695](https://github.com/Jonathan1010/CVE-2026-45695) | RCE POC: scanner + exploit for CVE-2026-45695 |
-| 0⭐ | 2h ago | [CVE-2026-46339](https://github.com/Jonathan1010/CVE-2026-46339) | RCE POC: scanner + exploit for CVE-2026-46339 |
+| 0⭐ | 27m ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-42271](https://github.com/Jonathan1010/CVE-2026-42271) | RCE POC: scanner + exploit for CVE-2026-42271 |
+| 0⭐ | 34m ago | [CVE-2026-42281](https://github.com/Jonathan1010/CVE-2026-42281) | RCE POC: scanner + exploit for CVE-2026-42281 |
+| 0⭐ | 47m ago | [CVE-2026-42589](https://github.com/Jonathan1010/CVE-2026-42589) | RCE POC: scanner + exploit for CVE-2026-42589 |
+| 0⭐ | 1h ago | [CVE-2026-42647](https://github.com/Jonathan1010/CVE-2026-42647) | RCE POC: scanner + exploit for CVE-2026-42647 |
+| 0⭐ | 1h ago | [CVE-2026-42796](https://github.com/Jonathan1010/CVE-2026-42796) | RCE POC: scanner + exploit for CVE-2026-42796 |
+| 0⭐ | 1h ago | [CVE-2026-44262](https://github.com/Jonathan1010/CVE-2026-44262) | RCE POC: scanner + exploit for CVE-2026-44262 |
+| 0⭐ | 2h ago | [CVE-2026-115689](https://github.com/oscerd/CVE-2026-115689) | Reproducer for CVE-2026-115689 - Apache Camel camel-netty-http endpoint security options mutate… |
+| 0⭐ | 2h ago | [CVE-2026-45140](https://github.com/Jonathan1010/CVE-2026-45140) | RCE POC: scanner + exploit for CVE-2026-45140 |
+| 0⭐ | 2h ago | [CVE-2026-59167](https://github.com/googlesky/CVE-2026-59167) | SunEditor sanitizer bypass (CVE-2026-59167, CRITICAL): namespaced tags such as a:b keep event-handler… |
+| 0⭐ | 2h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-45247](https://github.com/Jonathan1010/CVE-2026-45247) | RCE POC: scanner + exploit for CVE-2026-45247 |
 
 ## Trending in 2026
 
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
-| 538⭐ | 18h ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
+| 538⭐ | 19h ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
 | 173⭐ | 3d ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
 | 326⭐ | 20d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
 | 53⭐ | 3d ago | [CVE-2026-112477](https://github.com/Rust505/CVE-2026-112477) | CVE-2026-112477 - Use-After-Free (UAF) in the `IOSurfaceRootUserClient` surface registry |
 | 316⭐ | 67d ago | [KSuRoot](https://github.com/hmascs/KSuRoot) | KSuRoot 4.0.0 - 基于 CVE-2026-43499(GhostLock) 的一键 KernelSU 提权工具。多内核支持：6.1 / 6.6 / 6.12 三族各有专属基线，另有 50… |
-| 47⭐ | 4d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
-| 28⭐ | 1d ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit and Shizuku launcher for the Samsung |
+| 49⭐ | 4d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
+| 28⭐ | 2d ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit and Shizuku launcher for the Samsung |
 | 118⭐ | 23d ago | [CVE-2026-112611](https://github.com/Rust505/CVE-2026-112611) | CVE-2026-112611: OOB Write in CoreGraphics (PDF ShadingType 5) via /N and /C0 array mismatch. Causes heap… |
 | 153⭐ | 45d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell](https://github.com/syrex1013/php2shell) | CVE-2026-109618/109619 PoC - PHP session.upload_progress heap use-after-free (CVSS 9.2) |
 | 32⭐ | 5d ago | [CVE-2026-124827](https://github.com/joshuavanderpoll/CVE-2026-124827) | CVE-2026-124827 (Django4Shell): Arbitrary file write to RCE via GeoDjango RasterField. PoC exploit, Nmap NSE,… |
 | 92⭐ | 31d ago | [portal-root-kiosk-satellite](https://github.com/jxlarrea/portal-root-kiosk-satellite) | Root and provisioning for Meta Portal devices for optimal use with Kiosk Satellite. |
 | 119⭐ | 48d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php-cve-2026-10961x-lab-poc](https://github.com/dinosn/php-cve-2026-10961x-lab-poc/blob/eb8558b04a1bbbd85d2b3a7a64780ab17cccc951/scripts/reproduce.py) | PHP CVE-2026-109618/109619 - self-contained unauthenticated RCE on stock PHP 8.5.11 (in-band PS(id)→cookie… |
-| 8⭐ | 1h ago | [ROOTBEER-Lantern](https://github.com/mlsplays/ROOTBEER-Lantern) | Quest 3/3s exploit based on CVE-2026-98260 |
+| 8⭐ | 2h ago | [ROOTBEER-Lantern](https://github.com/mlsplays/ROOTBEER-Lantern) | Quest 3/3s exploit based on CVE-2026-98260 |
 | 118⭐ | 54d ago | [GhostSam](https://github.com/snothin/GhostSam) | Samsung temp root tool (until reboot) - Ghostlock / dirtyfrag exploit chains + manager app. |
 | 40⭐ | 10d ago | [Shark-Moto](https://github.com/CYB3R0ID694/Shark-Moto) | CVE-2026-98260-多机型 Android 一键临时 Root 与管理器切换工具：支持 OnePlus / OPPO / Realme / iQOO/ Motorola，KernelSU / KernelSU… |
 | 110⭐ | 50d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [plex2shell](https://github.com/code-zm/plex2shell) | Plex Media Server before 1.43.3.10861 allows SSRF via '/player/timeline'. An attacker using any X-Plex-Token… |
