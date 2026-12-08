@@ -88724,7 +88724,6 @@ CVE-2017-6180 - https://hsw69.wordpress.com/2015/10/22/keekoon-kk002-ip-camera-c
 CVE-2017-6398 - https://www.rapid7.com/db/modules/exploit/linux/http/trend_micro_imsva_exec
 CVE-2017-6900 - https://blog.synack.co.uk/2017/01/31/my-first-exploit-db-post/
 CVE-2017-6900 - https://web.archive.org/web/20170205100702/https://blog.synack.co.uk/2017/01/31/my-first-exploit-db-post/
-CVE-2017-8918 - https://thenopsled.com/Exploit-DB%20Writeup.txt
 CVE-2017-9380 - https://github.com/Hacker5preme/Exploits/tree/main/CVE-2017-9380-Exploit
 CVE-2017-9769 - http://www.rapid7.com/db/modules/exploit/windows/local/razer_zwopenprocess
 CVE-2018-0748 - https://95cnsec.com/windows-kernel-cve-2018-0748-exploit.html
@@ -117291,3 +117290,8 @@ CVE-2026-99278 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CV
 CVE-2026-99279 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99279/CVE-2026-99279.md
 CVE-2026-99280 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99280/CVE-2026-99280.md
 CVE-2026-99285 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99285/CVE-2026-99285.md
+CVE-2017-6534 - https://github.com/WPO-Foundation/webpagetest/issues/835
+CVE-2020-21494 - https://github.com/wanghaiwei/xiuno-docker/issues/4
+CVE-2024-6253 - https://github.com/Desenchanted/cve/issues/1
+CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588
+CVE-2026-5106 - https://github.com/sxc2044-pixel/hajimi/issues/1

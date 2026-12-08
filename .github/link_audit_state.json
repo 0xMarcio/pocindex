@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-08T15:00:38.231235+00:00",
-  "cursor": "odimarf/blekeep",
-  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/TOTOLINK/LR1200/NTPSyncWithHost.md",
-  "reference_cursor": "https://pierrekim.github.io/blog/2025-04-08-vasion-printerlogic-83-vulnerabilities.html#va-clear-text-password",
+  "checked": "2026-12-08T17:02:00.417040+00:00",
+  "cursor": "s4muraimelayu1337/cve-2022-29469",
+  "recovery_cursor": "https://github.com/yunhai666/cve/issues/1",
+  "reference_cursor": "https://wpscan.com/vulnerability/7a3b89cc-7a81-448a-94fc-36a7033609d5/",
   "repository_recovery_cursor": "zzonce/cve"
 }

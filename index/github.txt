@@ -504,7 +504,6 @@ CVE-2012-5519 - https://github.com/0zvxr/CVE-2012-5519
 CVE-2012-5519 - https://github.com/p1ckzi/CVE-2012-5519
 CVE-2012-5575 - https://github.com/tafamace/CVE-2012-5575
 CVE-2012-5613 - https://github.com/w4fz5uck5/UDFPwn-CVE-2012-5613
-CVE-2012-5664 - https://github.com/phusion/rails-cve-2012-5664-test
 CVE-2012-5868 - https://github.com/alexjasso/Project_7-WordPress_Pentesting
 CVE-2012-5959 - https://github.com/finn79426/CVE-2012-5960-PoC
 CVE-2012-5960 - https://github.com/finn79426/CVE-2012-5960-PoC
@@ -14710,7 +14709,6 @@ CVE-2024-10914 - https://github.com/Egi08/CVE-2024-10914
 CVE-2024-10914 - https://github.com/imnotcha0s/CVE-2024-10914
 CVE-2024-10914 - https://github.com/jahithoque/CVE-2024-10914-Exploit
 CVE-2024-10914 - https://github.com/redspy-sec/D-Link
-CVE-2024-10914 - https://github.com/retuci0/cve-2024-10914-port
 CVE-2024-10914 - https://github.com/Tamirido30/CVE-2024-10914-Exploit
 CVE-2024-10914 - https://github.com/TH-SecForge/CVE-2024-10914
 CVE-2024-10914 - https://github.com/ThemeHackers/CVE-2024-10914
@@ -22353,7 +22351,6 @@ CVE-2025-14855 - https://github.com/ch4r0nn/CVE-2025-14855-POC
 CVE-2025-14857 - https://github.com/Ermensonx/CVE-2025-14857-MongoBleed
 CVE-2025-14893 - https://github.com/d3kc4rt1/CVE-2025-14893
 CVE-2025-14998 - https://github.com/KTN1990/CVE-2025-14998
-CVE-2025-15001 - https://github.com/r00thex/CVE-2025-15001-Exploit
 CVE-2025-15260 - https://github.com/d3kc4rt1/CVE-2025-15260
 CVE-2025-15276 - https://github.com/ahmedreda38/CVE-2025-15276-poc
 CVE-2025-15403 - https://github.com/Nxploited/CVE-2025-15403
@@ -23428,7 +23425,6 @@ CVE-2025-59528 - https://github.com/sonnelon/CVE-2025-59528-PoC
 CVE-2025-59528 - https://github.com/vanhari/CVE-2025-59528
 CVE-2025-59528 - https://github.com/zer0day-oss/flowise_rce
 CVE-2025-59528 - https://github.com/zimshk/CVE-2025-59528.yaml
-CVE-2025-59536 - https://github.com/Rohitberiwala/Claude-Code-MCP-Injection-PoC
 CVE-2025-59712 - https://github.com/synacktiv/CVE-2025-59712_CVE-2025-59713
 CVE-2025-59713 - https://github.com/synacktiv/CVE-2025-59712_CVE-2025-59713
 CVE-2025-59718 - https://github.com/exfil0/CVE-2025-59718-PoC
@@ -27164,7 +27160,6 @@ CVE-2026-109618 - https://github.com/giagara/php-cves-labs
 CVE-2026-109618 - https://github.com/grupooruss/php2shell-test
 CVE-2026-109618 - https://github.com/kur0s4k1/Red-Team
 CVE-2026-109618 - https://github.com/kuwoo/php2shell-Lab
-CVE-2026-109618 - https://github.com/rizkyriann/php2shell-lab
 CVE-2026-109618 - https://github.com/unbelievable-digital/is-my-php-pwned
 CVE-2026-109619 - https://github.com/Bhavye-Malhotra/php2shell-2026
 CVE-2026-109619 - https://github.com/CYB3RW07F/PHP2Shell-CVE-2026-109618-CVE-2026-109619
@@ -27172,7 +27167,6 @@ CVE-2026-109619 - https://github.com/giagara/php-cves-labs
 CVE-2026-109619 - https://github.com/grupooruss/php2shell-test
 CVE-2026-109619 - https://github.com/kur0s4k1/Red-Team
 CVE-2026-109619 - https://github.com/kuwoo/php2shell-Lab
-CVE-2026-109619 - https://github.com/rizkyriann/php2shell-lab
 CVE-2026-88771 - https://github.com/evenomn/actions-test
 CVE-2026-88772 - https://github.com/evenomn/actions-test
 CVE-2026-109619 - https://github.com/unlimit0118/CVE-2026-109619-php2shell-poc
@@ -27589,7 +27583,6 @@ CVE-2026-109618 - https://github.com/n4zgu1/php2shell-web
 CVE-2026-109619 - https://github.com/n4zgu1/php2shell-web
 CVE-2026-110264 - https://github.com/TahuCryptsi/poc-gitlab-onigmo-cve-2026-110264
 CVE-2026-64560 - https://github.com/TKgbUssr/PMX110-6.18.21-exploit
-CVE-2026-109618 - https://github.com/Officerwasu/php2shell
 CVE-2026-109618 - https://github.com/aimansam/php2shell-poc
 CVE-2026-109619 - https://github.com/FarhadHosen101/PHP2Shell-CVE-2026-109619
 CVE-2026-109619 - https://github.com/aimansam/php2shell-poc
@@ -27813,7 +27806,6 @@ CVE-2026-18107 - https://github.com/robalb/criu-exploit
 CVE-2026-115560 - https://github.com/Pr0fEs0r-X/PHP-CVE-2026-115560-Cheker-v-1.0
 CVE-2026-84589 - https://github.com/isaiahehlert/CVE-2026-84589-macOS-TCC-Bypass
 CVE-2026-42945 - https://github.com/x0xr00t/sl0ppy-riftscan-CVE-2026-42945
-CVE-2026-109619 - https://github.com/ProTekk/php-poc
 CVE-2025-5548 - https://github.com/FreemanHack/CVE-2025-5548
 CVE-2026-109618 - https://github.com/Nostraxiten/PHP2shell
 CVE-2026-109619 - https://github.com/Nostraxiten/PHP2shell
@@ -29182,7 +29174,6 @@ CVE-2026-59309 - https://github.com/JHenryArcaneCipher/CVE-2026-59309-PoC
 CVE-2026-99288 - https://github.com/re4/noisytcp-poc
 CVE-2026-90436 - https://github.com/dinosn/axis-cve-2026-90436-lab-poc
 CVE-2026-109618 - https://github.com/tolmohq/php2shell-docs
-CVE-2026-54424 - https://github.com/Opr4Mp3r/parsec-150-105c-junction
 CVE-2011-2523 - https://github.com/Davidrs000/Tproot-Dockerlabs
 CVE-2017-0199 - https://github.com/avidosa/MalwareStaticLab
 CVE-2019-9193 - https://github.com/Exript/CVE-2019-9193-exploit
@@ -29886,9 +29877,7 @@ CVE-2026-133250 - https://github.com/googlesky/CVE-2026-133250
 CVE-2026-99233 - https://github.com/gsymasd/CVE-2026-99233
 CVE-2026-126259 - https://github.com/mein-0/FortiMeow
 CVE-2026-87933 - https://github.com/yjc-0000/Poc
-CVE-2023-23192 - https://github.com/pinarsadioglu/CVE-2023-23192
 CVE-2024-8517 - https://github.com/mhmoudjma/CVE-2024-8517
-CVE-2026-11551 - https://github.com/Polosss/By-Poloss..-..CVE-2026-11551-PoC
 CVE-2026-129496 - https://github.com/trustrgb/cve-2026-129496-poc
 CVE-2026-98260 - https://github.com/Huang22333/ghostroot
 CVE-2025-57052 - https://github.com/yjc-0000/Poc
@@ -29903,7 +29892,6 @@ CVE-2025-59304 - https://github.com/Cordyluz/EP_CYBER
 CVE-2012-2982 - https://github.com/YunesMa/CVE-2012-2982-PoC
 CVE-2020-25213 - https://github.com/yaikgz18/wp-file-manager-cve-2020-25213
 CVE-2021-41773 - https://github.com/YunesMa/CVE-2021-41773
-CVE-2022-39802 - https://github.com/redrays-io/CVE-2022-39802
 CVE-2022-42889 - https://github.com/Zhaoyi-Fan/text4shell-request-poc
 CVE-2024-0582 - https://github.com/river-kris/CVE-2024-0582
 CVE-2024-2319 - https://github.com/Yasinnozbek/django-markdownx-cve-2024-2319-poc

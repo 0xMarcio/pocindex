@@ -13800,7 +13800,6 @@ CVE-2017-8895 - https://www.exploit-db.com/exploits/42282/
 CVE-2017-8912 - https://www.exploit-db.com/exploits/41997/
 CVE-2017-8917 - https://www.exploit-db.com/exploits/42033/
 CVE-2017-8917 - https://www.exploit-db.com/exploits/44358/
-CVE-2017-8918 - https://thenopsled.com/Exploit-DB%20Writeup.txt
 CVE-2017-8926 - https://www.exploit-db.com/exploits/42001/
 CVE-2017-8927 - https://www.exploit-db.com/exploits/42002/
 CVE-2017-8928 - https://www.exploit-db.com/exploits/42004/
@@ -39999,3 +39998,5 @@ CVE-2026-99278 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CV
 CVE-2026-99279 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99279/CVE-2026-99279.md
 CVE-2026-99280 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99280/CVE-2026-99280.md
 CVE-2026-99285 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99285/CVE-2026-99285.md
+CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588
+CVE-2026-5106 - https://github.com/sxc2044-pixel/hajimi/issues/1
