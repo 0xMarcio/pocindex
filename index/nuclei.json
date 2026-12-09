@@ -12564,9 +12564,9 @@
 "cwe": "CWE-434",
 "name": "ZZZCMS ZZZPHP 1.6.3 \u2013 Remote PHP Code Execution (RCE)",
 "severity": "critical",
-"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2018/CVE-2019-10647.yaml",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2019/CVE-2019-10647.yaml",
 "urls": [
-"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2018/CVE-2019-10647.yaml"
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2019/CVE-2019-10647.yaml"
 ]
 },
 "CVE-2019-10692": {
@@ -50527,9 +50527,9 @@
 "cwe": "CWE-79",
 "name": "GiveWP <= 4.13.0 - Donor Name Stored Cross-Site Scripting",
 "severity": "high",
-"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2025-13206.yaml",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2025/CVE-2025-13206.yaml",
 "urls": [
-"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2025-13206.yaml"
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2025/CVE-2025-13206.yaml"
 ]
 },
 "CVE-2025-1323": {
@@ -54346,6 +54346,17 @@
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2025/CVE-2025-64095.yaml"
 ]
 },
+"CVE-2025-64163": {
+"cvss": 9.8,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+"cwe": "CWE-918",
+"name": "DataEase - Server Side Request Forgery",
+"severity": "critical",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2025/CVE-2025-64163.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2025/CVE-2025-64163.yaml"
+]
+},
 "CVE-2025-64179": {
 "cvss": 5.3,
 "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
@@ -55550,6 +55561,17 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-1115.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-1115.yaml"
+]
+},
+"CVE-2026-111925": {
+"cvss": 5.3,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+"cwe": "CWE-22",
+"name": "Mopidy < 4.0.5 - Unauthenticated Path Traversal via JSON-RPC library.lookup",
+"severity": "medium",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-111925.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-111925.yaml"
 ]
 },
 "CVE-2026-112244": {
@@ -56901,6 +56923,17 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-1405.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-1405.yaml"
+]
+},
+"CVE-2026-142748": {
+"cvss": 9.8,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+"cwe": "CWE-94",
+"name": "Pre-Authentication Remote Code Execution in Microsoft IIS and ASP.NET Framework (NemesIIS)",
+"severity": "critical",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-142748.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-142748.yaml"
 ]
 },
 "CVE-2026-14483": {
@@ -62151,9 +62184,9 @@
 "cwe": "CWE-22",
 "name": "Traefik - Authentication Bypass - Version Detection",
 "severity": "high",
-"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2024/CVE-2026-65600.yaml",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-65600.yaml",
 "urls": [
-"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2024/CVE-2026-65600.yaml"
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-65600.yaml"
 ]
 },
 "CVE-2026-65694": {
@@ -62370,6 +62403,16 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-72529.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-72529.yaml"
+]
+},
+"CVE-2026-72530": {
+"cvss": 9.0,
+"cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H",
+"name": "TrueConf - Remote Code Execution (Passive)",
+"severity": "critical",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-72530.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-72530.yaml"
 ]
 },
 "CVE-2026-72788": {
@@ -63280,6 +63323,17 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-89079.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-89079.yaml"
+]
+},
+"CVE-2026-89324": {
+"cvss": 9.8,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+"cwe": "CWE-287",
+"name": "Basel Post Types - Authentication Bypass",
+"severity": "critical",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-89324.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-89324.yaml"
 ]
 },
 "CVE-2026-90436": {
