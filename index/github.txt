@@ -30933,3 +30933,10 @@ CVE-2026-15733 - https://github.com/Jonathan1010/CVE-2026-15733
 CVE-2026-15826 - https://github.com/Jonathan1010/CVE-2026-15826
 CVE-2026-16232 - https://github.com/Jonathan1010/CVE-2026-16232
 CVE-2026-18051 - https://github.com/Jonathan1010/CVE-2026-18051
+CVE-2026-13001 - https://github.com/Jonathan1010/CVE-2026-13001
+CVE-2026-142748 - https://github.com/0x45dd/CVE-2026-142748
+CVE-2026-142748 - https://github.com/Hann1bl3L3ct3r/NemesIIS
+CVE-2026-142748 - https://github.com/capyplivl/CVE-2026-142748-NemesIIS-revshell
+CVE-2026-14483 - https://github.com/Jonathan1010/CVE-2026-14483
+CVE-2026-14894 - https://github.com/Jonathan1010/CVE-2026-14894
+CVE-2026-9586 - https://github.com/Jonathan1010/CVE-2026-9586
