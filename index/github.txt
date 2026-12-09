@@ -13529,7 +13529,6 @@ CVE-2023-35813 - https://github.com/aalexpereira/CVE-2023-35813
 CVE-2023-35813 - https://github.com/BagheeraAltered/CVE-2023-35813-PoC
 CVE-2023-35828 - https://github.com/Trinadh465/linux-4.19.72_CVE-2023-35828
 CVE-2023-35840 - https://github.com/afine-com/CVE-2023-35840
-CVE-2023-35843 - https://github.com/b3nguang/CVE-2023-35843
 CVE-2023-35843 - https://github.com/Lserein/CVE-2023-35843
 CVE-2023-35843 - https://github.com/Szlein/CVE-2023-35843
 CVE-2023-35844 - https://github.com/Lserein/CVE-2023-35844
@@ -25807,7 +25806,6 @@ CVE-2026-74586 - https://github.com/TarPeg007/CVE-2026-74586
 CVE-2026-79617 - https://github.com/alpernae/CVE-2026-79617
 CVE-2026-67401 - https://github.com/axedos/CVE-2026-67401
 CVE-2026-67401 - https://github.com/jithinkrishnanrs/CVE-2026-67401-cPanel-EmailTrack-SQLi
-CVE-2026-1337 - https://github.com/Bangkah/apache-auth-bypass-poc
 CVE-2026-11387 - https://github.com/abraxas/CVE-2026-11387-WooCommerce-SMS-OTP
 CVE-2026-41940 - https://github.com/Xrzmodz444/cve-2026-41940-PoC-Linux
 CVE-2026-76578 - https://github.com/BrainBob/CVE-2026-76578
@@ -26968,7 +26966,6 @@ CVE-2026-46633 - https://github.com/vladko312/extras
 CVE-2026-50229 - https://github.com/flvzx/CVE-2026-50229
 CVE-2026-43499 - https://github.com/AuroraMythweaver/iqoo-neo9-ghostlock-pc
 CVE-2002-0082 - https://github.com/cYb3rHeist/Kioptrix-Level-1-POC
-CVE-2015-2291 - https://github.com/antoniorauso/NalCaller
 CVE-2021-41773 - https://github.com/wservices/skill-exploit-research
 CVE-2026-64560 - https://github.com/imkidz0/exploit-CVE-2026-64560
 CVE-2025-30208 - https://github.com/L15B04/Exploit-VITE-CVE-2025-30208-CVE-2025-31125
@@ -29042,13 +29039,9 @@ CVE-2026-111497 - https://github.com/alequinterok/CVE-2026-111497
 CVE-2026-67177 - https://github.com/praksokchea/CVE-2026-67177
 CVE-2020-1938 - https://github.com/Mohammad-Anon/CVE-2020-1938
 CVE-2026-6460 - https://github.com/chor4o/CVE-2026-6460-POC
-CVE-2025-24813 - https://github.com/alinaclark672377250/CVE-2025-24813
-CVE-2025-29927 - https://github.com/alinaclark672377250/CVE-2025-29927-POC
-CVE-2025-31131 - https://github.com/alinaclark672377250/CVE-2025-31131
 CVE-2026-129110 - https://github.com/psylinux/CVE-2026-129110-sysPass
 CVE-2026-121529 - https://github.com/tc4dy/CVE-2026-121529-Toolkit
 CVE-2026-129254 - https://github.com/Usama-Hanif131/CVE-2026-129254
-CVE-2025-53770 - https://github.com/alinaclark672377250/CVE-2025-53770
 CVE-2026-112611 - https://github.com/hkl1593246852-del/CVE-2026-112611
 CVE-2026-119618 - https://github.com/QCG5OLF5ZU9L2W/CVE-2026-119618-YARA
 CVE-2026-98260 - https://github.com/jonrazta89/OneSamAKAGhostKey
@@ -29214,7 +29207,6 @@ CVE-2026-106152 - https://github.com/fumioryoto/CVE-2026-106152
 CVE-2026-114938 - https://github.com/zulloper/cve-2026-114938-spring-poc
 CVE-2026-123007 - https://github.com/sfewer-r7/CVE-2026-123007
 CVE-2026-95267 - https://github.com/netuseradministrator/CVE-2026-95267
-CVE-2025-31125 - https://github.com/alinaclark672377250/Vitejs-exploit
 CVE-2026-124990 - https://github.com/im0xfay/CVE-2026-124990
 CVE-2025-32462 - https://github.com/ceraz02/cve-2025-32462-analysis
 CVE-2026-123007 - https://github.com/Ghost-Bx1/nginx-exploits
@@ -30706,3 +30698,7 @@ CVE-2026-33340 - https://github.com/Jonathan1010/CVE-2026-33340
 CVE-2026-33439 - https://github.com/Jonathan1010/CVE-2026-33439
 CVE-2026-33453 - https://github.com/Jonathan1010/CVE-2026-33453
 CVE-2026-33478 - https://github.com/Jonathan1010/CVE-2026-33478
+CVE-2026-33017 - https://github.com/Jonathan1010/CVE-2026-33017
+CVE-2026-33032 - https://github.com/Jonathan1010/CVE-2026-33032
+CVE-2026-33057 - https://github.com/Jonathan1010/CVE-2026-33057
+CVE-2026-99491 - https://github.com/xiaoyuyu6420/GTPro-TempRoot
