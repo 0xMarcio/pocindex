@@ -7506,7 +7506,6 @@ CVE-2021-1675 - https://github.com/crtaylor315/PrintNightmare-Before-Halloween
 CVE-2021-1675 - https://github.com/cube0x0/CVE-2021-1675
 CVE-2021-1675 - https://github.com/cybersecurityworks553/CVE-2021-1675_PrintNightMare
 CVE-2021-1675 - https://github.com/d0nkeyk0ng787/PrintNightmare-POC
-CVE-2021-1675 - https://github.com/demilson/spoolsv
 CVE-2021-1675 - https://github.com/DLL00P/CVE-2021-1675
 CVE-2021-1675 - https://github.com/edsonjt81/CVE-2021-1675
 CVE-2021-1675 - https://github.com/eversinc33/NimNightmare
@@ -27086,12 +27085,10 @@ CVE-2026-109618 - https://github.com/0xBlackash/CVE-2026-109618
 CVE-2026-109618 - https://github.com/AmpedWasTaken/PHP2Shell-CVE-2026-109618-CVE-2026-109619
 CVE-2026-109618 - https://github.com/Gi1gamesh123/php-unserialize-uaf-rce
 CVE-2026-109618 - https://github.com/HackSpeak/CVE-2026-109618
-CVE-2026-109618 - https://github.com/daffa001/php-CVE-2026-109618-CVE-2026-109619
 CVE-2026-109618 - https://github.com/ecomyseo/ecom_blockrceflaws
 CVE-2026-109618 - https://github.com/orbitron-ai/php2shell-response-kit
 CVE-2026-109618 - https://github.com/zenzue/PoC-CVE-2026-109618_19
 CVE-2026-109619 - https://github.com/AmpedWasTaken/PHP2Shell-CVE-2026-109618-CVE-2026-109619
-CVE-2026-109619 - https://github.com/daffa001/php-CVE-2026-109618-CVE-2026-109619
 CVE-2026-109619 - https://github.com/ecomyseo/ecom_blockrceflaws
 CVE-2026-109619 - https://github.com/orbitron-ai/php2shell-response-kit
 CVE-2026-104100 - https://github.com/Saku0512/CVE-2026-104100-poc
@@ -30661,7 +30658,6 @@ CVE-2026-41473 - https://github.com/Jonathan1010/CVE-2026-41473
 CVE-2026-108391 - https://github.com/googlesky/CVE-2026-108391
 CVE-2026-41428 - https://github.com/Jonathan1010/CVE-2026-41428
 CVE-2026-41452 - https://github.com/Jonathan1010/CVE-2026-41452
-CVE-2026-142748 - https://github.com/corelight/cve-2026-142748
 CVE-2026-41176 - https://github.com/Jonathan1010/CVE-2026-41176
 CVE-2026-41327 - https://github.com/Jonathan1010/CVE-2026-41327
 CVE-2026-32475 - https://github.com/iratusnet/rvg-poc
@@ -30704,3 +30700,6 @@ CVE-2026-33057 - https://github.com/Jonathan1010/CVE-2026-33057
 CVE-2026-99491 - https://github.com/xiaoyuyu6420/GTPro-TempRoot
 CVE-2026-32475 - https://github.com/Jonathan1010/CVE-2026-32475
 CVE-2026-31816 - https://github.com/Jonathan1010/CVE-2026-31816
+CVE-2026-30975 - https://github.com/Jonathan1010/CVE-2026-30975
+CVE-2024-36401 - https://github.com/wtfwhoyouare/GeoServer-CVE-2024-36401-Unauthenticated-RCE
+CVE-2026-82401 - https://github.com/googlesky/CVE-2026-82401
