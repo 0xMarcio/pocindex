@@ -33534,7 +33534,6 @@ CVE-2026-5580 - https://github.com/zgr0508/cve/issues/3
 CVE-2026-5583 - https://github.com/f1rstb100d/CVE/issues/14
 CVE-2026-5584 - https://github.com/August829/CVEP/issues/29
 CVE-2026-5585 - https://gist.github.com/YLChen-007/fe4b834144ad535d167507c2008d4011
-CVE-2026-5601 - https://github.com/3223892355/CVE/blob/main/001/report.md
 CVE-2026-5602 - https://github.com/user-attachments/files/25889482/heim-mcp_bug.pdf
 CVE-2026-5603 - https://github.com/user-attachments/files/25895777/magento2-dev-mcp_bug.pdf
 CVE-2026-5604 - https://github.com/Litengzheng/vuldb_new/blob/main/CH22/vul_52/README.md

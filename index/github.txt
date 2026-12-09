@@ -30701,3 +30701,8 @@ CVE-2026-34234 - https://github.com/Jonathan1010/CVE-2026-34234
 CVE-2026-34400 - https://github.com/Jonathan1010/CVE-2026-34400
 CVE-2026-34413 - https://github.com/Jonathan1010/CVE-2026-34413
 CVE-2026-34156 - https://github.com/Jonathan1010/CVE-2026-34156
+CVE-2026-33309 - https://github.com/Jonathan1010/CVE-2026-33309
+CVE-2026-33340 - https://github.com/Jonathan1010/CVE-2026-33340
+CVE-2026-33439 - https://github.com/Jonathan1010/CVE-2026-33439
+CVE-2026-33453 - https://github.com/Jonathan1010/CVE-2026-33453
+CVE-2026-33478 - https://github.com/Jonathan1010/CVE-2026-33478

@@ -97315,7 +97315,6 @@ CVE-2026-5578 - https://github.com/zgr0508/cve/issues/1
 CVE-2026-5579 - https://github.com/zgr0508/cve/issues/2
 CVE-2026-5580 - https://github.com/zgr0508/cve/issues/3
 CVE-2026-5583 - https://github.com/f1rstb100d/CVE/issues/14
-CVE-2026-5601 - https://github.com/3223892355/CVE/blob/main/001/report.md
 CVE-2026-5620 - https://github.com/Qwh0729/cve/issues/1
 CVE-2026-5635 - https://github.com/f1rstb100d/CVE/issues/15
 CVE-2026-5636 - https://github.com/f1rstb100d/CVE/issues/16
