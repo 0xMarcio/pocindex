@@ -115948,7 +115948,6 @@ CVE-2026-145369 - https://github.com/advisories/GHSA-94hp-7c48-x2x3
 CVE-2026-145370 - https://github.com/advisories/GHSA-7vw6-2xxx-fch6
 CVE-2026-145372 - https://github.com/advisories/GHSA-vwc3-94w5-r373
 CVE-2018-18919 - https://github.com/JaxsonWang/WP-Editor.md/issues/275
-CVE-2020-29394 - https://github.com/GENIVI/dlt-daemon/issues/274
 CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
 CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814

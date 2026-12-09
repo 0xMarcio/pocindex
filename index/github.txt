@@ -30786,3 +30786,12 @@ CVE-2026-142748 - https://github.com/lxdwnpiper/CVE-2026-142748-IIS-RCE
 CVE-2026-142748 - https://github.com/shivabalaj/CVE-2026-142748
 CVE-2026-145705 - https://github.com/caveeroo/IIS2BLEED
 CVE-2026-20963 - https://github.com/Jonathan1010/CVE-2026-20963
+CVE-2026-142748 - https://github.com/Rex50527/CVE-2026-142748
+CVE-2026-142748 - https://github.com/achrafzaryouh/CVE-2026-142748
+CVE-2026-142748 - https://github.com/mverschu/CVE-2026-142748
+CVE-2026-143204 - https://github.com/V4bel/UAR
+CVE-2026-143466 - https://github.com/V4bel/UAR
+CVE-2026-20079 - https://github.com/Jonathan1010/CVE-2026-20079
+CVE-2026-20131 - https://github.com/Jonathan1010/CVE-2026-20131
+CVE-2026-20253 - https://github.com/Jonathan1010/CVE-2026-20253
+CVE-2026-20045 - https://github.com/Jonathan1010/CVE-2026-20045
