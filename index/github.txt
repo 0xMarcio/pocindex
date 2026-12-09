@@ -30702,3 +30702,5 @@ CVE-2026-33017 - https://github.com/Jonathan1010/CVE-2026-33017
 CVE-2026-33032 - https://github.com/Jonathan1010/CVE-2026-33032
 CVE-2026-33057 - https://github.com/Jonathan1010/CVE-2026-33057
 CVE-2026-99491 - https://github.com/xiaoyuyu6420/GTPro-TempRoot
+CVE-2026-32475 - https://github.com/Jonathan1010/CVE-2026-32475
+CVE-2026-31816 - https://github.com/Jonathan1010/CVE-2026-31816

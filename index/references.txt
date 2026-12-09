@@ -25666,7 +25666,6 @@ CVE-2016-1000114 - http://www.vapidlabs.com/advisory.php?v=164
 CVE-2016-1000123 - https://www.exploit-db.com/exploits/42596/
 CVE-2016-1000124 - https://www.exploit-db.com/exploits/42597/
 CVE-2016-1000125 - https://www.exploit-db.com/exploits/42598/
-CVE-2016-1000216 - https://bitbucket.org/dudux/ruckus-rootshell
 CVE-2016-1000218 - https://www.elastic.co/community/security
 CVE-2016-1000219 - https://www.elastic.co/community/security
 CVE-2016-1000220 - https://www.elastic.co/community/security
@@ -115438,7 +115437,6 @@ CVE-2026-122146 - https://github.com/ictrun/java/issues/9
 CVE-2026-122151 - https://github.com/user-attachments/files/33003219/default.md
 CVE-2026-122154 - https://github.com/purocean/yn/issues/532
 CVE-2026-122157 - https://github.com/purocean/yn/issues/531
-CVE-2026-122158 - https://github.com/capivara-research/GHSA-c9cx-7r7m-264v
 CVE-2026-122159 - https://github.com/user-attachments/files/33392182/poc.zip
 CVE-2026-122160 - https://github.com/user-attachments/files/33392335/poc.zip
 CVE-2026-122188 - https://github.com/user-attachments/files/33392669/poc.zip
