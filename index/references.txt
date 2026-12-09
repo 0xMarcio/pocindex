@@ -72189,7 +72189,6 @@ CVE-2024-21645 - https://github.com/pyload/pyload/security/advisories/GHSA-ghmw-
 CVE-2024-21652 - https://github.com/argoproj/argo-cd/security/advisories/GHSA-x32m-mvfj-52xv
 CVE-2024-21661 - https://github.com/argoproj/argo-cd/security/advisories/GHSA-6v85-wr92-q4p7
 CVE-2024-21662 - https://github.com/argoproj/argo-cd/security/advisories/GHSA-2vgg-9h6w-m454
-CVE-2024-21663 - https://github.com/DEMON1A/Discord-Recon/issues/23
 CVE-2024-21664 - https://github.com/lestrrat-go/jwx/security/advisories/GHSA-pvcr-v8j8-j5q3
 CVE-2024-21665 - https://github.com/pimcore/ecommerce-framework-bundle/security/advisories/GHSA-cx99-25hr-5jxf
 CVE-2024-21666 - https://github.com/pimcore/customer-data-framework/security/advisories/GHSA-c38c-c8mh-vq68
@@ -95790,7 +95789,6 @@ CVE-2025-5133 - https://github.com/bdkuzma/vuln/issues/12
 CVE-2025-5134 - https://github.com/bdkuzma/vuln/issues/13
 CVE-2025-5135 - https://github.com/bdkuzma/vuln/issues/14
 CVE-2025-5136 - https://github.com/bdkuzma/vuln/issues/15
-CVE-2025-5137 - https://github.com/CyberPunk-Infernity/Advisory/issues/2
 CVE-2025-5140 - https://wx.mail.qq.com/s?k=i0-p-2N4MHcFOeM00E
 CVE-2025-5145 - https://github.com/Exploo0Osion/netcore_unauth
 CVE-2025-5146 - https://github.com/Exploo0Osion/netcore_command_injection_2
@@ -117259,7 +117257,6 @@ CVE-2026-99285 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CV
 CVE-2017-6534 - https://github.com/WPO-Foundation/webpagetest/issues/835
 CVE-2020-21494 - https://github.com/wanghaiwei/xiuno-docker/issues/4
 CVE-2024-6253 - https://github.com/Desenchanted/cve/issues/1
-CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588
 CVE-2026-5106 - https://github.com/sxc2044-pixel/hajimi/issues/1
 CVE-2026-64820 - https://github.com/aaronamran/CVE-Disclosures/tree/main/CVE-2026/CVE-2026-64820
 CVE-2026-76636 - https://signal11.io/advisories/dki-omega-5000-authentication-bypass/

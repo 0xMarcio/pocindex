@@ -30777,3 +30777,7 @@ CVE-2026-142748 - https://github.com/BlackHatExploitation/Sploitus-CVE-2026-1427
 CVE-2026-21877 - https://github.com/Jonathan1010/CVE-2026-21877
 CVE-2026-21891 - https://github.com/Jonathan1010/CVE-2026-21891
 CVE-2026-22679 - https://github.com/Jonathan1010/CVE-2026-22679
+CVE-2026-142748 - https://github.com/lxw1973/NemesIIS-CVE-2026-142748
+CVE-2026-21858 - https://github.com/Jonathan1010/CVE-2026-21858
+CVE-2026-21875 - https://github.com/Jonathan1010/CVE-2026-21875
+CVE-2026-21643 - https://github.com/Jonathan1010/CVE-2026-21643
