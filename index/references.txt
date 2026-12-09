@@ -115720,7 +115720,6 @@ CVE-2021-37600 - https://github.com/karelzak/util-linux/issues/1395
 CVE-2023-48105 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/2726
 CVE-2023-51075 - https://github.com/dromara/hutool/issues/3421
 CVE-2024-34251 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3347
-CVE-2025-14582 - https://github.com/CHENCHOUCHOU/vuln/issues/2
 CVE-2025-4332 - https://github.com/ctf2868/pjwww/issues/1
 CVE-2025-8503 - https://github.com/freshfish-hust/my-cves/issues/2
 CVE-2026-121385 - https://wpscan.com/vulnerability/3336bba8-9e50-4c8b-9c3a-18355ff10284/
@@ -115798,7 +115797,6 @@ CVE-2026-58116 - https://gist.github.com/henrrrychau/08d76ec672f42136bbc1449c4f2
 CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51)/Root_RCE/Volans%20NGFW%20(nf51)_rce.md
 CVE-2017-8418 - https://github.com/bbatsov/rubocop/issues/4336
 CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
-CVE-2025-14566 - https://github.com/Anti1i/cve/issues/2
 CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2017-11100 - https://github.com/matthiaskramm/swftools/issues/27
 CVE-2017-12583 - https://github.com/splitbrain/dokuwiki/issues/2061
@@ -115821,7 +115819,6 @@ CVE-2020-21493 - https://github.com/wanghaiwei/xiuno-docker/issues/3
 CVE-2020-21495 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2020-21496 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2021-26812 - https://github.com/udima-university/moodle-mod_jitsi/issues/67
-CVE-2021-3210 - https://github.com/BloodHoundAD/BloodHound/issues/338
 CVE-2021-33925 - https://github.com/nitinp1232/cms-corephp/issues/1
 CVE-2021-39553 - https://github.com/matthiaskramm/swftools/issues/103
 CVE-2021-39559 - https://github.com/matthiaskramm/swftools/issues/101
@@ -115958,7 +115955,6 @@ CVE-2026-145372 - https://github.com/advisories/GHSA-vwc3-94w5-r373
 CVE-2018-18919 - https://github.com/JaxsonWang/WP-Editor.md/issues/275
 CVE-2020-29394 - https://github.com/GENIVI/dlt-daemon/issues/274
 CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
-CVE-2024-6009 - https://github.com/AutoZhou1/cve/issues/1
 CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
 CVE-2025-6936 - https://github.com/Catcheryp/CVE/issues/2
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814

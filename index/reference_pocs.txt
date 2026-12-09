@@ -38655,7 +38655,6 @@ CVE-2026-113631 - https://github.com/jburgess-r7/onlyoffice-2026-pocs
 CVE-2026-124017 - https://github.com/VL4DR/DEFUSE/tree/add-defuse-doc
 CVE-2026-127222 - https://github.com/rahulreddykarne/CVE-2026-127222-sglang
 CVE-2026-127222 - https://rahulkarne.com/#/cve/CVE-2026-127222
-CVE-2025-14582 - https://github.com/CHENCHOUCHOU/vuln/issues/2
 CVE-2026-121385 - https://wpscan.com/vulnerability/3336bba8-9e50-4c8b-9c3a-18355ff10284/
 CVE-2026-133493 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/related-findings/D-Link-DIR-600L-gena-cgi-command-injection-affected-model.md
 CVE-2026-134541 - https://github.com/Surya2Developer/Online_shopping_-system/issues/5
@@ -38678,7 +38677,6 @@ CVE-2026-101870 - https://github.com/je-lv/eusurvey-security-research
 CVE-2025-2385 - https://github.com/MiniSweetBeen/src/issues/2
 CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51)/Root_RCE/Volans%20NGFW%20(nf51)_rce.md
 CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
-CVE-2025-14566 - https://github.com/Anti1i/cve/issues/2
 CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
@@ -38686,7 +38684,6 @@ CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2025-11018 - https://github.com/MMarch7/CVE/issues/1
 CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
 CVE-2026-6958 - https://olografix.org/acme/_poc/CVE-2026-6958.pdf
-CVE-2024-6009 - https://github.com/AutoZhou1/cve/issues/1
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814
 CVE-2012-20007 - http://web.archive.org/web/20140201221754/http://www.jb51.net:80/softjc/43550.html
 CVE-2012-20007 - https://github.com/vulhub/vulhub/tree/master/thinkphp/2-rce

@@ -30747,3 +30747,6 @@ CVE-2026-24898 - https://github.com/Jonathan1010/CVE-2026-24898
 CVE-2026-25512 - https://github.com/Jonathan1010/CVE-2026-25512
 CVE-2026-115674 - https://github.com/oscerd/CVE-2026-115674
 CVE-2026-24423 - https://github.com/Jonathan1010/CVE-2026-24423
+CVE-2026-116628 - https://github.com/oscerd/CVE-2026-116628
+CVE-2026-145693 - https://github.com/slabbdev/exchange-owa-cve-2026-145693
+CVE-2026-24207 - https://github.com/Jonathan1010/CVE-2026-24207
