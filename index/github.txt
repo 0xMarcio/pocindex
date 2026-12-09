@@ -21732,7 +21732,6 @@ CVE-2024-21413 - https://github.com/KaiHaoChen04/monikerlinktest
 CVE-2024-21413 - https://github.com/N-Maronic/Moniker-link-exploit
 CVE-2024-21413 - https://github.com/YoguiCR/CVE-2024-21413-Outlook-Assessment
 CVE-2024-21413 - https://github.com/bhatbhupendra/Moniker-Link--CVE-2024-21413-
-CVE-2024-21413 - https://github.com/dionissh/CVE-2024-21413
 CVE-2024-21413 - https://github.com/dolo65o/cybersecurity-foundations
 CVE-2024-21413 - https://github.com/ekovbtw/Positive-technologies-practice
 CVE-2024-21413 - https://github.com/gurleen-147/CVE-2024-21413-Microsoft-Outlook-Remote-Code-Execution-Vulnerability-PoC
@@ -29023,7 +29022,6 @@ CVE-2026-39987 - https://github.com/0xv01d/CVE-2026-39987
 CVE-2026-41651 - https://github.com/0xv01d/CVE-2026-41651
 CVE-2026-6460 - https://github.com/slabbdev/postgresql-type-confusion-cve-2026-6460
 CVE-2025-67898 - https://github.com/justmumu/CVE-2025-67898
-CVE-2026-115560 - https://github.com/DrNbnonono/php2shell
 CVE-2026-125350 - https://github.com/al4n4n/CVE-2026-125350
 CVE-2026-98260 - https://github.com/sabuweis/CVE-2026-98260
 CVE-2026-111497 - https://github.com/OhMyDitzzy/CVE-2026-111497
@@ -29080,7 +29078,6 @@ CVE-2026-96349 - https://github.com/1xPwn/exploit-CVE-2026-96349
 CVE-2026-101107 - https://github.com/code-raisan/CVE-2026-101107-PoC-SBA6RCE-SAFETY
 CVE-2026-124020 - https://github.com/fixedbyreboot/CVE-2026-124020-POC
 CVE-2026-46331 - https://github.com/Ayataaki/CVE_2026_46331
-CVE-2026-112652 - https://github.com/FAHAD21313/cve-2026-112652-secpolicy-research
 CVE-2026-115934 - https://github.com/fixedbyreboot/CVE-2026-115934-POC
 CVE-2026-126539 - https://github.com/fixedbyreboot/CVE-2026-126539-POC
 CVE-2026-119618 - https://github.com/Ghost-Bx1/apache-exploits
@@ -30219,7 +30216,6 @@ CVE-2008-4668 - https://github.com/Jonathan1010/CVE-2008-4668
 CVE-2010-0738 - https://github.com/Jonathan1010/CVE-2010-0738
 CVE-2010-4239 - https://github.com/Jonathan1010/CVE-2010-4239
 CVE-2022-42889 - https://github.com/engranaabubakar/CVE-2022-42889
-CVE-2023-33107 - https://github.com/fenny-org/cve-2023-33107-pixel5-redfin
 CVE-2024-6387 - https://github.com/CKevens/CVE-2024-6387
 CVE-2025-13605 - https://github.com/lukasz-rybak/3onedata-cve
 CVE-2025-13773 - https://github.com/Jonathan1010/CVE-2025-13773
@@ -30703,3 +30699,6 @@ CVE-2026-31816 - https://github.com/Jonathan1010/CVE-2026-31816
 CVE-2026-30975 - https://github.com/Jonathan1010/CVE-2026-30975
 CVE-2024-36401 - https://github.com/wtfwhoyouare/GeoServer-CVE-2024-36401-Unauthenticated-RCE
 CVE-2026-82401 - https://github.com/googlesky/CVE-2026-82401
+CVE-2026-29058 - https://github.com/Jonathan1010/CVE-2026-29058
+CVE-2026-29059 - https://github.com/Jonathan1010/CVE-2026-29059
+CVE-2026-29014 - https://github.com/Jonathan1010/CVE-2026-29014

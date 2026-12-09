@@ -34245,7 +34245,6 @@ CVE-2026-7154 - https://github.com/Litengzheng/vuldb_new2/blob/main/A8000RU/vul_
 CVE-2026-7155 - https://github.com/Litengzheng/vuldb_new2/blob/main/A8000RU/vul_319/README.md
 CVE-2026-7156 - https://github.com/Litengzheng/vuldb_new2/blob/main/A8000RU/vul_320/README.md
 CVE-2026-7157 - https://github.com/disler/aider-mcp-server/issues/16
-CVE-2026-7158 - https://github.com/dmitryglhf/url-download-mcp/issues/2
 CVE-2026-7160 - https://www.notion.so/33e0c75766a880488924cf24523acf6c
 CVE-2026-7177 - https://gist.github.com/YLChen-007/da6b00024f5b7e1d4fa0658c19b77fbf
 CVE-2026-7178 - https://gist.github.com/YLChen-007/43252d45d75e8bdd2d45136fd6ffe8a5
