@@ -18000,7 +18000,6 @@ CVE-2025-49132 - https://github.com/0xtensho/CVE-2025-49132-poc
 CVE-2025-49132 - https://github.com/63square/CVE-2025-49132
 CVE-2025-49132 - https://github.com/GRodolphe/CVE-2025-49132_poc
 CVE-2025-49132 - https://github.com/lucadado/PteroFucker
-CVE-2025-49132 - https://github.com/melonlonmeo/CVE-2025-49132
 CVE-2025-49132 - https://github.com/pxxdrobits/CVE-2025-49132
 CVE-2025-49132 - https://github.com/qiaojojo/CVE-2025-49132_poc
 CVE-2025-49132 - https://github.com/WebSafety-2tina/CVE-2025-49132
@@ -30714,3 +30713,12 @@ CVE-2026-27493 - https://github.com/Jonathan1010/CVE-2026-27493
 CVE-2026-27542 - https://github.com/Jonathan1010/CVE-2026-27542
 CVE-2026-27604 - https://github.com/Jonathan1010/CVE-2026-27604
 CVE-2021-33503 - https://github.com/0xr4j/aegis
+CVE-2026-107485 - https://github.com/oscerd/CVE-2026-107485
+CVE-2026-121883 - https://github.com/oscerd/CVE-2026-121883
+CVE-2026-122029 - https://github.com/oscerd/CVE-2026-122029
+CVE-2026-125690 - https://github.com/Christbowel/CVE-2026-125690
+CVE-2026-130612 - https://github.com/oscerd/CVE-2026-130612
+CVE-2026-133005 - https://github.com/oscerd/CVE-2026-133005
+CVE-2026-142748 - https://github.com/stevenyu113228/nemesiis-cve-2026-142748
+CVE-2026-27174 - https://github.com/Jonathan1010/CVE-2026-27174
+CVE-2026-109130 - https://github.com/oscerd/CVE-2026-109130
