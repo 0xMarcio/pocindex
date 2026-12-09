@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-08T17:02:00.417040+00:00",
-  "cursor": "s4muraimelayu1337/cve-2022-29469",
-  "recovery_cursor": "https://github.com/yunhai666/cve/issues/1",
-  "reference_cursor": "https://wpscan.com/vulnerability/7a3b89cc-7a81-448a-94fc-36a7033609d5/",
+  "checked": "2026-12-09T17:49:00.787064+00:00",
+  "cursor": "timb-machine-mirrors/testanull-cve-2021-28482.py",
+  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/D-Link/DIR-619L/formEasySetPassword.md",
+  "reference_cursor": "https://www.exploit-db.com/exploits/21815",
   "repository_recovery_cursor": "zzonce/cve"
 }
