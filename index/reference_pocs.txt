@@ -31082,7 +31082,6 @@ CVE-2026-14683 - https://github.com/HdrHistogram/HdrHistogram/issues/219
 CVE-2026-14684 - https://github.com/HdrHistogram/HdrHistogram/issues/220
 CVE-2026-14685 - https://github.com/HdrHistogram/HdrHistogram/issues/221
 CVE-2026-14686 - https://github.com/HdrHistogram/HdrHistogram/issues/222
-CVE-2026-14687 - https://github.com/666ghj/BettaFish/issues/688
 CVE-2026-14688 - https://github.com/geminipolo1991-vampire/CVE---Web/issues/1
 CVE-2026-14689 - https://github.com/yihaofuweng/cve/issues/70
 CVE-2026-14690 - https://github.com/lee945/cve/issues/1

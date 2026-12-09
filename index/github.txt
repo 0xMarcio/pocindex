@@ -30733,3 +30733,17 @@ CVE-2026-25939 - https://github.com/Jonathan1010/CVE-2026-25939
 CVE-2026-26190 - https://github.com/Jonathan1010/CVE-2026-26190
 CVE-2026-26216 - https://github.com/Jonathan1010/CVE-2026-26216
 CVE-2026-72898 - https://github.com/moi404/CVE-2026-72898-Metabase-SQLi-PoC
+CVE-2026-107489 - https://github.com/oscerd/CVE-2026-107489
+CVE-2026-111476 - https://github.com/oscerd/CVE-2026-111476
+CVE-2026-113632 - https://github.com/oscerd/CVE-2026-113632
+CVE-2026-116379 - https://github.com/oscerd/CVE-2026-116379
+CVE-2026-116484 - https://github.com/oscerd/CVE-2026-116484
+CVE-2026-129902 - https://github.com/oscerd/CVE-2026-129902
+CVE-2026-132828 - https://github.com/oscerd/CVE-2026-132828
+CVE-2026-135918 - https://github.com/oscerd/CVE-2026-135918
+CVE-2026-135919 - https://github.com/oscerd/CVE-2026-135919
+CVE-2026-142748 - https://github.com/AabyssZG/NemesIIS-CVE-2026-142748
+CVE-2026-24898 - https://github.com/Jonathan1010/CVE-2026-24898
+CVE-2026-25512 - https://github.com/Jonathan1010/CVE-2026-25512
+CVE-2026-115674 - https://github.com/oscerd/CVE-2026-115674
+CVE-2026-24423 - https://github.com/Jonathan1010/CVE-2026-24423

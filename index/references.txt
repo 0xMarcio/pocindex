@@ -81439,7 +81439,6 @@ CVE-2026-14683 - https://github.com/HdrHistogram/HdrHistogram/issues/219
 CVE-2026-14684 - https://github.com/HdrHistogram/HdrHistogram/issues/220
 CVE-2026-14685 - https://github.com/HdrHistogram/HdrHistogram/issues/221
 CVE-2026-14686 - https://github.com/HdrHistogram/HdrHistogram/issues/222
-CVE-2026-14687 - https://github.com/666ghj/BettaFish/issues/688
 CVE-2026-14688 - https://github.com/geminipolo1991-vampire/CVE---Web/issues/1
 CVE-2026-14698 - https://pastebin.com/PNJvBZwT
 CVE-2026-14700 - https://github.com/zzzxc643/CVE1/blob/main/assessment/vul7.md
@@ -115748,7 +115747,6 @@ CVE-2022-36258 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
 CVE-2023-34602 - https://github.com/jeecgboot/jeecg-boot/issues/4983
 CVE-2023-39661 - https://github.com/gventuri/pandas-ai/issues/410
 CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346
-CVE-2025-3138 - https://github.com/ARPANET-cybersecurity/vuldb/issues/3
 CVE-2025-5252 - https://github.com/Schatten-42/MyCVE/issues/12
 CVE-2025-55476 - https://github.com/ShaneIsrael/fireshare/issues/311
 CVE-2025-6938 - https://github.com/Catcheryp/CVE/issues/4
