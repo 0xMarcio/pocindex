@@ -55912,7 +55912,6 @@ CVE-2021-45786 - https://github.com/magicblack/maccms10/issues/747
 CVE-2021-45802 - https://gist.github.com/P0cas/5aa55f62781364a750ac4a4d47f319fa#file-cve-2021-45802-md
 CVE-2021-45803 - https://gist.github.com/P0cas/5aa55f62781364a750ac4a4d47f319fa#cve-2021-45803
 CVE-2021-45811 - https://members.backbox.org/osticket-sql-injection/
-CVE-2021-45812 - https://drive.google.com/drive/folders/18YCKzFnS5CZRmzgcwc8g7jvLpmqgy68B?usp=sharing
 CVE-2021-45814 - http://packetstormsecurity.com/files/165438/Nettmp-NNT-5.1-SQL-Injection.html
 CVE-2021-45821 - https://emaragkos.gr/infosec-adventures/xbtit-3-1-sql-njection/
 CVE-2021-45822 - https://emaragkos.gr/infosec-adventures/xbtit-3-1-xss-stored-amp-reflected/
@@ -55999,7 +55998,6 @@ CVE-2021-46063 - https://github.com/ming-soft/MCMS/issues/59
 CVE-2021-46088 - https://github.com/paalbra/zabbix-zbxsec-7
 CVE-2021-46097 - https://gist.github.com/w4nd3r-hya/784a86dda91bdcb3071892e56aacdee2
 CVE-2021-46102 - https://github.com/solana-labs/rbpf/blob/c14764850f0b83b58aa013248eaf6d65836c1218/src/elf.rs#L609-L630
-CVE-2021-46109 - https://drive.google.com/drive/folders/1GAOuZwPB-upkpjPgjB8qLIKl9Mh3IVfl?usp=sharing
 CVE-2021-46113 - https://gist.github.com/P0cas/5aa55f62781364a750ac4a4d47f319fa#cve-2021-46113
 CVE-2021-46113 - https://www.youtube.com/watch?v=gnSMrvV5e9w
 CVE-2021-46122 - https://k4m1ll0.com/cve-tplink-tlwr840n-euV620-password-reset.html
@@ -56084,10 +56082,7 @@ CVE-2021-46378 - http://packetstormsecurity.com/files/167042/DLINK-DIR850-Insecu
 CVE-2021-46378 - https://drive.google.com/file/d/1S69wOovVa8NRVUXcB0PkVvZHFxREcD4Y/view?usp=sharing
 CVE-2021-46379 - http://packetstormsecurity.com/files/167041/DLINK-DIR850-Open-Redirection.html
 CVE-2021-46381 - http://packetstormsecurity.com/files/167070/DLINK-DAP-1620-A1-1.01-Directory-Traversal.html
-CVE-2021-46381 - https://drive.google.com/drive/folders/19OP09msw8l7CJ622nkvnvnt7EKun1eCG?usp=sharing
-CVE-2021-46382 - https://drive.google.com/drive/folders/1NOIoT8yE_HDoLVYhchml5E2Za3Oo6V9Y?usp=sharing
 CVE-2021-46387 - http://packetstormsecurity.com/files/166189/Zyxel-ZyWALL-2-Plus-Cross-Site-Scripting.html
-CVE-2021-46387 - https://drive.google.com/drive/folders/1_XfWBLqxT2Mqt7uB663Sjlc62pE8-rcN?usp=sharing
 CVE-2021-46393 - https://github.com/sec-bin/IoT-CVE/tree/main/Tenda/AX3/3
 CVE-2021-46394 - https://github.com/sec-bin/IoT-CVE/tree/main/Tenda/AX3/4
 CVE-2021-46398 - http://packetstormsecurity.com/files/165885/FileBrowser-2.17.2-Code-Execution-Cross-Site-Request-Forgery.html
@@ -56097,10 +56092,8 @@ CVE-2021-46398 - https://febinj.medium.com/critical-csrf-to-rce-in-filebrowser-8
 CVE-2021-46398 - https://systemweakness.com/critical-csrf-to-rce-in-filebrowser-865a3c34b8e7
 CVE-2021-46408 - https://github.com/sec-bin/IoT-CVE/tree/main/Tenda/AX12/2
 CVE-2021-46416 - http://packetstormsecurity.com/files/166670/SAM-SUNNY-TRIPOWER-5.0-Insecure-Direct-Object-Reference.html
-CVE-2021-46416 - https://drive.google.com/drive/folders/1BPULhDC_g__seH_VnQlVtkrKdOLkXdzV?usp=sharing
 CVE-2021-46417 - http://packetstormsecurity.com/files/166610/FFS-Colibri-Controller-Module-1.8.19.8580-Directory-Traversal.html
 CVE-2021-46417 - http://packetstormsecurity.com/files/166671/Franklin-Fueling-Systems-Colibri-Controller-Module-1.8.19.8580-Local-File-Inclusion.html
-CVE-2021-46417 - https://drive.google.com/drive/folders/1Yu4aVDdrgvs-F9jP3R8Cw7qo_TC7VB-R
 CVE-2021-46418 - http://packetstormsecurity.com/files/166674/Telesquare-TLR-2855KS6-Arbitrary-File-Creation.html
 CVE-2021-46419 - http://packetstormsecurity.com/files/166675/Telesquare-TLR-2855KS6-Arbitrary-File-Deletion.html
 CVE-2021-46421 - https://drive.google.com/file/d/17y764rRfgab2EhYMEqCIYh__5sOTigqe/view?usp=sharing
@@ -102484,7 +102477,6 @@ CVE-2022-31836 - https://github.com/beego/beego/issues/4961
 CVE-2022-31854 - https://vikaran101.medium.com/codoforum-v5-1-authenticated-rce-my-first-cve-f49e19b8bc
 CVE-2022-31860 - https://stackoverflow.com/questions/159148/groovy-executing-shell-commands
 CVE-2022-31860 - https://stackoverflow.com/questions/66069960/groovy-shell-sandboxing-best-practices
-CVE-2022-31886 - https://drive.google.com/drive/folders/1Zy5Oa-maLo0ACfLz90uvxqxwG18DwAZY
 CVE-2022-3190 - https://gitlab.com/gitlab-org/cves/-/blob/master/2022/CVE-2022-3190.json
 CVE-2022-3195 - https://issues.chromium.org/issues/40060728
 CVE-2022-3196 - https://issues.chromium.org/issues/40060720
