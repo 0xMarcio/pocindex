@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178616-87683-1306" alt="PoC Index" width="100%"></a>
+<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178622-87682-1306" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-09%20Dec%202026%2013%3A12%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612091312)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C683-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C306-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612091312)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-09%20Dec%202026%2014%3A12%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612091412)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C682-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C306-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612091412)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,16 +14,16 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 40m ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [exchange-owa-cve-2026-145693](https://github.com/slabbdev/exchange-owa-cve-2026-145693) | Improper neutralization of input during web page generation ('cross-site scripting') in Microsoft Exchange… |
-| 0⭐ | 58m ago | [CVE-2026-24207](https://github.com/Jonathan1010/CVE-2026-24207) | RCE POC: scanner + exploit for CVE-2026-24207 |
-| 0⭐ | 1h ago | [CVE-2026-116628](https://github.com/oscerd/CVE-2026-116628) | Reproducer for CVE-2026-116628 - Apache Camel camel-minio producer silently ignores configured server-side… |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-24423](https://github.com/Jonathan1010/CVE-2026-24423) | RCE POC: scanner + exploit for CVE-2026-24423 |
-| 0⭐ | 1h ago | [CVE-2026-115674](https://github.com/oscerd/CVE-2026-115674) | Reproducer for CVE-2026-115674 - Apache Camel camel-netty-http route dispatch across host listeners on a… |
-| 0⭐ | 1h ago | [CVE-2026-24898](https://github.com/Jonathan1010/CVE-2026-24898) | RCE POC: scanner + exploit for CVE-2026-24898 |
-| 0⭐ | 1h ago | [CVE-2026-129902](https://github.com/oscerd/CVE-2026-129902) | Reproducer for CVE-2026-129902 - Apache Camel camel-ftp CRLF command injection via file and directory names… |
-| 0⭐ | 1h ago | [CVE-2026-25512](https://github.com/Jonathan1010/CVE-2026-25512) | RCE POC: scanner + exploit for CVE-2026-25512 |
-| 13⭐ | 1h ago | [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748 |
-| 0⭐ | 1h ago | [CVE-2026-111476](https://github.com/oscerd/CVE-2026-111476) | Reproducer for CVE-2026-111476 - Apache Camel camel-undertow HTTP producer CRLF injection via percent-encoded… |
+| 0⭐ | 12m ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-26399](https://github.com/Jonathan1010/CVE-2025-26399) | RCE POC: scanner + exploit for CVE-2025-26399 |
+| 0⭐ | 13m ago | [CVE-2026-62970](https://github.com/googlesky/CVE-2026-62970) | Nextcloud MCP Server cross-user scope tampering (CVE-2026-62970, HIGH): username equality alone served as… |
+| 0⭐ | 14m ago | [nemesiis-poc](https://github.com/r0otsec/nemesiis-poc) | NemesIIS (CVE-2026-142748) PoC: pre-auth RCE in IIS + classic ASP.NET |
+| 0⭐ | 27m ago | [CVE-2026-22778](https://github.com/Jonathan1010/CVE-2026-22778) | RCE POC: scanner + exploit for CVE-2026-22778 |
+| 0⭐ | 28m ago | [CVE-2026-127042](https://github.com/oscerd/CVE-2026-127042) | Reproducer for CVE-2026-127042: Apache Camel camel-whatsapp producer logs the full REST response body at… |
+| 0⭐ | 38m ago | [CVE-2026-23696](https://github.com/Jonathan1010/CVE-2026-23696) | RCE POC: scanner + exploit for CVE-2026-23696 |
+| 0⭐ | 39m ago | [CVE-2026-107487](https://github.com/oscerd/CVE-2026-107487) | Reproducer for CVE-2026-107487: Apache Camel camel-thrift consumer returns undeclared route exceptions to the… |
+| 1⭐ | 42m ago | [Exploit-For-CVE-2026-142748](https://github.com/BlackHatExploitation/Exploit-For-CVE-2026-142748) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
+| 0⭐ | 43m ago | [CVE-2026-111580](https://github.com/oscerd/CVE-2026-111580) | Reproducer for CVE-2026-111580: Apache Camel camel-netty synchronous consumer returns the internal processing… |
+| 0⭐ | 46m ago | [CVE-2026-109120](https://github.com/oscerd/CVE-2026-109120) | Reproducer for CVE-2026-109120: Apache Camel camel-oauth stateful bearer token processor binds the request… |
 
 ## Trending in 2026
 
@@ -31,21 +31,21 @@
 | --- | --- | --- | --- |
 | 538⭐ | 1d ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
 | 176⭐ | 4d ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
+| 48⭐ | 2h ago | [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
 | 327⭐ | 21d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
-| 41⭐ | 1h ago | [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
-| 32⭐ | 18h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit and Shizuku launcher for the Samsung |
+| 33⭐ | 2h ago | [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
+| 32⭐ | 19h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit and Shizuku launcher for the Samsung |
 | 64⭐ | 5d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 316⭐ | 68d ago | [KSuRoot](https://github.com/hmascs/KSuRoot) | KSuRoot 4.0.0 - 基于 CVE-2026-43499(GhostLock) 的一键 KernelSU 提权工具。多内核支持：6.1 / 6.6 / 6.12 三族各有专属基线，另有 50… |
 | 53⭐ | 4d ago | [CVE-2026-112477](https://github.com/Rust505/CVE-2026-112477) | CVE-2026-112477 - Use-After-Free (UAF) in the `IOSurfaceRootUserClient` surface registry |
-| 14⭐ | 1h ago | [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748 |
-| 118⭐ | 23d ago | [CVE-2026-112611](https://github.com/Rust505/CVE-2026-112611) | CVE-2026-112611: OOB Write in CoreGraphics (PDF ShadingType 5) via /N and /C0 array mismatch. Causes heap… |
+| 118⭐ | 24d ago | [CVE-2026-112611](https://github.com/Rust505/CVE-2026-112611) | CVE-2026-112611: OOB Write in CoreGraphics (PDF ShadingType 5) via /N and /C0 array mismatch. Causes heap… |
 | 153⭐ | 46d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell](https://github.com/syrex1013/php2shell) | CVE-2026-109618/109619 PoC - PHP session.upload_progress heap use-after-free (CVSS 9.2) |
-| 9⭐ | 3h ago | [nemesiis-cve-2026-142748](https://github.com/stevenyu113228/nemesiis-cve-2026-142748) | NemesIIS (CVE-2026-142748) - pre-auth RCE in IIS + ASP.NET Framework: reproduction and reflected-RCE PoC |
+| 9⭐ | 4h ago | [nemesiis-cve-2026-142748](https://github.com/stevenyu113228/nemesiis-cve-2026-142748) | NemesIIS (CVE-2026-142748) - pre-auth RCE in IIS + ASP.NET Framework: reproduction and reflected-RCE PoC |
 | 92⭐ | 32d ago | [portal-root-kiosk-satellite](https://github.com/jxlarrea/portal-root-kiosk-satellite) | Root and provisioning for Meta Portal devices for optimal use with Kiosk Satellite. |
 | 46⭐ | 11d ago | [Shark-Moto](https://github.com/CYB3R0ID694/Shark-Moto) | CVE-2026-98260-多机型 Android 一键临时 Root 与管理器切换工具：支持 OnePlus / OPPO / Realme / iQOO/ Motorola，KernelSU / KernelSU… |
 | 119⭐ | 49d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php-cve-2026-10961x-lab-poc](https://github.com/dinosn/php-cve-2026-10961x-lab-poc/blob/eb8558b04a1bbbd85d2b3a7a64780ab17cccc951/scripts/reproduce.py) | PHP CVE-2026-109618/109619 - self-contained unauthenticated RCE on stock PHP 8.5.11 (in-band PS(id)→cookie… |
 | 32⭐ | 6d ago | [CVE-2026-124827](https://github.com/joshuavanderpoll/CVE-2026-124827) | CVE-2026-124827 (Django4Shell): Arbitrary file write to RCE via GeoDjango RasterField. PoC exploit, Nmap NSE,… |
-| 120⭐ | 54d ago | [GhostSam](https://github.com/snothin/GhostSam) | Samsung temp root tool (until reboot) - Ghostlock / dirtyfrag exploit chains + manager app. |
+| 121⭐ | 54d ago | [GhostSam](https://github.com/snothin/GhostSam) | Samsung temp root tool (until reboot) - Ghostlock / dirtyfrag exploit chains + manager app. |
 | 110⭐ | 51d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [plex2shell](https://github.com/code-zm/plex2shell) | Plex Media Server before 1.43.3.10861 allows SSRF via '/player/timeline'. An attacker using any X-Plex-Token… |
 | 103⭐ | 48d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [PHP2Shell-Full-Chain-Exploit](https://github.com/78ResearchLab/PHP2Shell-Full-Chain-Exploit) | PHP uses longjmp() for out-of-memory (OOM) errors to exit the current context and abort handling of the… |
 | 109⭐ | 57d ago | [IonStack-S22U](https://github.com/sarabpal-dev/IonStack-S22U) | CVE-2026-43499 full exploit chain for Samsung Galaxy S22 Ultra (Android 5.10 kernel) |
@@ -54,9 +54,9 @@
 
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
-| 643⭐ | 24d ago | [samsung-tv-root](https://github.com/chris-ritsen/samsung-tv-root) | Samsung Tizen root |
+| 643⭐ | 25d ago | [samsung-tv-root](https://github.com/chris-ritsen/samsung-tv-root) | Samsung Tizen root |
 | 145⭐ | 37d ago | [unisoc-su](https://github.com/Skorpion96/unisoc-su) | A method for CVE-2025-31710 and to connect to cmd_skt to obtain a root shell on unisoc unpatched models |
-| 722⭐ | 22d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-33073](https://github.com/mverschu/CVE-2025-33073) | PoC Exploit for the NTLM reflection SMB flaw. |
+| 722⭐ | 23d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-33073](https://github.com/mverschu/CVE-2025-33073) | PoC Exploit for the NTLM reflection SMB flaw. |
 | 14⭐ | 42d ago | [CVE-2025-27740_POC](https://github.com/Dannners/CVE-2025-27740_POC) | CVE-2025-27740 - AD CS Subject Key Identifier Injection |
 | 8⭐ | 83d ago | [MSRMapper](https://github.com/uLl0a/MSRMapper) | MSRMapper is a manual kernel driver mapper for Windows x64 that abuses CVE-2025-8061 in the vulnerable Lenovo… |
 | 8⭐ | 83d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-32432-exploit-by-P34NUT](https://github.com/P34NUT2/CVE-2025-32432-exploit-by-P34NUT) | Reliable CVE-2025-32432 pre-auth RCE exploit for Craft CMS 3.x/4.x/5.x, works where other public PoCs fail |
@@ -89,7 +89,7 @@
 | 8⭐ | 65d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [picohaxx](https://github.com/264312431/picohaxx) | A kernel exploit for Pico 4 devices based on cve-2023-33107. |
 | 5⭐ | 42d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [Sony-XBR-65X850D](https://github.com/BennyWaitWhat/Sony-XBR-65X850D) | Kernel root exploit & boot persistence research on Sony Bravia Android TV (MT5890): CVE-2022-22706 page-cache… |
 | 4⭐ | 31d ago | [CVE-2023-6241-JM](https://github.com/R0rt1z2/CVE-2023-6241-JM) | CVE-2023-6241 (kbase_jit_free race) PoC |
-| 5⭐ | 77d ago | [cve-2023-6931-pipa](https://github.com/Yutori-Natsu/cve-2023-6931-pipa) | A heap out-of-bounds write vulnerability in the Linux kernel's Performance Events system component can be… |
+| 5⭐ | 78d ago | [cve-2023-6931-pipa](https://github.com/Yutori-Natsu/cve-2023-6931-pipa) | A heap out-of-bounds write vulnerability in the Linux kernel's Performance Events system component can be… |
 
 ## Trending in 2022
 

@@ -407,7 +407,6 @@ CVE-2011-3872 - https://github.com/puppetlabs-toy-chest/puppetlabs-cve20113872
 CVE-2011-3872 - https://github.com/puppetlabs/puppetlabs-cve20113872
 CVE-2011-4107 - https://github.com/SECFORCE/CVE-2011-4107
 CVE-2011-4130 - https://github.com/VenezuelanHackingTeam/Exploit-Development
-CVE-2011-4367 - https://github.com/shoucheng3/apache__myfaces_CVE-2011-4367_2-0-11
 CVE-2011-4862 - https://github.com/hdbreaker/GO-CVE-2011-4862
 CVE-2011-4862 - https://github.com/kpawar2410/CVE-2011-4862
 CVE-2011-4862 - https://github.com/lol-fi/cve-2011-4862
@@ -8206,7 +8205,6 @@ CVE-2021-3007 - https://github.com/Vulnmachines/ZF3_CVE-2021-3007
 CVE-2021-30128 - https://github.com/LioTree/CVE-2021-30128-EXP
 CVE-2021-30146 - https://github.com/Security-AVS/CVE-2021-30146
 CVE-2021-30180 - https://github.com/shoucheng3/apache__dubbo_CVE-2021-30180_2-7-9
-CVE-2021-30181 - https://github.com/shoucheng3/apache__incubator-dubbo_CVE-2021-30181_2-6-8
 CVE-2021-3019 - https://github.com/0xf4n9x/CVE-2021-3019
 CVE-2021-3019 - https://github.com/a1665454764/CVE-2021-3019
 CVE-2021-3019 - https://github.com/B1anda0/CVE-2021-3019
@@ -12132,7 +12130,6 @@ CVE-2022-43144 - https://github.com/mudassiruddin/CVE-2022-43144-Stored-XSS
 CVE-2022-43343 - https://github.com/Halcy0nic/CVE-2022-43343
 CVE-2022-43369 - https://github.com/sudoninja-noob/CVE-2022-43369
 CVE-2022-43571 - https://github.com/ohnonoyesyes/CVE-2022-43571
-CVE-2022-4361 - https://github.com/shoucheng3/keycloak__keycloak_CVE-2022-4361_21-1-1
 CVE-2022-43680 - https://github.com/nidhihcl/external_expat_2.1.0_CVE-2022-43680
 CVE-2022-43680 - https://github.com/Nivaskumark/external_expat_AOSP10_r33_CVE-2022-43680
 CVE-2022-43680 - https://github.com/Trinadh465/external_expat-2.1.0_CVE-2022-43680
@@ -13119,7 +13116,6 @@ CVE-2023-29017 - https://github.com/timb-machine-mirrors/seongil-wi-CVE-2023-290
 CVE-2023-29084 - https://github.com/ohnonoyesyes/CVE-2023-29084
 CVE-2023-2916 - https://github.com/d0rb/CVE-2023-2916
 CVE-2023-29199 - https://github.com/jakabakos/vm2-sandbox-escape-exploits
-CVE-2023-29201 - https://github.com/shoucheng3/xwiki__xwiki-commons_CVE-2023-29201_14-5
 CVE-2023-2928 - https://github.com/CN016/DedeCMS-getshell-CVE-2023-2928-
 CVE-2023-29298 - https://github.com/CuriousLearnerDev/ColdFusion_EXp
 CVE-2023-29336 - https://github.com/m-cetin/CVE-2023-29336
@@ -24837,7 +24833,6 @@ CVE-2018-7690 - https://github.com/alt3kx/CVE-2018-7690
 CVE-2018-7691 - https://github.com/alt3kx/CVE-2018-7691
 CVE-2018-7750 - https://github.com/tlavi00/CVE-2018-7750
 CVE-2018-7935 - https://github.com/zux0x3a/CVE-2018-7935
-CVE-2018-8041 - https://github.com/shoucheng3/apache__camel_CVE-2018-8041_2-20-3
 CVE-2018-8097 - https://github.com/StellarDriftLabs/CVE-2018-8097-PoC
 CVE-2018-8174 - https://github.com/likekabin/CVE-2018-8174-msf
 CVE-2018-8389 - https://github.com/sandi-go/cve-2018-8389
@@ -30750,3 +30745,17 @@ CVE-2026-24423 - https://github.com/Jonathan1010/CVE-2026-24423
 CVE-2026-116628 - https://github.com/oscerd/CVE-2026-116628
 CVE-2026-145693 - https://github.com/slabbdev/exchange-owa-cve-2026-145693
 CVE-2026-24207 - https://github.com/Jonathan1010/CVE-2026-24207
+CVE-2026-107487 - https://github.com/oscerd/CVE-2026-107487
+CVE-2026-109120 - https://github.com/oscerd/CVE-2026-109120
+CVE-2026-111580 - https://github.com/oscerd/CVE-2026-111580
+CVE-2026-121149 - https://github.com/oscerd/CVE-2026-121149
+CVE-2026-127042 - https://github.com/oscerd/CVE-2026-127042
+CVE-2026-129893 - https://github.com/oscerd/CVE-2026-129893
+CVE-2026-142748 - https://github.com/BlackHatExploitation/Exploit-For-CVE-2026-142748
+CVE-2026-22778 - https://github.com/Jonathan1010/CVE-2026-22778
+CVE-2026-23696 - https://github.com/Jonathan1010/CVE-2026-23696
+CVE-2026-23744 - https://github.com/Jonathan1010/CVE-2026-23744
+CVE-2026-23760 - https://github.com/Jonathan1010/CVE-2026-23760
+CVE-2025-26399 - https://github.com/Jonathan1010/CVE-2025-26399
+CVE-2026-142748 - https://github.com/r0otsec/nemesiis-poc
+CVE-2026-62970 - https://github.com/googlesky/CVE-2026-62970

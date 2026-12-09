@@ -115616,7 +115616,6 @@ CVE-2018-20584 - https://github.com/mdadams/jasper/issues/192
 CVE-2023-5015 - https://github.com/Num-Nine/CVE/issues/3
 CVE-2024-22569 - https://github.com/Num-Nine/CVE/issues/12
 CVE-2024-23752 - https://github.com/gventuri/pandas-ai/issues/868
-CVE-2025-6937 - https://github.com/Catcheryp/CVE/issues/3
 CVE-2026-10661 - https://github.com/ahujasid/blender-mcp/issues/202
 CVE-2026-129254 - https://drive.google.com/file/d/13Hq-o7MxVw-gw6gI1aZtelqIUt7hR3AE/view?usp=sharing
 CVE-2026-124002 - https://www.vulncheck.com/blog/copeland-xweb-evo-unauthenticated-root
@@ -115659,7 +115658,6 @@ CVE-2026-119793 - https://github.com/advisories/GHSA-x2vm-cf3p-m2w8
 CVE-2026-63634 - https://github.com/advisories/GHSA-v858-xh7w-8jr5
 CVE-2026-69241 - https://github.com/advisories/GHSA-8vm9-f75m-5h2m
 CVE-2024-25431 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3122
-CVE-2024-57097 - https://github.com/ClassCMS/ClassCMS/issues/5
 CVE-2026-127222 - https://github.com/rahulreddykarne/CVE-2026-127222-sglang
 CVE-2026-127222 - https://rahulkarne.com/#/cve/CVE-2026-127222
 CVE-2026-130001 - https://github.com/advisories/GHSA-5hrj-7fc3-cmx9
@@ -115748,7 +115746,6 @@ CVE-2023-39661 - https://github.com/gventuri/pandas-ai/issues/410
 CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346
 CVE-2025-5252 - https://github.com/Schatten-42/MyCVE/issues/12
 CVE-2025-55476 - https://github.com/ShaneIsrael/fireshare/issues/311
-CVE-2025-6938 - https://github.com/Catcheryp/CVE/issues/4
 CVE-2025-9096 - https://github.com/freshfish-hust/my-cves/issues/6#issue-3287078206
 CVE-2026-133680 - https://github.com/roit-wolf/CVE/
 CVE-2026-133993 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/related-findings/D-Link-DIR-600L-gena-cgi-stack-overflow-review.md
@@ -115956,7 +115953,6 @@ CVE-2018-18919 - https://github.com/JaxsonWang/WP-Editor.md/issues/275
 CVE-2020-29394 - https://github.com/GENIVI/dlt-daemon/issues/274
 CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
 CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
-CVE-2025-6936 - https://github.com/Catcheryp/CVE/issues/2
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814
 CVE-2012-20007 - http://web.archive.org/web/20140201221754/http://www.jb51.net:80/softjc/43550.html
 CVE-2012-20007 - https://github.com/vulhub/vulhub/tree/master/thinkphp/2-rce
