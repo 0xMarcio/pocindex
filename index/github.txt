@@ -28191,7 +28191,6 @@ CVE-2021-21735 - https://github.com/minanagehsalalma/cve-2021-21735-zte-zxhn-h16
 CVE-2021-2471 - https://github.com/SecCoder-Security-Lab/jdbc-sqlxml-xxe
 CVE-2021-3129 - https://github.com/cchiaravalentini/CVE-2021-3129
 CVE-2021-4034 - https://github.com/caviartank21/CVE-2021-4034
-CVE-2021-40444 - https://github.com/m4madturk/CVE-2021-40444
 CVE-2021-44228 - https://github.com/0xredash/CVE-2021-44228
 CVE-2021-44228 - https://github.com/TPower2112/Writing-Sample-1
 CVE-2021-44228 - https://github.com/ankur-katiyar/log4j-docker
@@ -30709,3 +30708,9 @@ CVE-2026-28409 - https://github.com/Jonathan1010/CVE-2026-28409
 CVE-2026-142748 - https://github.com/dinosn/CVE-2026-142748
 CVE-2026-41179 - https://github.com/Jonathan1010/CVE-2026-41179
 CVE-2026-72530 - https://github.com/Jonathan1010/CVE-2026-72530
+CVE-2026-143152 - https://github.com/CaptainAI-Labs/CaptainAI-LPE-CVE-2026-143152
+CVE-2026-27175 - https://github.com/Jonathan1010/CVE-2026-27175
+CVE-2026-27493 - https://github.com/Jonathan1010/CVE-2026-27493
+CVE-2026-27542 - https://github.com/Jonathan1010/CVE-2026-27542
+CVE-2026-27604 - https://github.com/Jonathan1010/CVE-2026-27604
+CVE-2021-33503 - https://github.com/0xr4j/aegis
