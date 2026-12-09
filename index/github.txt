@@ -30940,3 +30940,9 @@ CVE-2026-142748 - https://github.com/capyplivl/CVE-2026-142748-NemesIIS-revshell
 CVE-2026-14483 - https://github.com/Jonathan1010/CVE-2026-14483
 CVE-2026-14894 - https://github.com/Jonathan1010/CVE-2026-14894
 CVE-2026-9586 - https://github.com/Jonathan1010/CVE-2026-9586
+CVE-2026-142748 - https://github.com/CoreUpdate-com/CVE-2026-142748-selfassessment
+CVE-2026-142748 - https://github.com/RainbowDynamix/nemesiis_poc
+CVE-2026-142748 - https://github.com/corelight/cve-2026-142748
+CVE-2026-9082 - https://github.com/Jonathan1010/CVE-2026-9082
+CVE-2026-9103 - https://github.com/Jonathan1010/CVE-2026-9103
+CVE-2026-9198 - https://github.com/Jonathan1010/CVE-2026-9198

@@ -115829,7 +115829,6 @@ CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
 CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11
 CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
 CVE-2025-8502 - https://github.com/freshfish-hust/my-cves/issues/1
-CVE-2026-1194 - https://github.com/SourByte05/MineAdmin-Vulnerability/issues/5
 CVE-2026-3741 - https://github.com/ZZCTD/CVE/issues/6
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
