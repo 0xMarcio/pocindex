@@ -105357,8 +105357,6 @@ CVE-2024-44765 - https://github.com/EagleTube/CloudPanel/tree/main/CVE-2024-4476
 CVE-2024-44798 - https://github.com/shouvikdutta1998/Bus_management
 CVE-2024-44815 - https://github.com/nitinronge91/Extracting-User-credentials-For-Web-portal-and-WiFi-AP-For-Hathway-Router-CVE-2024-44815-
 CVE-2024-44825 - https://github.com/partywavesec/invesalius3_vulnerabilities/tree/main/CVE-2024-44825
-CVE-2024-44844 - https://github.com/3okfc/IOT-VUL-WP/blob/main/DaryTek/vigor3900_1.md
-CVE-2024-44845 - https://github.com/3okfc/IOT-VUL-WP/blob/main/DaryTek/vigor3900_2.md
 CVE-2024-44866 - https://github.com/moonadon9/CVE_2024
 CVE-2024-44872 - https://github.com/sec-fortress/Exploits/tree/main/CVE-2024-44872
 CVE-2024-44913 - https://github.com/yuhano/irfanview_Poc
@@ -115798,7 +115796,6 @@ CVE-2026-69177 - https://github.com/advisories/GHSA-mqg7-fw3f-mhp7
 CVE-2026-69178 - https://github.com/advisories/GHSA-743w-g9pf-8p94
 CVE-2026-69179 - https://github.com/advisories/GHSA-7wwv-x6mc-pxqx
 CVE-2026-69181 - https://github.com/advisories/GHSA-rj59-9f77-mvg5
-CVE-2025-4457 - https://github.com/3507998897/myCVE/issues/8
 CVE-2026-58116 - https://gist.github.com/henrrrychau/08d76ec672f42136bbc1449c4f2973f8
 CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51)/Root_RCE/Volans%20NGFW%20(nf51)_rce.md
 CVE-2017-8418 - https://github.com/bbatsov/rubocop/issues/4336

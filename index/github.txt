@@ -30722,3 +30722,14 @@ CVE-2026-133005 - https://github.com/oscerd/CVE-2026-133005
 CVE-2026-142748 - https://github.com/stevenyu113228/nemesiis-cve-2026-142748
 CVE-2026-27174 - https://github.com/Jonathan1010/CVE-2026-27174
 CVE-2026-109130 - https://github.com/oscerd/CVE-2026-109130
+CVE-2025-53770 - https://github.com/amirmohammadtaji/CS50-Cybersecurity-Final-Project
+CVE-2026-109128 - https://github.com/oscerd/CVE-2026-109128
+CVE-2026-112253 - https://github.com/oscerd/CVE-2026-112253
+CVE-2026-126635 - https://github.com/oscerd/CVE-2026-126635
+CVE-2026-142748 - https://github.com/HackSpeak/CVE-2026-142748
+CVE-2026-142748 - https://github.com/SwiftSecur/CVE-2026-142748
+CVE-2026-25895 - https://github.com/Jonathan1010/CVE-2026-25895
+CVE-2026-25939 - https://github.com/Jonathan1010/CVE-2026-25939
+CVE-2026-26190 - https://github.com/Jonathan1010/CVE-2026-26190
+CVE-2026-26216 - https://github.com/Jonathan1010/CVE-2026-26216
+CVE-2026-72898 - https://github.com/moi404/CVE-2026-72898-Metabase-SQLi-PoC
