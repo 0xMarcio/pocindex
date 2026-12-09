@@ -30696,3 +30696,8 @@ CVE-2026-145705 - https://github.com/Ibonok/CVE-2026-145705-Poc
 CVE-2026-34486 - https://github.com/Jonathan1010/CVE-2026-34486
 CVE-2026-34908 - https://github.com/Jonathan1010/CVE-2026-34908
 CVE-2026-34909 - https://github.com/Jonathan1010/CVE-2026-34909
+CVE-2026-34197 - https://github.com/Jonathan1010/CVE-2026-34197
+CVE-2026-34234 - https://github.com/Jonathan1010/CVE-2026-34234
+CVE-2026-34400 - https://github.com/Jonathan1010/CVE-2026-34400
+CVE-2026-34413 - https://github.com/Jonathan1010/CVE-2026-34413
+CVE-2026-34156 - https://github.com/Jonathan1010/CVE-2026-34156
