@@ -115610,8 +115610,6 @@ CVE-2026-128088 - https://github.com/advisories/GHSA-736f-c93q-9fwx
 CVE-2026-62683 - https://github.com/advisories/GHSA-pp88-jhwj-5qh5
 CVE-2018-14447 - https://github.com/martinh/libconfuse/issues/109
 CVE-2018-20584 - https://github.com/mdadams/jasper/issues/192
-CVE-2023-5015 - https://github.com/Num-Nine/CVE/issues/3
-CVE-2024-22569 - https://github.com/Num-Nine/CVE/issues/12
 CVE-2024-23752 - https://github.com/gventuri/pandas-ai/issues/868
 CVE-2026-10661 - https://github.com/ahujasid/blender-mcp/issues/202
 CVE-2026-129254 - https://drive.google.com/file/d/13Hq-o7MxVw-gw6gI1aZtelqIUt7hR3AE/view?usp=sharing
@@ -115779,7 +115777,6 @@ CVE-2024-22919 - https://github.com/matthiaskramm/swftools/issues/209
 CVE-2024-26333 - https://github.com/matthiaskramm/swftools/issues/219
 CVE-2024-26334 - https://github.com/matthiaskramm/swftools/issues/221
 CVE-2024-26335 - https://github.com/matthiaskramm/swftools/issues/222
-CVE-2025-2385 - https://github.com/MiniSweetBeen/src/issues/2
 CVE-2026-64670 - https://github.com/advisories/GHSA-crj3-q72p-ggqm
 CVE-2026-69177 - https://github.com/advisories/GHSA-mqg7-fw3f-mhp7
 CVE-2026-69178 - https://github.com/advisories/GHSA-743w-g9pf-8p94
@@ -115823,7 +115820,6 @@ CVE-2023-29950 - https://github.com/matthiaskramm/swftools/issues/198
 CVE-2023-37644 - https://github.com/matthiaskramm/swftools/issues/202
 CVE-2023-46865 - https://github.com/crater-invoice/crater/issues/1267
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
-CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
 CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
 CVE-2025-0564 - https://github.com/LiuSir5211314/-sir/issues/3

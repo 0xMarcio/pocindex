@@ -30925,3 +30925,11 @@ CVE-2026-142748 - https://github.com/cleverg0d/NemesIIS-CVE-2026-142748
 CVE-2026-18072 - https://github.com/Jonathan1010/CVE-2026-18072
 CVE-2026-18351 - https://github.com/Jonathan1010/CVE-2026-18351
 CVE-2026-18577 - https://github.com/Jonathan1010/CVE-2026-18577
+CVE-2026-142748 - https://github.com/0xlyvio/NemesIIS-RCE-CVE-2026-142748-PoC-Exploit
+CVE-2026-142748 - https://github.com/SimsekBerk/CVE-2026-142748-NemesIIS-Scanner
+CVE-2026-142748 - https://github.com/amartinsec/CVE-2026-142748-NemesIIS-POC
+CVE-2026-15409 - https://github.com/Jonathan1010/CVE-2026-15409
+CVE-2026-15733 - https://github.com/Jonathan1010/CVE-2026-15733
+CVE-2026-15826 - https://github.com/Jonathan1010/CVE-2026-15826
+CVE-2026-16232 - https://github.com/Jonathan1010/CVE-2026-16232
+CVE-2026-18051 - https://github.com/Jonathan1010/CVE-2026-18051
