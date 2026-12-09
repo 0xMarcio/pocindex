@@ -30920,3 +30920,8 @@ CVE-2026-19089 - https://github.com/Jonathan1010/CVE-2026-19089
 CVE-2026-19092 - https://github.com/Jonathan1010/CVE-2026-19092
 CVE-2026-19478 - https://github.com/Jonathan1010/CVE-2026-19478
 CVE-2026-18937 - https://github.com/Jonathan1010/CVE-2026-18937
+CVE-2026-142748 - https://github.com/Guzzy711/CVE-2026-142748
+CVE-2026-142748 - https://github.com/cleverg0d/NemesIIS-CVE-2026-142748
+CVE-2026-18072 - https://github.com/Jonathan1010/CVE-2026-18072
+CVE-2026-18351 - https://github.com/Jonathan1010/CVE-2026-18351
+CVE-2026-18577 - https://github.com/Jonathan1010/CVE-2026-18577

@@ -115635,7 +115635,6 @@ CVE-2025-4193 - https://github.com/XuepengZhao-insp/vuldb/issues/5
 CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
 CVE-2025-5710 - https://github.com/YanHanQihomework/cve/issues/3
 CVE-2025-6335 - https://github.com/jujubooom/CVE/issues/1
-CVE-2026-10254 - https://github.com/MICHEY-Ben/cve/issues/2
 CVE-2026-2531 - https://github.com/mindsdb/mindsdb/issues/12163
 CVE-2026-7400 - https://github.com/geekgod382/filesystem-mcp-server/issues/1
 CVE-2026-110960 - https://wpscan.com/vulnerability/84878a65-29f3-4cb9-96dd-b3f35baa21f0/
@@ -115780,7 +115779,6 @@ CVE-2024-22919 - https://github.com/matthiaskramm/swftools/issues/209
 CVE-2024-26333 - https://github.com/matthiaskramm/swftools/issues/219
 CVE-2024-26334 - https://github.com/matthiaskramm/swftools/issues/221
 CVE-2024-26335 - https://github.com/matthiaskramm/swftools/issues/222
-CVE-2025-0562 - https://github.com/LiuSir5211314/-sir/issues/1
 CVE-2025-2385 - https://github.com/MiniSweetBeen/src/issues/2
 CVE-2026-64670 - https://github.com/advisories/GHSA-crj3-q72p-ggqm
 CVE-2026-69177 - https://github.com/advisories/GHSA-mqg7-fw3f-mhp7
@@ -115876,7 +115874,6 @@ CVE-2021-39596 - https://github.com/matthiaskramm/swftools/issues/146
 CVE-2021-42199 - https://github.com/matthiaskramm/swftools/issues/173
 CVE-2023-35839 - https://github.com/noear/solon/issues/145
 CVE-2024-25165 - https://github.com/matthiaskramm/swftools/issues/217
-CVE-2025-11018 - https://github.com/MMarch7/CVE/issues/1
 CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132
 CVE-2025-4880 - https://github.com/Schatten-42/MyCVE/issues/8
 CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
