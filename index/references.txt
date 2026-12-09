@@ -115825,7 +115825,6 @@ CVE-2022-40008 - https://github.com/matthiaskramm/swftools/issues/188
 CVE-2023-29950 - https://github.com/matthiaskramm/swftools/issues/198
 CVE-2023-37644 - https://github.com/matthiaskramm/swftools/issues/202
 CVE-2023-46865 - https://github.com/crater-invoice/crater/issues/1267
-CVE-2023-47249 - https://github.com/InternationalColorConsortium/DemoIccMAX/issues/54
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
@@ -115947,7 +115946,6 @@ CVE-2026-145368 - https://github.com/advisories/GHSA-r567-vfff-9c27
 CVE-2026-145369 - https://github.com/advisories/GHSA-94hp-7c48-x2x3
 CVE-2026-145370 - https://github.com/advisories/GHSA-7vw6-2xxx-fch6
 CVE-2026-145372 - https://github.com/advisories/GHSA-vwc3-94w5-r373
-CVE-2018-18919 - https://github.com/JaxsonWang/WP-Editor.md/issues/275
 CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
 CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814

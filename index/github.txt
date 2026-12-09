@@ -22569,7 +22569,6 @@ CVE-2025-31200 - https://github.com/webdev75950-ux/ios-imessage-zero-click-explo
 CVE-2025-31200 - https://github.com/x011/Hello-World
 CVE-2025-31201 - https://github.com/webdev75950-ux/ios-imessage-zero-click-exploit
 CVE-2025-31201 - https://github.com/x011/Hello-World
-CVE-2025-31277 - https://github.com/adoemwanmei/DarkSword-Pro
 CVE-2025-31324 - https://github.com/aristois913/CVE-2025-31324
 CVE-2025-31486 - https://github.com/ll104567/CVE-2025-31486
 CVE-2025-31722 - https://github.com/h3raklez/CVE-2025-31722
@@ -22743,7 +22742,6 @@ CVE-2025-43510 - https://github.com/clogan9019-dotcom/IOHIDFamily-PoC-Research
 CVE-2025-43520 - https://github.com/TheRealClarity/ClearSword
 CVE-2025-43529 - https://github.com/SimoesCTT/CTT-Apple-Silicon-Refraction
 CVE-2025-43529 - https://github.com/SimoesCTT/Convergent-Time-Theory-Enhanced-iOS-Safari-RCE-CVE-2025-43529-
-CVE-2025-43529 - https://github.com/adoemwanmei/DarkSword-Pro
 CVE-2025-43529 - https://github.com/jir4vv1t/CVE-2025-43529
 CVE-2025-43541 - https://github.com/crypt0bit/CVE-2025-43541
 CVE-2025-43564 - https://github.com/razureink/cve-2025-43564-tomcat_put_rce_reproduction
@@ -30898,3 +30896,19 @@ CVE-2026-80188 - https://github.com/LLCForge/CVE-2026-80188
 CVE-2026-8836 - https://github.com/Hunt-Benito/lwip-snmpv3-stack-overflow-cve-2026-8836-critical-embedded-rce
 CVE-2026-92182 - https://github.com/LLCForge/CVE-2026-92182
 CVE-2026-95517 - https://github.com/LLCForge/CVE-2026-95517
+CVE-2026-107486 - https://github.com/oscerd/CVE-2026-107486
+CVE-2026-109112 - https://github.com/oscerd/CVE-2026-109112
+CVE-2026-110471 - https://github.com/oscerd/CVE-2026-110471
+CVE-2026-116629 - https://github.com/oscerd/CVE-2026-116629
+CVE-2026-120397 - https://github.com/oscerd/CVE-2026-120397
+CVE-2026-120400 - https://github.com/oscerd/CVE-2026-120400
+CVE-2026-128982 - https://github.com/oscerd/CVE-2026-128982
+CVE-2026-128984 - https://github.com/oscerd/CVE-2026-128984
+CVE-2026-135917 - https://github.com/oscerd/CVE-2026-135917
+CVE-2026-142748 - https://github.com/gacce/testrun35http
+CVE-2026-142748 - https://github.com/godylockz/CVE-2026-142748
+CVE-2026-142748 - https://github.com/mainaamos/CVE-2026-142748
+CVE-2026-19598 - https://github.com/Jonathan1010/CVE-2026-19598
+CVE-2026-19900 - https://github.com/Jonathan1010/CVE-2026-19900
+CVE-2026-107505 - https://github.com/oscerd/CVE-2026-107505
+CVE-2026-110477 - https://github.com/oscerd/CVE-2026-110477
