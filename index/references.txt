@@ -115577,7 +115577,6 @@ CVE-2026-87008 - https://github.com/advisories/GHSA-85gg-2gfq-q95m
 CVE-2026-94618 - https://github.com/advisories/GHSA-f74m-x83r-c4v4
 CVE-2026-94619 - https://github.com/advisories/GHSA-44r8-3p76-84mw
 CVE-2018-15565 - https://github.com/daveismyname/simple-cms/issues/3
-CVE-2026-0852 - https://github.com/Learner636/CVE-smbmit/issues/2
 CVE-2026-105437 - https://hackerone.com/reports/4044249
 CVE-2026-102650 - https://github.com/advisories/GHSA-xxrh-5hgg-gj4h
 CVE-2026-107846 - https://github.com/advisories/GHSA-8vv3-6qpc-gpw6
