@@ -30704,3 +30704,5 @@ CVE-2026-28411 - https://github.com/Jonathan1010/CVE-2026-28411
 CVE-2026-28496 - https://github.com/Jonathan1010/CVE-2026-28496
 CVE-2026-28516 - https://github.com/Jonathan1010/CVE-2026-28516
 CVE-2026-28517 - https://github.com/Jonathan1010/CVE-2026-28517
+CVE-2026-27971 - https://github.com/Jonathan1010/CVE-2026-27971
+CVE-2026-28409 - https://github.com/Jonathan1010/CVE-2026-28409

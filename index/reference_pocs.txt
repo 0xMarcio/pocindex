@@ -34977,7 +34977,6 @@ CVE-2026-8289 - https://github.com/open5gs/open5gs/issues/4453
 CVE-2026-8290 - https://github.com/open5gs/open5gs/issues/4454
 CVE-2026-82905 - https://github.com/yaowenxiao721/Poc/blob/main/sdcb-chats/chats-poc-1.md
 CVE-2026-82906 - https://github.com/yaowenxiao721/Poc/blob/main/sdcb-chats/chats-poc-2.md
-CVE-2026-82908 - https://drive.google.com/file/d/10o_-3GOMAvl3tDqQIWYw45rv7MpxYitk/view
 CVE-2026-82909 - https://github.com/yaowenxiao721/Poc/blob/main/New-API/new-api-poc1.md
 CVE-2026-8291 - https://github.com/open5gs/open5gs/issues/4456
 CVE-2026-82914 - https://uvxbywu62qm.feishu.cn/wiki/NKztwPKs3i07urk5hARcG6venZ7?from=from_copylink

@@ -56015,7 +56015,6 @@ CVE-2021-46204 - https://github.com/taogogo/taocms/issues/14
 CVE-2021-46242 - https://github.com/HDFGroup/hdf5/issues/1329
 CVE-2021-46243 - https://github.com/HDFGroup/hdf5/issues/1326
 CVE-2021-46244 - https://github.com/HDFGroup/hdf5/issues/1327
-CVE-2021-46247 - https://drive.google.com/drive/folders/1lSaxWKiNKRkeZxQanEMpt906aUgDGUk_?usp=sharing
 CVE-2021-46262 - https://github.com/Ainevsia/CVE-Request/tree/main/Tenda/7
 CVE-2021-46263 - https://github.com/Ainevsia/CVE-Request/tree/main/Tenda/11
 CVE-2021-46264 - https://github.com/Ainevsia/CVE-Request/tree/main/Tenda/9
@@ -61155,7 +61154,6 @@ CVE-2022-35540 - https://github.com/dotnetcore/AgileConfig/issues/91
 CVE-2022-3558 - https://wpscan.com/vulnerability/e3d72e04-9cdf-4b7d-953e-876e26abdfc6
 CVE-2022-35582 - https://medium.com/@_sadshade/wapples-web-application-firewall-multiple-vulnerabilities-35bdee52c8fb
 CVE-2022-35583 - http://packetstormsecurity.com/files/171446/wkhtmltopdf-0.12.6-Server-Side-Request-Forgery.html
-CVE-2022-35583 - https://drive.google.com/file/d/1LAmf_6CJLk5qDp0an2s_gVQ0TN2wmht5/view?usp=sharing
 CVE-2022-35585 - https://huntr.dev/bounties/5-other-forkcms/
 CVE-2022-35587 - https://huntr.dev/bounties/6-other-forkcms/
 CVE-2022-35589 - https://huntr.dev/bounties/7-other-forkcms/
@@ -85106,7 +85104,6 @@ CVE-2026-82835 - https://drive.google.com/file/d/1TsEsDvwPsN6tfcc1VgN1YRSEE9yVY1
 CVE-2026-82876 - https://github.com/trulycrisp/psychite
 CVE-2026-82905 - https://github.com/yaowenxiao721/Poc/blob/main/sdcb-chats/chats-poc-1.md
 CVE-2026-82906 - https://github.com/yaowenxiao721/Poc/blob/main/sdcb-chats/chats-poc-2.md
-CVE-2026-82908 - https://drive.google.com/file/d/10o_-3GOMAvl3tDqQIWYw45rv7MpxYitk/view
 CVE-2026-82909 - https://github.com/yaowenxiao721/Poc/blob/main/New-API/new-api-poc1.md
 CVE-2026-83743 - https://ashutosh-jena.in/blog/broken-access-control-idor-in-invoice-ninja-vendor-portal-v51326
 CVE-2026-83744 - https://ashutosh-jena.in/blog/server-side-request-forgery-ssrf-in-invoice-ninja-pdf-rendering-v51326
@@ -102077,7 +102074,6 @@ CVE-2021-44554 - https://github.com/cybelesoft/virtualui/issues/1
 CVE-2021-44828 - https://developer.arm.com/support/arm-security-updates/mali-gpu-kernel-driver
 CVE-2021-44848 - https://github.com/cybelesoft/virtualui/issues/1
 CVE-2021-45042 - https://www.hashicorp.com/blog/category/vault
-CVE-2021-45043 - https://drive.google.com/file/d/1DlfZz0F8skWy3Mkahx_NMo-sYZh9-eun/view?usp=sharing
 CVE-2021-45100 - https://github.com/cifsd-team/ksmbd/issues/550
 CVE-2021-45394 - https://github.com/spipu/html2pdf/blob/master/CHANGELOG.md
 CVE-2021-45408 - https://sunil-singh.notion.site/SeedDMS-6-0-15-Open-Redirect-85be8b681b2947a2a75e7416cb56670c
@@ -102129,7 +102125,6 @@ CVE-2021-45649 - https://kb.netgear.com/000064073/Security-Advisory-for-Sensitiv
 CVE-2021-45650 - https://kb.netgear.com/000064459/Security-Advisory-for-Sensitive-Information-Disclosure-on-Some-Routers-PSV-2020-0117
 CVE-2021-45660 - https://kb.netgear.com/000064064/Security-Advisory-for-Server-Side-Injection-on-Some-WiFi-Systems-PSV-2019-0133
 CVE-2021-45677 - https://kb.netgear.com/000064448/Security-Advisory-for-Stored-Cross-Site-Scripting-on-Some-Smart-Managed-Pro-Switches-PSV-2019-0191
-CVE-2021-45814 - https://drive.google.com/file/d/1-WiC1RDbcUqNB5sYd2h2n4rcU873s3gM/view?usp=sharing
 CVE-2021-45815 - https://drive.google.com/file/d/1SizrkduiRFzjDcld4e9F_RV6N9DcIOQE/view?usp=sharing
 CVE-2021-45818 - https://drive.google.com/file/d/19_O6Sfc0PvgEZD7m98a5heNNOp28ZfcE/view?usp=sharing
 CVE-2021-45896 - https://gist.github.com/thedroidgeek/80c379aa43b71015d71da130f85a435a
