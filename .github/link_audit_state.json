@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-09T17:49:00.787064+00:00",
-  "cursor": "timb-machine-mirrors/testanull-cve-2021-28482.py",
-  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/D-Link/DIR-619L/formEasySetPassword.md",
-  "reference_cursor": "https://www.exploit-db.com/exploits/21815",
+  "checked": "2026-12-10T19:06:33.607951+00:00",
+  "cursor": "zsxen/cve-2025-1974",
+  "recovery_cursor": "https://github.com/summermu/vulnforiot/tree/main/Tenda_W20E/formSetDebugCfg_module/readme.md",
+  "reference_cursor": "https://www.exploit-db.com/exploits/3600",
   "repository_recovery_cursor": "zzonce/cve"
 }

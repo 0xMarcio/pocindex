@@ -117379,3 +117379,7 @@ CVE-2026-81157 - https://wpscan.com/vulnerability/90be0d70-72d8-49a0-ba03-41c851
 CVE-2026-92884 - https://hackerone.com/reports/3977245
 CVE-2026-94362 - https://wpscan.com/vulnerability/ff4093fc-ccfa-45eb-8787-02089fc66b13/
 CVE-2026-94363 - https://wpscan.com/vulnerability/2fc01ee0-f795-4312-bd5f-19267097ecd0/
+CVE-2017-8418 - https://github.com/bbatsov/rubocop/issues/4336
+CVE-2018-20452 - https://github.com/evanmiller/libxls/issues/35
+CVE-2022-4051 - https://github.com/itzmehedi/Hostel-searching-project-using-PHP-Mysql/issues/1
+CVE-2022-45210 - https://github.com/jeecgboot/jeecg-boot/issues/4125
