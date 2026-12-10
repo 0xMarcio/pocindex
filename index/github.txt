@@ -30958,3 +30958,10 @@ CVE-2026-6279 - https://github.com/Jonathan1010/CVE-2026-6279
 CVE-2026-6433 - https://github.com/Jonathan1010/CVE-2026-6433
 CVE-2026-6875 - https://github.com/Jonathan1010/CVE-2026-6875
 CVE-2026-95856 - https://github.com/googlesky/CVE-2026-95856
+CVE-2026-142748 - https://github.com/iceberg-deep/nemesiis-callback-poc
+CVE-2026-142748 - https://github.com/oflavioc/nemesiis-cve-2026-142748
+CVE-2026-4883 - https://github.com/Jonathan1010/CVE-2026-4883
+CVE-2026-5073 - https://github.com/Jonathan1010/CVE-2026-5073
+CVE-2026-5524 - https://github.com/Jonathan1010/CVE-2026-5524
+CVE-2026-5562 - https://github.com/Jonathan1010/CVE-2026-5562
+CVE-2026-99491 - https://github.com/jonrazta89/s948_poc_draft
