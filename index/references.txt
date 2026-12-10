@@ -115620,7 +115620,6 @@ CVE-2026-129354 - https://github.com/ruanyi101/router-firmware-security-advisori
 CVE-2017-11680 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
-CVE-2017-6539 - https://github.com/WPO-Foundation/webpagetest/issues/831
 CVE-2019-17371 - https://github.com/glennrp/libpng/issues/307
 CVE-2020-28456 - https://github.com/s-cart/s-cart/issues/52
 CVE-2021-44111 - https://github.com/s-cart/s-cart/issues/102
@@ -115629,9 +115628,6 @@ CVE-2023-39660 - https://github.com/gventuri/pandas-ai/issues/399
 CVE-2024-23750 - https://github.com/geekan/MetaGPT/issues/731
 CVE-2024-7680 - https://github.com/chenzg22/cve/issues/1
 CVE-2025-0563 - https://github.com/LiuSir5211314/-sir/issues/2
-CVE-2025-4193 - https://github.com/XuepengZhao-insp/vuldb/issues/5
-CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
-CVE-2025-5710 - https://github.com/YanHanQihomework/cve/issues/3
 CVE-2025-6335 - https://github.com/jujubooom/CVE/issues/1
 CVE-2026-2531 - https://github.com/mindsdb/mindsdb/issues/12163
 CVE-2026-7400 - https://github.com/geekgod382/filesystem-mcp-server/issues/1
@@ -115824,12 +115820,10 @@ CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
 CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
 CVE-2025-0564 - https://github.com/LiuSir5211314/-sir/issues/3
 CVE-2025-29568 - https://github.com/secloverwang/-Vulnerability-recurrence/issues/1
-CVE-2025-4192 - https://github.com/XuepengZhao-insp/vuldb/issues/4
 CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
 CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11
 CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
 CVE-2025-8502 - https://github.com/freshfish-hust/my-cves/issues/1
-CVE-2026-3741 - https://github.com/ZZCTD/CVE/issues/6
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2026-129995 - https://github.com/advisories/GHSA-qwwm-vrm9-4mw8
@@ -116954,9 +116948,6 @@ CVE-2026-140035 - https://github.com/sigdevel/pocs/blob/main/res/vvdec/vvdecapp/
 CVE-2026-140036 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/233/233_gf_scene_ns_new_compositor_scene_ns_c_394.xmt
 CVE-2026-140037 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/234/234_SDP_IsDynamicPayload_ietf_sdp_c_450.sdp
 CVE-2026-140043 - https://rcn42oazznuk.feishu.cn/file/Iu9gblmupoARrqxwu2ocLqDQnjf
-CVE-2026-140051 - https://github.com/Xor-Gerke/webray.com.cn/blob/main/cve/SmartCall/poc2.md
-CVE-2026-140052 - https://github.com/Xor-Gerke/webray.com.cn/blob/main/cve/SmartCall/poc4.md
-CVE-2026-140053 - https://github.com/Xor-Gerke/webray.com.cn/blob/main/cve/SmartCall/poc5.md
 CVE-2026-140056 - https://github.com/TERRENCE-REX/CVE/issues/23
 CVE-2026-140057 - https://github.com/TERRENCE-REX/CVE/issues/14
 CVE-2026-140121 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/225/225_mp4_mux_cenc_update_filters_mux_isom_c_4871.mp4
@@ -117242,7 +117233,6 @@ CVE-2026-99278 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CV
 CVE-2026-99279 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99279/CVE-2026-99279.md
 CVE-2026-99280 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99280/CVE-2026-99280.md
 CVE-2026-99285 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99285/CVE-2026-99285.md
-CVE-2017-6534 - https://github.com/WPO-Foundation/webpagetest/issues/835
 CVE-2020-21494 - https://github.com/wanghaiwei/xiuno-docker/issues/4
 CVE-2024-6253 - https://github.com/Desenchanted/cve/issues/1
 CVE-2026-5106 - https://github.com/sxc2044-pixel/hajimi/issues/1
@@ -117346,4 +117336,3 @@ CVE-2026-126837 - https://github.com/advisories/GHSA-qmhq-mh7j-xr7c
 CVE-2026-84362 - https://github.com/advisories/GHSA-mxrh-2rxr-6mqc
 CVE-2022-38867 - https://github.com/zhaojh329/rttys/issues/117
 CVE-2025-4304 - https://github.com/3507998897/myCVE/issues/3
-CVE-2026-2934 - https://github.com/ZZCTD/CVE/issues/5

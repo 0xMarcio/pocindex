@@ -30946,3 +30946,9 @@ CVE-2026-142748 - https://github.com/corelight/cve-2026-142748
 CVE-2026-9082 - https://github.com/Jonathan1010/CVE-2026-9082
 CVE-2026-9103 - https://github.com/Jonathan1010/CVE-2026-9103
 CVE-2026-9198 - https://github.com/Jonathan1010/CVE-2026-9198
+CVE-2026-7873 - https://github.com/Jonathan1010/CVE-2026-7873
+CVE-2026-8037 - https://github.com/Jonathan1010/CVE-2026-8037
+CVE-2026-8054 - https://github.com/Jonathan1010/CVE-2026-8054
+CVE-2026-8181 - https://github.com/Jonathan1010/CVE-2026-8181
+CVE-2026-8713 - https://github.com/Jonathan1010/CVE-2026-8713
+CVE-2026-110796 - https://github.com/googlesky/CVE-2026-110796

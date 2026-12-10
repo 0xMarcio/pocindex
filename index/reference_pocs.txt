@@ -39694,9 +39694,6 @@ CVE-2026-140035 - https://github.com/sigdevel/pocs/blob/main/res/vvdec/vvdecapp/
 CVE-2026-140036 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/233/233_gf_scene_ns_new_compositor_scene_ns_c_394.xmt
 CVE-2026-140037 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/234/234_SDP_IsDynamicPayload_ietf_sdp_c_450.sdp
 CVE-2026-140043 - https://rcn42oazznuk.feishu.cn/file/Iu9gblmupoARrqxwu2ocLqDQnjf
-CVE-2026-140051 - https://github.com/Xor-Gerke/webray.com.cn/blob/main/cve/SmartCall/poc2.md
-CVE-2026-140052 - https://github.com/Xor-Gerke/webray.com.cn/blob/main/cve/SmartCall/poc4.md
-CVE-2026-140053 - https://github.com/Xor-Gerke/webray.com.cn/blob/main/cve/SmartCall/poc5.md
 CVE-2026-140056 - https://github.com/TERRENCE-REX/CVE/issues/23
 CVE-2026-140057 - https://github.com/TERRENCE-REX/CVE/issues/14
 CVE-2026-140121 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/225/225_mp4_mux_cenc_update_filters_mux_isom_c_4871.mp4
