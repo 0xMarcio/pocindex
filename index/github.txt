@@ -30989,3 +30989,7 @@ CVE-2026-149213 - https://github.com/googlesky/CVE-2026-149213
 CVE-2026-137827 - https://github.com/striga-ai/CVE-2026-137827
 CVE-2026-142748 - https://github.com/Jonathan1010/CVE-2026-142748
 CVE-2026-95856 - https://github.com/afterexam/vuln-repro
+CVE-2025-71481 - https://github.com/googlesky/CVE-2025-71481
+CVE-2026-8505 - https://github.com/Jonathan1010/CVE-2026-8505
+CVE-2026-142748 - https://github.com/kayabaguette/cve-2026-142748
+CVE-2026-1830 - https://github.com/Jonathan1010/CVE-2026-1830

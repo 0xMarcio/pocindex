@@ -40064,3 +40064,4 @@ CVE-2026-147579 - https://github.com/Teycir/agent-infra-sandbox-auth-bypass/blob
 CVE-2026-147791 - https://codeant.ai/security-research/cve-2026-147791-openl-studio-el-injection-rce
 CVE-2026-147792 - https://codeant.ai/security-research/cve-2026-147792-openl-studio-excel-compare-rce
 CVE-2026-149213 - https://github.com/Hybirdss/webmin-miniserv-extauth
+CVE-2025-71481 - https://github.com/eric-m-holub/shinobreach
