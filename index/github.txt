@@ -30982,3 +30982,5 @@ CVE-2026-3296 - https://github.com/Jonathan1010/CVE-2026-3296
 CVE-2026-142748 - https://github.com/ukmihiran/CVE-2026-142748-NemesIIS-PoC
 CVE-2026-2699 - https://github.com/Jonathan1010/CVE-2026-2699
 CVE-2026-3055 - https://github.com/Jonathan1010/CVE-2026-3055
+CVE-2026-142748 - https://github.com/DesireSec/CVE-2026-142748-NemesIIS
+CVE-2026-2113 - https://github.com/Jonathan1010/CVE-2026-2113
