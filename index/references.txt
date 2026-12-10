@@ -65669,12 +65669,6 @@ CVE-2023-24762 - https://hackmd.io/@uuXne2y3RjOdpWM87fw6_A/HyPK04zho
 CVE-2023-24763 - https://friends-of-presta.github.io/security-advisories/modules/2023/03/06/xenforum.html
 CVE-2023-24769 - https://www.edoardoottavianelli.it/CVE-2023-24769
 CVE-2023-24769 - https://www.youtube.com/watch?v=TRTpRlkU3Hc
-CVE-2023-24773 - https://github.com/funadmin/funadmin/issues/4
-CVE-2023-24774 - https://github.com/funadmin/funadmin/issues/12
-CVE-2023-24775 - https://github.com/funadmin/funadmin/issues/9
-CVE-2023-24780 - https://github.com/funadmin/funadmin/issues/6
-CVE-2023-24781 - https://github.com/funadmin/funadmin/issues/8
-CVE-2023-24782 - https://github.com/funadmin/funadmin/issues/3
 CVE-2023-24785 - https://sourceforge.net/p/peazip/tickets/734/
 CVE-2023-24788 - http://packetstormsecurity.com/files/171804/NotrinosERP-0.7-SQL-Injection.html
 CVE-2023-24788 - https://github.com/arvandy/CVE/blob/main/CVE-2023-24788/CVE-2023-24788.md
@@ -82301,7 +82295,6 @@ CVE-2026-1977 - https://github.com/isaacwasserman/mcp-vegalite-server/issues/9
 CVE-2026-19770 - https://github.com/feed-mob/fm-mcp-servers/issues/198
 CVE-2026-1978 - https://github.com/kalyan02/NanoCMS/blob/master/data/pagesdata.txt
 CVE-2026-19782 - https://wpscan.com/vulnerability/8dabc48e-15ee-482c-be77-6ad6fb312a7a/
-CVE-2026-19784 - https://github.com/francoisjacquet/RosarioSIS/issues/301
 CVE-2026-19788 - https://github.com/lipenghai/iot_bug/blob/main/Tenda/AC12/1.md
 CVE-2026-19789 - https://github.com/lipenghai/iot_bug/blob/main/Tenda/AC12/2.md
 CVE-2026-1979 - https://github.com/mruby/mruby/issues/6701#issue-3802609843
@@ -105645,12 +105638,6 @@ CVE-2024-48206 - https://rumbling-slice-eb0.notion.site/chainer-s-chainermn-has-
 CVE-2024-48208 - https://github.com/jedisct1/pure-ftpd/pull/176
 CVE-2024-48214 - https://medium.com/@shenhavmor/exploiting-a-chinese-camera-for-fun-cve-2024-48214-2d56848870c2
 CVE-2024-48217 - https://github.com/ajrielrm/CVE-2024-48217
-CVE-2024-48218 - https://github.com/funadmin/funadmin/issues/21
-CVE-2024-48222 - https://github.com/funadmin/funadmin/issues/22
-CVE-2024-48223 - https://github.com/funadmin/funadmin/issues/23
-CVE-2024-48228 - https://github.com/funadmin/funadmin/issues/31
-CVE-2024-48230 - https://github.com/funadmin/funadmin/issues/30
-CVE-2024-48231 - https://github.com/funadmin/funadmin/issues/29
 CVE-2024-48232 - https://github.com/sansanyun/mipjz/issues/17
 CVE-2024-48233 - https://github.com/sansanyun/mipjz/issues/16
 CVE-2024-48234 - https://github.com/sansanyun/mipjz/issues/18
@@ -115618,11 +115605,9 @@ CVE-2020-28456 - https://github.com/s-cart/s-cart/issues/52
 CVE-2021-44111 - https://github.com/s-cart/s-cart/issues/102
 CVE-2022-4051 - https://github.com/itzmehedi/Hostel-searching-project-using-PHP-Mysql/issues/1
 CVE-2023-39660 - https://github.com/gventuri/pandas-ai/issues/399
-CVE-2024-23750 - https://github.com/geekan/MetaGPT/issues/731
 CVE-2025-0563 - https://github.com/LiuSir5211314/-sir/issues/2
 CVE-2025-6335 - https://github.com/jujubooom/CVE/issues/1
 CVE-2026-2531 - https://github.com/mindsdb/mindsdb/issues/12163
-CVE-2026-7400 - https://github.com/geekgod382/filesystem-mcp-server/issues/1
 CVE-2026-110960 - https://wpscan.com/vulnerability/84878a65-29f3-4cb9-96dd-b3f35baa21f0/
 CVE-2026-119258 - https://wpscan.com/vulnerability/2bb54d38-4fda-4f14-b27e-f50eca1287a3/
 CVE-2026-113630 - https://github.com/jburgess-r7/onlyoffice-2026-pocs
@@ -115694,7 +115679,6 @@ CVE-2026-97698 - https://github.com/advisories/GHSA-phmp-hrw4-r36r
 CVE-2026-97699 - https://github.com/advisories/GHSA-ww7q-mxrj-5ffg
 CVE-2021-37600 - https://github.com/karelzak/util-linux/issues/1395
 CVE-2023-51075 - https://github.com/dromara/hutool/issues/3421
-CVE-2025-8503 - https://github.com/freshfish-hust/my-cves/issues/2
 CVE-2026-121385 - https://wpscan.com/vulnerability/3336bba8-9e50-4c8b-9c3a-18355ff10284/
 CVE-2026-133493 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/related-findings/D-Link-DIR-600L-gena-cgi-command-injection-affected-model.md
 CVE-2026-115565 - https://github.com/advisories/GHSA-vcx7-pfrh-mcfg
@@ -115719,7 +115703,6 @@ CVE-2023-34602 - https://github.com/jeecgboot/jeecg-boot/issues/4983
 CVE-2023-39661 - https://github.com/gventuri/pandas-ai/issues/410
 CVE-2025-5252 - https://github.com/Schatten-42/MyCVE/issues/12
 CVE-2025-55476 - https://github.com/ShaneIsrael/fireshare/issues/311
-CVE-2025-9096 - https://github.com/freshfish-hust/my-cves/issues/6#issue-3287078206
 CVE-2026-133680 - https://github.com/roit-wolf/CVE/
 CVE-2026-133993 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/related-findings/D-Link-DIR-600L-gena-cgi-stack-overflow-review.md
 CVE-2026-58262 - https://github.com/advisories/GHSA-f9h7-4mmq-vgcq
@@ -115790,7 +115773,6 @@ CVE-2021-39553 - https://github.com/matthiaskramm/swftools/issues/103
 CVE-2021-39559 - https://github.com/matthiaskramm/swftools/issues/101
 CVE-2021-39589 - https://github.com/matthiaskramm/swftools/issues/132
 CVE-2021-41497 - https://github.com/RaRe-Technologies/bounter/issues/47
-CVE-2021-46743 - https://github.com/firebase/php-jwt/issues/351
 CVE-2022-24278 - https://github.com/neocotic/convert-svg/issues/86
 CVE-2022-40008 - https://github.com/matthiaskramm/swftools/issues/188
 CVE-2023-29950 - https://github.com/matthiaskramm/swftools/issues/198
@@ -115803,7 +115785,6 @@ CVE-2025-29568 - https://github.com/secloverwang/-Vulnerability-recurrence/issue
 CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
 CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11
 CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
-CVE-2025-8502 - https://github.com/freshfish-hust/my-cves/issues/1
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2026-129995 - https://github.com/advisories/GHSA-qwwm-vrm9-4mw8
@@ -115912,7 +115893,6 @@ CVE-2026-145369 - https://github.com/advisories/GHSA-94hp-7c48-x2x3
 CVE-2026-145370 - https://github.com/advisories/GHSA-7vw6-2xxx-fch6
 CVE-2026-145372 - https://github.com/advisories/GHSA-vwc3-94w5-r373
 CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
-CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814
 CVE-2012-20007 - http://web.archive.org/web/20140201221754/http://www.jb51.net:80/softjc/43550.html
 CVE-2012-20007 - https://github.com/vulhub/vulhub/tree/master/thinkphp/2-rce

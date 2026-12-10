@@ -31005,3 +31005,12 @@ CVE-2026-142748 - https://github.com/turturikaboy87/NEMESIIS-CVE-2026-142748
 CVE-2026-145523 - https://github.com/Lanzinx/security-research
 CVE-2026-145705 - https://github.com/Ghost-Bx1/aspnet-exploits
 CVE-2026-145705 - https://github.com/mrmtwoj/Windows-IIS-Security-Assessment
+CVE-2026-105101 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-116779 - https://github.com/aryan4859/CVE-POC-2026
+CVE-2026-125812 - https://github.com/aryan4859/CVE-POC-2026
+CVE-2026-142748 - https://github.com/aryan4859/CVE-POC-2026
+CVE-2026-142748 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-145693 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-145770 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-146731 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-43499 - https://github.com/bitplugg/iqoo_root

@@ -32068,7 +32068,6 @@ CVE-2026-1977 - https://github.com/isaacwasserman/mcp-vegalite-server/issues/9
 CVE-2026-19770 - https://github.com/feed-mob/fm-mcp-servers/issues/198
 CVE-2026-1978 - https://github.com/kalyan02/NanoCMS/blob/master/data/pagesdata.txt
 CVE-2026-19782 - https://wpscan.com/vulnerability/8dabc48e-15ee-482c-be77-6ad6fb312a7a/
-CVE-2026-19784 - https://github.com/francoisjacquet/RosarioSIS/issues/301
 CVE-2026-19788 - https://github.com/lipenghai/iot_bug/blob/main/Tenda/AC12/1.md
 CVE-2026-19789 - https://github.com/lipenghai/iot_bug/blob/main/Tenda/AC12/2.md
 CVE-2026-1979 - https://github.com/mruby/mruby/issues/6701#issue-3802609843
@@ -38640,7 +38639,6 @@ CVE-2026-124002 - https://www.vulncheck.com/blog/copeland-xweb-evo-unauthenticat
 CVE-2026-123751 - https://wpscan.com/vulnerability/3a3556f0-fc36-4f68-b826-406a7b4c3f9e/
 CVE-2026-129351 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/advisories/TRENDnet-TEW-657BRM-mini_httpd.md
 CVE-2026-129354 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/advisories/D-Link-DIR-600L-HNAP-SOAPAction.md
-CVE-2026-7400 - https://github.com/geekgod382/filesystem-mcp-server/issues/1
 CVE-2026-110960 - https://wpscan.com/vulnerability/84878a65-29f3-4cb9-96dd-b3f35baa21f0/
 CVE-2026-119258 - https://wpscan.com/vulnerability/2bb54d38-4fda-4f14-b27e-f50eca1287a3/
 CVE-2026-113630 - https://github.com/jburgess-r7/onlyoffice-2026-pocs
@@ -38653,7 +38651,6 @@ CVE-2026-133493 - https://github.com/ruanyi101/router-firmware-security-advisori
 CVE-2026-134541 - https://github.com/Surya2Developer/Online_shopping_-system/issues/5
 CVE-2026-134543 - https://ucn9h68n9289.feishu.cn/wiki/ZkAEwbKNSitfe4kKz9GcEtNXnY6?from=from_copylink
 CVE-2026-134623 - https://drive.google.com/file/d/12i44uf7aLyHZOWdpJXaXco4mGxdl7bBv/view?usp=drive_link
-CVE-2025-9096 - https://github.com/freshfish-hust/my-cves/issues/6#issue-3287078206
 CVE-2026-133680 - https://github.com/roit-wolf/CVE/
 CVE-2026-133993 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/related-findings/D-Link-DIR-600L-gena-cgi-stack-overflow-review.md
 CVE-2026-61512 - https://github.com/Haitam-lazaar/veracrypt-checkfs-lpe
