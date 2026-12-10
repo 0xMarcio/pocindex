@@ -30979,3 +30979,6 @@ CVE-2026-3844 - https://github.com/Jonathan1010/CVE-2026-3844
 CVE-2026-3891 - https://github.com/Jonathan1010/CVE-2026-3891
 CVE-2026-98260 - https://github.com/AndroPlus-org/Shark-Neo
 CVE-2026-3296 - https://github.com/Jonathan1010/CVE-2026-3296
+CVE-2026-142748 - https://github.com/ukmihiran/CVE-2026-142748-NemesIIS-PoC
+CVE-2026-2699 - https://github.com/Jonathan1010/CVE-2026-2699
+CVE-2026-3055 - https://github.com/Jonathan1010/CVE-2026-3055
