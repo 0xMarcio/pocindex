@@ -31055,3 +31055,6 @@ CVE-2026-105519 - https://github.com/ItsMeBrille/CVE-2026-105519-POC
 CVE-2026-105519 - https://github.com/leetnooblet/iis-oob-pdq
 CVE-2026-142748 - https://github.com/mrx-arafat/NemesIIS-CVE-2026-142748
 CVE-2026-142748 - https://github.com/Cobrastrike62/CVE-2026-142748-NemesIIS
+CVE-2026-105519 - https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit
+CVE-2026-142748 - https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit
+CVE-2026-105519 - https://github.com/soppelmannen/CVE-2026-105519-POC
