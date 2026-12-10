@@ -115220,7 +115220,6 @@ CVE-2026-120195 - https://github.com/pipiyyb/cve/blob/main/WAVLINK_WN579A3_CVE_w
 CVE-2026-120196 - https://github.com/pipiyyb/cve/blob/main/WN579X3-D(en).md
 CVE-2026-120197 - https://github.com/pipiyyb/cve/blob/main/WL-WN530HG4B.md
 CVE-2026-120198 - https://github.com/pipiyyb/cve/blob/main/WN530BE1.md
-CVE-2020-21120 - https://github.com/alixiaowei/cve_test/issues/3
 CVE-2026-120232 - https://gist.github.com/Element2023H/a176865b1f4015e003620154f3ba103c
 CVE-2026-103310 - https://wpscan.com/vulnerability/f3b66147-5910-4901-b595-12a5b1db5f8b/
 CVE-2026-120223 - https://app.notion.com/p/Oray-Pgyer-X5-Pro-Router-7-6-1-Predictable-Session-ID-Exposes-an-Ordinary-User-s-Password-3eb797159f158043b197d098224fc12f
@@ -115545,7 +115544,6 @@ CVE-2026-97190 - https://wpscan.com/vulnerability/9e35af14-3981-4751-a08a-98431c
 CVE-2026-97191 - https://wpscan.com/vulnerability/3eb847d4-6649-4f71-8dc7-e739a6317409/
 CVE-2026-62361 - https://github.com/advisories/GHSA-xgjr-7j9q-2h4r
 CVE-2026-9639 - https://github.com/advisories/GHSA-j93m-3j9p-m5m8
-CVE-2020-20600 - https://github.com/alixiaowei/cve_test/issues/2
 CVE-2026-56712 - https://github.com/SaiTeja-Erukude/CVE-2026-56712-cog-ssrf
 CVE-2026-102289 - https://github.com/advisories/GHSA-f42p-wjw5-97qh
 CVE-2026-102339 - https://github.com/advisories/GHSA-6j3h-rp73-6rvf
@@ -115611,7 +115609,6 @@ CVE-2026-62683 - https://github.com/advisories/GHSA-pp88-jhwj-5qh5
 CVE-2018-14447 - https://github.com/martinh/libconfuse/issues/109
 CVE-2018-20584 - https://github.com/mdadams/jasper/issues/192
 CVE-2024-23752 - https://github.com/gventuri/pandas-ai/issues/868
-CVE-2026-10661 - https://github.com/ahujasid/blender-mcp/issues/202
 CVE-2026-129254 - https://drive.google.com/file/d/13Hq-o7MxVw-gw6gI1aZtelqIUt7hR3AE/view?usp=sharing
 CVE-2026-124002 - https://www.vulncheck.com/blog/copeland-xweb-evo-unauthenticated-root
 CVE-2026-123751 - https://wpscan.com/vulnerability/3a3556f0-fc36-4f68-b826-406a7b4c3f9e/

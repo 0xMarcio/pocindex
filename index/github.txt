@@ -21310,7 +21310,6 @@ CVE-2023-1206 - https://github.com/SpiralBL0CK/CVE-2023-1206-CVE-2025-40040-CVE-
 CVE-2023-1234 - https://github.com/Akshay-Ram-S/CTEM-POC
 CVE-2023-1234 - https://github.com/oashaikh/cve-exploit-predictor
 CVE-2023-1234 - https://github.com/scagogogo/sploitus-skills
-CVE-2023-1234 - https://github.com/xiaqijun/Poc_hunter
 CVE-2023-1313 - https://github.com/Acczdy/CVE-Vault
 CVE-2023-1387 - https://github.com/light0921/webscanner
 CVE-2023-1389 - https://github.com/R00T-Kim/SCOUT
@@ -30987,3 +30986,6 @@ CVE-2026-2113 - https://github.com/Jonathan1010/CVE-2026-2113
 CVE-2026-142748 - https://github.com/0xh7ml/CVE-2026-142748
 CVE-2026-142748 - https://github.com/YuzuSa1t/NemesIIS-CVE-2026-142748-exploit-GUI
 CVE-2026-149213 - https://github.com/googlesky/CVE-2026-149213
+CVE-2026-137827 - https://github.com/striga-ai/CVE-2026-137827
+CVE-2026-142748 - https://github.com/Jonathan1010/CVE-2026-142748
+CVE-2026-95856 - https://github.com/afterexam/vuln-repro
