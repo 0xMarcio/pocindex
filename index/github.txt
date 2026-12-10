@@ -30985,3 +30985,5 @@ CVE-2026-3055 - https://github.com/Jonathan1010/CVE-2026-3055
 CVE-2026-142748 - https://github.com/DesireSec/CVE-2026-142748-NemesIIS
 CVE-2026-2113 - https://github.com/Jonathan1010/CVE-2026-2113
 CVE-2026-142748 - https://github.com/0xh7ml/CVE-2026-142748
+CVE-2026-142748 - https://github.com/YuzuSa1t/NemesIIS-CVE-2026-142748-exploit-GUI
+CVE-2026-149213 - https://github.com/googlesky/CVE-2026-149213

@@ -117336,3 +117336,4 @@ CVE-2026-126837 - https://github.com/advisories/GHSA-qmhq-mh7j-xr7c
 CVE-2026-84362 - https://github.com/advisories/GHSA-mxrh-2rxr-6mqc
 CVE-2022-38867 - https://github.com/zhaojh329/rttys/issues/117
 CVE-2025-4304 - https://github.com/3507998897/myCVE/issues/3
+CVE-2026-149213 - https://github.com/Hybirdss/webmin-miniserv-extauth
