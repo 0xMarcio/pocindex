@@ -115600,7 +115600,6 @@ CVE-2026-129354 - https://github.com/ruanyi101/router-firmware-security-advisori
 CVE-2017-11680 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
-CVE-2019-17371 - https://github.com/glennrp/libpng/issues/307
 CVE-2020-28456 - https://github.com/s-cart/s-cart/issues/52
 CVE-2021-44111 - https://github.com/s-cart/s-cart/issues/102
 CVE-2022-4051 - https://github.com/itzmehedi/Hostel-searching-project-using-PHP-Mysql/issues/1
@@ -115723,7 +115722,6 @@ CVE-2026-63304 - https://github.com/advisories/GHSA-j44m-77cc-p3cc
 CVE-2026-63305 - https://github.com/advisories/GHSA-g9x9-q7qj-6mv5
 CVE-2016-8654 - https://github.com/mdadams/jasper/issues/94
 CVE-2018-20570 - https://github.com/mdadams/jasper/issues/191
-CVE-2020-23534 - https://github.com/gopeak/masterlab/issues/254
 CVE-2021-39557 - https://github.com/matthiaskramm/swftools/issues/97
 CVE-2021-39592 - https://github.com/matthiaskramm/swftools/issues/138
 CVE-2021-39595 - https://github.com/matthiaskramm/swftools/issues/141

@@ -31014,3 +31014,6 @@ CVE-2026-145693 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-145770 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-146731 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-43499 - https://github.com/bitplugg/iqoo_root
+CVE-2026-116625 - https://github.com/YongSheng109/CVE-2026-116625
+CVE-2026-143466 - https://github.com/ylh440104/UAR-Android-CVE-2026-143466
+CVE-2026-23871 - https://github.com/fevar54/cve-2026-23871-detections-
