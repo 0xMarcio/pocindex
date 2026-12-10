@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178728-87786-1309" alt="PoC Index" width="100%"></a>
+<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178730-87788-1309" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-10%20Dec%202026%2000%3A13%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612100013)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C786-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C309-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612100013)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-10%20Dec%202026%2001%3A11%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612100111)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C788-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C309-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612100111)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,32 +14,32 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 12m ago | [CVE-2026-110796](https://github.com/googlesky/CVE-2026-110796) | ZITADEL passkey enrollment bypass (CVE-2026-110796, CRITICAL): addU2F/verifyU2F registered credentials on… |
-| 0⭐ | 16m ago | [CVE-2026-7873](https://github.com/Jonathan1010/CVE-2026-7873) | RCE POC: scanner + exploit for CVE-2026-7873 |
-| 0⭐ | 29m ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-8037](https://github.com/Jonathan1010/CVE-2026-8037) | RCE POC: scanner + exploit for CVE-2026-8037 |
-| 0⭐ | 37m ago | [CVE-2026-8054](https://github.com/Jonathan1010/CVE-2026-8054) | RCE POC: scanner + exploit for CVE-2026-8054 |
-| 0⭐ | 49m ago | [CVE-2026-8181](https://github.com/Jonathan1010/CVE-2026-8181) | RCE POC: scanner + exploit for CVE-2026-8181 |
-| 0⭐ | 1h ago | [CVE-2026-8713](https://github.com/Jonathan1010/CVE-2026-8713) | RCE POC: scanner + exploit for CVE-2026-8713 |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-9082](https://github.com/Jonathan1010/CVE-2026-9082) | RCE POC: scanner + exploit for CVE-2026-9082 |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [nemesiis_poc](https://github.com/RainbowDynamix/nemesiis_poc) | Lightly tested PoC for nemesiis (CVE-2026-142748). Tested on ASP.NET 4.0.30319 (4.8.9316.0) on Windows Server… |
-| 0⭐ | 1h ago | [CVE-2026-9103](https://github.com/Jonathan1010/CVE-2026-9103) | RCE POC: scanner + exploit for CVE-2026-9103 |
-| 0⭐ | 2h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-9198](https://github.com/Jonathan1010/CVE-2026-9198) | RCE POC: scanner + exploit for CVE-2026-9198 |
+| 0⭐ | 14m ago | [CVE-2026-5718](https://github.com/Jonathan1010/CVE-2026-5718) | RCE POC: scanner + exploit for CVE-2026-5718 |
+| 0⭐ | 30m ago | [CVE-2026-6279](https://github.com/Jonathan1010/CVE-2026-6279) | RCE POC: scanner + exploit for CVE-2026-6279 |
+| 0⭐ | 45m ago | [CVE-2026-6433](https://github.com/Jonathan1010/CVE-2026-6433) | RCE POC: scanner + exploit for CVE-2026-6433 |
+| 0⭐ | 59m ago | [CVE-2026-110801](https://github.com/googlesky/CVE-2026-110801) | ZITADEL Login V1 account pre-hijack (CVE-2026-110801, CRITICAL): forged external IdP callback fields created… |
+| 0⭐ | 1h ago | [CVE-2026-95856](https://github.com/googlesky/CVE-2026-95856) | CircleCI MCP Server command injection (CVE-2026-95856, CRITICAL): unquoted fileName in run_evaluation_tests… |
+| 0⭐ | 1h ago | [CVE-2026-6875](https://github.com/Jonathan1010/CVE-2026-6875) | RCE POC: scanner + exploit for CVE-2026-6875 |
+| 0⭐ | 1h ago | [CVE-2026-110796](https://github.com/googlesky/CVE-2026-110796) | ZITADEL passkey enrollment bypass (CVE-2026-110796, CRITICAL): addU2F/verifyU2F registered credentials on… |
+| 0⭐ | 1h ago | [CVE-2026-7873](https://github.com/Jonathan1010/CVE-2026-7873) | RCE POC: scanner + exploit for CVE-2026-7873 |
+| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-8037](https://github.com/Jonathan1010/CVE-2026-8037) | RCE POC: scanner + exploit for CVE-2026-8037 |
+| 0⭐ | 1h ago | [CVE-2026-8054](https://github.com/Jonathan1010/CVE-2026-8054) | RCE POC: scanner + exploit for CVE-2026-8054 |
 
 ## Trending in 2026
 
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
 | 539⭐ | 2d ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
-| 105⭐ | 12h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
-| 107⭐ | 8h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
+| 112⭐ | 13h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
+| 108⭐ | 9h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
 | 177⭐ | 4d ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
 | 327⭐ | 21d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
-| 24⭐ | 7h ago | [UAR](https://github.com/V4bel/UAR) | In the Linux kernel, the following vulnerability has been resolved: tcp: Do not allow buggy transitions… |
+| 26⭐ | 8h ago | [UAR](https://github.com/V4bel/UAR) | In the Linux kernel, the following vulnerability has been resolved: tcp: Do not allow buggy transitions… |
 | 32⭐ | 1d ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit and Shizuku launcher for the Samsung |
+| 66⭐ | 6d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 316⭐ | 68d ago | [KSuRoot](https://github.com/hmascs/KSuRoot) | KSuRoot 4.0.0 - 基于 CVE-2026-43499(GhostLock) 的一键 KernelSU 提权工具。多内核支持：6.1 / 6.6 / 6.12 三族各有专属基线，另有 50… |
-| 65⭐ | 6d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 53⭐ | 5d ago | [CVE-2026-112477](https://github.com/Rust505/CVE-2026-112477) | CVE-2026-112477 - Use-After-Free (UAF) in the `IOSurfaceRootUserClient` surface registry |
-| 15⭐ | 7h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [nemesiis-cve-2026-142748](https://github.com/stevenyu113228/nemesiis-cve-2026-142748) | NemesIIS (CVE-2026-142748) - pre-auth RCE in IIS + ASP.NET Framework: reproduction and reflected-RCE PoC |
+| 15⭐ | 8h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [nemesiis-cve-2026-142748](https://github.com/stevenyu113228/nemesiis-cve-2026-142748) | NemesIIS (CVE-2026-142748) - pre-auth RCE in IIS + ASP.NET Framework: reproduction and reflected-RCE PoC |
 | 118⭐ | 24d ago | [CVE-2026-112611](https://github.com/Rust505/CVE-2026-112611) | CVE-2026-112611: OOB Write in CoreGraphics (PDF ShadingType 5) via /N and /C0 array mismatch. Causes heap… |
 | 153⭐ | 46d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell](https://github.com/syrex1013/php2shell) | CVE-2026-109618/109619 PoC - PHP session.upload_progress heap use-after-free (CVSS 9.2) |
 | 92⭐ | 32d ago | [portal-root-kiosk-satellite](https://github.com/jxlarrea/portal-root-kiosk-satellite) | Root and provisioning for Meta Portal devices for optimal use with Kiosk Satellite. |
@@ -64,7 +64,7 @@
 | 3⭐ | 22d ago | [CVE-2025-9974](https://github.com/Rajdave69/CVE-2025-9974) | Proof of Concept code for the CVE-2025-9974 affecting Nokia Beacon routers. |
 | 3⭐ | 56d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-41450_poc](https://github.com/Nero22k/CVE-2025-41450_poc) | Improper Authentication vulnerability in Danfoss AKSM8xxA Series.This issue affects Danfoss AK-SM 8xxA Series… |
 | 3⭐ | 68d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [cve-2025-21479_iqooneo7speed](https://github.com/longg66/cve-2025-21479_iqooneo7speed/blob/1b45301fc76028a54f14342b368a13e74e660264/source/cheese.c) | CVE-2025-21479 (Qualcomm Adreno GPU) local privilege escalation on vivo iQOO Neo7 竞速版 / PD2232 (SM8475,… |
-| 5⭐ | 43d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-52691-APT-PoC](https://github.com/DeathShotXD/CVE-2025-52691-APT-PoC) | An enhanced proof-of-concept exploit for CVE-2025-52691 (SmarterMail Arbitrary File Upload RCE) with… |
+| 5⭐ | 44d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-52691-APT-PoC](https://github.com/DeathShotXD/CVE-2025-52691-APT-PoC) | An enhanced proof-of-concept exploit for CVE-2025-52691 (SmarterMail Arbitrary File Upload RCE) with… |
 | 4⭐ | 15d ago | [CVE-2025-49132-PHP-PEAR](https://github.com/rippsec/CVE-2025-49132-PHP-PEAR) | CVE-2025-49132_PHP_PEAR_METHOD |
 
 <details>

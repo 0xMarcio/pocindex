@@ -30952,3 +30952,9 @@ CVE-2026-8054 - https://github.com/Jonathan1010/CVE-2026-8054
 CVE-2026-8181 - https://github.com/Jonathan1010/CVE-2026-8181
 CVE-2026-8713 - https://github.com/Jonathan1010/CVE-2026-8713
 CVE-2026-110796 - https://github.com/googlesky/CVE-2026-110796
+CVE-2026-110801 - https://github.com/googlesky/CVE-2026-110801
+CVE-2026-5718 - https://github.com/Jonathan1010/CVE-2026-5718
+CVE-2026-6279 - https://github.com/Jonathan1010/CVE-2026-6279
+CVE-2026-6433 - https://github.com/Jonathan1010/CVE-2026-6433
+CVE-2026-6875 - https://github.com/Jonathan1010/CVE-2026-6875
+CVE-2026-95856 - https://github.com/googlesky/CVE-2026-95856
