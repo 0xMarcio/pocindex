@@ -1039,7 +1039,6 @@ CVE-2015-1635 - https://github.com/n3ov4n1sh/CVE-2015-1635
 CVE-2015-1635 - https://github.com/n3ov4n1sh/CVE-2015-1635-POC
 CVE-2015-1635 - https://github.com/N3rdyN3xus/CVE-2015-1635
 CVE-2015-1635 - https://github.com/N3rdyN3xus/CVE-2015-1635-POC
-CVE-2015-1635 - https://github.com/neu5ron/cve_2015-1635
 CVE-2015-1635 - https://github.com/Olysyan/MSS
 CVE-2015-1635 - https://github.com/Sp3c73rSh4d0w/CVE-2015-1635
 CVE-2015-1635 - https://github.com/Sp3c73rSh4d0w/CVE-2015-1635-POC
@@ -30973,3 +30972,10 @@ CVE-2026-142748 - https://github.com/q99266/nemesiis-poc
 CVE-2026-4257 - https://github.com/Jonathan1010/CVE-2026-4257
 CVE-2026-4631 - https://github.com/Jonathan1010/CVE-2026-4631
 CVE-2026-4810 - https://github.com/Jonathan1010/CVE-2026-4810
+CVE-2026-142748 - https://github.com/Ta0ing/EMN_NemesIIS
+CVE-2026-3300 - https://github.com/Jonathan1010/CVE-2026-3300
+CVE-2026-3584 - https://github.com/Jonathan1010/CVE-2026-3584
+CVE-2026-3844 - https://github.com/Jonathan1010/CVE-2026-3844
+CVE-2026-3891 - https://github.com/Jonathan1010/CVE-2026-3891
+CVE-2026-98260 - https://github.com/AndroPlus-org/Shark-Neo
+CVE-2026-3296 - https://github.com/Jonathan1010/CVE-2026-3296
