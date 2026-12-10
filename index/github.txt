@@ -31035,3 +31035,6 @@ CVE-2026-137827 - https://github.com/Masriyan/CVE-2026-137827
 CVE-2026-142748 - https://github.com/0xSebin/NemesIIS-PowerShell
 CVE-2026-142748 - https://github.com/sam1101-sys/CVE-2026-142748
 CVE-2026-142748 - https://github.com/techdevfun/iisgate
+CVE-2026-112705 - https://github.com/zkennedy137/ave-ntl-oob
+CVE-2026-149254 - https://github.com/dark-argus/CVE-2026-149254
+CVE-2026-149483 - https://github.com/googlesky/CVE-2026-149483
