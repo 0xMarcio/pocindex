@@ -27121,9 +27121,7 @@ CVE-2026-109618 - https://github.com/Ghxstsec/PHP2SHELL-POC
 CVE-2026-109618 - https://github.com/alvaroguzmancode/CVE-2026-109618
 CVE-2026-109618 - https://github.com/hirokidaichi/php56-cve-2026-backport-experiment
 CVE-2026-109618 - https://github.com/lzz0403/CVE-2026-109618-PHP2Shell-poc
-CVE-2026-109618 - https://github.com/scallydima/php2shell-poc
 CVE-2026-109619 - https://github.com/hirokidaichi/php56-cve-2026-backport-experiment
-CVE-2026-109619 - https://github.com/scallydima/php2shell-poc
 CVE-2026-111497 - https://github.com/CaterMaoZi/CVE-2026-111497-POC
 CVE-2026-52887 - https://github.com/pentrestion/nocobase-cve-2026-52887
 CVE-2024-1234 - https://github.com/MaximeBonneton/TreeVuln
@@ -31058,3 +31056,7 @@ CVE-2026-142748 - https://github.com/Cobrastrike62/CVE-2026-142748-NemesIIS
 CVE-2026-105519 - https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit
 CVE-2026-142748 - https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit
 CVE-2026-105519 - https://github.com/soppelmannen/CVE-2026-105519-POC
+CVE-2025-57801 - https://github.com/enessubass/hardened-j0-gnark-batch-plume
+CVE-2026-109113 - https://github.com/ex-cal1bur/CVE-2026-109113
+CVE-2026-142748 - https://github.com/basesixtythree/B63-POC-CVE-2026-142748
+CVE-2024-6782 - https://github.com/M0zartt/CVE-2024-6782-Calibre-Analysis
