@@ -115602,7 +115602,6 @@ CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2020-28456 - https://github.com/s-cart/s-cart/issues/52
 CVE-2021-44111 - https://github.com/s-cart/s-cart/issues/102
-CVE-2022-4051 - https://github.com/itzmehedi/Hostel-searching-project-using-PHP-Mysql/issues/1
 CVE-2023-39660 - https://github.com/gventuri/pandas-ai/issues/399
 CVE-2025-0563 - https://github.com/LiuSir5211314/-sir/issues/2
 CVE-2025-6335 - https://github.com/jujubooom/CVE/issues/1
@@ -115782,7 +115781,6 @@ CVE-2025-0564 - https://github.com/LiuSir5211314/-sir/issues/3
 CVE-2025-29568 - https://github.com/secloverwang/-Vulnerability-recurrence/issues/1
 CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
 CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11
-CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2026-129995 - https://github.com/advisories/GHSA-qwwm-vrm9-4mw8
