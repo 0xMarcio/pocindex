@@ -115604,7 +115604,6 @@ CVE-2020-28456 - https://github.com/s-cart/s-cart/issues/52
 CVE-2021-44111 - https://github.com/s-cart/s-cart/issues/102
 CVE-2023-39660 - https://github.com/gventuri/pandas-ai/issues/399
 CVE-2025-0563 - https://github.com/LiuSir5211314/-sir/issues/2
-CVE-2025-6335 - https://github.com/jujubooom/CVE/issues/1
 CVE-2026-2531 - https://github.com/mindsdb/mindsdb/issues/12163
 CVE-2026-110960 - https://wpscan.com/vulnerability/84878a65-29f3-4cb9-96dd-b3f35baa21f0/
 CVE-2026-119258 - https://wpscan.com/vulnerability/2bb54d38-4fda-4f14-b27e-f50eca1287a3/
@@ -115675,7 +115674,6 @@ CVE-2026-83816 - https://github.com/advisories/GHSA-3mgh-93r5-r7jf
 CVE-2026-83817 - https://github.com/advisories/GHSA-8hp3-xxrg-v9c8
 CVE-2026-97698 - https://github.com/advisories/GHSA-phmp-hrw4-r36r
 CVE-2026-97699 - https://github.com/advisories/GHSA-ww7q-mxrj-5ffg
-CVE-2021-37600 - https://github.com/karelzak/util-linux/issues/1395
 CVE-2023-51075 - https://github.com/dromara/hutool/issues/3421
 CVE-2026-121385 - https://wpscan.com/vulnerability/3336bba8-9e50-4c8b-9c3a-18355ff10284/
 CVE-2026-133493 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/related-findings/D-Link-DIR-600L-gena-cgi-command-injection-affected-model.md
@@ -115697,7 +115695,6 @@ CVE-2022-36255 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
 CVE-2022-36256 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
 CVE-2022-36257 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
 CVE-2022-36258 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
-CVE-2023-34602 - https://github.com/jeecgboot/jeecg-boot/issues/4983
 CVE-2023-39661 - https://github.com/gventuri/pandas-ai/issues/410
 CVE-2025-5252 - https://github.com/Schatten-42/MyCVE/issues/12
 CVE-2025-55476 - https://github.com/ShaneIsrael/fireshare/issues/311
@@ -115728,7 +115725,6 @@ CVE-2021-42196 - https://github.com/matthiaskramm/swftools/issues/172
 CVE-2021-42197 - https://github.com/matthiaskramm/swftools/issues/177
 CVE-2021-42201 - https://github.com/matthiaskramm/swftools/issues/175
 CVE-2022-40009 - https://github.com/matthiaskramm/swftools/issues/190
-CVE-2022-45205 - https://github.com/jeecgboot/jeecg-boot/issues/4128
 CVE-2023-27249 - https://github.com/matthiaskramm/swftools/issues/197
 CVE-2023-42278 - https://github.com/dromara/hutool/issues/3289
 CVE-2024-22911 - https://github.com/matthiaskramm/swftools/issues/216
@@ -117382,4 +117378,3 @@ CVE-2026-94363 - https://wpscan.com/vulnerability/2fc01ee0-f795-4312-bd5f-192670
 CVE-2017-8418 - https://github.com/bbatsov/rubocop/issues/4336
 CVE-2018-20452 - https://github.com/evanmiller/libxls/issues/35
 CVE-2022-4051 - https://github.com/itzmehedi/Hostel-searching-project-using-PHP-Mysql/issues/1
-CVE-2022-45210 - https://github.com/jeecgboot/jeecg-boot/issues/4125
