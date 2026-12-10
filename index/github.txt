@@ -30995,3 +30995,5 @@ CVE-2026-142748 - https://github.com/x3by/CVE-2026-142748-PoC
 CVE-2026-1731 - https://github.com/Jonathan1010/CVE-2026-1731
 CVE-2026-1306 - https://github.com/Jonathan1010/CVE-2026-1306
 CVE-2026-1581 - https://github.com/Jonathan1010/CVE-2026-1581
+CVE-2026-142748 - https://github.com/Hassham1/nemesiis-library
+CVE-2026-142748 - https://github.com/b1nslashsh/CVE-2026-142748-NemesIIS-Scanner
