@@ -115695,7 +115695,6 @@ CVE-2026-83816 - https://github.com/advisories/GHSA-3mgh-93r5-r7jf
 CVE-2026-83817 - https://github.com/advisories/GHSA-8hp3-xxrg-v9c8
 CVE-2026-97698 - https://github.com/advisories/GHSA-phmp-hrw4-r36r
 CVE-2026-97699 - https://github.com/advisories/GHSA-ww7q-mxrj-5ffg
-CVE-2018-6594 - https://github.com/dlitz/pycrypto/issues/253
 CVE-2021-3242 - https://github.com/duxphp/DuxCMS3/issues/4
 CVE-2021-37600 - https://github.com/karelzak/util-linux/issues/1395
 CVE-2023-51075 - https://github.com/dromara/hutool/issues/3421
