@@ -30996,3 +30996,12 @@ CVE-2026-1306 - https://github.com/Jonathan1010/CVE-2026-1306
 CVE-2026-1581 - https://github.com/Jonathan1010/CVE-2026-1581
 CVE-2026-142748 - https://github.com/Hassham1/nemesiis-library
 CVE-2026-142748 - https://github.com/b1nslashsh/CVE-2026-142748-NemesIIS-Scanner
+CVE-2026-131914 - https://github.com/Ghost-Bx1/aspnet-exploits
+CVE-2026-142748 - https://github.com/Ghost-Bx1/aspnet-exploits
+CVE-2026-142748 - https://github.com/Xeyalm/NemesIIS-CVE-2026-142748
+CVE-2026-142748 - https://github.com/bhideki/NemesIIS-CVE-2026-142748
+CVE-2026-142748 - https://github.com/mrmtwoj/Windows-IIS-Security-Assessment
+CVE-2026-142748 - https://github.com/turturikaboy87/NEMESIIS-CVE-2026-142748
+CVE-2026-145523 - https://github.com/Lanzinx/security-research
+CVE-2026-145705 - https://github.com/Ghost-Bx1/aspnet-exploits
+CVE-2026-145705 - https://github.com/mrmtwoj/Windows-IIS-Security-Assessment

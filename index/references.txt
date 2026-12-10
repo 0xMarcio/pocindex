@@ -112002,9 +112002,6 @@ CVE-2026-90708 - https://github.com/dddwmr/CVE/blob/main/YOT%20III%20cookie%20au
 CVE-2026-90709 - https://github.com/dddwmr/CVE/blob/main/YOT%20III%20modsys%3Aconsole%20admin%20eval%20of%20POST%20text%20leads%20to%20remote%20code%20execution.md
 CVE-2026-90710 - https://gitee.com/taisan/tarzan-cms/issues/IK768M
 CVE-2026-90713 - https://gist.github.com/Yunzez/4b08ec3568a8cbfb120062e2558382b8
-CVE-2026-90784 - https://github.com/dvidelabs/flatcc/issues/389
-CVE-2026-90785 - https://github.com/dvidelabs/flatcc/issues/388
-CVE-2026-90786 - https://github.com/dvidelabs/flatcc/issues/387
 CVE-2026-90787 - https://github.com/Soarkey/StudentManagement/issues/35
 CVE-2026-90788 - https://github.com/magicblack/maccms10/issues/1378
 CVE-2026-90789 - https://github.com/Relax-1626/submit/issues/1
@@ -115695,7 +115692,6 @@ CVE-2026-83816 - https://github.com/advisories/GHSA-3mgh-93r5-r7jf
 CVE-2026-83817 - https://github.com/advisories/GHSA-8hp3-xxrg-v9c8
 CVE-2026-97698 - https://github.com/advisories/GHSA-phmp-hrw4-r36r
 CVE-2026-97699 - https://github.com/advisories/GHSA-ww7q-mxrj-5ffg
-CVE-2021-3242 - https://github.com/duxphp/DuxCMS3/issues/4
 CVE-2021-37600 - https://github.com/karelzak/util-linux/issues/1395
 CVE-2023-51075 - https://github.com/dromara/hutool/issues/3421
 CVE-2025-8503 - https://github.com/freshfish-hust/my-cves/issues/2
@@ -115780,7 +115776,6 @@ CVE-2018-10186 - https://github.com/radare/radare2/issues/9915
 CVE-2018-12582 - https://github.com/p8w/akcms/issues/1
 CVE-2018-18444 - https://github.com/openexr/openexr/issues/351
 CVE-2018-19139 - https://github.com/mdadams/jasper/issues/188
-CVE-2019-10249 - https://github.com/eclipse/xtext-xtend/issues/759
 CVE-2020-19263 - https://github.com/sansanyun/mipcms5/issues/4
 CVE-2020-19264 - https://github.com/sansanyun/mipcms5/issues/4
 CVE-2020-20582 - https://github.com/sansanyun/mipcms5/issues/5
