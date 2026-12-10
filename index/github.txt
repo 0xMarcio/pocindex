@@ -31032,3 +31032,4 @@ CVE-2026-142748 - https://github.com/pap4yo/NemesIIS-POC
 CVE-2026-145693 - https://github.com/ucanml/CVE-2026-145693-poc
 CVE-2026-147818 - https://github.com/VulnSVNC/CVE-2026-147818
 CVE-2026-43499 - https://github.com/xhily/NOH-AN00-temp-root
+CVE-2026-137827 - https://github.com/Masriyan/CVE-2026-137827
