@@ -115256,7 +115256,6 @@ CVE-2026-120335 - https://github.com/3em0/cve_repo/blob/main/2026/Path_Traversal
 CVE-2026-120336 - https://gist.github.com/Ishanoshada/f6345a42a46e1345e6c7400aac311d77
 CVE-2026-120337 - https://gist.github.com/Ishanoshada/cb73d61f792c77767338568501b135c9
 CVE-2026-120342 - https://github.com/luan-oliveira01/Advisory-CloudClassroom-PHP-Project-1.0/tree/main/viewquery-sqli
-CVE-2026-120343 - https://github.com/capivara-research/manageassessment2-stored-xss/blob/main/manageassessment2-stored-xss.md
 CVE-2026-120344 - https://github.com/senxitoyshuyi-ui/HACKALL/blob/main/WAVLINK_WN551X3-A%20Router/WAVLINK_WN551X3-A_wireguard_cli_group_command_injection.md
 CVE-2026-120345 - https://github.com/senxitoyshuyi-ui/HACKALL/blob/main/WAVLINK_WN551X3-A%20Router/WAVLINK_WN551X3-A_dns_resolution_command_injection.md
 CVE-2026-120347 - https://github.com/tiranbge/disclosure-xunruicms-4.7.2/blob/master/reports/3.md
@@ -115644,7 +115643,6 @@ CVE-2026-110789 - https://github.com/advisories/GHSA-rvfr-cqwq-rc4j
 CVE-2026-119793 - https://github.com/advisories/GHSA-x2vm-cf3p-m2w8
 CVE-2026-63634 - https://github.com/advisories/GHSA-v858-xh7w-8jr5
 CVE-2026-69241 - https://github.com/advisories/GHSA-8vm9-f75m-5h2m
-CVE-2024-25431 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3122
 CVE-2026-127222 - https://github.com/rahulreddykarne/CVE-2026-127222-sglang
 CVE-2026-127222 - https://rahulkarne.com/#/cve/CVE-2026-127222
 CVE-2026-130001 - https://github.com/advisories/GHSA-5hrj-7fc3-cmx9
@@ -115702,9 +115700,7 @@ CVE-2017-6908 - https://github.com/concrete5/concrete5-legacy/issues/1948
 CVE-2018-6594 - https://github.com/dlitz/pycrypto/issues/253
 CVE-2021-3242 - https://github.com/duxphp/DuxCMS3/issues/4
 CVE-2021-37600 - https://github.com/karelzak/util-linux/issues/1395
-CVE-2023-48105 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/2726
 CVE-2023-51075 - https://github.com/dromara/hutool/issues/3421
-CVE-2024-34251 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3347
 CVE-2025-4332 - https://github.com/ctf2868/pjwww/issues/1
 CVE-2025-8503 - https://github.com/freshfish-hust/my-cves/issues/2
 CVE-2026-121385 - https://wpscan.com/vulnerability/3336bba8-9e50-4c8b-9c3a-18355ff10284/
@@ -115730,7 +115726,6 @@ CVE-2022-36257 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
 CVE-2022-36258 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
 CVE-2023-34602 - https://github.com/jeecgboot/jeecg-boot/issues/4983
 CVE-2023-39661 - https://github.com/gventuri/pandas-ai/issues/410
-CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346
 CVE-2025-5252 - https://github.com/Schatten-42/MyCVE/issues/12
 CVE-2025-55476 - https://github.com/ShaneIsrael/fireshare/issues/311
 CVE-2025-9096 - https://github.com/freshfish-hust/my-cves/issues/6#issue-3287078206

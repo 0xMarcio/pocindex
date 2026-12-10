@@ -24152,7 +24152,6 @@ CVE-2026-52680 - https://github.com/0xdak/CVE-2026-52680_exploit
 CVE-2026-52815 - https://github.com/ifannote/poc
 CVE-2026-52887 - https://github.com/BiiTts/CVE-2026-52887-NocoBase-SQLi-RCE
 CVE-2026-53359 - https://github.com/V4bel/Januscape
-CVE-2026-53435 - https://github.com/AmesianX/CVE-2026-53435
 CVE-2026-53595 - https://github.com/0xdak/CVE-2026-53595_exploit
 CVE-2026-53753 - https://github.com/BiiTts/CVE-2026-53753-Crawl4AI-RCE
 CVE-2026-54121 - https://github.com/tc4dy/CVE-2026-54121-PoC-Exploit
@@ -28911,7 +28910,6 @@ CVE-2026-100204 - https://github.com/OntologicallyGood/property-damage
 CVE-2026-125350 - https://github.com/Frostmoon39206/CVE-2026-125350-PoC
 CVE-2026-66613 - https://github.com/aramosf/CVE-2026-66613
 CVE-2026-98260 - https://github.com/jonrazta89/timertest
-CVE-2026-124194 - https://github.com/AmesianX/CVE-2026-124194-poc
 CVE-2026-43499 - https://github.com/DarkDevil-937/make-it-root
 CVE-2026-123158 - https://github.com/douglasmun/CVE-2026-123158_sshole_lab
 CVE-2026-0006 - https://github.com/okskaok3-hub/android-cve-2026-research
@@ -30405,7 +30403,6 @@ CVE-2026-139978 - https://github.com/capivara-research/CVE-2026-139978
 CVE-2026-140348 - https://github.com/Jonathan1010/CVE-2026-140348
 CVE-2026-145240 - https://github.com/googlesky/CVE-2026-145240
 CVE-2026-145366 - https://github.com/googlesky/CVE-2026-145366
-CVE-2026-145693 - https://github.com/AmesianX/CVE-2026-145693-poc
 CVE-2026-29000 - https://github.com/heyyasir10/CVE-2026-29000
 CVE-2026-29114 - https://github.com/bigbodytonka22282/CVE-2026-29114
 CVE-2026-29115 - https://github.com/bigbodytonka22282/CVE-2026-29115
@@ -30993,3 +30990,8 @@ CVE-2025-71481 - https://github.com/googlesky/CVE-2025-71481
 CVE-2026-8505 - https://github.com/Jonathan1010/CVE-2026-8505
 CVE-2026-142748 - https://github.com/kayabaguette/cve-2026-142748
 CVE-2026-1830 - https://github.com/Jonathan1010/CVE-2026-1830
+CVE-2026-1357 - https://github.com/Jonathan1010/CVE-2026-1357
+CVE-2026-142748 - https://github.com/x3by/CVE-2026-142748-PoC
+CVE-2026-1731 - https://github.com/Jonathan1010/CVE-2026-1731
+CVE-2026-1306 - https://github.com/Jonathan1010/CVE-2026-1306
+CVE-2026-1581 - https://github.com/Jonathan1010/CVE-2026-1581

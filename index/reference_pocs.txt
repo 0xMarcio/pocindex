@@ -38368,7 +38368,6 @@ CVE-2026-120335 - https://github.com/3em0/cve_repo/blob/main/2026/Path_Traversal
 CVE-2026-120336 - https://gist.github.com/Ishanoshada/f6345a42a46e1345e6c7400aac311d77
 CVE-2026-120337 - https://gist.github.com/Ishanoshada/cb73d61f792c77767338568501b135c9
 CVE-2026-120342 - https://github.com/luan-oliveira01/Advisory-CloudClassroom-PHP-Project-1.0/tree/main/viewquery-sqli
-CVE-2026-120343 - https://github.com/capivara-research/manageassessment2-stored-xss/blob/main/manageassessment2-stored-xss.md
 CVE-2026-120344 - https://github.com/senxitoyshuyi-ui/HACKALL/blob/main/WAVLINK_WN551X3-A%20Router/WAVLINK_WN551X3-A_wireguard_cli_group_command_injection.md
 CVE-2026-120345 - https://github.com/senxitoyshuyi-ui/HACKALL/blob/main/WAVLINK_WN551X3-A%20Router/WAVLINK_WN551X3-A_dns_resolution_command_injection.md
 CVE-2026-120347 - https://github.com/tiranbge/disclosure-xunruicms-4.7.2/blob/master/reports/3.md
