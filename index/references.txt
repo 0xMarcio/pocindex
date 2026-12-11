@@ -115589,7 +115589,6 @@ CVE-2026-128085 - https://github.com/advisories/GHSA-q7gw-24fr-5p69
 CVE-2026-128087 - https://github.com/advisories/GHSA-9264-jvgf-6w2f
 CVE-2026-128088 - https://github.com/advisories/GHSA-736f-c93q-9fwx
 CVE-2026-62683 - https://github.com/advisories/GHSA-pp88-jhwj-5qh5
-CVE-2018-14447 - https://github.com/martinh/libconfuse/issues/109
 CVE-2018-20584 - https://github.com/mdadams/jasper/issues/192
 CVE-2024-23752 - https://github.com/gventuri/pandas-ai/issues/868
 CVE-2026-129254 - https://drive.google.com/file/d/13Hq-o7MxVw-gw6gI1aZtelqIUt7hR3AE/view?usp=sharing

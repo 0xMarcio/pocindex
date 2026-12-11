@@ -31041,10 +31041,8 @@ CVE-2025-29927 - https://github.com/Ghost-Bx1/nodejs-exploits
 CVE-2025-32433 - https://github.com/Ghost-Bx1/erlang-exploits
 CVE-2026-110264 - https://github.com/Ghost-Bx1/gitlab-exploits
 CVE-2026-110720 - https://github.com/Ghost-Bx1/hashicorp-exploits
-CVE-2026-111497 - https://github.com/Ghost-Bx1/dotnet-exploits
 CVE-2026-111497 - https://github.com/Ghost-Bx1/nodejs-exploits
 CVE-2026-111760 - https://github.com/Ghost-Bx1/git-exploits
-CVE-2026-114148 - https://github.com/Ghost-Bx1/dotnet-exploits
 CVE-2026-119948 - https://github.com/Ghost-Bx1/microsoft-exploits
 CVE-2026-124194 - https://github.com/Ghost-Bx1/microsoft-exploits
 CVE-2026-142748 - https://github.com/Pandora401/CVE-2026-142748
@@ -31083,9 +31081,14 @@ CVE-2026-149309 - https://github.com/Jonathan1010/CVE-2026-149309
 CVE-2026-149437 - https://github.com/Jonathan1010/CVE-2026-149437
 CVE-2026-52910 - https://github.com/seguridadentrerios/CVE-2026-52910
 CVE-2026-105519 - https://github.com/Ghost-Bx1/microsoft-exploits
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-142748 - https://github.com/okmada123/nemesiis-poc
 CVE-2026-147791 - https://github.com/Jonathan1010/CVE-2026-147791
 CVE-2026-147792 - https://github.com/Jonathan1010/CVE-2026-147792
 CVE-2026-148486 - https://github.com/Jonathan1010/CVE-2026-148486
 CVE-2026-149132 - https://github.com/Jonathan1010/CVE-2026-149132
+CVE-2026-109379 - https://github.com/nicolasdeleville-netizen/CVE-2026-109379-PoC
+CVE-2026-142640 - https://github.com/Nxploited/CVE-2026-142640
+CVE-2026-142748 - https://github.com/Ramikan/Nemesiis-exploit-code
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-147577 - https://github.com/Jonathan1010/CVE-2026-147577
+CVE-2026-142685 - https://github.com/Nxploited/CVE-2026-142685
