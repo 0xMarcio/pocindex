@@ -38667,8 +38667,6 @@ CVE-2026-101870 - https://github.com/je-lv/eusurvey-security-research
 CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51)/Root_RCE/Volans%20NGFW%20(nf51)_rce.md
 CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
 CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
-CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
-CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
 CVE-2026-6958 - https://olografix.org/acme/_poc/CVE-2026-6958.pdf
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814
@@ -39431,7 +39429,6 @@ CVE-2026-136693 - https://github.com/user-attachments/files/33991353/LC_poc.zip
 CVE-2026-136694 - https://github.com/murongchengshu/zhicheng_tan/blob/main/DB-GPT_1.md
 CVE-2026-136695 - https://github.com/Lawouach/WebSocket-for-Python/issues/308
 CVE-2026-136721 - https://github.com/coleifer/peewee/issues/3090
-CVE-2026-136722 - https://github.com/namedmyself/mymps-cve1/issues/1
 CVE-2026-136723 - https://github.com/slowlyo/owl-admin/issues/247
 CVE-2026-136724 - https://github.com/slowlyo/owl-admin/issues/250
 CVE-2026-136725 - https://github.com/slowlyo/owl-admin/issues/252

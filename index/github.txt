@@ -22765,7 +22765,6 @@ CVE-2025-45805 - https://github.com/mohammed-alsaqqaf/CVE-2025-45805
 CVE-2025-45809 - https://github.com/learner202649/CVE-2025-45809-PoC
 CVE-2025-4615 - https://github.com/sh00bx/cve-2025-4615
 CVE-2025-4632 - https://github.com/digitalsurgn/CVE-2025-4632_POC
-CVE-2025-46359 - https://github.com/samarthop2011/PoC-for-CVE-2025-46359
 CVE-2025-46673 - https://github.com/spookier/NASA-CryptoLib-SDLS-Bypass
 CVE-2025-46701 - https://github.com/gregk4sec/CVE-2025-46701-o
 CVE-2025-46817 - https://github.com/dwisiswant0/CVE-2025-46817
@@ -31097,6 +31096,9 @@ CVE-2025-2747 - https://github.com/Jonathan1010/CVE-2025-2747
 CVE-2026-105519 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-142748 - https://github.com/0xG10D/CVE-2026-142748
 CVE-2026-142748 - https://github.com/ZSHYSRC/POC_CVE-2026-142748
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-147577 - https://github.com/Ghost-Bx1/fortinet-exploits
 CVE-2026-149307 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-142748 - https://github.com/watchtowrlabs/nemesiis-cve-2026-142748-iocs
+CVE-2026-77402 - https://github.com/googlesky/CVE-2026-77402
+CVE-2026-99491 - https://github.com/imeiplus/s948_poc_draft-2026-99491

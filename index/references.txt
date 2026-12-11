@@ -115742,9 +115742,7 @@ CVE-2020-21493 - https://github.com/wanghaiwei/xiuno-docker/issues/3
 CVE-2020-21495 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2020-21496 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2021-26812 - https://github.com/udima-university/moodle-mod_jitsi/issues/67
-CVE-2021-33925 - https://github.com/nitinp1232/cms-corephp/issues/1
 CVE-2021-41497 - https://github.com/RaRe-Technologies/bounter/issues/47
-CVE-2022-24278 - https://github.com/neocotic/convert-svg/issues/86
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
 CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
@@ -115752,8 +115750,6 @@ CVE-2025-0564 - https://github.com/LiuSir5211314/-sir/issues/3
 CVE-2025-29568 - https://github.com/secloverwang/-Vulnerability-recurrence/issues/1
 CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
 CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11
-CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
-CVE-2026-9574 - https://github.com/nidieaaa/test/issues/13
 CVE-2026-129995 - https://github.com/advisories/GHSA-qwwm-vrm9-4mw8
 CVE-2026-134019 - https://github.com/advisories/GHSA-3r7g-mq96-7hhc
 CVE-2026-134021 - https://github.com/advisories/GHSA-whc7-2g23-hfwj
@@ -115784,7 +115780,6 @@ CVE-2026-94567 - https://github.com/advisories/GHSA-cp55-wmv6-wxpp
 CVE-2026-94599 - https://github.com/advisories/GHSA-3q6c-wfxw-7hj6
 CVE-2018-12583 - https://github.com/p8w/akcms/issues/2
 CVE-2021-39590 - https://github.com/matthiaskramm/swftools/issues/137
-CVE-2023-35839 - https://github.com/noear/solon/issues/145
 CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132
 CVE-2025-4880 - https://github.com/Schatten-42/MyCVE/issues/8
 CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
@@ -116614,7 +116609,6 @@ CVE-2026-136693 - https://github.com/user-attachments/files/33991353/LC_poc.zip
 CVE-2026-136694 - https://github.com/murongchengshu/zhicheng_tan/blob/main/DB-GPT_1.md
 CVE-2026-136695 - https://github.com/Lawouach/WebSocket-for-Python/issues/308
 CVE-2026-136721 - https://github.com/coleifer/peewee/issues/3090
-CVE-2026-136722 - https://github.com/namedmyself/mymps-cve1/issues/1
 CVE-2026-136723 - https://github.com/slowlyo/owl-admin/issues/247
 CVE-2026-136724 - https://github.com/slowlyo/owl-admin/issues/250
 CVE-2026-136725 - https://github.com/slowlyo/owl-admin/issues/252
