@@ -31084,8 +31084,8 @@ CVE-2026-97229 - https://github.com/Ghost-Bx1/gitlab-exploits
 CVE-2026-98432 - https://github.com/Ghost-Bx1/linux-exploits
 CVE-2025-34152 - https://github.com/Andrea-Bruno/srepeater-mac
 CVE-2026-43499 - https://github.com/haruka-30/HLK-AL10---CVE-2026-43499
-CVE-2026-142748 - https://github.com/virbr0/microwavedhotdog
 CVE-2026-142748 - https://github.com/dnobori/dn_eolpatch_261210_buag84_nemesiis_guard_win2008_to_win2025
 CVE-2026-142748 - https://github.com/dr34mhacks/NEMESIIS-CVE-2026-142748-POC
 CVE-2026-145783 - https://github.com/googlesky/CVE-2026-145783
 CVE-2026-4480 - https://github.com/Jonathan1010/CVE-2026-4480
+CVE-2026-105519 - https://github.com/dinosn/CVE-2026-105519
