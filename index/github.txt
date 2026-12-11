@@ -31059,3 +31059,5 @@ CVE-2025-57801 - https://github.com/enessubass/hardened-j0-gnark-batch-plume
 CVE-2026-109113 - https://github.com/ex-cal1bur/CVE-2026-109113
 CVE-2026-142748 - https://github.com/basesixtythree/B63-POC-CVE-2026-142748
 CVE-2024-6782 - https://github.com/M0zartt/CVE-2024-6782-Calibre-Analysis
+CVE-2026-142748 - https://github.com/markmini1234/CVE-2026-142748-EXP
+CVE-2026-15347 - https://github.com/rxsklife/CVE-2026-15347
