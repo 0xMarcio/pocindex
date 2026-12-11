@@ -115731,7 +115731,6 @@ CVE-2017-16016 - https://github.com/punkave/sanitize-html/issues/100
 CVE-2017-5226 - https://github.com/projectatomic/bubblewrap/issues/142
 CVE-2017-6538 - https://github.com/WPO-Foundation/webpagetest/issues/836
 CVE-2018-10186 - https://github.com/radare/radare2/issues/9915
-CVE-2018-12582 - https://github.com/p8w/akcms/issues/1
 CVE-2020-19263 - https://github.com/sansanyun/mipcms5/issues/4
 CVE-2020-19264 - https://github.com/sansanyun/mipcms5/issues/4
 CVE-2020-20582 - https://github.com/sansanyun/mipcms5/issues/5
@@ -115777,7 +115776,6 @@ CVE-2026-94565 - https://github.com/advisories/GHSA-662q-v5rm-78gm
 CVE-2026-94566 - https://github.com/advisories/GHSA-ccf2-6mf6-j78j
 CVE-2026-94567 - https://github.com/advisories/GHSA-cp55-wmv6-wxpp
 CVE-2026-94599 - https://github.com/advisories/GHSA-3q6c-wfxw-7hj6
-CVE-2018-12583 - https://github.com/p8w/akcms/issues/2
 CVE-2021-39590 - https://github.com/matthiaskramm/swftools/issues/137
 CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132
 CVE-2025-4880 - https://github.com/Schatten-42/MyCVE/issues/8
