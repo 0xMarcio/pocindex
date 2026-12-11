@@ -31061,3 +31061,7 @@ CVE-2026-142748 - https://github.com/basesixtythree/B63-POC-CVE-2026-142748
 CVE-2024-6782 - https://github.com/M0zartt/CVE-2024-6782-Calibre-Analysis
 CVE-2026-142748 - https://github.com/markmini1234/CVE-2026-142748-EXP
 CVE-2026-15347 - https://github.com/rxsklife/CVE-2026-15347
+CVE-2025-24813 - https://github.com/Ghost-Bx1/apache-exploits
+CVE-2026-102878 - https://github.com/1234567Yang/mcp-chrome-oneclick-RCE
+CVE-2026-137827 - https://github.com/Ghost-Bx1/apache-exploits
+CVE-2026-145705 - https://github.com/YOLOP0wn/iis2bleed-exploit
