@@ -10692,7 +10692,6 @@ CVE-2022-22947 - https://github.com/SecNN/CVE-2022-22947_Rce_Exp
 CVE-2022-22947 - https://github.com/shoucheng3/spring-cloud__spring-cloud-gateway_CVE-2022-22947_3-0-6
 CVE-2022-22947 - https://github.com/SiJiDo/CVE-2022-22947
 CVE-2022-22947 - https://github.com/skysliently/CVE-2022-22947-pb-ai
-CVE-2022-22947 - https://github.com/stayfoolish777/CVE-2022-22947-POC
 CVE-2022-22947 - https://github.com/Sumitpathania03/CVE-2022-22947
 CVE-2022-22947 - https://github.com/Summer177/Spring-Cloud-Gateway-CVE-2022-22947
 CVE-2022-22947 - https://github.com/talentsec/Spring-Cloud-Gateway-CVE-2022-22947
@@ -31098,7 +31097,11 @@ CVE-2026-142748 - https://github.com/0xG10D/CVE-2026-142748
 CVE-2026-142748 - https://github.com/ZSHYSRC/POC_CVE-2026-142748
 CVE-2026-147577 - https://github.com/Ghost-Bx1/fortinet-exploits
 CVE-2026-149307 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-142748 - https://github.com/watchtowrlabs/nemesiis-cve-2026-142748-iocs
 CVE-2026-77402 - https://github.com/googlesky/CVE-2026-77402
 CVE-2026-99491 - https://github.com/imeiplus/s948_poc_draft-2026-99491
+CVE-2026-142748 - https://github.com/Iaramsri/NemesIIS-CVE-2026-142748
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-145717 - https://github.com/Jonathan1010/CVE-2026-145717
+CVE-2026-145892 - https://github.com/Jonathan1010/CVE-2026-145892
+CVE-2026-146677 - https://github.com/Jonathan1010/CVE-2026-146677

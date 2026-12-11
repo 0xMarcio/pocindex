@@ -115732,7 +115732,6 @@ CVE-2017-5226 - https://github.com/projectatomic/bubblewrap/issues/142
 CVE-2017-6538 - https://github.com/WPO-Foundation/webpagetest/issues/836
 CVE-2018-10186 - https://github.com/radare/radare2/issues/9915
 CVE-2018-12582 - https://github.com/p8w/akcms/issues/1
-CVE-2018-18444 - https://github.com/openexr/openexr/issues/351
 CVE-2020-19263 - https://github.com/sansanyun/mipcms5/issues/4
 CVE-2020-19264 - https://github.com/sansanyun/mipcms5/issues/4
 CVE-2020-20582 - https://github.com/sansanyun/mipcms5/issues/5
