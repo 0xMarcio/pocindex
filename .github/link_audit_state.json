@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-10T19:06:33.607951+00:00",
-  "cursor": "zsxen/cve-2025-1974",
-  "recovery_cursor": "https://github.com/summermu/vulnforiot/tree/main/Tenda_W20E/formSetDebugCfg_module/readme.md",
-  "reference_cursor": "https://www.exploit-db.com/exploits/3600",
+  "checked": "2026-12-11T20:30:21.127327+00:00",
+  "cursor": "asim-qazi/cross-site-request-forgery-arbitrary-medical-certificate-deletion",
+  "recovery_cursor": "http://www.exploit-db.com/exploits/18319",
+  "reference_cursor": "https://www.exploit-db.com/exploits/47670",
   "repository_recovery_cursor": "zzonce/cve"
 }

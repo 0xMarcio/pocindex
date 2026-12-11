@@ -117369,3 +117369,6 @@ CVE-2026-85989 - https://github.com/advisories/GHSA-8q4p-mhxr-fq83
 CVE-2026-85991 - https://github.com/advisories/GHSA-x885-hr98-9crg
 CVE-2026-85997 - https://github.com/advisories/GHSA-mqfw-f48p-2vc8
 CVE-2026-85998 - https://github.com/advisories/GHSA-g5mh-6738-qgh9
+CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
+CVE-2025-5710 - https://github.com/YanHanQihomework/cve/issues/3
+CVE-2026-3741 - https://github.com/ZZCTD/CVE/issues/6
