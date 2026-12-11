@@ -30710,11 +30710,8 @@ CVE-2026-121149 - https://github.com/oscerd/CVE-2026-121149
 CVE-2026-127042 - https://github.com/oscerd/CVE-2026-127042
 CVE-2026-129893 - https://github.com/oscerd/CVE-2026-129893
 CVE-2026-142748 - https://github.com/BlackHatExploitation/Exploit-For-CVE-2026-142748
-CVE-2026-22778 - https://github.com/Jonathan1010/CVE-2026-22778
-CVE-2026-23696 - https://github.com/Jonathan1010/CVE-2026-23696
 CVE-2026-23744 - https://github.com/Jonathan1010/CVE-2026-23744
 CVE-2026-23760 - https://github.com/Jonathan1010/CVE-2026-23760
-CVE-2025-26399 - https://github.com/Jonathan1010/CVE-2025-26399
 CVE-2026-142748 - https://github.com/r0otsec/nemesiis-poc
 CVE-2026-62970 - https://github.com/googlesky/CVE-2026-62970
 CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit
@@ -30729,10 +30726,8 @@ CVE-2023-46115 - https://github.com/Teycir/mcphub-desktop-cve
 CVE-2023-48795 - https://github.com/touseefyaqoob/COE551-Terrapin-Reproduction
 CVE-2023-48795 - https://github.com/youchentsai/Terrapin-Reproduction-Group17
 CVE-2023-53154 - https://github.com/yjc-0000/Poc
-CVE-2025-26793 - https://github.com/Jonathan1010/CVE-2025-26793
 CVE-2025-32463 - https://github.com/2gu2gu/CVE-2025-32463-Chwoot
 CVE-2026-142748 - https://github.com/BlackHatExploitation/Sploitus-CVE-2026-142748
-CVE-2026-22679 - https://github.com/Jonathan1010/CVE-2026-22679
 CVE-2026-142748 - https://github.com/lxw1973/NemesIIS-CVE-2026-142748
 CVE-2026-142748 - https://github.com/Scorp10N/nemesiis-iis2bleed
 CVE-2026-142748 - https://github.com/lxdwnpiper/CVE-2026-142748-IIS-RCE
@@ -31052,4 +31047,5 @@ CVE-2026-142748 - https://github.com/0xMadhusankha/nemesiis-poc-CVE-2026-142748
 CVE-2026-142748 - https://github.com/Salehswt/Hunt-NemesIISBleedPass
 CVE-2026-145705 - https://github.com/Salehswt/Hunt-NemesIISBleedPass
 CVE-2026-142748 - https://github.com/mverschu/CVE-2026-142748
+CVE-2026-123158 - https://github.com/PatyManuCryBone/CVE-2026-123158-SSHole
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
