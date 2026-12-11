@@ -31084,3 +31084,4 @@ CVE-2026-97229 - https://github.com/Ghost-Bx1/gitlab-exploits
 CVE-2026-98432 - https://github.com/Ghost-Bx1/linux-exploits
 CVE-2025-34152 - https://github.com/Andrea-Bruno/srepeater-mac
 CVE-2026-43499 - https://github.com/haruka-30/HLK-AL10---CVE-2026-43499
+CVE-2026-142748 - https://github.com/virbr0/microwavedhotdog
