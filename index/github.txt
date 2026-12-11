@@ -30750,7 +30750,6 @@ CVE-2026-145705 - https://github.com/caveeroo/IIS2BLEED
 CVE-2026-20963 - https://github.com/Jonathan1010/CVE-2026-20963
 CVE-2026-142748 - https://github.com/Rex50527/CVE-2026-142748
 CVE-2026-142748 - https://github.com/achrafzaryouh/CVE-2026-142748
-CVE-2026-142748 - https://github.com/mverschu/CVE-2026-142748
 CVE-2026-143204 - https://github.com/V4bel/UAR
 CVE-2026-143466 - https://github.com/V4bel/UAR
 CVE-2026-20079 - https://github.com/Jonathan1010/CVE-2026-20079
@@ -31078,9 +31077,15 @@ CVE-2026-87491 - https://github.com/rohit-singh2005/bluemoon-exploit-chain-resea
 CVE-2023-44487 - https://github.com/efekirbas/CVE-2023-44487-PoC
 CVE-2026-105519 - https://github.com/mrmkollab/Test-CVE-2026-105519
 CVE-2026-142748 - https://github.com/Jacked-cpu/NemesIIS
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-149307 - https://github.com/Jonathan1010/CVE-2026-149307
 CVE-2026-149308 - https://github.com/Jonathan1010/CVE-2026-149308
 CVE-2026-149309 - https://github.com/Jonathan1010/CVE-2026-149309
 CVE-2026-149437 - https://github.com/Jonathan1010/CVE-2026-149437
 CVE-2026-52910 - https://github.com/seguridadentrerios/CVE-2026-52910
+CVE-2026-105519 - https://github.com/Ghost-Bx1/microsoft-exploits
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-142748 - https://github.com/okmada123/nemesiis-poc
+CVE-2026-147791 - https://github.com/Jonathan1010/CVE-2026-147791
+CVE-2026-147792 - https://github.com/Jonathan1010/CVE-2026-147792
+CVE-2026-148486 - https://github.com/Jonathan1010/CVE-2026-148486
+CVE-2026-149132 - https://github.com/Jonathan1010/CVE-2026-149132
