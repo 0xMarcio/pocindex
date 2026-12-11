@@ -31064,3 +31064,5 @@ CVE-2026-105519 - https://github.com/dinosn/CVE-2026-105519
 CVE-2026-142748 - https://github.com/0xgh057r3c0n/CVE-2026-142748
 CVE-2026-77631 - https://github.com/afterexam/vuln-repro
 CVE-2026-84612 - https://github.com/Leeksov/ios-devicecheck-research
+CVE-2026-142748 - https://github.com/Lulztigre/nemesiis-CVE-2026-142748
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
