@@ -117338,3 +117338,10 @@ CVE-2026-94363 - https://wpscan.com/vulnerability/2fc01ee0-f795-4312-bd5f-192670
 CVE-2017-8418 - https://github.com/bbatsov/rubocop/issues/4336
 CVE-2018-20452 - https://github.com/evanmiller/libxls/issues/35
 CVE-2022-4051 - https://github.com/itzmehedi/Hostel-searching-project-using-PHP-Mysql/issues/1
+CVE-2026-100284 - https://wiki.exploitee.rs/index.php/Western_Digital_MyCloud#/cgi-bin/snmp_mgr.cgi
+CVE-2026-100285 - https://wiki.exploitee.rs/index.php/Western_Digital_MyCloud#/web/backups/usb_backup.php
+CVE-2026-108091 - https://hackerone.com/reports/3991215
+CVE-2026-115254 - https://wpscan.com/vulnerability/eb740da2-0135-472a-b21b-f6fe47ba56cc/
+CVE-2026-121845 - https://wpscan.com/vulnerability/37c87271-dabc-42d2-bbc1-6293084fa709/
+CVE-2026-121846 - https://wpscan.com/vulnerability/f90b69a0-b580-47f0-95b2-e0adb22c7059/
+CVE-2026-39913 - https://t3sla.tech/notes/cve-2026-39913
