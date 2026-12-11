@@ -31055,7 +31055,6 @@ CVE-2026-142748 - https://github.com/mrx-arafat/NemesIIS-CVE-2026-142748
 CVE-2026-142748 - https://github.com/Cobrastrike62/CVE-2026-142748-NemesIIS
 CVE-2026-105519 - https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit
 CVE-2026-142748 - https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit
-CVE-2026-105519 - https://github.com/soppelmannen/CVE-2026-105519-POC
 CVE-2025-57801 - https://github.com/enessubass/hardened-j0-gnark-batch-plume
 CVE-2026-109113 - https://github.com/ex-cal1bur/CVE-2026-109113
 CVE-2026-142748 - https://github.com/basesixtythree/B63-POC-CVE-2026-142748
