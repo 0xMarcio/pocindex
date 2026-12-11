@@ -31066,3 +31066,14 @@ CVE-2026-77631 - https://github.com/afterexam/vuln-repro
 CVE-2026-84612 - https://github.com/Leeksov/ios-devicecheck-research
 CVE-2026-142748 - https://github.com/Lulztigre/nemesiis-CVE-2026-142748
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-142748 - https://github.com/hazartaspinar/NemesIIS-CVE-2026-142748-PoC
+CVE-2026-142748 - https://github.com/sn0x-sharma/NemesIIS-RCE-exploit
+CVE-2026-149438 - https://github.com/Jonathan1010/CVE-2026-149438
+CVE-2026-149765 - https://github.com/begzaad/CVE-2026-149765-poc
+CVE-2026-85046 - https://github.com/mukulyadavbmu/WEB3TASK-Assignment
+CVE-2026-85046 - https://github.com/rohit-singh2005/bluemoon-exploit-chain-research
+CVE-2026-85880 - https://github.com/mukulyadavbmu/WEB3TASK-Assignment
+CVE-2026-85880 - https://github.com/rohit-singh2005/bluemoon-exploit-chain-research
+CVE-2026-87491 - https://github.com/mukulyadavbmu/WEB3TASK-Assignment
+CVE-2026-87491 - https://github.com/rohit-singh2005/bluemoon-exploit-chain-research
+CVE-2023-44487 - https://github.com/efekirbas/CVE-2023-44487-PoC
