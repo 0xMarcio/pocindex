@@ -31089,6 +31089,14 @@ CVE-2026-149132 - https://github.com/Jonathan1010/CVE-2026-149132
 CVE-2026-109379 - https://github.com/nicolasdeleville-netizen/CVE-2026-109379-PoC
 CVE-2026-142640 - https://github.com/Nxploited/CVE-2026-142640
 CVE-2026-142748 - https://github.com/Ramikan/Nemesiis-exploit-code
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-147577 - https://github.com/Jonathan1010/CVE-2026-147577
 CVE-2026-142685 - https://github.com/Nxploited/CVE-2026-142685
+CVE-2025-27223 - https://github.com/Jonathan1010/CVE-2025-27223
+CVE-2025-2746 - https://github.com/Jonathan1010/CVE-2025-2746
+CVE-2025-2747 - https://github.com/Jonathan1010/CVE-2025-2747
+CVE-2026-105519 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-142748 - https://github.com/0xG10D/CVE-2026-142748
+CVE-2026-142748 - https://github.com/ZSHYSRC/POC_CVE-2026-142748
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-147577 - https://github.com/Ghost-Bx1/fortinet-exploits
+CVE-2026-149307 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
