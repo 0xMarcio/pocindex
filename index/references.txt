@@ -117364,3 +117364,9 @@ CVE-2026-150425 - https://github.com/int1231/cve/issues/1
 CVE-2026-150649 - https://www.lasso.security/vulnerability-database/cve-2026-77936
 CVE-2026-150650 - https://codeant.ai/security-research/cve-2026-82489-openimis-reportbro-preview-rce
 CVE-2026-150658 - https://github.com/AnkesKasty/cve-request-poc/blob/a7b6d1423555812d8efa26c91c5d0683164b31e5/CordysCRM/poc_approval_flow_webhook_test_ssrf.py
+CVE-2026-149038 - https://github.com/advisories/GHSA-vwcw-r26r-22cc
+CVE-2026-149199 - https://github.com/advisories/GHSA-h4rx-7jm8-fr3g
+CVE-2026-87001 - https://github.com/advisories/GHSA-5j8x-q7q6-58j5
+CVE-2026-87003 - https://github.com/advisories/GHSA-6vhf-4wcm-2r83
+CVE-2026-87007 - https://github.com/advisories/GHSA-5jp3-339h-vxqw
+CVE-2026-96635 - https://github.com/advisories/GHSA-r2r4-v3vq-qv2g
