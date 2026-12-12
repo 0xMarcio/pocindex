@@ -115722,7 +115722,6 @@ CVE-2020-21180 - https://github.com/wclimb/Koa2-blog/issues/41
 CVE-2020-21493 - https://github.com/wanghaiwei/xiuno-docker/issues/3
 CVE-2020-21495 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2020-21496 - https://github.com/wanghaiwei/xiuno-docker/issues/5
-CVE-2021-26812 - https://github.com/udima-university/moodle-mod_jitsi/issues/67
 CVE-2021-41497 - https://github.com/RaRe-Technologies/bounter/issues/47
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
