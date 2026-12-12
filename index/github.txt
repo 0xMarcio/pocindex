@@ -30787,3 +30787,4 @@ CVE-2020-36694 - https://github.com/egon-r/toptro-x9loit
 CVE-2020-7598 - https://github.com/CodingwithKetan/embargo-room
 CVE-2026-109618 - https://github.com/SimonDelep/Projet-Pratique-3-Labs
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-118368 - https://github.com/k2nguts/akaunting-3.3.0-stored-xss

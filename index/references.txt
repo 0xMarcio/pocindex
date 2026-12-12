@@ -115717,11 +115717,6 @@ CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2017-12980 - https://github.com/splitbrain/dokuwiki/issues/2081
 CVE-2017-5226 - https://github.com/projectatomic/bubblewrap/issues/142
 CVE-2017-6538 - https://github.com/WPO-Foundation/webpagetest/issues/836
-CVE-2020-21179 - https://github.com/wclimb/Koa2-blog/issues/40
-CVE-2020-21180 - https://github.com/wclimb/Koa2-blog/issues/41
-CVE-2020-21493 - https://github.com/wanghaiwei/xiuno-docker/issues/3
-CVE-2020-21495 - https://github.com/wanghaiwei/xiuno-docker/issues/5
-CVE-2020-21496 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2021-41497 - https://github.com/RaRe-Technologies/bounter/issues/47
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
@@ -117125,7 +117120,6 @@ CVE-2026-99278 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CV
 CVE-2026-99279 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99279/CVE-2026-99279.md
 CVE-2026-99280 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99280/CVE-2026-99280.md
 CVE-2026-99285 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99285/CVE-2026-99285.md
-CVE-2020-21494 - https://github.com/wanghaiwei/xiuno-docker/issues/4
 CVE-2024-6253 - https://github.com/Desenchanted/cve/issues/1
 CVE-2026-5106 - https://github.com/sxc2044-pixel/hajimi/issues/1
 CVE-2026-64820 - https://github.com/aaronamran/CVE-Disclosures/tree/main/CVE-2026/CVE-2026-64820
