@@ -31064,6 +31064,8 @@ CVE-2026-99491 - https://github.com/kpgc10kai/Shark-en
 CVE-2026-105519 - https://github.com/valystrum/Valystrum-CVE-2026-105519-Hunt
 CVE-2026-142748 - https://github.com/DeadCoder-404/ISSBOMMBER
 CVE-2024-34359 - https://github.com/simonefilosofi/cve_34359
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-150504 - https://github.com/begzaad/CVE-2026-150504-poc
 CVE-2026-150509 - https://github.com/begzaad/CVE-2026-150509-poc
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-18730 - https://github.com/rafabd1/CVE-2026-18730-PoC
+CVE-2026-95858 - https://github.com/googlesky/CVE-2026-95858
