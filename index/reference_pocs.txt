@@ -21101,7 +21101,6 @@ CVE-2024-0672 - https://wpscan.com/vulnerability/eceb6585-5969-4aa6-9908-b6bfb57
 CVE-2024-0673 - https://wpscan.com/vulnerability/d80e725d-356a-4997-a352-33565e291fc8/
 CVE-2024-0677 - https://wpscan.com/vulnerability/0f7757c9-69fa-49db-90b0-40f0ff29bee7/
 CVE-2024-0693 - https://0day.today/exploit/description/39218
-CVE-2024-0695 - https://www.exploitalert.com/view-details.html?id=40072
 CVE-2024-0696 - https://pasteboard.co/wsTTLjp5UEPq.png
 CVE-2024-0711 - https://wpscan.com/vulnerability/8e286c04-ef32-4af0-be78-d978999b2a90/
 CVE-2024-0712 - https://github.com/GTA12138/vul/blob/main/smart%20s150/2024-1-9%20smart%20s150%20101508.md

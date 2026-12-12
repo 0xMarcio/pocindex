@@ -18382,15 +18382,11 @@ CVE-2013-3012 - http://www.ibm.com/developerworks/java/jdk/alerts/#IBM_Security_
 CVE-2013-3029 - http://www-01.ibm.com/support/docview.wss?uid=swg21644047
 CVE-2013-3050 - http://packetstormsecurity.com/files/121202/ZAPms-1.41-SQL-Injection.html
 CVE-2013-3050 - http://www.exploit-db.com/exploits/24942
-CVE-2013-3067 - https://www.ise.io/research/studies-and-papers/linksys_wrt310v2/
 CVE-2013-3070 - https://www.ise.io/wp-content/uploads/2017/07/soho_techreport.pdf
-CVE-2013-3072 - https://www.ise.io/research/studies-and-papers/netgear_wndr4700/
 CVE-2013-3073 - https://vuldb.com/?id.8471
 CVE-2013-3073 - https://www.ise.io/wp-content/uploads/2017/07/soho_techreport.pdf
-CVE-2013-3085 - https://www.ise.io/research/studies-and-papers/belkin_f5d8236-4v2/
 CVE-2013-3088 - https://www.ise.io/research/studies-and-papers/belkin_n900/
 CVE-2013-3091 - https://www.ise.io/research/studies-and-papers/belkin_n900/
-CVE-2013-3096 - https://www.ise.io/research/studies-and-papers/dlink_dir865l/
 CVE-2013-3111 - http://packetstormsecurity.com/files/140124/Microsoft-Internet-Explorer-9-IEFRAME-CSelectionInteractButtonBehavior-_UpdateButtonLocation-Use-After-Free.html
 CVE-2013-3111 - https://www.exploit-db.com/exploits/40907/
 CVE-2013-3120 - https://www.exploit-db.com/exploits/40844/
@@ -18433,7 +18429,6 @@ CVE-2013-3502 - http://www.exploit-db.com/exploits/25001
 CVE-2013-3514 - http://seclists.org/bugtraq/2013/Jul/27
 CVE-2013-3515 - http://seclists.org/bugtraq/2013/Jul/27
 CVE-2013-3515 - http://www.exploit-db.com/exploits/26624
-CVE-2013-3516 - https://www.ise.io/research/studies-and-papers/netgear_wnr3500/
 CVE-2013-3524 - http://www.exploit-db.com/exploits/24960
 CVE-2013-3525 - http://packetstormsecurity.com/files/121245/RT-Request-Tracker-4.0.10-SQL-Injection.html
 CVE-2013-3526 - http://packetstormsecurity.com/files/121167/WordPress-Traffic-Analyzer-Cross-Site-Scripting.html
@@ -18592,7 +18587,6 @@ CVE-2013-4649 - http://packetstormsecurity.com/files/122792/DotNetNuke-DNN-7.1.0
 CVE-2013-4654 - https://www.ise.io/wp-content/uploads/2017/07/soho_techreport.pdf
 CVE-2013-4655 - https://www.ise.io/wp-content/uploads/2017/07/soho_techreport.pdf
 CVE-2013-4656 - https://www.ise.io/wp-content/uploads/2017/07/soho_techreport.pdf
-CVE-2013-4658 - https://www.ise.io/wp-content/uploads/2017/06/soho_defcon21.pdf
 CVE-2013-4659 - https://packetstormsecurity.com/files/122562/ASUS-RT-AC66U-ACSD-Remote-Root-Buffer-Overflow.html
 CVE-2013-4660 - https://nealpoole.com/blog/2013/06/code-execution-via-yaml-in-js-yaml-nodejs-module/
 CVE-2013-4664 - https://www.exploit-db.com/exploits/26244
@@ -18628,9 +18622,6 @@ CVE-2013-4795 - http://seclists.org/bugtraq/2013/Aug/69
 CVE-2013-4800 - http://packetstormsecurity.com/files/123533
 CVE-2013-4810 - https://www.exploit-db.com/exploits/28713/
 CVE-2013-4848 - https://vuldb.com/?id.10495
-CVE-2013-4848 - https://www.ise.io/wp-content/uploads/2017/06/soho_defcon21.pdf
-CVE-2013-4855 - https://www.ise.io/wp-content/uploads/2017/06/soho_defcon21.pdf
-CVE-2013-4856 - https://www.ise.io/wp-content/uploads/2017/06/soho_defcon21.pdf
 CVE-2013-4860 - http://packetstormsecurity.com/files/122657/Radio-Thermostat-Of-America-Inc-Lack-Of-Authentication.html
 CVE-2013-4861 - http://packetstormsecurity.com/files/122654/MiCasaVerde-VeraLite-1.5.408-Traversal-Authorization-CSRF-Disclosure.html
 CVE-2013-4861 - http://www.exploit-db.com/exploits/27286
@@ -34546,7 +34537,6 @@ CVE-2018-13310 - https://blog.securityevaluators.com/new-vulnerabilities-in-toto
 CVE-2018-13311 - https://blog.securityevaluators.com/new-vulnerabilities-in-totolink-a3002ru-d6f42a081154
 CVE-2018-13312 - https://blog.securityevaluators.com/new-vulnerabilities-in-totolink-a3002ru-d6f42a081154
 CVE-2018-13313 - https://blog.securityevaluators.com/new-vulnerabilities-in-totolink-a3002ru-d6f42a081154
-CVE-2018-13313 - https://www.ise.io/casestudies/sohopelessly-broken-2-0/
 CVE-2018-13314 - https://blog.securityevaluators.com/new-vulnerabilities-in-totolink-a3002ru-d6f42a081154
 CVE-2018-13315 - https://blog.securityevaluators.com/new-vulnerabilities-in-totolink-a3002ru-d6f42a081154
 CVE-2018-13316 - https://blog.securityevaluators.com/new-vulnerabilities-in-totolink-a3002ru-d6f42a081154
@@ -34822,7 +34812,6 @@ CVE-2018-14702 - https://blog.securityevaluators.com/call-me-a-doctor-new-vulner
 CVE-2018-14703 - https://blog.securityevaluators.com/call-me-a-doctor-new-vulnerabilities-in-drobo5n2-4f1d885df7fc
 CVE-2018-14704 - https://blog.securityevaluators.com/call-me-a-doctor-new-vulnerabilities-in-drobo5n2-4f1d885df7fc
 CVE-2018-14705 - https://blog.securityevaluators.com/call-me-a-doctor-new-vulnerabilities-in-drobo5n2-4f1d885df7fc
-CVE-2018-14705 - https://www.ise.io/casestudies/sohopelessly-broken-2-0/
 CVE-2018-14706 - https://blog.securityevaluators.com/call-me-a-doctor-new-vulnerabilities-in-drobo5n2-4f1d885df7fc
 CVE-2018-14707 - https://blog.securityevaluators.com/call-me-a-doctor-new-vulnerabilities-in-drobo5n2-4f1d885df7fc
 CVE-2018-14708 - https://blog.securityevaluators.com/call-me-a-doctor-new-vulnerabilities-in-drobo5n2-4f1d885df7fc
@@ -39745,10 +39734,6 @@ CVE-2019-12506 - http://packetstormsecurity.com/files/153186/Logitech-R700-Laser
 CVE-2019-12506 - http://seclists.org/fulldisclosure/2019/Jun/15
 CVE-2019-12506 - https://seclists.org/bugtraq/2019/Jun/4
 CVE-2019-12506 - https://www.syss.de/fileadmin/dokumente/Publikationen/Advisories/SYSS-2019-015.txt
-CVE-2019-12510 - https://www.ise.io/casestudies/sohopelessly-broken-2-0/
-CVE-2019-12511 - https://www.ise.io/casestudies/sohopelessly-broken-2-0/
-CVE-2019-12512 - https://www.ise.io/casestudies/sohopelessly-broken-2-0/
-CVE-2019-12513 - https://www.ise.io/casestudies/sohopelessly-broken-2-0/
 CVE-2019-12516 - http://packetstormsecurity.com/files/154440/WordPress-SlickQuiz-1.3.7.1-SQL-Injection.html
 CVE-2019-12517 - http://packetstormsecurity.com/files/154439/WordPress-SlickQuiz-1.3.7.1-Cross-Site-Scripting.html
 CVE-2019-12518 - http://packetstormsecurity.com/files/156335/Anviz-CrossChex-Buffer-Overflow.html
@@ -46817,7 +46802,6 @@ CVE-2020-25444 - https://medium.com/@singh.satyam158/vulnerabilities-in-booking-
 CVE-2020-25445 - https://medium.com/@singh.satyam158/vulnerabilities-in-booking-core-1-7-d85d1dfae44e
 CVE-2020-25449 - https://packetstormsecurity.com/files/159070/Cabot-0.11.12-Cross-Site-Scripting.html
 CVE-2020-25449 - https://www.exploit-db.com/exploits/48791
-CVE-2020-25449 - https://www.exploitalert.com/view-details.html?id=36106
 CVE-2020-25453 - http://packetstormsecurity.com/files/159237/BlackCat-CMS-1.3.6-Cross-Site-Request-Forgery.html
 CVE-2020-25453 - https://github.com/BlackCatDevelopment/BlackCatCMS/issues/389
 CVE-2020-25454 - http://packetstormsecurity.com/files/160107/Grocy-Household-Management-Solution-2.7.1-Cross-Site-Scripting.html
@@ -58440,7 +58424,6 @@ CVE-2022-24595 - https://youtu.be/E-ZTuWSg-JU
 CVE-2022-24599 - https://github.com/mpruett/audiofile/issues/60
 CVE-2022-2460 - https://wpscan.com/vulnerability/694b6dfd-2424-41b4-8595-b6c305c390db
 CVE-2022-2461 - https://packetstormsecurity.com/files/167870/wptransposh107-auth.txt
-CVE-2022-2461 - https://www.exploitalert.com/view-details.html?id=38891
 CVE-2022-24613 - https://github.com/drewnoakes/metadata-extractor/issues/561
 CVE-2022-24614 - https://github.com/drewnoakes/metadata-extractor/issues/561
 CVE-2022-2462 - https://packetstormsecurity.com/files/167878/wptransposh1081-disclose.txt
@@ -58640,7 +58623,6 @@ CVE-2022-25354 - https://snyk.io/vuln/SNYK-JS-SETIN-2388571
 CVE-2022-25359 - https://packetstormsecurity.com/files/166103/ICL-ScadaFlex-II-SCADA-Controllers-SC-1-SC-2-1.03.07-Remote-File-Modification.html
 CVE-2022-2536 - https://github.com/MrTuxracer/advisories/blob/master/CVEs/CVE-2022-2536.txt
 CVE-2022-2536 - https://packetstormsecurity.com/files/168120/wptransposh1081-authz.txt
-CVE-2022-2536 - https://www.exploitalert.com/view-details.html?id=38949
 CVE-2022-2536 - https://www.wordfence.com/vulnerability-advisories-continued/#CVE-2022-2536
 CVE-2022-2537 - https://wpscan.com/vulnerability/ae613148-85d8-47a0-952d-49c29584676f
 CVE-2022-25373 - https://raxis.com/blog/cve-2022-25373
@@ -71245,7 +71227,6 @@ CVE-2024-0693 - https://packetstormsecurity.com/files/176377/Easy-File-Sharing-F
 CVE-2024-0693 - https://www.youtube.com/watch?v=Rcl6VWg_bPY
 CVE-2024-0695 - https://packetstormsecurity.com/files/176381/Easy-Chat-Server-3.1-Denial-Of-Service.html
 CVE-2024-0695 - https://vuldb.com/?id.251480
-CVE-2024-0695 - https://www.exploitalert.com/view-details.html?id=40072
 CVE-2024-0695 - https://www.youtube.com/watch?v=nGyS2Rp5aEo
 CVE-2024-0700 - https://www.wordfence.com/threat-intel/vulnerabilities/id/a5da021c-3835-4251-a3e5-3b5aaa11ea14?source=cve
 CVE-2024-0701 - https://codecanyon.net/item/userpro-user-profiles-with-social-login/5958681
@@ -117370,3 +117351,7 @@ CVE-2026-87001 - https://github.com/advisories/GHSA-5j8x-q7q6-58j5
 CVE-2026-87003 - https://github.com/advisories/GHSA-6vhf-4wcm-2r83
 CVE-2026-87007 - https://github.com/advisories/GHSA-5jp3-339h-vxqw
 CVE-2026-96635 - https://github.com/advisories/GHSA-r2r4-v3vq-qv2g
+CVE-2020-20600 - https://github.com/alixiaowei/cve_test/issues/2
+CVE-2020-21120 - https://github.com/alixiaowei/cve_test/issues/3
+CVE-2023-46865 - https://github.com/crater-invoice/crater/issues/1267
+CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346

@@ -29928,16 +29928,8 @@ CVE-2020-17103 - https://github.com/achrafzaryouh/CVE-2020-17103
 CVE-2020-5902 - https://github.com/achrafzaryouh/CVE-2020-5902
 CVE-2021-22555 - https://github.com/river-kris/CVE-2021-22555
 CVE-2021-44228 - https://github.com/achrafzaryouh/CVE-2021-44228
-CVE-2022-0725 - https://github.com/ByteHackr/keepass_poc
 CVE-2022-21907 - https://github.com/k0wk0w/CVE-2022-21907
 CVE-2022-22965 - https://github.com/achrafzaryouh/CVE-2022-22965
-CVE-2023-0156 - https://github.com/b0marek/CVE-2023-0156
-CVE-2023-0157 - https://github.com/b0marek/CVE-2023-0157
-CVE-2023-4279 - https://github.com/b0marek/CVE-2023-4279
-CVE-2023-4281 - https://github.com/b0marek/CVE-2023-4281
-CVE-2023-43263 - https://github.com/b0marek/CVE-2023-43263
-CVE-2023-4631 - https://github.com/b0marek/CVE-2023-4631
-CVE-2023-4800 - https://github.com/b0marek/CVE-2023-4800
 CVE-2024-3094 - https://github.com/achrafzaryouh/CVE-2024-3094
 CVE-2024-4320 - https://github.com/hjpark02/CVE-2024-4320
 CVE-2025-13315 - https://github.com/achrafzaryouh/CVE-2025-13315
