@@ -31058,8 +31058,10 @@ CVE-2026-124194 - https://github.com/zyntechnologies/cve-2026-124194-outlook-ntl
 CVE-2026-95675 - https://github.com/H1kBai/d6fault__cve-2026-95675
 CVE-2026-98432 - https://github.com/vanpersiexp/cve-2026-98432-linux-tcp-uaf
 CVE-2026-105697 - https://github.com/PersiaF04/hacktheheck-cve-2026-105697
-CVE-2026-129481 - https://github.com/twisted-messes/cve-2026-129481-rce
 CVE-2026-119706 - https://github.com/Teycir/lmdeploy-ipc-cve
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-142748 - https://github.com/owais2003/iishell-CVE-2026-142748
 CVE-2026-99491 - https://github.com/kpgc10kai/Shark-en
+CVE-2026-105519 - https://github.com/valystrum/Valystrum-CVE-2026-105519-Hunt
+CVE-2026-142748 - https://github.com/DeadCoder-404/ISSBOMMBER
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2024-34359 - https://github.com/simonefilosofi/cve_34359
