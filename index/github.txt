@@ -30757,5 +30757,7 @@ CVE-2026-140097 - https://github.com/afterexam/vuln-repro
 CVE-2026-142748 - https://github.com/araizcorp/CVE-2026-142748-ORPHEUS-IIS
 CVE-2026-147577 - https://github.com/dexteon/CVE-2026-147577-poc
 CVE-2026-142748 - https://github.com/atoznews19/NamesIIS-Improved-Version-Stealthy
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-43499 - https://github.com/VastCoreOS3/GhostLock_CVE_2026-43499-4.19_alioth
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-142748 - https://github.com/renmizo/msf_nemesiis
+CVE-2026-43499 - https://github.com/seele0019/CVE-2026-43499-HBN-AL10-KernelSU
