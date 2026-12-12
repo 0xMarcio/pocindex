@@ -30764,7 +30764,10 @@ CVE-2026-112706 - https://github.com/DanMianBenMian/CoreMediaPoC
 CVE-2026-9198 - https://github.com/RiadhBenlamine/CVE-2026-9198-exploit
 CVE-2023-33107 - https://github.com/lokey0905/nokia34-cve-2023-33107
 CVE-2026-105519 - https://github.com/basesixtythree/B63-POC-CVE-2026-105519
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-142748 - https://github.com/l3tchupkt/NemesIIS-CVE-2026-142748
 CVE-2026-142748 - https://github.com/lubansec/CVE-2026-142748_GUI
 CVE-2026-147577 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-105519 - https://github.com/tc4dy/CVE-2026-105519-PoC-Exploit
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-64560 - https://github.com/shxve/OhClock
+CVE-2026-88965 - https://github.com/ex-cal1bur/CVE-2026-88965
