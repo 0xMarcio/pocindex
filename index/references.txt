@@ -115273,7 +115273,6 @@ CVE-2026-120597 - https://github.com/bevennyamande/welcart-poc
 CVE-2026-29508 - https://www.kr3bz.wtf/posts/minidlna-unbounded-vla-to-rce/
 CVE-2026-91075 - https://wpscan.com/vulnerability/065557b8-a29f-4c59-9289-2343d90447b1/
 CVE-2026-77526 - https://github.com/advisories/GHSA-hgjx-r89m-m7v4
-CVE-2024-30961 - https://github.com/ros-planning/navigation2/issues/4175
 CVE-2024-20017 - https://blog.sonicwall.com/en-us/2024/09/critical-exploit-in-mediatek-wi-fi-chipsets-zero-click-vulnerability-cve-2024-20017-threatens-routers-and-smartphones/
 CVE-2025-71451 - https://chocapikk.com/posts/2025/bdrsuite/
 CVE-2025-71452 - https://chocapikk.com/posts/2025/bdrsuite/
@@ -115595,11 +115594,6 @@ CVE-2026-124002 - https://www.vulncheck.com/blog/copeland-xweb-evo-unauthenticat
 CVE-2026-123751 - https://wpscan.com/vulnerability/3a3556f0-fc36-4f68-b826-406a7b4c3f9e/
 CVE-2026-129351 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/advisories/TRENDnet-TEW-657BRM-mini_httpd.md
 CVE-2026-129354 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/advisories/D-Link-DIR-600L-HNAP-SOAPAction.md
-CVE-2017-11680 - https://github.com/s3inlc/hashtopussy/issues/241
-CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
-CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
-CVE-2020-28456 - https://github.com/s-cart/s-cart/issues/52
-CVE-2021-44111 - https://github.com/s-cart/s-cart/issues/102
 CVE-2023-39660 - https://github.com/gventuri/pandas-ai/issues/399
 CVE-2025-0563 - https://github.com/LiuSir5211314/-sir/issues/2
 CVE-2026-110960 - https://wpscan.com/vulnerability/84878a65-29f3-4cb9-96dd-b3f35baa21f0/
@@ -115688,10 +115682,6 @@ CVE-2026-134543 - https://ucn9h68n9289.feishu.cn/wiki/ZkAEwbKNSitfe4kKz9GcEtNXnY
 CVE-2026-134623 - https://drive.google.com/file/d/12i44uf7aLyHZOWdpJXaXco4mGxdl7bBv/view?usp=drive_link
 CVE-2017-5517 - https://github.com/semplon/GeniXCMS/issues/66
 CVE-2019-12728 - https://github.com/grails/grails-core/issues/11250
-CVE-2022-36255 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
-CVE-2022-36256 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
-CVE-2022-36257 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
-CVE-2022-36258 - https://github.com/sazanrjb/InventoryManagementSystem/issues/14
 CVE-2023-39661 - https://github.com/gventuri/pandas-ai/issues/410
 CVE-2025-5252 - https://github.com/Schatten-42/MyCVE/issues/12
 CVE-2025-55476 - https://github.com/ShaneIsrael/fireshare/issues/311
@@ -115728,9 +115718,6 @@ CVE-2017-12583 - https://github.com/splitbrain/dokuwiki/issues/2061
 CVE-2017-12980 - https://github.com/splitbrain/dokuwiki/issues/2081
 CVE-2017-5226 - https://github.com/projectatomic/bubblewrap/issues/142
 CVE-2017-6538 - https://github.com/WPO-Foundation/webpagetest/issues/836
-CVE-2020-19263 - https://github.com/sansanyun/mipcms5/issues/4
-CVE-2020-19264 - https://github.com/sansanyun/mipcms5/issues/4
-CVE-2020-20582 - https://github.com/sansanyun/mipcms5/issues/5
 CVE-2020-21179 - https://github.com/wclimb/Koa2-blog/issues/40
 CVE-2020-21180 - https://github.com/wclimb/Koa2-blog/issues/41
 CVE-2020-21493 - https://github.com/wanghaiwei/xiuno-docker/issues/3

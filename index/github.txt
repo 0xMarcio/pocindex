@@ -30756,4 +30756,6 @@ CVE-2026-98260 - https://github.com/YOUIMARK/cve-2026-98260-vivo-x100s-temproot
 CVE-2026-140097 - https://github.com/afterexam/vuln-repro
 CVE-2026-142748 - https://github.com/araizcorp/CVE-2026-142748-ORPHEUS-IIS
 CVE-2026-147577 - https://github.com/dexteon/CVE-2026-147577-poc
+CVE-2026-142748 - https://github.com/atoznews19/NamesIIS-Improved-Version-Stealthy
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-43499 - https://github.com/VastCoreOS3/GhostLock_CVE_2026-43499-4.19_alioth
