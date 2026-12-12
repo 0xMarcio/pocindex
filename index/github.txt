@@ -30751,6 +30751,9 @@ CVE-2026-43499 - https://github.com/Zhengyscla/exptest
 CVE-2026-43689 - https://github.com/glizzy5oblin/rev0ke
 CVE-2026-136270 - https://github.com/Ssss4562/cve-2026-136270-poc
 CVE-2026-142748 - https://github.com/ZSHYSRC/CVE-2026-142748_GUI
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-43499 - https://github.com/Zhengyscla/oxf-an00-ghostlock
 CVE-2026-98260 - https://github.com/YOUIMARK/cve-2026-98260-vivo-x100s-temproot
+CVE-2026-140097 - https://github.com/afterexam/vuln-repro
+CVE-2026-142748 - https://github.com/araizcorp/CVE-2026-142748-ORPHEUS-IIS
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-147577 - https://github.com/dexteon/CVE-2026-147577-poc
