@@ -40145,7 +40145,6 @@ CVE-2026-115254 - https://wpscan.com/vulnerability/eb740da2-0135-472a-b21b-f6fe4
 CVE-2026-121845 - https://wpscan.com/vulnerability/37c87271-dabc-42d2-bbc1-6293084fa709/
 CVE-2026-121846 - https://wpscan.com/vulnerability/f90b69a0-b580-47f0-95b2-e0adb22c7059/
 CVE-2026-39913 - https://t3sla.tech/notes/cve-2026-39913
-CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2026-121384 - https://wpscan.com/vulnerability/ab8a8c4c-8bd9-407b-956e-c40aefe4954c/
 CVE-2026-121855 - https://wpscan.com/vulnerability/ecea834b-2c3b-44ac-9ef2-168b92a68f29/
 CVE-2026-121856 - https://wpscan.com/vulnerability/7a45fb13-8c5e-47f4-8a20-54a00606eaca/
