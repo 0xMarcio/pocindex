@@ -30748,4 +30748,6 @@ CVE-2026-150504 - https://github.com/begzaad/CVE-2026-150504-poc
 CVE-2026-150509 - https://github.com/begzaad/CVE-2026-150509-poc
 CVE-2026-18730 - https://github.com/rafabd1/CVE-2026-18730-PoC
 CVE-2026-95858 - https://github.com/googlesky/CVE-2026-95858
+CVE-2026-142748 - https://github.com/dexteon/CVE-2026-142748-poc
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-99491 - https://github.com/KrisTHL181/diting-temp-root

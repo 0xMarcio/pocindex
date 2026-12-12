@@ -38667,7 +38667,6 @@ CVE-2026-101870 - https://github.com/je-lv/eusurvey-security-research
 CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51)/Root_RCE/Volans%20NGFW%20(nf51)_rce.md
 CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
 CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
-CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
 CVE-2026-6958 - https://olografix.org/acme/_poc/CVE-2026-6958.pdf
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814
 CVE-2012-20007 - http://web.archive.org/web/20140201221754/http://www.jb51.net:80/softjc/43550.html

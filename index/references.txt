@@ -115726,11 +115726,8 @@ CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
 CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2017-12583 - https://github.com/splitbrain/dokuwiki/issues/2061
 CVE-2017-12980 - https://github.com/splitbrain/dokuwiki/issues/2081
-CVE-2017-15931 - https://github.com/radare/radare2/issues/8731
-CVE-2017-16016 - https://github.com/punkave/sanitize-html/issues/100
 CVE-2017-5226 - https://github.com/projectatomic/bubblewrap/issues/142
 CVE-2017-6538 - https://github.com/WPO-Foundation/webpagetest/issues/836
-CVE-2018-10186 - https://github.com/radare/radare2/issues/9915
 CVE-2020-19263 - https://github.com/sansanyun/mipcms5/issues/4
 CVE-2020-19264 - https://github.com/sansanyun/mipcms5/issues/4
 CVE-2020-20582 - https://github.com/sansanyun/mipcms5/issues/5
@@ -115779,7 +115776,6 @@ CVE-2026-94599 - https://github.com/advisories/GHSA-3q6c-wfxw-7hj6
 CVE-2021-39590 - https://github.com/matthiaskramm/swftools/issues/137
 CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132
 CVE-2025-4880 - https://github.com/Schatten-42/MyCVE/issues/8
-CVE-2026-10226 - https://github.com/raisulislamg4/student_management_system_by_php/issues/3
 CVE-2026-118517 - https://github.com/advisories/GHSA-c76g-9c4c-gxrw
 CVE-2026-140230 - https://github.com/advisories/GHSA-xm6h-2993-3ch9
 CVE-2026-140235 - https://github.com/advisories/GHSA-rgjp-p5j7-w36x
