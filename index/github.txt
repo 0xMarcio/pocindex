@@ -4153,7 +4153,6 @@ CVE-2018-9995 - https://github.com/gwolfs/CVE-2018-9995-ModifiedByGwolfs
 CVE-2018-9995 - https://github.com/kienquoc102/CVE-2018-9995-2
 CVE-2018-9995 - https://github.com/LeQuocKhanh2K/Tool_Exploit_Password_Camera_CVE-2018-9995
 CVE-2018-9995 - https://github.com/likaifeng0/CVE-2018-9995_dvr_credentials-dev_tool
-CVE-2018-9995 - https://github.com/MrAli-Code/CVE-2018-9995_dvr_credentials
 CVE-2018-9995 - https://github.com/MrScytheLULZ/IdkLuLz-Python-
 CVE-2018-9995 - https://github.com/Saeed22487/CVE-2018-9995
 CVE-2018-9995 - https://github.com/Satcomx00-x00/Camera-CamSploit
@@ -30633,7 +30632,6 @@ CVE-2026-53435 - https://github.com/BigColaXD/CVE-2026-53435
 CVE-2026-89633 - https://github.com/rockmelodies/CVE-2026-89633
 CVE-2026-105519 - https://github.com/ItsMeBrille/CVE-2026-105519-POC
 CVE-2026-105519 - https://github.com/leetnooblet/iis-oob-pdq
-CVE-2026-142748 - https://github.com/mrx-arafat/NemesIIS-CVE-2026-142748
 CVE-2026-142748 - https://github.com/Cobrastrike62/CVE-2026-142748-NemesIIS
 CVE-2026-105519 - https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit
 CVE-2026-142748 - https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit
@@ -30749,5 +30747,6 @@ CVE-2026-150509 - https://github.com/begzaad/CVE-2026-150509-poc
 CVE-2026-18730 - https://github.com/rafabd1/CVE-2026-18730-PoC
 CVE-2026-95858 - https://github.com/googlesky/CVE-2026-95858
 CVE-2026-142748 - https://github.com/dexteon/CVE-2026-142748-poc
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2026-99491 - https://github.com/KrisTHL181/diting-temp-root
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-144346 - https://github.com/im0xfay/CVE-2026-144346
