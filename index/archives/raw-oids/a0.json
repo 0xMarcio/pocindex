@@ -1,0 +1,38 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4b3r4m4-607d/php2shell/256b27309ca2b76f9aa0162d2fb6ba74a1a52e8f/exploit.py": {
+      "checked_at": "2026-12-13T04:23:26Z",
+      "oid": "2f5e05707b9571cbbbaf7c9a80c1b113e2eb174b"
+    },
+    "https://raw.githubusercontent.com/apiratchai/cve-2026-84411-reproduction/a3a40d3b64494b1cc4705b32601d6d6063bba14f/probe_84411.py": {
+      "checked_at": "2026-12-13T04:24:05Z",
+      "oid": "e7d8d840afa5859f0f5000f50d6abe96cfddacbd"
+    },
+    "https://raw.githubusercontent.com/danarhirany300-ctrl/cve-2026-56190-windows-server-2022-rdp/e38948d21b1fd8723286f83909fc567c10eda668/dos_poc.py": {
+      "checked_at": "2026-12-13T04:25:05Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:05Z"
+    },
+    "https://raw.githubusercontent.com/devloperhalaand-ship-it/tryhackme-overlayfs---cve-2021-3493/cc6ac36fcbeae8102e90e9802e77d9647b04a634/exploit.c": {
+      "checked_at": "2026-12-13T04:25:15Z",
+      "oid": "24b5d0aa507d70d92687badd6000c3abae5f66fe"
+    },
+    "https://raw.githubusercontent.com/dichen-l/cve-2017-18349-fastjson1.2.24-vul/dd8121c329f7353f2fd56f04d79e2b1bd58f55cc/CVE-2017-18349-fastjson1.2.24-poc/poc.py": {
+      "checked_at": "2026-12-13T04:25:21Z",
+      "oid": "6b30a39ed130e1381eb8a767424eaba0c84f6328"
+    },
+    "https://raw.githubusercontent.com/google/security-research/ba29ebcb30387f12a7b435461b63599df73ba66d/pocs/linux/kernelctf/CVE-2025-38177_mitigation/exploit/mitigation-v4-6.6/exploit.c": {
+      "checked_at": "2026-12-13T04:26:39Z",
+      "oid": "25145c2a9190acd73fd64f054f9a498dad8d5153"
+    },
+    "https://raw.githubusercontent.com/pax-k/php2shell-poc/09c82f44fe4fbecc8d1e0347652e79ad768abed8/php2shell.py": {
+      "checked_at": "2026-12-13T04:29:29Z",
+      "oid": "55c089b66691de5193d2ffc5fdc14f2d9a45af59"
+    },
+    "https://raw.githubusercontent.com/youneshfa/cve-2026-74580/7e23b6ae26f668241e294c603ddd36d5aa28a4cf/CVE-2026-74580.sh": {
+      "checked_at": "2026-12-13T04:31:26Z",
+      "oid": "74f6537e194de0ecbd208ed5ef47c960df1ce991"
+    }
+  },
+  "version": 1
+}

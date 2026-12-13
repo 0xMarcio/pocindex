@@ -45,7 +45,7 @@ from update_cves import (
     repository_is_nonpublic,
     README_FIELDS,
     attach_source_artifacts,
-    reconcile_inventory,
+    append_inventory,
     replace_section,
     section_links,
 )
@@ -162,6 +162,8 @@ def main() -> int:
 
     # One repository can be offered for several CVEs; judge it once per pair.
     blacklist = load_blacklist()
+    scoped = {(row["cve"], row["repository"].lower())
+              for row in source_artifacts.exclusion_rows() if row.get("revision_scoped")}
     pending: dict[str, set[str]] = {}
     for cve, urls in listed.items():
         entry = held.get(cve)
@@ -212,10 +214,22 @@ def main() -> int:
                             pending_future.cancel()
                         break
                     continue
+                excluded = source_artifacts.excluded_cves(
+                    full_name, source_artifacts.repository_revision(repo)
+                )
                 for cve in pending[full_name]:
+                    if cve in excluded:
+                        continue
                     year = int(cve.split("-")[1])
                     if cve in qualifying_repo_cves(repo, year, blacklist):
-                        links = source_artifacts.approved_artifact_links(repo, cve) or [str(repo.get("url") or "").rstrip("/")]
+                        links = source_artifacts.approved_artifact_links(repo, cve)
+                        if not links:
+                            url = str(repo.get("url") or "").rstrip("/")
+                            revision = source_artifacts.repository_revision(repo)
+                            if ((cve, full_name.lower()) in scoped
+                                    and re.fullmatch(r"[0-9a-f]{40}", str(revision or ""))):
+                                url = f"{url}/tree/{revision}"
+                            links = [url]
                         accepted.setdefault(cve, set()).update(links)
                         kept += 1
             if judged % 2000 < BATCH:
@@ -252,12 +266,10 @@ def main() -> int:
         written += bool(changed)
 
     indexed = {cve: urls for cve, urls in accepted.items() if cve in held and cve not in unavailable}
-    inventory_added, inventory_removed = reconcile_inventory(
-        GITHUB_LIST,
-        SECTION,
-        indexed,
-        dry_run=args.dry_run,
-    )
+    # This importer owns only links it judged. Reconciling every existing CVE
+    # page here revives unrelated inventory links that earlier audits removed.
+    inventory_added = append_inventory(GITHUB_LIST, indexed, dry_run=args.dry_run)
+    inventory_removed = 0
 
     print(f"accepted {kept:,} links for {len(accepted):,} CVEs | {written:,} entries updated")
     print(f"GitHub inventory changes: +{inventory_added:,}/-{inventory_removed:,}")

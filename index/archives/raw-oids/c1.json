@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dntaskmehow/tamperforge/4da0c3b2894223d23f5bbffe7283cb406992284a/TamperForge/tamper_forge.py": {
+      "checked_at": "2026-12-13T04:25:27Z",
+      "oid": "1db004efe02d127fee6d7bab4ac5f02437848f49"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-31816/74dab5095b3fd967352f05cfedb8f6b0ecafe8ff/scanner.py": {
+      "checked_at": "2026-12-13T04:27:46Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:46Z"
+    },
+    "https://raw.githubusercontent.com/orevim/cve-2026-18963-poc/309b8f61912685ee67e7e9a829c42aaa7c9d0815/cve_2026_18963_poc.py": {
+      "checked_at": "2026-12-13T04:29:23Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:24Z"
+    },
+    "https://raw.githubusercontent.com/redfishrouge/cve-2026-58868-poc/7dcaa307fe4a1619835673f9ffec53119d88c2d5/mkpoc.py": {
+      "checked_at": "2026-12-13T04:29:46Z",
+      "oid": "178d0b784f5451d7074ed8ceb8312e8bf25f18d0"
+    },
+    "https://raw.githubusercontent.com/xiaoyuyu6420/gtpro-temproot/6076d1c5a82e61294e6396226c9969b2f5c2aff5/app/src/com/gtpro/rootshell/MainActivity.java": {
+      "checked_at": "2026-12-13T04:31:15Z",
+      "oid": "e6576cf8f33103fd9d67072ebf5884eee8a70854"
+    },
+    "https://raw.githubusercontent.com/zer0breach/cve-2026-130848/af97b320e8d74f2f3d32bc4cba84ce63242451e3/poc/cve-2026-130848_build_website_import_zip.py": {
+      "checked_at": "2026-12-13T04:31:30Z",
+      "oid": "8fa7deb5e6e898e4e26ade71f992dc01d31a305b"
+    }
+  },
+  "version": 1
+}

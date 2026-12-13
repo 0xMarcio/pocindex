@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-8181/2f0afe524aea6350b18e24827030a6b4c45e5cb6/scanner.py": {
+      "checked_at": "2026-12-13T04:28:06Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:07Z"
+    },
+    "https://raw.githubusercontent.com/k-o-n-t-o-r/ghostlock-sabrina/70dd7dcbaeb002744904e27fdb696b58f9f0b512/src/core/fops.c": {
+      "checked_at": "2026-12-13T04:28:12Z",
+      "oid": "6f5d0da24bd19c4ce9426bb3f4453984b8e44dc8"
+    },
+    "https://raw.githubusercontent.com/themalwareguardian/cve-2019-25485/99af73a4b4232bc957e8e21a0ddfc56739b08be7/Vulnerability/Exploit/x64/04x64Python3ControllRIP.py": {
+      "checked_at": "2026-12-13T04:30:46Z",
+      "oid": "9af62a446276f33908da90b70457b31b5454b5aa"
+    }
+  },
+  "version": 1
+}

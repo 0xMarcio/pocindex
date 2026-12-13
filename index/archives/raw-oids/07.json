@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/deathshotxd/upload2shell/9f3f9e2a03da3b9279b689d5489eafc30dc9964e/fetch-debs.sh": {
+      "checked_at": "2026-12-13T04:25:09Z",
+      "oid": "1beda4ad5b639bca110a41d631339f9c95b5ab15"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-20079/32aa297d30150ab9b6a009db32d4e666d2aebc79/scanner.py": {
+      "checked_at": "2026-12-13T04:27:36Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:36Z"
+    },
+    "https://raw.githubusercontent.com/zake1god/cve-2026-98432/44d1228771952771569de623f830e475cf8207e0/kernel/guest_init.c": {
+      "checked_at": "2026-12-13T04:31:28Z",
+      "oid": "f8a8ee0ada878c66af15090e64ccbc0a9a42e66d"
+    }
+  },
+  "version": 1
+}

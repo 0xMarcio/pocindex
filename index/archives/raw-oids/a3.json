@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/bluedragonsecurity/cve-2026-46215-exploit/75fb4b72ef3b792b7b60738ad2ac0ef0d661c736/exploit.c": {
+      "checked_at": "2026-12-13T04:24:22Z",
+      "oid": "1d23724f948465074b8cd803740e3b71fa4d0558"
+    },
+    "https://raw.githubusercontent.com/choyj358/cve-2024-53677/2616e02f8e8a77edcfaff9dfd1fcba76450887f0/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:24:34Z",
+      "oid": "8d976e716287c0d1f3aef1bf975c4d81b69549aa"
+    },
+    "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-19489-check/631fa661bb63f99fc3102a329d013bcc611b7a1a/netscaler_cve_2026_19489_check.py": {
+      "checked_at": "2026-12-13T04:24:40Z",
+      "oid": "b2879c2672f00bf78488fc141bfbe673ce48dc89"
+    },
+    "https://raw.githubusercontent.com/luckyfishono/php2shell-test-poc/fd2800ccbef7e75f7995776ad69741b11d49da4b/exploit.py": {
+      "checked_at": "2026-12-13T04:28:46Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:46Z"
+    },
+    "https://raw.githubusercontent.com/rajdave69/cve-2025-9974/5995a707168f34379fdefaef3c74b559ceefb29c/poc.py": {
+      "checked_at": "2026-12-13T04:29:44Z",
+      "oid": "d3b9a99844862ce71152cab2180b99ae238585b0"
+    },
+    "https://raw.githubusercontent.com/shaofeihuang/emuddler/a61e0d76b01c459ba4b96cdd4be6f1b510db7b50/emuddler.py": {
+      "checked_at": "2026-12-13T04:30:14Z",
+      "oid": "ed8fee2bc882ba8ed133018fc59e58f0f4967f96"
+    },
+    "https://raw.githubusercontent.com/woshigenm/cve-2026-89633/e967d91e8dd28caddd8d9b2c175089045d4cba7e/src/exp/pipesearch.c": {
+      "checked_at": "2026-12-13T04:31:11Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:31:12Z"
+    }
+  },
+  "version": 1
+}

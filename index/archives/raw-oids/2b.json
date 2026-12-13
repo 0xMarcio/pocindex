@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/9bie/php2shell-bypass-aslr-exp/90c0c1607176196171fc8469da3581f91bec5b24/exploit.py": {
+      "checked_at": "2026-12-13T04:23:31Z",
+      "oid": "2defebb26280d704fbd6ef30217ede667176a442"
+    },
+    "https://raw.githubusercontent.com/e4zyy/project-cve-2026-50751/2b1a0399120c1d966c3075f585837eb93499e685/scanner.py": {
+      "checked_at": "2026-12-13T04:25:33Z",
+      "oid": "f878d9a407399c89c50237273048f8815ae7bfc9"
+    },
+    "https://raw.githubusercontent.com/google/security-research/882766ad930425218bb2191c83fc9fde7a5f12e8/pocs/linux/kernelctf/CVE-2025-40018_cos/exploit/cos-113-18244.448.33/exploit.c": {
+      "checked_at": "2026-12-13T04:26:33Z",
+      "oid": "f3f61b356e99a3e2c3a818592b6b1fe542200f3c"
+    },
+    "https://raw.githubusercontent.com/noxcrypt-x/cve-2026-103039/c16741c2a83c5e4a91d6630bf201218605c5ed7b/CVE-2026-103039.py": {
+      "checked_at": "2026-12-13T04:29:18Z",
+      "oid": "43e3d7bdbb6ae72f542908e093e2fd065b876122"
+    }
+  },
+  "version": 1
+}

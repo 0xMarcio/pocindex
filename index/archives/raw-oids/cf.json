@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/aix567/aurora/602396337d82b40264df9c14e84d7cac053abbd5/Aurora/exploit.c": {
+      "checked_at": "2026-12-13T04:23:48Z",
+      "oid": "d1a7fc9c8e16b45fa621dcdae87141766d35901f"
+    },
+    "https://raw.githubusercontent.com/hassham1/cve-2026-89274-wp-recipe-maker-poc/f821b2b65de5bb5bcbf2365c1de921c5700ff4c9/poc/poc_cve_2026_89274.py": {
+      "checked_at": "2026-12-13T04:27:00Z",
+      "oid": "443d6c01db604c09427702bc5209870ff5cfae7d"
+    },
+    "https://raw.githubusercontent.com/johnyprodev/cve-2021-44228-poc/7b57053eb7692407ea87c832e8f77119f91c2f19/log4shell/src/main/java/lab/App.java": {
+      "checked_at": "2026-12-13T04:27:24Z",
+      "oid": "a0a2ae250f0d074aaaffd7008599d704fb78d876"
+    }
+  },
+  "version": 1
+}

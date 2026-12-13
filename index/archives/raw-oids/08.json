@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/cobrastrike62/cve-2026-27626-poc/94c24bddad4d74abf29f6a8e17fc2b6905bf3457/exploit.py": {
+      "checked_at": "2026-12-13T04:24:35Z",
+      "oid": "966374fe9d26331843907282e491a192216e2770"
+    },
+    "https://raw.githubusercontent.com/dexteon/cve-2026-147577-poc/afe5bf024ab40c6ac81899a6649cbfc355432aef/poc_client.py": {
+      "checked_at": "2026-12-13T04:25:17Z",
+      "oid": "ebb12a9b53464331dbc3b50412ea0c72b5cbcd93"
+    },
+    "https://raw.githubusercontent.com/frizzardsecurity/cve-2025-55182/151e3556404cb25551a85c7e4357ba29c20469f8/CVE-2025-55182.py": {
+      "checked_at": "2026-12-13T04:25:58Z",
+      "oid": "bc65a631c65e5b9b91699a4001405cf2c805497c"
+    },
+    "https://raw.githubusercontent.com/shmaki4/cve-2026-67279-mikrotik-6.42-poc/c77b1a738459d6e429ea95c9eabb87918bb7894f/poc_67279.py": {
+      "checked_at": "2026-12-13T04:30:15Z",
+      "oid": "69732085142f9b762e38d66afaaa466872f2dc5e"
+    }
+  },
+  "version": 1
+}

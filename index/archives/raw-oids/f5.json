@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/amesianx/cve-2026-124194-poc/bc1955592e6c94153474b5beab8ee96457d810ae/gen_poc.py": {
+      "checked_at": "2026-12-13T04:24:00Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:24:01Z"
+    },
+    "https://raw.githubusercontent.com/dinosn/cve-2026-99362/42a1e47b657fc61105271a0fec094e9ee5833627/poc.py": {
+      "checked_at": "2026-12-13T04:25:25Z",
+      "oid": "11d392519cf776c91951c879677b3b27f20d14eb"
+    },
+    "https://raw.githubusercontent.com/evenomn/cve-2026-125396-upload2shell/d5d99d091f3f926583bef83af741f9a71df1d7fe/poc/gen_poc.py": {
+      "checked_at": "2026-12-13T04:25:46Z",
+      "oid": "d8f385396feb9954a7c11a26d283c68e23c8d01b"
+    },
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-73665-poc/58da3459b9d86e2468e34e70b413dc155629512e/poc.py": {
+      "checked_at": "2026-12-13T04:25:55Z",
+      "oid": "bb813efb00c85de1d8b4d8f6a8407be47cd3e5c4"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-65643-poc-toolkit/faebec2742a245c354c45a656b82605302b1c8c4/exploit.py": {
+      "checked_at": "2026-12-13T04:30:39Z",
+      "oid": "168da6516a00461d35d1ac91942d6aba2cbc3b3b"
+    }
+  },
+  "version": 1
+}

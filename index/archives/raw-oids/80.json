@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/llcforge/cve-2026-133168/278551ebec1b612c47fc3e3a748456e9246e7352/poc.py": {
+      "checked_at": "2026-12-13T04:28:40Z",
+      "oid": "dbc25bfd3778aaf6b8c675e5c34c1f370412f5de"
+    },
+    "https://raw.githubusercontent.com/umair9747/cve-2026-37640-tenda-hg21-telnet-backdoor/6d4aabfdd85e9317e8cbcc8b0f131994684fdf94/poc.sh": {
+      "checked_at": "2026-12-13T04:30:56Z",
+      "oid": "1d7778e366e0a4e93ebd38174bf13aa3b0a43f2d"
+    }
+  },
+  "version": 1
+}

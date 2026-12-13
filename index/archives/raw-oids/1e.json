@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-106072-check/5cf82db413f13b9a769c3dc241debdabada0a77e/node_cve_2026_106072_check.py": {
+      "checked_at": "2026-12-13T04:24:47Z",
+      "oid": "fabf585f07ba14bed53fc8e58d1331ac062386b0"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-8713/bd2c074d93814af89557629ad3208dca1982ffa8/scanner.py": {
+      "checked_at": "2026-12-13T04:28:07Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:07Z"
+    },
+    "https://raw.githubusercontent.com/rxsklife/cve-2026-105192/6a7627fc9633755fd55a32307af6075ba7750376/poc.py": {
+      "checked_at": "2026-12-13T04:29:57Z",
+      "oid": "d6368ceef89fd637b241d35014d8e4cda9b71822"
+    },
+    "https://raw.githubusercontent.com/shamo0/cve-2026-145705-iis2bleed-scanner/9d4c188ea5614ef4f8cf3cf6a4d7ee70a050f8c2/iis2bleed.py": {
+      "checked_at": "2026-12-13T06:38:50Z",
+      "oid": "f4bb64f606074c9f6011ff5d132b07e5c03ca731"
+    }
+  },
+  "version": 1
+}

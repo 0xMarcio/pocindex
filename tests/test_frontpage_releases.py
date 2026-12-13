@@ -79,6 +79,17 @@ class FrontpageReleaseTests(unittest.TestCase):
         self.assertEqual(rows[0]['stars'], 0)
         self.assertEqual(rows[0]['desc'], 'Repository summary')
 
+    def test_pinned_release_keeps_its_repository_name_in_just_landed(self):
+        cve = 'CVE-2025-64714'
+        url = 'https://github.com/owner/privatebin-poc/blob/' + 'a' * 40 + '/exploit.py'
+        ledger = {}
+        releases.record(ledger, cve, url, {'created': '2026-10-06T20:00:00Z'},
+                        observed_at='2026-10-06T22:00:00Z')
+        rows = build_site.build_landed([{'cve': cve, 'poc': [url]}], {}, {}, ledger,
+                                      now='2026-10-06T22:00:00Z',
+                                      candidates=[{'cve': cve, 'url': url, 'name': 'privatebin-poc'}])
+        self.assertEqual(rows[0]['name'], 'privatebin-poc')
+
     def test_removed_rejected_or_copied_artifacts_cannot_leak_from_the_ledger(self):
         cve = 'CVE-2024-1234'
         urls = ['https://github.com/owner/' + name for name in ('kept', 'copy', 'gone', 'bulk')]

@@ -24,7 +24,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -112,9 +112,9 @@ jobs:
       # would otherwise wait for its daily schedule. Dispatching is exempt.
       - name: Rebuild and deploy the site
         if: steps.commit.outputs.pushed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run site.yml --ref main
+        uses: ./.github/actions/deploy-site
+        with:
+          token: ${{ github.token }}
 
       - name: Report reference refresh failure
         if: steps.references.outcome == 'failure'

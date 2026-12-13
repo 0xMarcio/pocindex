@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/alinaclark672377250/cve-2025-29927-poc/16f5c4f542763e9555df3b20a841962ca65d2844/README.md": {
+      "checked_at": "2026-12-13T04:23:58Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:58Z"
+    },
+    "https://raw.githubusercontent.com/d16ug-a1l/redmi_root/a7d232fc755f84ee9a15c150fff1a5a47d9a5d4d/src/core/memory/payload_builder.cpp": {
+      "checked_at": "2026-12-13T04:25:00Z",
+      "oid": "1aa42a4ab1427fc56fe13bff87b6e64762a4d8d6"
+    },
+    "https://raw.githubusercontent.com/sarvarr1/cve-2026-118989-webtoffee-ssrf/1360db92d63ed3b95495be9b4910217f56d1c849/poc/poc_ssrf.sh": {
+      "checked_at": "2026-12-13T04:30:07Z",
+      "oid": "917a0771090237e2e2af9213d300a43e7eb002ad"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-29000-poc-exploit/51469d1dc85131dc5540deb6168c67a4a10a397c/android.py": {
+      "checked_at": "2026-12-13T04:30:34Z",
+      "oid": "bfe4a31d2d298aceec175324824ab70ea5328216"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/aabysszg/nemesiis-cve-2026-142748/a23d7d33a01e3fc1253b59d8ece4715c89fa09d1/NemesIIS-CVE-2026-142748.py": {
+      "checked_at": "2026-12-13T04:23:31Z",
+      "oid": "711203e63906aab30cb5a6c1e5d1ae0c1f7c5c42"
+    },
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-27975-poc/5c9d15d0ff5c86d7bcc3a08a490e6dea52f391fc/poc.py": {
+      "checked_at": "2026-12-13T04:25:53Z",
+      "oid": "00c13d019abf5053ebb67741f737af7148432bca"
+    },
+    "https://raw.githubusercontent.com/google/security-research/13610eb5d9dfbcea5151e652b2cec6807035350d/pocs/linux/kernelctf/CVE-2026-23272_cos/exploit/cos-113-18244.521.98/exploit.c": {
+      "checked_at": "2026-12-13T04:26:19Z",
+      "oid": "aeb9e51b2810545c248ba8d7957d18171a33f25c"
+    },
+    "https://raw.githubusercontent.com/jsantos1990/cve-2025-5548/f10b1501d2b3bc405491480c4e4fa7f686edf312/resources/exploit/04Python3ControlEIP.py": {
+      "checked_at": "2026-12-13T04:28:10Z",
+      "oid": "6eff954dda7d6e1db4d26d96be8531ecbd268bdc"
+    },
+    "https://raw.githubusercontent.com/s1lentf00thold/cve-2021-22911/88f835b52beb84cbb4752c79532d26564c0dbb55/exploit.py": {
+      "checked_at": "2026-12-13T04:29:59Z",
+      "oid": "a96fcebb8d8aefbbd95eecab5d90528b9d2e7bb0"
+    },
+    "https://raw.githubusercontent.com/sakidekin/cve-2026-41940-poc/b49e5350e07b5cf298bf350430ec7bcfb9ab54b4/exp.py": {
+      "checked_at": "2026-12-13T04:30:01Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:02Z"
+    }
+  },
+  "version": 1
+}

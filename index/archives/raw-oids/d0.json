@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dinosn/cve-2026-123488-craftcms-lab/8cf5a9af4f10b0e7c5bee51cc6b35a62a6337666/poc.py": {
+      "checked_at": "2026-12-13T04:25:22Z",
+      "oid": "82926527eaaafb1a5f4d1fa136c5fe0886116a1b"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/amasty-exploits/0b3b922c9c794c5a04f9b759f398b02248c8ceac/cve-2026-53787/exploit.py": {
+      "checked_at": "2026-12-13T04:26:04Z",
+      "oid": "d4dc34f9b692969aa9119c9106caf56f715e6a04"
+    },
+    "https://raw.githubusercontent.com/google/security-research/d548a1c7fc1f7a035bb93a1cbffff2945a3b622b/pocs/linux/kernelctf/CVE-2025-37756_mitigation/exploit/mitigation-v3b-6.1.55/exploit.c": {
+      "checked_at": "2026-12-13T04:26:43Z",
+      "oid": "863a5e5cf9db695b4c814d5d92cea82fd00a1d4e"
+    },
+    "https://raw.githubusercontent.com/hidra0x/hidra/b8242d75bde334b2882f47e291b9e3f215927156/loader/hidra_loader.py": {
+      "checked_at": "2026-12-13T04:27:02Z",
+      "oid": "7cda0fb37b9f15ad8d7f1874671a3f8b24956863"
+    },
+    "https://raw.githubusercontent.com/im0xfay/cve-2026-89324/f7bd9af6f7b2fe20745fbe25ba47500738e18256/poc.py": {
+      "checked_at": "2026-12-13T04:27:14Z",
+      "oid": "619df7a63d3d388078a1fd2c1ef492cd91891e46"
+    }
+  },
+  "version": 1
+}

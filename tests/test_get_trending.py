@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import io
 import json
@@ -101,6 +102,377 @@ def pushed_rows(owner: str, first: int, count: int, created: float, newest: floa
 
 
 class JustLandedTests(unittest.TestCase):
+    def test_indexed_old_cve_with_old_push_receives_release_inspection(self) -> None:
+        candidate = {"cve": "CVE-2019-13358", "_cve": "CVE-2019-13358", "_index_pending": True,
+                     "full_name": "researcher/CVE-2019-13358", "name": "CVE-2019-13358",
+                     "html_url": "https://github.com/researcher/CVE-2019-13358",
+                     "_requested_url": "https://github.com/researcher/CVE-2019-13358"}
+        inspected = []
+
+        def contents(query, token):
+            data = gate(query, token)
+            for value in data.values():
+                value.update(description="CVE-2019-13358 proof of concept",
+                             createdAt=stamp(0.5), pushedAt=stamp(100),
+                             isFork=False, isPrivate=False, stargazerCount=0)
+            return data
+
+        def dated(rows, token, paths, ledger):
+            inspected.extend(rows)
+            for row in rows:
+                row.update(_released=row["created_at"], _basis="created")
+
+        with patch.multiple(trending, search=lambda query, **kwargs: (0, []), load_reviews=lambda: [],
+                            graphql=contents, release_dates=dated,
+                            published_repositories=lambda rows: rows), redirect_stdout(io.StringIO()):
+            landed = trending.just_landed("", {}, index_pending=[candidate])
+        self.assertEqual([row["cve"] for row in landed], ["CVE-2019-13358"])
+        self.assertEqual(inspected[0]["created_at"], stamp(0.5))
+        self.assertEqual(inspected[0]["pushed_at"], stamp(100))
+
+    def test_indexed_artifact_scope_keeps_exact_path_and_resolved_revision(self) -> None:
+        sha = "a" * 40
+        root = "https://github.com/researcher/CVE-2024-4577"
+        self.assertEqual(trending.indexed_artifact_path(root, "main"), ("", None))
+        self.assertEqual(trending.indexed_artifact_path(root + f"/tree/{sha}", "main"),
+                         ("", sha))
+        sha256 = "b" * 64
+        self.assertEqual(trending.indexed_artifact_path(root + f"/tree/{sha256}", "main"),
+                         ("", sha256))
+        self.assertEqual(trending.indexed_artifact_path(root + f"/blob/{sha}/src/exploit.py", "main"),
+                         ("src/exploit.py", sha))
+        self.assertEqual(trending.indexed_artifact_path(root + "/tree/main/CVE-2024-4577", "main"),
+                         ("CVE-2024-4577", None))
+        self.assertEqual(trending.indexed_artifact_path(root + "/tree/feature/fix/poc", "feature/fix"),
+                         ("poc", None))
+        self.assertIsNone(trending.indexed_artifact_path(root + "/tree/feature/fix/poc", "main"))
+        self.assertIsNone(trending.indexed_artifact_path(root + "/releases/tag/v1", "main"))
+
+    def test_pinned_index_file_is_dated_even_after_current_head_loses_cve_context(self) -> None:
+        cve, name, revision = "CVE-2018-15705", "tenable/poc", "a" * 40
+        path = "advantech/webaccess_scada/webaccess_832_cve-2018-15705.py"
+        url = f"https://github.com/{name}/blob/{revision}/{path}"
+        candidate = {"cve": cve, "_cve": cve, "_index_pending": True,
+                     "full_name": name, "name": "poc", "html_url": f"https://github.com/{name}",
+                     "_requested_url": url}
+        content = {"description": "Security research collection", "readmeMd": {"text": "General research"},
+                   "root": {"entries": [{"name": "advantech", "type": "tree"}]},
+                   "defaultBranchRef": {"name": "main", "target": {"oid": "b" * 40}},
+                   "createdAt": stamp(0.5), "pushedAt": stamp(100)}
+        with patch.object(trending, "graphql", return_value={"r0": content}), \
+                patch.object(trending, "attach_source_artifacts"):
+            accepted, paths = trending.qualifying_repositories([candidate], "test")
+            root_candidate = {**candidate, "_requested_url": f"https://github.com/{name}"}
+            self.assertEqual(trending.qualifying_repositories([root_candidate], "test")[0], [])
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(accepted[0]["revision"], revision)
+        self.assertEqual(paths[(name, cve, url)], [path])
+        ledger = trending.releases.Ledger()
+        evidence = {"created": stamp(0.5), "pushed_at": stamp(100), "commit": stamp(101),
+                    "sha": "c" * 40, "commit_verified": True,
+                    "history_version": trending.releases.HISTORY_VERSION}
+        with patch.object(trending.releases, "GitHubHistory") as history, \
+                patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect:
+            history.return_value.qualifying.return_value = [{"path": path}]
+            history.return_value.blob.return_value = b"# CVE-2018-15705 and CVE-2018-15707\nrequests.post(target, data=payload)\n"
+            trending.release_dates(accepted, "test", paths, ledger)
+        self.assertEqual(accepted[0]["_released"], stamp(0.5))
+        self.assertEqual(accepted[0]["_basis"], "created")
+        inspect.assert_called_once()
+        self.assertIs(inspect.call_args.kwargs["history"], history.return_value)
+
+    def test_pinned_index_file_requires_exact_cve_in_path_or_source(self) -> None:
+        cve, name, revision = "CVE-2024-4577", "researcher/collection", "a" * 40
+        path = "poc.py"
+        url = f"https://github.com/{name}/blob/{revision}/{path}"
+        candidate = {"cve": cve, "_cve": cve, "_index_pending": True,
+                     "full_name": name, "name": "collection", "html_url": f"https://github.com/{name}",
+                     "_requested_url": url}
+        content = {"description": "Security research collection", "readmeMd": {"text": "General research"},
+                   "root": {"entries": [{"name": path, "type": "blob"}]},
+                   "defaultBranchRef": {"name": "main", "target": {"oid": "b" * 40}}}
+        with patch.object(trending, "graphql", return_value={"r0": content}), \
+                patch.object(trending, "attach_source_artifacts"):
+            accepted, paths = trending.qualifying_repositories([candidate], "test")
+        self.assertEqual(len(accepted), 1)
+        ledger = trending.releases.Ledger()
+        with patch.object(trending.releases, "GitHubHistory") as history, \
+                patch.object(trending.releases, "current_repository_evidence") as inspect:
+            history.return_value.qualifying.return_value = [{"path": path}]
+            history.return_value.blob.return_value = b"# CVE-2024-1111\nrequests.post(target, data=payload)\n"
+            trending.release_dates(accepted, "test", paths, ledger)
+        inspect.assert_not_called()
+        self.assertIsNone(accepted[0]["_released"])
+        self.assertEqual(ledger[trending.releases.key(cve, url)]["basis"], "pending")
+
+    def test_reviewed_pinned_file_without_literal_cve_uses_exact_reviewed_bytes(self) -> None:
+        cve, name, revision, path = "CVE-2024-4577", "researcher/collection", "a" * 40, "poc.py"
+        url = f"https://github.com/{name}/blob/{revision}/{path}"
+        candidate = {"cve": cve, "_cve": cve, "_index_pending": True,
+                     "full_name": name, "name": "collection", "html_url": f"https://github.com/{name}",
+                     "_requested_url": url}
+        content = {"description": "Security research collection", "readmeMd": {"text": "General research"},
+                   "root": {"entries": [{"name": path, "type": "blob"}]},
+                   "defaultBranchRef": {"name": "main", "target": {"oid": "b" * 40}}}
+        with patch.object(trending, "graphql", return_value={"r0": content}), \
+                patch.object(trending, "attach_source_artifacts"):
+            accepted, paths = trending.qualifying_repositories([candidate], "test")
+        self.assertEqual(len(accepted), 1)
+        source = b"import requests\nrequests.post(target, data={'payload': 'trigger'})\n"
+        approved = {"cve": cve, "repository": name, "path": path,
+                    "revision": revision, "sha256": hashlib.sha256(source).hexdigest()}
+        evidence = {"commit": stamp(1), "commit_verified": True,
+                    "history_version": trending.releases.HISTORY_VERSION}
+        for digest, expected in ((approved["sha256"], "commit"), ("0" * 64, "pending")):
+            with self.subTest(digest=digest):
+                ledger = trending.releases.Ledger()
+                with patch.object(trending.releases, "GitHubHistory") as history, \
+                        patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect, \
+                        patch.object(trending, "HISTORY_REMAINING", 1):
+                    history.return_value.reviews = [{**approved, "sha256": digest}]
+                    history.return_value.qualifying.return_value = [{"path": path}]
+                    history.return_value.blob.return_value = source
+                    trending.release_dates(accepted, "test", paths, ledger)
+                self.assertEqual(ledger[trending.releases.key(cve, url)]["basis"], expected)
+                self.assertEqual(inspect.call_count, int(expected == "commit"))
+
+    def test_reviewed_86mb_pinned_file_is_attributed_without_blob_download(self) -> None:
+        cve, name = "CVE-2019-5786", "25s001/ISproject"
+        revision, path = "6d53531b6a113dccc5feecb98340b34f71aa7c2e", "poc.zip"
+        oid, size = "0b3fc90d01c48c5faff0b3cdff1997e963785c84", 86_861_809
+        url = f"https://github.com/{name}/blob/{revision}/{path}"
+        candidate = {"cve": cve, "_cve": cve, "_index_pending": True,
+                     "full_name": name, "name": "ISproject", "html_url": f"https://github.com/{name}",
+                     "_requested_url": url}
+        content = {"description": "Reviewed exploit chain", "readmeMd": {"text": "General research"},
+                   "root": {"entries": [{"name": path, "type": "blob"}]},
+                   "defaultBranchRef": {"name": "main", "target": {"oid": revision}}}
+        with patch.object(trending, "graphql", return_value={"r0": content}), \
+                patch.object(trending, "attach_source_artifacts"):
+            accepted, paths = trending.qualifying_repositories([candidate], "test")
+        reviewed = {"cve": cve, "repository": name, "path": path, "revision": revision,
+                    "sha256": "13a82d57f4b955efb002b2df3308091267b94e3a39d7b8938217fe1ee76031f3",
+                    "bytes": size, "git_oid": oid}
+        evidence = {"commit": stamp(1), "sha": revision, "commit_verified": True,
+                    "history_version": trending.releases.HISTORY_VERSION,
+                    "history_paths": [path], "history_blobs": {path: oid}}
+        ledger = trending.releases.Ledger()
+        with patch.object(trending.releases, "GitHubHistory") as history, \
+                patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect, \
+                patch.object(trending, "HISTORY_REMAINING", 1):
+            history.return_value.reviews = [reviewed]
+            history.return_value.qualifying.return_value = [
+                {"path": path, "size": size, "sha": oid}]
+            history.return_value.blob.side_effect = AssertionError("large blob download")
+            trending.release_dates(accepted, "test", paths, ledger)
+        self.assertEqual(ledger[trending.releases.key(cve, url)]["released"], stamp(1))
+        history.return_value.blob.assert_not_called()
+        inspect.assert_called_once()
+
+    def test_shared_repository_keeps_per_cve_root_and_reviewed_release_paths(self) -> None:
+        from source_artifacts import ArtifactEvidence
+
+        name = "researcher/mixed-pocs"
+        first, second, reviewed = "CVE-2024-1111", "CVE-2024-2222", "CVE-2024-3333"
+        first_path, second_path = f"{first}.py", f"{second}.py"
+        artifact = ArtifactEvidence(reviewed, name, "reviewed/poc.py", "a" * 40,
+                                    "b" * 64, "test-review")
+        candidates = [dict(repo(name, stamp(1)), cve=cve)
+                      for cve in (first, second, reviewed)]
+        content = {"description": "Research proof of concept collection",
+                   "readmeMd": {"text": f"Proof of concept for {first}, {second}, and {reviewed}"},
+                   "root": {"entries": [{"name": first_path, "type": "blob"},
+                                        {"name": second_path, "type": "blob"}]},
+                   "defaultBranchRef": {"name": "main", "target": {"oid": "c" * 40}}}
+
+        def attach(target, *args, **kwargs):
+            target["_source_artifacts"] = (artifact,)
+
+        with patch.object(trending, "graphql", return_value={f"r{i}": content for i in range(3)}), \
+                patch.object(trending, "attach_source_artifacts", side_effect=attach), \
+                patch.object(trending, "reviewed_cves", return_value={reviewed}):
+            accepted, paths = trending.qualifying_repositories(candidates, "test")
+        self.assertEqual([row["cve"] for row in accepted], [first, second, reviewed])
+        self.assertEqual([paths[(name, cve)][0] for cve in (first, second, reviewed)],
+                         [first_path, second_path, artifact.path])
+        self.assertEqual(set(paths[name]), {first_path, second_path, artifact.path})
+
+        selected = {}
+
+        def evidence(row, selected_paths, headers, **kwargs):
+            selected[row["cve"]] = selected_paths
+            return {"commit": stamp(1), "commit_verified": True,
+                    "history_version": trending.releases.HISTORY_VERSION}
+
+        with patch.object(trending.releases, "current_repository_evidence", side_effect=evidence), \
+                patch.object(trending, "HISTORY_REMAINING", 3):
+            trending.release_dates(accepted, "test", paths, trending.releases.Ledger())
+        self.assertEqual([selected[cve][0] for cve in (first, second, reviewed)],
+                         [first_path, second_path, artifact.path])
+
+    def test_pinned_files_for_same_repo_and_cve_keep_separate_history_paths(self) -> None:
+        cve, name, revision = "CVE-2024-4577", "researcher/collection", "a" * 40
+        paths = ["CVE-2024-4577/exploit.py", "other.py"]
+        urls = [f"https://github.com/{name}/blob/{revision}/{path}" for path in paths]
+        candidates = [{"cve": cve, "_cve": cve, "_index_pending": True,
+                       "full_name": name, "name": "collection", "html_url": f"https://github.com/{name}",
+                       "_requested_url": url} for url in urls]
+        content = {"description": "Security research collection", "readmeMd": {"text": "General research"},
+                   "root": {"entries": [{"name": "other.py", "type": "blob"}]},
+                   "defaultBranchRef": {"name": "main", "target": {"oid": "b" * 40}}}
+        with patch.object(trending, "graphql", return_value={"r0": content, "r1": content}), \
+                patch.object(trending, "attach_source_artifacts"):
+            accepted, selected = trending.qualifying_repositories(candidates, "test")
+        self.assertEqual(len(accepted), 2)
+        self.assertEqual([selected[(name, cve, url)] for url in urls], [[path] for path in paths])
+
+        ledger = trending.releases.Ledger()
+        evidence = {"commit": stamp(1), "commit_verified": True, "created": stamp(50),
+                    "history_version": trending.releases.HISTORY_VERSION}
+        with patch.object(trending.releases, "GitHubHistory") as history, \
+                patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect, \
+                patch.object(trending, "HISTORY_REMAINING", 2):
+            history.return_value.qualifying.side_effect = lambda _name, _revision, scoped, _cve: [
+                {"path": scoped[0]}]
+            history.return_value.blob.side_effect = lambda _name, entry: (
+                b"# exploit code" if entry["path"] == paths[0] else b"# unrelated source")
+            trending.release_dates(accepted, "test", selected, ledger)
+        self.assertEqual(inspect.call_count, 1)
+        self.assertEqual(inspect.call_args.args[1], [paths[0]])
+        self.assertEqual([call.args[2] for call in history.return_value.qualifying.call_args_list],
+                         [[path] for path in paths])
+        self.assertEqual(ledger[trending.releases.key(cve, urls[0])]["released"], stamp(1))
+        self.assertEqual(ledger[trending.releases.key(cve, urls[1])]["basis"], "pending")
+
+    def test_rejected_pending_path_is_checked_separately_from_accepted_path(self) -> None:
+        cve, name, revision = "CVE-2024-4577", "researcher/collection", "a" * 40
+        valid = f"https://github.com/{name}/blob/{revision}/{cve}/exploit.py"
+        invalid = f"https://github.com/{name}/releases/tag/v1"
+        pending = [{"cve": cve, "_cve": cve, "_index_pending": True,
+                    "full_name": name, "name": "collection", "html_url": f"https://github.com/{name}",
+                    "_requested_url": url} for url in (valid, invalid)]
+        content = {"description": "Security research collection", "readmeMd": {"text": "General research"},
+                   "root": {"entries": [{"name": "exploit.py", "type": "blob"}]},
+                   "defaultBranchRef": {"name": "main", "target": {"oid": "b" * 40}}}
+
+        def dated(rows, _token, _paths, _ledger):
+            for row in rows:
+                row["_released"] = stamp(0.5)
+
+        ledger = trending.releases.Ledger()
+        with patch.multiple(trending, search=lambda query, **kwargs: (0, []), load_reviews=lambda: [],
+                            graphql=lambda query, token: {"r0": content, "r1": content},
+                            attach_source_artifacts=lambda *args, **kwargs: None,
+                            published_repositories=lambda rows: rows, release_dates=dated), \
+                redirect_stdout(io.StringIO()):
+            trending.just_landed("test", ledger, index_pending=pending)
+        self.assertNotIn(trending.releases.key(cve, valid), ledger)
+        self.assertIn("gate_checked", ledger[trending.releases.key(cve, invalid)])
+
+    def test_indexed_tree_candidate_uses_the_tree_not_unrelated_root_code(self) -> None:
+        cve, name = "CVE-2026-21250", "researcher/CVE-2026-21250"
+        requested = f"https://github.com/{name}/tree/main/{cve}"
+        candidate = {"cve": cve, "_cve": cve, "_index_pending": True,
+                     "full_name": name, "name": cve, "html_url": f"https://github.com/{name}",
+                     "_requested_url": requested}
+
+        def contents(query, token):
+            data = gate(query, token)
+            for value in data.values():
+                value["defaultBranchRef"] = {"name": "main", "target": {"oid": "b" * 40}}
+            return data
+
+        with patch.object(trending, "graphql", side_effect=contents):
+            accepted, paths = trending.qualifying_repositories([candidate], "test")
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(accepted[0]["_artifact_url"], requested)
+        self.assertEqual(paths[(name, cve, requested)], [cve])
+
+    def test_unverified_index_pairs_are_durable_release_candidates(self) -> None:
+        urls = [f"https://github.com/researcher/CVE-2024-{number}" for number in (1111, 2222, 3333)]
+        cves = [f"CVE-2024-{number}" for number in (1111, 2222, 3333)]
+        with tempfile.TemporaryDirectory() as directory:
+            index = Path(directory) / "github.txt"
+            index.write_text("".join(f"{cve} - {url}\n" for cve, url in zip(cves, urls)))
+            ledger = {trending.releases.key(cves[1], urls[1]):
+                      {"seen": stamp(1), "released": None},
+                      trending.releases.key(cves[2], urls[2]):
+                      {"seen": stamp(1), "released": stamp(0.5)}}
+            with patch.object(trending, "GITHUB_INDEX", str(index)):
+                rows = trending.unverified_index_candidates(ledger)
+        self.assertEqual([row["cve"] for row in rows], cves[:2])
+        self.assertTrue(all(row["_index_pending"] for row in rows))
+
+    def test_rejected_official_cve_never_consumes_release_history_budget(self) -> None:
+        cve = "CVE-2026-0766"
+        with tempfile.TemporaryDirectory() as directory:
+            index = Path(directory) / "github.txt"
+            index.write_text(f"{cve} - https://github.com/researcher/{cve}\n")
+            with patch.object(trending, "GITHUB_INDEX", str(index)), \
+                    patch.object(build_site, "load_metadata", return_value={cve: {"rejected": True}}):
+                self.assertEqual(trending.unverified_index_candidates({}), [])
+
+    def test_rejected_index_candidate_cools_down_without_blocking_next_pair(self) -> None:
+        cve = "CVE-2024-1111"
+        url = "https://github.com/researcher/CVE-2024-1111"
+        pending = {"cve": cve, "_cve": cve, "_index_pending": True,
+                   "full_name": "researcher/CVE-2024-1111", "name": "CVE-2024-1111",
+                   "html_url": url, "_requested_url": url}
+        ledger = {}
+        with patch.multiple(trending, search=lambda query, **kwargs: (0, []), load_reviews=lambda: [],
+                            qualifying_repositories=lambda rows, token: ([], {}),
+                            published_repositories=lambda rows: rows,
+                            release_dates=lambda *args: None), redirect_stdout(io.StringIO()):
+            self.assertEqual(trending.just_landed("", ledger, index_pending=[pending]), [])
+        self.assertIn("gate_checked", ledger[trending.releases.key(cve, url)])
+        with tempfile.TemporaryDirectory() as directory:
+            index = Path(directory) / "github.txt"
+            index.write_text(f"{cve} - {url}\n")
+            with patch.object(trending, "GITHUB_INDEX", str(index)):
+                self.assertEqual(trending.unverified_index_candidates(ledger), [])
+
+    def test_sustained_new_index_rows_leave_a_slot_for_old_unchecked_pairs(self) -> None:
+        rows = [(f"CVE-2026-{5000 + i}", f"https://github.com/new/CVE-2026-{5000 + i}")
+                for i in range(7)]
+        rows += [(f"CVE-2024-{1000 + i}", f"https://github.com/old/CVE-2024-{1000 + i}")
+                 for i in range(6)]
+        ledger = {trending.releases.key(cve, url): {"seen": stamp(i + 1), "released": None}
+                  for i, (cve, url) in enumerate(rows[7:])}
+        with tempfile.TemporaryDirectory() as directory:
+            index = Path(directory) / "github.txt"
+            index.write_text("".join(f"{cve} - {url}\n" for cve, url in rows))
+            with patch.object(trending, "GITHUB_INDEX", str(index)):
+                selected = trending.unverified_index_candidates(ledger)
+        self.assertEqual(len(selected), trending.INDEX_HISTORY_LIMIT)
+        self.assertIn("CVE-2024-1005", {row["cve"] for row in selected})
+
+    def test_newer_readme_candidates_are_judged_before_early_stop(self) -> None:
+        named = [dict(repo(f"named/CVE-2025-{1000 + i}", stamp(5)),
+                      pushed_at=stamp(2), released_at=stamp(2)) for i in range(20)]
+        readme = [dict(repo(f"generic/poc-{i}", stamp(1), description="General source"),
+                       pushed_at=stamp(0.1), released_at=stamp(0.1), target=f"CVE-2025-{2000 + i}")
+                  for i in range(15)]
+        judged = []
+
+        def qualify(batch, token):
+            judged.extend(row["full_name"] for row in batch)
+            for row in batch:
+                row["cve"] = row.get("target") or trending.cve_of(row)
+            return batch, {}
+
+        def date(rows, token, paths, ledger):
+            for row in rows:
+                row.update(_released=row["released_at"], _basis="commit")
+
+        with patch.multiple(trending, search=lambda query, **kwargs: (35, named + readme),
+                            load_reviews=lambda: [], qualifying_repositories=qualify,
+                            published_repositories=lambda rows: rows, release_dates=date), \
+                redirect_stdout(io.StringIO()):
+            landed = trending.just_landed("", {})
+        self.assertEqual({row["full_name"] for row in landed},
+                         {row["full_name"] for row in readme[:trending.LANDED_ROWS]})
+        self.assertEqual(len([name for name in judged if name.startswith("generic/")]), len(readme))
+
     def test_lists_new_repositories_for_any_cve_year_once(self) -> None:
         rows = [
             repo("example/CVE-2019-0708-poc", stamp(1)),
@@ -130,12 +502,101 @@ class JustLandedTests(unittest.TestCase):
         self.assertIn("pushed:>=", queries[0])
         self.assertNotRegex(queries[0], r"created:|language:|stars:|CVE-\d{4}")
 
+    def test_saturated_metadata_search_splits_only_that_lane_into_daily_windows(self) -> None:
+        end = NOW.date()
+        start = end - timedelta(days=2)
+        calls: list[tuple[str, dict]] = []
+        daily: list[str] = []
+
+        def search(query: str, **kwargs) -> tuple[int, list[dict]]:
+            calls.append((query, kwargs))
+            if "in:name,description,topics" in query:
+                self.assertTrue(kwargs.get("reject_saturated"))
+                if "pushed:>=" in query:
+                    raise trending.SearchSaturated("GitHub search reached the result cap")
+                match = re.search(r"pushed:(\d{4}-\d{2}-\d{2})\.\.\1", query)
+                self.assertIsNotNone(match)
+                daily.append(match.group(1))
+                return 1, [repo(f"acme/CVE-{NOW.year}-{1000 + len(daily)}", stamp(1))]
+            self.assertIn("in:readme", query)
+            self.assertNotIn("reject_saturated", kwargs)
+            return 0, []
+
+        with patch.object(trending, "search", side_effect=search), \
+                patch.object(trending, "load_reviews", return_value=[]), \
+                redirect_stdout(io.StringIO()):
+            total, found = trending.search_candidates(
+                "CVE", f"pushed:>={start}", saturated_window=(start, end)
+            )
+
+        expected = [(start + timedelta(days=offset)).isoformat() for offset in range(3)]
+        self.assertEqual(daily, expected)
+        self.assertEqual((total, len(found)), (3, 3))
+        self.assertEqual(len([query for query, _ in calls if "in:readme" in query]), 4)
+
+    def test_saturated_single_day_partition_remains_incomplete(self) -> None:
+        day = NOW.date()
+        query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
+        with patch.object(trending, "search", side_effect=trending.SearchSaturated("still capped")) as search:
+            with self.assertRaisesRegex(trending.SearchSaturated, "still capped"):
+                trending.search_saturated_window(query, day, day)
+        self.assertEqual(search.call_count, 2)
+        self.assertIn(f"pushed:{day}..{day}", search.call_args_list[-1].args[0])
+
+    def test_daily_search_recovers_a_repository_shifted_between_pages(self) -> None:
+        day = NOW.date()
+        query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
+        first = {"full_name": "acme/first"}
+        second = {"full_name": "acme/second"}
+        with patch.object(trending, "search", side_effect=[
+            trending.IncompleteSearch("pages shifted"),
+            (2, [first]),
+            (2, [second]),
+        ]) as search:
+            total, rows = trending.search_saturated_window(query, day, day)
+        self.assertEqual(total, 2)
+        self.assertCountEqual([row["full_name"] for row in rows], ["acme/first", "acme/second"])
+        self.assertTrue(search.call_args_list[1].kwargs["allow_partial"])
+
+    def test_daily_search_stays_incomplete_after_bounded_retries(self) -> None:
+        day = NOW.date()
+        query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
+        row = {"full_name": "acme/first"}
+        with patch.object(trending, "search", side_effect=[
+            trending.SearchSaturated("capped"),
+            (2, [row]), (2, [row]), (2, [row]),
+        ]):
+            with self.assertRaisesRegex(trending.IncompleteSearch, "only 1 of 2"):
+                trending.search_saturated_window(query, day, day)
+
+    def test_daily_search_rename_does_not_count_as_second_repository(self) -> None:
+        day = NOW.date()
+        query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
+        first = {"id": 7, "full_name": "acme/old"}
+        renamed = {"id": 7, "full_name": "acme/new"}
+        with patch.object(trending, "search", side_effect=[
+            trending.IncompleteSearch("pages shifted"),
+            (2, [first]), (2, [renamed]), (2, [renamed]),
+        ]):
+            with self.assertRaisesRegex(trending.IncompleteSearch, "only 1 of 2"):
+                trending.search_saturated_window(query, day, day)
+
     def test_empty_placeholders_cannot_crowd_out_fresh_pocs(self) -> None:
         empty = pushed_rows("spam", 5000, 45, created=1, newest=0.01)
         real = pushed_rows("acme", 1000, 12, created=3, newest=1)
         listed, asked = run_landed(empty + real, {row["name"]: row["pushed_at"] for row in real})
         self.assertEqual(listed, [row["name"] for row in real[:trending.LANDED_ROWS]])
         self.assertEqual(len(asked), len(empty + real))
+
+    def test_new_creation_with_imported_old_push_is_not_skipped(self) -> None:
+        rows = pushed_rows("acme", 1000, 21, created=5, newest=2)
+        newcomer = rows[-1]
+        newcomer["created_at"] = stamp(0.1)
+        dates = {row["name"]: stamp(1) for row in rows[:-1]}
+        dates[newcomer["name"]] = newcomer["created_at"]
+        listed, asked = run_landed(rows, dates)
+        self.assertIn(newcomer["name"], asked)
+        self.assertEqual(listed[0], newcomer["name"])
 
     def test_judging_stops_once_no_later_push_can_place(self) -> None:
         rows = pushed_rows("acme", 1000, 30, created=3, newest=0.01)
@@ -279,6 +740,42 @@ class JustLandedTests(unittest.TestCase):
         self.assertEqual(accepted[0]["_artifact_url"], artifact.url)
         self.assertEqual(paths[candidate["full_name"]], [artifact.path])
 
+    def test_reviewed_link_dates_only_its_published_file(self) -> None:
+        from source_artifacts import ArtifactEvidence
+        name = "researcher/mixed-pocs"
+        candidate = repo(name, stamp(1), stars=900)
+        older = ArtifactEvidence(CVE, name, "older/exploit.py", "a" * 40, "b" * 64, "older")
+        newer = ArtifactEvidence(CVE, name, "newer/exploit.py", "d" * 40, "c" * 64, "newer")
+        content = {"readmeMd": {"text": f"PoC for {CVE}"},
+                   "root": {"entries": [{"name": "older", "type": "tree"},
+                                        {"name": "newer", "type": "tree"}]},
+                   "defaultBranchRef": {"target": {"oid": "a" * 40}}}
+
+        def attach(target, *args, **kwargs):
+            target["_source_artifacts"] = (older, newer)
+
+        with patch.object(trending, "graphql", return_value={"r0": content}), \
+                patch.object(trending, "attach_source_artifacts", side_effect=attach), \
+                patch.object(build_site, "dedupe_source_links", return_value=[newer.url]):
+            accepted, paths = trending.qualifying_repositories([candidate], "test")
+        self.assertEqual(accepted[0]["_artifact_url"], newer.url)
+        self.assertEqual(accepted[0]["revision"], newer.revision)
+        self.assertCountEqual(paths[name], [older.path, newer.path])
+        self.assertEqual(paths[(name, CVE, newer.url)], [newer.path])
+
+        ledger = trending.releases.Ledger()
+
+        def evidence(row, selected, headers, **kwargs):
+            self.assertEqual(row["revision"], newer.revision)
+            self.assertEqual((selected, kwargs["artifact_path"]), ([newer.path], newer.path))
+            return {"commit": stamp(0.5), "commit_verified": True,
+                    "history_version": trending.releases.HISTORY_VERSION}
+
+        with patch.object(trending.releases, "current_repository_evidence", side_effect=evidence), \
+                patch.object(trending, "HISTORY_REMAINING", 1):
+            trending.release_dates(accepted, "test", paths, ledger)
+        self.assertEqual(ledger[trending.releases.key(CVE, newer.url)]["released"], stamp(0.5))
+
     def test_landed_readme_cve_follows_artifact_then_first_mention(self) -> None:
         candidate = repo("researcher/widget-poc", stamp(1), stars=100)
         for path, expected in [("poc.py", CVE), ("CVE-2025-9999.py", "CVE-2025-9999")]:
@@ -311,6 +808,85 @@ class JustLandedTests(unittest.TestCase):
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
+    def test_existing_sibling_date_is_reinspected_for_reviewed_file(self):
+        cve = "CVE-2024-1234"
+        row = dict(repo(f"owner/{cve}", stamp(50)), revision="a" * 40)
+        url = f"https://github.com/owner/{cve}/blob/{row['revision']}/new.py"
+        row["_artifact_url"] = url
+        ledger = trending.releases.Ledger()
+        trending.releases.record(ledger, cve, url,
+                                 {"paths": ["old.py", "new.py"], "commit": stamp(20),
+                                  "commit_verified": True,
+                                  "history_version": trending.releases.HISTORY_VERSION})
+        paths = {(row["full_name"], cve, url): ["new.py"]}
+        evidence = {"artifact_path": "new.py", "paths": ["new.py"], "commit": stamp(1), "commit_verified": True,
+                    "history_version": trending.releases.HISTORY_VERSION}
+        with patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect, \
+                patch.object(trending, "HISTORY_REMAINING", 1):
+            trending.release_dates([row], "test", paths, ledger)
+        inspect.assert_called_once()
+        self.assertEqual(inspect.call_args.kwargs["artifact_path"], "new.py")
+        held = ledger[trending.releases.key(cve, url)]
+        self.assertEqual((held["paths"], held["released"]), (["new.py"], stamp(1)))
+
+    def test_deferred_reviewed_file_does_not_keep_a_sibling_release_date(self):
+        cve = "CVE-2024-1234"
+        row = dict(repo(f"owner/{cve}", stamp(50)), revision="a" * 40)
+        url = f"https://github.com/owner/{cve}/blob/{row['revision']}/new.py"
+        row["_artifact_url"] = url
+        ledger = trending.releases.Ledger()
+        trending.releases.record(
+            ledger, cve, url,
+            {"paths": ["old.py"], "commit": stamp(20), "commit_verified": True,
+             "history_version": trending.releases.HISTORY_VERSION},
+        )
+        paths = {(row["full_name"], cve, url): ["new.py"]}
+        with patch.object(trending.releases, "current_repository_evidence") as inspect, \
+                patch.object(trending, "HISTORY_REMAINING", 0):
+            trending.release_dates([row], "test", paths, ledger)
+        inspect.assert_not_called()
+        held = ledger[trending.releases.key(cve, url)]
+        self.assertEqual((held["released"], held["basis"], held["pending"]),
+                         (None, "pending", True))
+        self.assertNotIn("paths", held)
+        self.assertNotIn("commit", held)
+
+    def test_shared_repository_release_inspection_uses_each_cves_source(self):
+        name = "owner/research-collection"
+        rows = [dict(repo(name, stamp(1)), cve=cve, revision="a" * 40)
+                for cve in ("CVE-2022-0847", "CVE-2024-4577")]
+        paths = {name: ["wrong.py"],
+                 (name, "CVE-2022-0847"): ["dirtypipe.c"],
+                 (name, "CVE-2024-4577"): ["php2shell.py"]}
+        ledger = trending.releases.Ledger()
+        calls = []
+
+        def inspect(row, selected, headers, **kwargs):
+            calls.append((kwargs["cve"], selected))
+            return {"created": stamp(1), "checked": stamp(0.1)}
+
+        with patch.object(trending.releases, "current_repository_evidence", side_effect=inspect), \
+                patch.object(trending, "HISTORY_REMAINING", 2):
+            trending.release_dates(rows, "test", paths, ledger)
+        self.assertCountEqual(calls, [("CVE-2022-0847", ["dirtypipe.c"]),
+                                      ("CVE-2024-4577", ["php2shell.py"])])
+
+    def test_indexed_tree_dates_files_below_its_directory_scope(self):
+        cve, name = "CVE-2026-21250", "researcher/CVE-2026-21250"
+        url = f"https://github.com/{name}/tree/main/{cve}"
+        row = dict(repo(name, stamp(1)), cve=cve, revision="a" * 40, _artifact_url=url)
+        selected = {(name, cve, url): [cve]}
+        evidence = {"paths": [f"{cve}/poc.py"], "commit": stamp(1),
+                    "commit_verified": True, "history_version": trending.releases.HISTORY_VERSION}
+        ledger = trending.releases.Ledger()
+        with patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect, \
+                patch.object(trending, "HISTORY_REMAINING", 1):
+            trending.release_dates([row], "test", selected, ledger)
+        self.assertEqual(inspect.call_args.args[1], [cve])
+        self.assertIsNone(inspect.call_args.kwargs["artifact_path"])
+        self.assertGreaterEqual(inspect.call_args.kwargs["max_requests"], 25)
+        self.assertEqual(ledger[trending.releases.key(cve, url)]["released"], stamp(1))
+
     def test_publication_check_uses_the_real_helper_contract(self):
         rows = [repo("example/CVE-2024-1234", stamp(1))]
         with patch.object(trending, "ensure_cve_entries", autospec=True, return_value=(set(), set())) as ensure:
@@ -390,6 +966,82 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertIsNone(held["released"])
         self.assertEqual(held["basis"], "pending")
 
+    def test_transient_history_503_marks_refresh_incomplete_and_retries(self):
+        row = dict(repo("owner/CVE-2024-1234", stamp(1)), revision="a" * 40)
+        ledger = trending.releases.Ledger()
+        evidence = {"error": "HTTP Error 503: Service Unavailable", "transient": True,
+                    "checked": stamp(0.1)}
+        with patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect, \
+                patch.multiple(trending, HISTORY_REMAINING=40, HISTORY_RETRY_HOURS=4,
+                               INCOMPLETE=[], SUMMARY=[]), redirect_stdout(io.StringIO()):
+            trending.release_dates([row], "test", {row["full_name"]: ["exploit.py"]}, ledger)
+            self.assertEqual(trending.INCOMPLETE, ["CVE-2024 release history"])
+            trending.release_dates([row], "test", {row["full_name"]: ["exploit.py"]}, ledger)
+            self.assertEqual(inspect.call_count, 2)
+        held = ledger[trending.releases.key("CVE-2024-1234", row["html_url"])]
+        self.assertEqual((held["released"], held["basis"]), (None, "pending"))
+        self.assertNotIn("checked", held)
+
+    def test_pinned_history_403_retry_after_marks_refresh_incomplete_and_retries(self):
+        row = dict(repo("owner/CVE-2024-1234", stamp(1)), revision="a" * 40,
+                   _pinned_file=True)
+        url = row["html_url"] + "/blob/main/exploit.py"
+        row["_artifact_url"] = url
+        paths = {(row["full_name"], "CVE-2024-1234", url): ["exploit.py"]}
+        ledger = trending.releases.Ledger()
+        limited = HTTPError("https://api.github.com", 403, "limited", {"Retry-After": "60"}, None)
+        try:
+            with patch.object(trending.releases, "GitHubHistory") as history, \
+                    patch.multiple(trending, HISTORY_REMAINING=40, INCOMPLETE=[], SUMMARY=[]), \
+                    redirect_stdout(io.StringIO()):
+                history.return_value.qualifying.side_effect = limited
+                trending.release_dates([row], "test", paths, ledger)
+                self.assertEqual(trending.INCOMPLETE, ["CVE-2024 release history"])
+                trending.release_dates([row], "test", paths, ledger)
+                self.assertEqual(history.return_value.qualifying.call_count, 2)
+            held = ledger[trending.releases.key("CVE-2024-1234", url)]
+            self.assertEqual((held["released"], held["basis"]), (None, "pending"))
+            self.assertNotIn("checked", held)
+        finally:
+            limited.close()
+
+    def test_local_history_budget_deferral_cools_down_without_failing_the_refresh(self):
+        row = dict(repo("owner/CVE-2024-1234", stamp(1)), revision="a" * 40)
+        ledger = trending.releases.Ledger()
+        evidence = {"error": "Artifact history inspection budget exhausted", "deferred": True,
+                    "checked": stamp(0.1), "head": row["revision"]}
+        with patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect, \
+                patch.multiple(trending, HISTORY_REMAINING=40, HISTORY_RETRY_HOURS=4,
+                               INCOMPLETE=[], SUMMARY=[]):
+            trending.release_dates([row], "test", {row["full_name"]: ["exploit.py"]}, ledger)
+            trending.release_dates([row], "test", {row["full_name"]: ["exploit.py"]}, ledger)
+            self.assertEqual(trending.INCOMPLETE, [])
+        inspect.assert_called_once()
+        held = ledger[trending.releases.key("CVE-2024-1234", row["html_url"])]
+        self.assertEqual((held["released"], held["basis"], held["checked"]),
+                         (None, "pending", evidence["checked"]))
+
+    def test_twelve_qualifying_files_can_complete_their_initial_history_read(self):
+        row = dict(repo("owner/CVE-2024-1234", stamp(1)), revision="a" * 40)
+        paths = [f"exploit_{index}.py" for index in range(12)]
+        ledger = trending.releases.Ledger()
+
+        def inspect(candidate, selected, _headers, **options):
+            self.assertEqual(selected, paths)
+            # One tree, twelve blobs and twelve path histories need 25 reads.
+            self.assertGreaterEqual(options["max_requests"], 25)
+            return {"commit": stamp(1), "sha": "b" * 40, "commit_verified": True,
+                    "history_version": trending.releases.HISTORY_VERSION,
+                    "history_paths": paths, "history_blobs": {path: "c" * 40 for path in paths},
+                    "paths": paths}
+
+        with patch.object(trending.releases, "current_repository_evidence", side_effect=inspect), \
+                patch.multiple(trending, HISTORY_REMAINING=40, HISTORY_RETRY_HOURS=4,
+                               INCOMPLETE=[], SUMMARY=[]):
+            trending.release_dates([row], "test", {row["full_name"]: paths}, ledger)
+        self.assertEqual(ledger[trending.releases.key("CVE-2024-1234", row["html_url"])]["released"],
+                         stamp(1))
+
     def test_failed_old_method_refresh_cools_down_without_discarding_valid_date(self):
         row = dict(repo("owner/CVE-2024-1234", stamp(50)), revision="a" * 40)
         paths = {row["full_name"]: ["exploit.py"]}
@@ -435,12 +1087,79 @@ class ReleaseEvidenceTests(unittest.TestCase):
                 self.assertEqual((held["checked"], held["head"]), (stamp(1), "a" * 40))
                 self.assertEqual(held["released"], stamp(20))
 
+    def test_recreated_repository_bypasses_cached_date_and_resets_on_deferred_or_failed_history(self):
+        current = dict(repo("owner/CVE-2024-1234", stamp(1)), id=13, revision="b" * 40)
+        paths = {current["full_name"]: ["exploit.py"]}
+        identity = trending.releases.key("CVE-2024-1234", current["html_url"])
+
+        def old_ledger():
+            ledger = trending.releases.Ledger()
+            trending.releases.record(ledger, "CVE-2024-1234", current["html_url"],
+                {"repo": 12, "created": stamp(3), "commit": stamp(2), "commit_verified": True,
+                 "history_version": trending.releases.HISTORY_VERSION, "paths": ["old.py"],
+                 "blobs": ["a" * 40], "head": "b" * 40, "checked": stamp(0.1)})
+            return ledger
+
+        for budget, result in ((0, None), (1, {"error": "GitHub history failed"})):
+            with self.subTest(budget=budget):
+                ledger = old_ledger()
+                with patch.object(trending.releases, "current_repository_evidence", return_value=result) as inspect, \
+                        patch.multiple(trending, HISTORY_REMAINING=budget, HISTORY_RETRY_HOURS=4):
+                    trending.release_dates([current], "test", paths, ledger)
+                self.assertEqual(inspect.call_count, int(budget > 0))
+                held = ledger[identity]
+                self.assertEqual((held["repo"], held["released"], held["basis"]), (13, None, "pending"))
+                self.assertEqual(held["created"], current["created_at"])
+                self.assertNotIn("blobs", held)
+                self.assertNotIn("commit", held)
+                if budget == 0:
+                    self.assertNotIn("checked", held)
+
+        ledger = old_ledger()
+        evidence = {"commit": stamp(0.5), "sha": "c" * 40, "commit_verified": True,
+                    "history_version": trending.releases.HISTORY_VERSION, "paths": ["new.py"],
+                    "blobs": ["d" * 40]}
+        with patch.object(trending.releases, "current_repository_evidence", return_value=evidence) as inspect, \
+                patch.multiple(trending, HISTORY_REMAINING=1, HISTORY_RETRY_HOURS=4):
+            trending.release_dates([current], "test", paths, ledger)
+        inspect.assert_called_once()
+        held = ledger[identity]
+        self.assertEqual((held["repo"], held["released"], held["blobs"]),
+                         (13, stamp(0.5), ["d" * 40]))
+
+    def test_unknown_current_repository_id_keeps_verified_release(self):
+        current = dict(repo("owner/CVE-2024-1234", stamp(1)), revision="b" * 40)
+        ledger = trending.releases.Ledger()
+        original = trending.releases.record(ledger, "CVE-2024-1234", current["html_url"],
+            {"repo": 12, "commit": stamp(2), "commit_verified": True,
+             "history_version": trending.releases.HISTORY_VERSION, "blobs": ["a" * 40]})
+        with patch.object(trending.releases, "current_repository_evidence") as inspect:
+            trending.release_dates([current], "test", {current["full_name"]: ["exploit.py"]}, ledger)
+        inspect.assert_not_called()
+        held = ledger[trending.releases.key("CVE-2024-1234", current["html_url"])]
+        self.assertEqual((held["repo"], held["released"], held["blobs"]),
+                         (12, original["released"], ["a" * 40]))
+
 
 class MainTests(unittest.TestCase):
     def setUp(self):
         patcher = patch.object(trending, "remember_repository_metadata")
         self.remember = patcher.start()
         self.addCleanup(patcher.stop)
+        pending = patch.object(trending, "unverified_index_candidates", return_value=[])
+        pending.start()
+        self.addCleanup(pending.stop)
+        self.real_reconcile = trending.releases.reconcile
+        self.real_final_publication_pairs = trending.final_publication_pairs
+        corpus = patch.object(trending, "corpus_publication_pairs", return_value=set())
+        self.corpus_publication_pairs = corpus.start()
+        self.addCleanup(corpus.stop)
+        publication = patch.object(trending, "final_publication_pairs", return_value=[])
+        self.final_publication_pairs = publication.start()
+        self.addCleanup(publication.stop)
+        reconcile = patch.object(trending.releases, "reconcile", side_effect=lambda ledger, pairs: ledger)
+        self.reconcile = reconcile.start()
+        self.addCleanup(reconcile.stop)
 
     def test_reviewed_payload_link_and_stars_match_in_readme_and_feed(self):
         row = repo(f"example/{CVE}", stamp(0.3), stars=500)
@@ -452,7 +1171,7 @@ class MainTests(unittest.TestCase):
                 trending, README=str(readme), TRENDING=str(output), YEARS=1,
                 figures=lambda: {"total_cves": 2, "with_pocs": 2, "kev": 1},
                 known_exploited=lambda: set(),
-                just_landed=lambda token, ledger: [dict(row)],
+                just_landed=lambda token, ledger, **kwargs: [dict(row)],
                 search_year=lambda year, since: (1, [dict(row)]),
                 qualifying_repositories=lambda rows, token: (rows, {}),
                 published_repositories=lambda rows: rows,
@@ -485,7 +1204,7 @@ class MainTests(unittest.TestCase):
             cache.write_text(json.dumps({'owner/new': [0, '2026-10-21'], 'owner/lab': [145, '2026-10-21']}))
             with patch.multiple(trending, README=str(readme), TRENDING=str(output), YEARS=1,
                                 figures=lambda: {'total_cves': 2, 'with_pocs': 1, 'kev': 1},
-                                known_exploited=lambda: set(), just_landed=lambda *args: [],
+                                known_exploited=lambda: set(), just_landed=lambda *args, **kwargs: [],
                                 search_year=lambda *args: (0, [])), \
                     patch.multiple(build_site, REPO_META=cache, build_cve_list=lambda blocked: (entries, 1)), \
                     patch.multiple(trending.releases, load_ledger=lambda: ledger, save_ledger=lambda ledger: None), \
@@ -558,7 +1277,7 @@ class MainTests(unittest.TestCase):
                 trending, README=str(readme), TRENDING=str(output), YEARS=2,
                 figures=lambda: {"total_cves": 2, "with_pocs": 2, "kev": 1},
                 known_exploited=lambda: {kept["cve"]},
-                just_landed=lambda token, ledger: [],
+                just_landed=lambda token, ledger, **kwargs: [],
                 search_year=search_year,
                 qualifying_repositories=lambda rows, token: (rows, {}),
                 published_repositories=lambda rows: rows,
@@ -583,6 +1302,94 @@ class MainTests(unittest.TestCase):
         self.assertIn("### Trending refresh incomplete", report)
         self.assertIn(f"- CVE-{NOW.year}: 1 pushed since", report)
         self.assertIn(f"- CVE-{NOW.year - 1} incomplete", report)
+
+    def test_carried_rows_drop_permanent_exclusions_and_withdrawn_sources(self) -> None:
+        year = 2024
+        kept = self.previous_row(year, "kept-poc")
+        excluded = self.previous_row(
+            year, "firetv-clean-root", cve="CVE-2024-43499",
+            url="https://github.com/saisarathbb/firetv-clean-root",
+        )
+        withdrawn = self.previous_row(
+            year, "withdrawn-poc", cve="CVE-2024-4243",
+            url="https://github.com/example/withdrawn-poc",
+        )
+        ledger = {
+            trending.releases.key(withdrawn["cve"], withdrawn["url"]): {
+                "cve": withdrawn["cve"], "url": withdrawn["url"], "gone": stamp(0.1),
+            },
+        }
+        rows = trending.carried_rows([excluded, withdrawn, kept], year, set(), ledger)
+        self.assertEqual([row["url"] for row in rows], [kept["url"]])
+
+    def test_carried_rows_drop_removed_corpus_links_but_keep_homepage_only_rows(self) -> None:
+        year = 2024
+        public = self.previous_row(year, "public-poc")
+        removed = self.previous_row(year, "removed-poc")
+        homepage = self.previous_row(year, "homepage-only-poc")
+        ledger = {}
+        for item in (public, removed):
+            identity = trending.releases.key(item["cve"], item["url"])
+            ledger[identity] = {"cve": item["cve"], "url": item["url"], "field": "poc"}
+        ledger[trending.releases.key(public["cve"], public["url"])]["gone"] = stamp(1)
+        rows = trending.carried_rows(
+            [removed, homepage, public], year, set(), ledger,
+            {(public["cve"], public["url"])},
+        )
+        self.assertEqual({row["url"] for row in rows}, {public["url"], homepage["url"]})
+
+    def test_search_does_not_reactivate_removed_corpus_links(self) -> None:
+        current = repo(f"example/{CVE}-current", stamp(1))
+        removed = repo(f"example/{CVE}-removed", stamp(1))
+        homepage = repo(f"example/{CVE}-homepage", stamp(1))
+        ledger = {}
+        for candidate in (current, removed):
+            identity = trending.releases.key(CVE, candidate["html_url"])
+            ledger[identity] = {"cve": CVE, "url": candidate["html_url"], "field": "poc"}
+        eligible = trending.publication_candidates(
+            [removed, homepage, current], ledger, {(CVE, current["html_url"])},
+        )
+        self.assertEqual([candidate["html_url"] for candidate in eligible],
+                         [homepage["html_url"], current["html_url"]])
+
+    def test_final_publication_reconciliation_restores_and_withdraws_ledger_rows(self) -> None:
+        public = f"https://github.com/example/{CVE}-public"
+        removed = f"https://github.com/example/{CVE}-removed"
+        fresh = repo(f"example/{CVE}-fresh", stamp(0.3))
+        fresh.update(cve=CVE, _released=stamp(0.3), _basis="seen")
+        ledger = trending.releases.Ledger()
+        for url in (public, removed, fresh["html_url"]):
+            trending.releases.record(ledger, CVE, url, observed_at=stamp(2))
+        ledger[trending.releases.key(CVE, public)]["gone"] = stamp(1)
+        ledger[trending.releases.key(CVE, public)]["gone_reason"] = "withdrawn"
+        self.corpus_publication_pairs.return_value = {(CVE, public)}
+        self.final_publication_pairs.side_effect = self.real_final_publication_pairs
+        self.reconcile.side_effect = self.real_reconcile
+        seen = {}
+
+        def landed(current, candidates):
+            seen.update(current)
+            return []
+
+        with tempfile.TemporaryDirectory() as tmp:
+            readme, output = Path(tmp, "README.md"), Path(tmp, "trending.json")
+            with patch.multiple(
+                trending, README=str(readme), TRENDING=str(output), YEARS=0,
+                figures=lambda: {"total_cves": 1, "with_pocs": 1, "kev": 1},
+                known_exploited=lambda: set(), github_token=lambda: "",
+                just_landed=lambda token, current, **kwargs: [fresh], ledger_landed=landed,
+            ), patch.multiple(
+                trending.releases, load_ledger=lambda: ledger, save_ledger=lambda current: seen.update(current),
+            ), redirect_stdout(io.StringIO()):
+                self.assertEqual(trending.main(), 0)
+
+        self.assertCountEqual(
+            self.reconcile.call_args.args[1],
+            [(CVE, public), (CVE, fresh["html_url"])],
+        )
+        self.assertNotIn("gone", seen[trending.releases.key(CVE, public)])
+        self.assertNotIn("gone", seen[trending.releases.key(CVE, fresh["html_url"])])
+        self.assertEqual(seen[trending.releases.key(CVE, removed)]["gone_reason"], "withdrawn")
 
     def test_spent_budget_publishes_last_runs_rows_without_calling_github(self) -> None:
         kept = self.previous_row(NOW.year, "kept-poc")
@@ -619,6 +1426,12 @@ class MainTests(unittest.TestCase):
 
 
 class ArtifactDateTests(unittest.TestCase):
+    def test_readme_ages_use_the_header_timestamp(self):
+        at = datetime(2026, 12, 13, 20, 15, tzinfo=timezone.utc)
+        item = {'stars': 0, 'name': 'poc', 'url': 'https://github.com/owner/poc', 'desc': ''}
+        self.assertIn('| 39m ago |', trending.table_row(item, '2026-12-13T19:35:32Z', at=at))
+        self.assertIn('| 1h ago |', trending.table_row(item, '2026-12-13T19:08:57Z', at=at))
+
     def test_publisher_dates_do_not_claim_hour_precision_or_crash(self):
         self.assertEqual(trending.time_ago(stamp(3)[:10]), "3d ago")
         self.assertEqual(trending.time_ago(NOW.date().isoformat()), "0d ago")
@@ -727,6 +1540,85 @@ class SearchTests(unittest.TestCase):
             [(p["sort"], p["order"], p["page"]) for p in params],
             [(["updated"], ["desc"], ["1"]), (["updated"], ["desc"], ["2"])],
         )
+
+    def test_cap_sensitive_search_stops_before_capped_pagination(self) -> None:
+        urls, urlopen = self.replies(
+            {"total_count": 1000, "incomplete_results": False,
+             "items": [{"full_name": f"a/{n}"} for n in range(100)]},
+        )
+        with patch.object(trending.request, "urlopen", urlopen):
+            with self.assertRaisesRegex(trending.SearchSaturated, "1000-repository result cap"):
+                trending.search("CVE in:name", reject_saturated=True)
+        self.assertEqual(len(urls), 1)
+
+    def test_empty_later_page_does_not_publish_a_partial_search(self) -> None:
+        _, urlopen = self.replies(
+            {'total_count': 101, 'incomplete_results': False,
+             'items': [{'full_name': f'a/{n}'} for n in range(100)]},
+            {'total_count': 101, 'incomplete_results': False, 'items': []},
+        )
+        with patch.object(trending.request, 'urlopen', urlopen):
+            with self.assertRaisesRegex(RuntimeError, 'only 100 of 101'):
+                trending.search('CVE in:name')
+
+    def test_rename_across_pages_does_not_complete_search(self) -> None:
+        first = [{"id": n + 1, "full_name": f"a/{n}"} for n in range(100)]
+        _, urlopen = self.replies(
+            {"total_count": 101, "incomplete_results": False, "items": first},
+            {"total_count": 101, "incomplete_results": False,
+             "items": [{"id": 1, "full_name": "b/renamed"}]},
+            {"total_count": 101, "incomplete_results": False, "items": []},
+        )
+        with patch.object(trending.request, "urlopen", urlopen):
+            with self.assertRaisesRegex(trending.IncompleteSearch, "only 100 of 101"):
+                trending.search("CVE in:name")
+
+    def test_partial_daily_search_returns_rows_for_bounded_reconciliation(self) -> None:
+        _, urlopen = self.replies(
+            {'total_count': 101, 'incomplete_results': False,
+             'items': [{'full_name': f'a/{n}'} for n in range(100)]},
+            {'total_count': 101, 'incomplete_results': False, 'items': []},
+        )
+        with patch.object(trending.request, 'urlopen', urlopen):
+            total, rows = trending.search('CVE in:name', allow_partial=True)
+        self.assertEqual((total, len(rows)), (101, 100))
+
+    def test_shrinking_total_does_not_hide_an_incomplete_search(self) -> None:
+        _, urlopen = self.replies(
+            {'total_count': 101, 'incomplete_results': False,
+             'items': [{'full_name': f'a/{n}'} for n in range(100)]},
+            {'total_count': 100, 'incomplete_results': False, 'items': []},
+        )
+        with patch.object(trending.request, 'urlopen', urlopen):
+            with self.assertRaisesRegex(RuntimeError, 'only 100 of 101'):
+                trending.search('CVE in:name')
+
+    def test_missing_total_cannot_turn_a_partial_search_into_success(self) -> None:
+        _, urlopen = self.replies(
+            {'total_count': 101, 'incomplete_results': False,
+             'items': [{'full_name': f'a/{n}'} for n in range(100)]},
+            {},
+        )
+        with patch.object(trending.request, 'urlopen', urlopen):
+            with self.assertRaisesRegex(RuntimeError, 'malformed results'):
+                trending.search('CVE in:name')
+
+    def test_short_final_page_does_not_publish_a_partial_search(self) -> None:
+        _, urlopen = self.replies(
+            {'total_count': 200, 'incomplete_results': False,
+             'items': [{'full_name': f'a/{n}'} for n in range(100)]},
+            {'total_count': 200, 'incomplete_results': False,
+             'items': [{'full_name': f'a/{n}'} for n in range(100, 199)]},
+        )
+        with patch.object(trending.request, 'urlopen', urlopen):
+            with self.assertRaisesRegex(RuntimeError, 'only 199 of 200'):
+                trending.search('CVE in:name', limit=200)
+
+    def test_nonpublic_search_result_is_excluded_without_counting_as_missing(self) -> None:
+        _, urlopen = self.replies({'total_count': 2, 'incomplete_results': False,
+            'items': [{'full_name': 'a/public'}, {'full_name': 'a/private', 'private': True}]})
+        with patch.object(trending.request, 'urlopen', urlopen):
+            self.assertEqual(trending.search('CVE in:name'), (2, [{'full_name': 'a/public'}]))
 
     def test_incomplete_results_are_retried_and_never_returned(self) -> None:
         partial = {"total_count": 9, "incomplete_results": True, "items": [{"full_name": "a/b"}]}

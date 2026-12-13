@@ -122,11 +122,11 @@ class GitHubResponseTests(unittest.TestCase):
         ), patch.object(sync_pocingithub, "already_linked", return_value={}), patch.object(
             sync_pocingithub, "describe", side_effect=RuntimeError("API unavailable")
         ), patch.object(sync_pocingithub, "ensure_cve_entries", return_value=(set(), set())) as ensure, patch.object(
-            sync_pocingithub, "reconcile_inventory", return_value=(0, 0)
+            sync_pocingithub, "append_inventory", return_value=0
         ) as reconcile:
             self.assertEqual(sync_pocingithub.main(), 1)
             self.assertEqual(ensure.call_args.args[0], {})
-            self.assertEqual(reconcile.call_args.args[2], {})
+            self.assertEqual(reconcile.call_args.args[1], {})
 
     def test_failed_batch_keeps_successful_sibling_publication(self) -> None:
         cve = "CVE-2026-1234"
@@ -147,9 +147,67 @@ class GitHubResponseTests(unittest.TestCase):
                     patch.object(sync_pocingithub, "already_linked", return_value={cve: (path, set())}), \
                     patch.object(sync_pocingithub, "describe", side_effect=describe), \
                     patch.object(sync_pocingithub, "ensure_cve_entries", return_value=(set(), set())), \
-                    patch.object(sync_pocingithub, "reconcile_inventory", return_value=(1, 0)):
+                    patch.object(sync_pocingithub, "append_inventory", return_value=1):
                 self.assertEqual(sync_pocingithub.main(), 1)
             self.assertIn(url, path.read_text())
+
+    def test_existing_markdown_link_is_not_restored_to_inventory(self) -> None:
+        cve = "CVE-2026-1234"
+        checker = "https://github.com/owner/version-check"
+        exploit = "https://github.com/researcher/reproducer"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / f"{cve}.md"
+            inventory = Path(directory) / "github.txt"
+            path.write_text(f"#### Github\n- {checker}\n")
+            repo = {"nameWithOwner": "researcher/reproducer", "url": exploit}
+            with patch.object(sys, "argv", ["sync"]), patch.dict(os.environ, {"GITHUB_TOKEN": "test"}), \
+                    patch.object(sync_pocingithub, "GITHUB_LIST", inventory), \
+                    patch.object(sync_pocingithub, "candidates", return_value={cve: {checker, exploit}}), \
+                    patch.object(sync_pocingithub, "already_linked", return_value={cve: (path, {checker})}), \
+                    patch.object(sync_pocingithub, "describe", return_value={"researcher/reproducer": repo}), \
+                    patch.object(sync_pocingithub, "qualifying_repo_cves", return_value={cve}), \
+                    patch.object(sync_pocingithub, "attach_source_artifacts"), \
+                    patch.object(sync_pocingithub, "ensure_cve_entries", return_value=(set(), set())), \
+                    patch("link_health.unavailable", return_value=False):
+                self.assertEqual(sync_pocingithub.main(), 0)
+            self.assertEqual(inventory.read_text(), f"{cve} - {exploit}\n")
+            self.assertIn(checker, path.read_text())
+
+    def test_scoped_exclusion_blocks_only_the_inspected_revision(self) -> None:
+        cve = "CVE-2026-1234"
+        name = "owner/reproducer"
+        url = f"https://github.com/{name}"
+        rejected = "a" * 40
+        newer = "b" * 40
+        for revision, expected in ((rejected, False), (newer, True)):
+            with self.subTest(revision=revision), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / f"{cve}.md"
+                inventory = Path(directory) / "github.txt"
+                path.write_text("#### Github\nNo PoCs found on GitHub currently.\n")
+                repo = {"nameWithOwner": name, "url": url,
+                        "defaultBranchRef": {"target": {"oid": revision}}}
+                with patch.object(sys, "argv", ["sync"]), patch.dict(os.environ, {"GITHUB_TOKEN": "test"}), \
+                        patch.object(sync_pocingithub, "GITHUB_LIST", inventory), \
+                        patch.object(sync_pocingithub, "candidates", return_value={cve: {url}}), \
+                        patch.object(sync_pocingithub, "already_linked", return_value={cve: (path, set())}), \
+                        patch.object(sync_pocingithub, "describe", return_value={name: repo}), \
+                        patch.object(sync_pocingithub, "qualifying_repo_cves", return_value={cve}) as qualify, \
+                        patch.object(sync_pocingithub, "attach_source_artifacts"), \
+                        patch.object(sync_pocingithub, "ensure_cve_entries", return_value=(set(), set())), \
+                        patch.object(sync_pocingithub.source_artifacts, "exclusion_rows", return_value=[{
+                            "cve": cve, "repository": name, "revision": rejected,
+                            "revision_scoped": True,
+                        }]), \
+                        patch.object(sync_pocingithub.source_artifacts, "excluded_cves",
+                                     side_effect=lambda _name, head: {cve} if head == rejected else set()), \
+                        patch("link_health.unavailable", return_value=False):
+                    self.assertEqual(sync_pocingithub.main(), 0)
+                self.assertEqual(qualify.called, expected)
+                self.assertEqual(inventory.exists(), expected)
+                if expected:
+                    pinned = f"{url}/tree/{newer}"
+                    self.assertEqual(sync_pocingithub.section_links(path.read_text(), "#### Github"), [pinned])
+                    self.assertEqual(inventory.read_text(), f"{cve} - {pinned}\n")
 
 
 if __name__ == "__main__":

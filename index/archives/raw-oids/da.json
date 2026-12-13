@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/b1gmang0/cve-2026-98260-pandora-lpe/b9c46a8a8113d87f4e2686d1beab564cd127c435/src/exploit-android-key-ptr.c": {
+      "checked_at": "2026-12-13T04:24:13Z",
+      "oid": "40e7d152779aa39e92ae2861a4bc95ffa640c08f"
+    },
+    "https://raw.githubusercontent.com/cbovin/php2shell-poc/c12cea7d381cc4343d5a26aa962694e01a222692/poc.py": {
+      "checked_at": "2026-12-13T04:24:31Z",
+      "oid": "03aaab87a1fab78aa7b55d656c840bfc52b32983"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-28516/42e53c856d3be0098e4c705b399bd02685b7d1bc/scanner.py": {
+      "checked_at": "2026-12-13T04:27:44Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:44Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-4480/0be673feeb2750d77f12a05e0b9f4444a7b85af1/scanner.py": {
+      "checked_at": "2026-12-13T04:28:00Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:00Z"
+    },
+    "https://raw.githubusercontent.com/rosskeddy/cve-2026-114552/52e37de4d45e12649e06795cdbde58f6a64d7efe/CVE-2026-114552.py": {
+      "checked_at": "2026-12-13T04:29:55Z",
+      "oid": "c5a2219307f3f35e2676e1674c04f3dcc035e63f"
+    },
+    "https://raw.githubusercontent.com/s-amnajafri/cve-2021-41773-apache-lab/d7bb533447fa4195965501fd11bc4600e454d386/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:29:58Z",
+      "oid": "b727841fb8e8a2b3a50bb7aeb48301828057da60"
+    }
+  },
+  "version": 1
+}

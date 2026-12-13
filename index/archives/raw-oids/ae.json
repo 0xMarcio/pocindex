@@ -1,0 +1,47 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/g4sp4rcs/cve-2019-11707-from-an-ionmonkey-type-confusion-to-system-/634d8bbb6f2a5d0d8c7e9b635deb199910e6e7ee/exploit.html": {
+      "checked_at": "2026-12-13T04:26:00Z",
+      "oid": "973368b103fa8b36028572ff8d085a679737a894"
+    },
+    "https://raw.githubusercontent.com/h4urek/cve-2026-50679/6336bee76fa45d3fb542e5473402f919df336976/src/exp.c": {
+      "checked_at": "2026-12-13T04:26:52Z",
+      "oid": "47d2c33d5b6f901bcc7acdbd9f5df3a5c788bbc2"
+    },
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-109618/a2d1b505ae645b8e3220fcad608e9dac155aa8e8/poc_session_poison.py": {
+      "checked_at": "2026-12-13T04:26:54Z",
+      "oid": "19968887997b211bf9696449802da31994d3eb9e"
+    },
+    "https://raw.githubusercontent.com/horkimhab/cve-2026-65400/040a01dad2d4a01c1a5fa3027fca5142ac6e258e/CVE-2026-65400.py": {
+      "checked_at": "2026-12-13T04:27:06Z",
+      "oid": "3b7f3fc743969df7b591486e62d3ab907d41edea"
+    },
+    "https://raw.githubusercontent.com/hydrasoft/cve-2026-41089-netlogon-rce/4a5dff3ddd09bea41a410f2e3a6cd7edda00639d/CVE-2026-41089.py": {
+      "checked_at": "2026-12-13T04:27:08Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:09Z"
+    },
+    "https://raw.githubusercontent.com/kanloner/information_security/c36ed02711feaf693cce1c5292ed6a96c5caf782/secure-api/cve/CVE-2021-25646/reproduce.sh": {
+      "checked_at": "2026-12-13T04:28:15Z",
+      "oid": "4781ffe24162e05915462741d647d2b36dc1b117"
+    },
+    "https://raw.githubusercontent.com/nhh9905/cve-2026-62735/95286c95f3bd55deb43d91ade87b7f13725e6990/poc/poc.cpp": {
+      "checked_at": "2026-12-13T04:29:16Z",
+      "oid": "b30f78bf201830143c1e2a1df5bff93940056a08"
+    },
+    "https://raw.githubusercontent.com/sam00/cve-2026-109618-cve-2026-109619-poc/6bfe8cd8fbb297a4fa60d634c8566c452dd9fa32/payload_gen.py": {
+      "checked_at": "2026-12-13T04:30:02Z",
+      "oid": "fbf4037bc09ad6976c505636f22e655aa6f7e9e4"
+    },
+    "https://raw.githubusercontent.com/saretawa/cve-2026-40489/9a5b55381334ad5bf5b418124dbf98fc74bbe3e1/exploit.py": {
+      "checked_at": "2026-12-13T04:30:06Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:07Z"
+    },
+    "https://raw.githubusercontent.com/vux06/php2shell-poc/59be0068c29655295c84962b5567494a7a46a19e/poc_109618.py": {
+      "checked_at": "2026-12-13T04:31:05Z",
+      "oid": "045506d785d7f4b373a587ab0ef604d9df67a382"
+    }
+  },
+  "version": 1
+}

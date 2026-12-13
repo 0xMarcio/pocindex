@@ -1,0 +1,46 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/bohmiiidd/cve2xpl-libimobiledevice/4ee9a3b042748d9f4bfb5748983d8e073cad9b36/exploit/server.py": {
+      "checked_at": "2026-12-13T04:24:22Z",
+      "oid": "f50d8519062bac333fae4fe325329121b51dc161"
+    },
+    "https://raw.githubusercontent.com/d4ytox/cve-2020-13671/dd179ff8441eaf4d2046f68ee4416d3a7c8e09bc/exploit.py": {
+      "checked_at": "2026-12-13T04:25:02Z",
+      "oid": "ffc0528d0d1bd79f7fdb3981aafa42321b6f9f84"
+    },
+    "https://raw.githubusercontent.com/datefer1989/datefer-offsec/beba9616170993e35a33e9272cf90c53fc847672/pocs/CVE-2020-11651-saltstack-salt-master-unauth-rce/salt_minimal.py": {
+      "checked_at": "2026-12-13T04:25:06Z",
+      "oid": "b746ef372aaeeb586d38df10ab6290be39cf1ddc"
+    },
+    "https://raw.githubusercontent.com/dis0rder0x00/trustedhive/d445ab497b0d48a87265793354be93c05e77447a/PoC_Boring/TrustedHive_PoC.c": {
+      "checked_at": "2026-12-13T04:25:26Z",
+      "oid": "dd795476773a1daee98f9cf79a31f39a58bcc324"
+    },
+    "https://raw.githubusercontent.com/e-r-butch/f9360-cve43499/e756c336ea0f06aae108ce6ef7bafbde492edc73/loader/ksu-load.c": {
+      "checked_at": "2026-12-13T04:25:32Z",
+      "oid": "ca09c04d322a59dec2a7f23f9759346016ee5ab1"
+    },
+    "https://raw.githubusercontent.com/federiconbaez/cortex9-http2-rapid-reset-stream-accounting-model/5ea749daac1d32ed4a8f787ab77d68216f9f5c0a/src/bin/h2-model.rs": {
+      "checked_at": "2026-12-13T04:25:50Z",
+      "oid": "6ed7599a19132649ef06ca119d4417b007d71f6b"
+    },
+    "https://raw.githubusercontent.com/icex0/wp2shell-poc/f1446c3406eec6564747c058a98bb060f3dfcff1/wp2shell/exploit.py": {
+      "checked_at": "2026-12-13T04:27:10Z",
+      "oid": "f2c5cca17b18449242ca593fc85415158f06595f"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-30975/69f8e9b44e7788f4f635385c775f8a053ca0acfa/scanner.py": {
+      "checked_at": "2026-12-13T04:27:45Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:46Z"
+    },
+    "https://raw.githubusercontent.com/murrez/cve-2026-88772/f8d646f1cd380c646303bab1618cfb00a7381dce/poc.py": {
+      "checked_at": "2026-12-13T04:29:09Z",
+      "oid": "08d69d8aa4bd3ae1262a58e9e1539b3e231ad948"
+    },
+    "https://raw.githubusercontent.com/n3erajan/php2shell/3fbab22eeed98ae22b50d4bb91a8d1dce5f65380/exploit.py": {
+      "checked_at": "2026-12-13T04:29:12Z",
+      "oid": "787418b1b39b3136f135f2f13727b68ff2ae7561"
+    }
+  },
+  "version": 1
+}

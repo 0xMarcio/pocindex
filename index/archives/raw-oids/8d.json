@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/01luyicheng/cve-2026-99999/2936290cc59d830dfdcb916e72aeb64f99d1fe51/CVE-2026-99999_pwnescape.py": {
+      "checked_at": "2026-12-13T04:23:09Z",
+      "oid": "25498b7ce285cf233a95a6c28f3bc5b698b18797"
+    },
+    "https://raw.githubusercontent.com/cerberusmrxi/cve-2026-23744-mcpjam-exploit/7d6eb51fda30687eeca397c12c80ca013085be55/exploit.py": {
+      "checked_at": "2026-12-13T04:24:32Z",
+      "oid": "eeb42e869741e6a16c381dfcde65734b86cff86f"
+    },
+    "https://raw.githubusercontent.com/google/security-research/55fa5481770c83c3177d594e71ff7cd8d94ac666/pocs/linux/kernelctf/CVE-2026-31418_cos/exploit/cos-113-18244.582.40/exploit.c": {
+      "checked_at": "2026-12-13T04:26:28Z",
+      "oid": "1bf42f80650eb7847917563044450ec19eb8d43e"
+    },
+    "https://raw.githubusercontent.com/john-popovici/cve-2026-31431-copyfail-linux-privesc/16e40ba59572a5d2537e044b437c13c62ac59acb/exploit/copy_fail.py": {
+      "checked_at": "2026-12-13T04:27:24Z",
+      "oid": "f69386d66e2aa1f7e5f2e3b52e9a3792b162f693"
+    },
+    "https://raw.githubusercontent.com/noxcrypt-x/cve-2026-109384/6354a4b25f1e24c39002c393f131f930a3de2648/ivyforms_cve_2026_109384.py": {
+      "checked_at": "2026-12-13T04:29:19Z",
+      "oid": "5d6f254db381c0be9d4f87e6bf998d3b50b88d67"
+    },
+    "https://raw.githubusercontent.com/pap4yo/nemesiis-poc/59cc2feff4e50e7b6950fabbf254276e4ceb9bbe/NemesIIS.py": {
+      "checked_at": "2026-12-13T04:29:27Z",
+      "oid": "6c7905d52c0d4d369caa7f91b53c8af09b9de76c"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-106173-poc-exploit/6f10057018ee6f2cbe5f6bee32aa8307a22b408c/exploit.py": {
+      "checked_at": "2026-12-13T04:30:31Z",
+      "oid": "0f39c616863234ef47c56e8bf63ed668db3ed2f5"
+    }
+  },
+  "version": 1
+}

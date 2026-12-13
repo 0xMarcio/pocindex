@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4minx/cve-2026-14266/df120c195275563cb112f35d493f5af91286fe83/CVE-2026-14266.py": {
+      "checked_at": "2026-12-13T04:23:27Z",
+      "oid": "dc2a196c57756c2259b2e80cfb29d438c570839d"
+    },
+    "https://raw.githubusercontent.com/abraxas/cve-2026-22599/c9fdbad316e7a93a3962882717d3a7eb6923ea41/CVE-2026-22599-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:36Z",
+      "oid": "240e3e2d6645b91e121d18b563dcbc9efc79ef9f"
+    },
+    "https://raw.githubusercontent.com/csrxamfi/cve-2026-84520/e9e1e89cff13eb938ef5965e16e05cd7c85b8b99/poc.c": {
+      "checked_at": "2026-12-13T04:24:57Z",
+      "oid": "e786ba850df15487542a1d3b1678b3370356243d"
+    },
+    "https://raw.githubusercontent.com/g4sp4rcs/cve-2026-97798-exploit/46a5b669814e0262bb36e308e639c11df41e3a66/src/CVE-2026-97798.cpp": {
+      "checked_at": "2026-12-13T04:26:00Z",
+      "oid": "e0829362ed54bb8e44cd535dc14b1a95f07f9274"
+    },
+    "https://raw.githubusercontent.com/google/security-research/2d15eefe9460d3ea78568004c5037b08b5627036/pocs/linux/kernelctf/CVE-2026-23273_cos/exploit/cos-113-18244.521.65/exploit.cpp": {
+      "checked_at": "2026-12-13T04:26:23Z",
+      "oid": "876aee3130800f5adae03bba025469aafa608729"
+    },
+    "https://raw.githubusercontent.com/raulsineiro/cve-2025-5548/7378e7b36abc6ab1daa09335f379228164999b3d/Exploitation/Scripts/04Python3ControlEIP.py": {
+      "checked_at": "2026-12-13T04:29:45Z",
+      "oid": "6eff954dda7d6e1db4d26d96be8531ecbd268bdc"
+    }
+  },
+  "version": 1
+}

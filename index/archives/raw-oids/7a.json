@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/frnmrls/php70-cve-2026-backport/3a64ccb0256bfd1fa3b6dde12ee261e853f61768/build/reproduce.sh": {
+      "checked_at": "2026-12-13T04:25:59Z",
+      "oid": "4540b301d36e67f24a003ca2ecdbd738133b8ffa"
+    },
+    "https://raw.githubusercontent.com/mothra-1/cve-2026-105105/0eec0dd791a104d57546ca35d71efbeda9b38d4b/scanner.py": {
+      "checked_at": "2026-12-13T04:29:06Z",
+      "oid": "7e4178829f034f6532732d3417caaa1c243cdb0c"
+    },
+    "https://raw.githubusercontent.com/raulsineiro/cve-2025-5548/150b97227c355c73e2653d56270827de831e7ed1/Exploitation/Scripts/04Python3ControlEIP.py": {
+      "checked_at": "2026-12-13T04:29:44Z",
+      "oid": "6eff954dda7d6e1db4d26d96be8531ecbd268bdc"
+    },
+    "https://raw.githubusercontent.com/rnw29/cve-2024-21626-runc-lab/0ece7cf95a841a9a71f4bd25b3bb8dd51b682eb9/container/attack2-auto.sh": {
+      "checked_at": "2026-12-13T04:29:54Z",
+      "oid": "1def1a21cc1bb3e03d4de291d417470b8b9578fd"
+    },
+    "https://raw.githubusercontent.com/warrex21187/blup/546e1000743b4660dcd621afb4bfa0df3db69fa3/php-lab/exploit.py": {
+      "checked_at": "2026-12-13T04:31:07Z",
+      "oid": "742a8c55435219fe27f6ce804aa7b6f832f135d5"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,14 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/alpha-bet-404/sshole-cve-2026-123158-exploit/1415f1ecc17073e1de14afd2664de9872bbc8103/Exploit/sshole.py": {
+      "checked_at": "2026-12-13T04:23:59Z",
+      "oid": "98da3e30a830505da785acc70e102e58a32a586a"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-20131/572b3e4f6f375b927bec609648232d9c10947272/scanner.py": {
+      "checked_at": "2026-12-13T04:27:36Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:36Z"
+    }
+  },
+  "version": 1
+}

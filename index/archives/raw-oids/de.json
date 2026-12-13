@@ -1,0 +1,32 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-5524/d85487f14d2aeb1d2091e0395c4b43819fa7df64/scanner.py": {
+      "checked_at": "2026-12-13T04:28:04Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:04Z"
+    },
+    "https://raw.githubusercontent.com/oopnv70-lab/ghostlock-aak-apk/998d722e57c000669b1d872da34d1ac518dc5607/app/src/main/java/com/ghostlock/aak/MainActivity.java": {
+      "checked_at": "2026-12-13T04:29:22Z",
+      "oid": "131e89db25f54edc438df284ebdf812abaf6878f"
+    },
+    "https://raw.githubusercontent.com/predyy/cve-2026-34990/5547b1dc2fd512664bf3f4ad96aa3bd2b5ab265f/exp.py": {
+      "checked_at": "2026-12-13T04:29:33Z",
+      "oid": "24cc8b2d6b1be795ed45aad433512d82085575bf"
+    },
+    "https://raw.githubusercontent.com/soppelmannen/cve-2026-105519-poc/4e89c973d410bc2884081927c251c91b0d5ce14c/poc.py": {
+      "checked_at": "2026-12-13T04:30:23Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:23Z"
+    },
+    "https://raw.githubusercontent.com/virbr0/microwavedhotdog/d2a52295030a6ef1a87f79cfe5d75845aac71cc6/microwaved_hotdog.py": {
+      "checked_at": "2026-12-13T04:31:02Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:31:02Z"
+    },
+    "https://raw.githubusercontent.com/wzjwzjsd/cve-2026-98432-tcp-uaf/69a7328e2325e7333aec2961502457cf2fdb7212/apk/src/com/cve/lab/MiniVpn.java": {
+      "checked_at": "2026-12-13T04:53:17Z",
+      "oid": "2c234a75acf75aa3a812c890d38b2dd5f753b225"
+    }
+  },
+  "version": 1
+}

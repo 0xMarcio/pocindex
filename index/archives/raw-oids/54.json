@@ -1,0 +1,34 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/angel19cj/nemesiis-validator/c11e5f19b84ee9260c711bfcf7922698425229ea/nemesiis_scan.py": {
+      "checked_at": "2026-12-13T06:38:45Z",
+      "oid": "ffe0f4889b2504016d7e4e70ae0a3ac1c38f950b"
+    },
+    "https://raw.githubusercontent.com/aureels/cve-2026-19803/9d5ac25d62eabc65e39570f1ca70e568a8d9369d/poc.py": {
+      "checked_at": "2026-12-13T04:24:10Z",
+      "oid": "32119c64f8850443af09646482b4bc881bd883a4"
+    },
+    "https://raw.githubusercontent.com/biitts/cve-2026-12940-langflow-unauth-rce/f70fb01b2b74cd87a3c48647913ddda28f229dff/exploit.py": {
+      "checked_at": "2026-12-13T04:24:20Z",
+      "oid": "68a612bd4a9f877e7a68337e173598db0a050d0e"
+    },
+    "https://raw.githubusercontent.com/google/security-research/7bda50c94a0885b4d9d8c1a72a57fb19bfa87d25/pocs/linux/kernelctf/CVE-2025-40214_mitigation/exploit/mitigation-v4-6.12/exploit.cc": {
+      "checked_at": "2026-12-13T04:26:32Z",
+      "oid": "4892ec9dd12fc897f696034686362bd77a2afa2c"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-142748/b435c7fac4bfec30f21e728a95434c8e72864461/scanner.py": {
+      "checked_at": "2026-12-13T04:27:27Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:27Z"
+    },
+    "https://raw.githubusercontent.com/jsantos1990/cve-2025-5548/a04772606fcab8172165b0eba1de0e9550199040/resources/exploit/04Python3ControlEIP.py": {
+      "checked_at": "2026-12-13T04:28:10Z",
+      "oid": "6eff954dda7d6e1db4d26d96be8531ecbd268bdc"
+    },
+    "https://raw.githubusercontent.com/sonofabot/-cve-2026-18963-poc/7a1c3567d9507f787da81ecfb4552199e83517e2/cve-2026-18963-hunt.py": {
+      "checked_at": "2026-12-13T04:30:23Z",
+      "oid": "37ffeae7f3def703cbeadd3cdb015967daaf7152"
+    }
+  },
+  "version": 1
+}

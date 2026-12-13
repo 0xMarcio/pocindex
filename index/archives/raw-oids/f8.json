@@ -1,0 +1,9 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/mverschu/cve-2026-142748/5fcdbae063d3c0272a0ddca77c94d25b075d9069/CVE-2026-142748.py": {
+      "checked_at": "2026-12-13T04:29:11Z",
+      "oid": "0cca40d93b2ec4ea3c780b8085d14120505ee66d"
+    }
+  },
+  "version": 1
+}

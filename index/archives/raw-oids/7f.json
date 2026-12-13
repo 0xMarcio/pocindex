@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-90436-poc/b227459aa8d349671d5cc12b7c9506d4c9c22937/poc.py": {
+      "checked_at": "2026-12-13T04:25:55Z",
+      "oid": "d9697cd9a29c1653a3404f474f2e31b0d77eb132"
+    },
+    "https://raw.githubusercontent.com/google/security-research/2a82963426bdc843ca0b7e0ccaab030a71428b9f/pocs/linux/kernelctf/CVE-2026-23111_cos/exploit/cos-121-18867.294.100/exploit.cpp": {
+      "checked_at": "2026-12-13T04:26:23Z",
+      "oid": "8e552f44bfb35e97636979b61ba6d96fc019b885"
+    },
+    "https://raw.githubusercontent.com/mngugi/webvuln--plus/d0bfe5f701987a540281c64736b9959d6680d92f/webvuln-tutor/App.js": {
+      "checked_at": "2026-12-13T04:29:02Z",
+      "oid": "33922b93d4803d089121276acd70179c3505b26d"
+    },
+    "https://raw.githubusercontent.com/r00t-byte/pwnkit-cve-2021-4034-lpe/f7a01406b46fe78191321967924e792c0a2e81a3/pwnkit.c": {
+      "checked_at": "2026-12-13T04:29:38Z",
+      "oid": "d7b4a70474cdd9138e24eda324ebfb102a97a82d"
+    }
+  },
+  "version": 1
+}

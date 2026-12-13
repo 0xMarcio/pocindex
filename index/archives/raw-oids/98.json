@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/cognitive-kernel/apple/b82801d81eef5b4e595c7055f7ba3455442ca266/diagnostics.py": {
+      "checked_at": "2026-12-13T04:24:36Z",
+      "oid": "20e749e0e89f48f5145d441d4e886853ab6e35ad"
+    },
+    "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-88777-check/acae8a109970539a574bb339259546d9748c9486/netscaler_cve_2026_88777_check.py": {
+      "checked_at": "2026-12-13T04:24:44Z",
+      "oid": "c3e10144fc275f6f0277f5de3e339aa5e248dcb0"
+    },
+    "https://raw.githubusercontent.com/deadexpl0it/wp2shell-poc/b506017aa3f3fc20b1e46cab43706f68eea5b3c7/wp2shell.py": {
+      "checked_at": "2026-12-13T04:25:08Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:09Z"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2021-27177/f377195923bede16c889579221221e61862020d7/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:23Z",
+      "oid": "a57e7c0db48ca3b94cb929701da757ec8c43a902"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/azirx1337/cve-2026-98260-oneplus16-pyb110-jailbreak/c7d9ba28ea6b9f9c1eb547aafcddbf7975f40093/scripts/patch_brm.py": {
+      "checked_at": "2026-12-13T04:24:12Z",
+      "oid": "931b746a5b88bcecd44df1e84d72797008762aac"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-149437/fe01a22a7f3f2f1b381cc628b1ca7231a5a1449d/scanner.py": {
+      "checked_at": "2026-12-13T04:27:29Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:30Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-34156/88b38d545108922721e08f3681baf77a957499c5/scanner.py": {
+      "checked_at": "2026-12-13T04:27:49Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:50Z"
+    },
+    "https://raw.githubusercontent.com/noshadi-sec/cve-2026-109618-109619-poc/bf9adad97b37cfd4f7571c0f38ac96f125042743/php_upload_progress_poc.py": {
+      "checked_at": "2026-12-13T04:29:18Z",
+      "oid": "0f74ff3a017385e6e91e9251ff7bc70160199f9c"
+    },
+    "https://raw.githubusercontent.com/unclecheng-li/poc-lab/a7b3459f93ae837c5784f92be02c690ed5ce7c70/Web%20Servers%20%26%20Protocols/CVE-2026-142748%20NemesIIS/exploit/nemesiis-full.py": {
+      "checked_at": "2026-12-13T06:38:51Z",
+      "oid": "a264d6a04c7bd2fc21e17597348acab9b30f8afa"
+    }
+  },
+  "version": 1
+}

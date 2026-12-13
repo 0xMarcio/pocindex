@@ -1,0 +1,34 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/arturo-b-cmu/cve-2026-114938/26e199491df451d7466982c07d270e2f1e5c3281/java4shell_regression.py": {
+      "checked_at": "2026-12-13T04:24:06Z",
+      "oid": "1963eb087b725f39ac969b0cbf938a1ec7de3321"
+    },
+    "https://raw.githubusercontent.com/devianntsec/cve-2024-30051/eae913ff84afe5337592c532c9b60dd5b5b1ee59/exploit/exploit_src/main.cpp": {
+      "checked_at": "2026-12-13T04:25:13Z",
+      "oid": "1a221d7134060a002bfc52ef11e2e5a6cd32362d"
+    },
+    "https://raw.githubusercontent.com/r0otsec/nemesiis-poc/5f3ee85d7a842ccbb4431e6045481eebac46d5a4/nemesiis_poc.py": {
+      "checked_at": "2026-12-13T04:29:39Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:39Z"
+    },
+    "https://raw.githubusercontent.com/renyang-create/php2shell-repro/b0e36815d3f2babf3e4106ed0569b07d150f5172/scripts/bind-local.sh": {
+      "checked_at": "2026-12-13T04:29:49Z",
+      "oid": "4245d9480813e8761731c092193b7bfd7a24a01d"
+    },
+    "https://raw.githubusercontent.com/secjuhl/cve-2022-0185/7758218d08e3fe94b750ebe02d21ef6d1813f84c/CVE-2022-0185.c": {
+      "checked_at": "2026-12-13T04:30:08Z",
+      "oid": "1a09a6a9a9bd2e62560e8e4969c49c85a2ed7c5c"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-15409-15410-framework/4ce0eeb2e5661a9692e7d7f404e28833ca51686f/exploit.py": {
+      "checked_at": "2026-12-13T04:30:33Z",
+      "oid": "b0f8b1878218ae00652687221d859214f2389934"
+    },
+    "https://raw.githubusercontent.com/vulpecuna/cve-2026-87902/54880371eba1eb7fd2de7a30e2d200873aa9b249/poc.py": {
+      "checked_at": "2026-12-13T04:31:05Z",
+      "oid": "e1a14681521afea8b6427ad792d073b82c84f092"
+    }
+  },
+  "version": 1
+}

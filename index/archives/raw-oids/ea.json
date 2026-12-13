@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/google/security-research/bf0c4d0a6d3acb47a4eae346c9bf82c12711e982/pocs/linux/kernelctf/CVE-2024-26924_cos/exploit/cos-109-17800.147.41/exploit.c": {
+      "checked_at": "2026-12-13T04:26:40Z",
+      "oid": "8167311fccdaecc1313ce2aacaf2727b5e875089"
+    },
+    "https://raw.githubusercontent.com/yixi050208/asm-1-security-in-computing/43aa0b59a4132c3f2da6d57a9cd6edfeff3f0dab/experiment_common.py": {
+      "checked_at": "2026-12-13T04:31:20Z",
+      "oid": "cb8d5d72b304eeb75cb5b324fb5e6fdda20db572"
+    }
+  },
+  "version": 1
+}

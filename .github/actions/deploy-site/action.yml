@@ -1,0 +1,33 @@
+name: Deploy the committed site
+description: Wait for GitHub Pages to publish the commit pushed by this job
+inputs:
+  token:
+    description: Token with actions read and write permissions
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        target=$(git rev-parse HEAD)
+        verify_head() {
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$current" != "$target" ]; then
+            echo "::error title=Pages deployment superseded::main is $current, expected $target"
+            exit 1
+          fi
+        }
+        verify_head
+        run_id=$(gh api --method POST \
+          "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/dispatches" \
+          -f ref=main -F return_run_details=true --jq '.workflow_run_id')
+        if ! [[ "$run_id" =~ ^[0-9]+$ ]]; then
+          echo "::error title=Pages deployment not identified::The dispatch returned no exact run ID"
+          exit 1
+        fi
+        verify_head
+        gh run watch "$run_id" -R "$GITHUB_REPOSITORY" --compact --exit-status --interval 10
+        verify_head

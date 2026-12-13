@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/blackhatexploitation/sploitus-cve-2026-142748/b793d43768cca59d47eb5026fdc705d2226efd87/poc.py": {
+      "checked_at": "2026-12-13T04:24:21Z",
+      "oid": "ad4036580da79defa34dbb3eb1248c3bc5d8fe06"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/aspnet-exploits/cec62ee7ac74c8c281baf363a0bfcf712c9b34ae/cve-2026-131914/exploit.py": {
+      "checked_at": "2026-12-13T04:26:05Z",
+      "oid": "724de76a6aa553a65c8b522250c706b7dd3b09f0"
+    },
+    "https://raw.githubusercontent.com/halilkirazkaya/cve-2026-123158/0c3147cadaeaf91c187e1fbbf71ac7c9ae2a4ca0/exploit.py": {
+      "checked_at": "2026-12-13T04:26:58Z",
+      "oid": "6a025365c1cf7ddeef19c524abaea6e811feef43"
+    },
+    "https://raw.githubusercontent.com/refiaa/cve-2026-121720/07c7986799d47d62b3a91a32e14351c9f43af3f6/Invoke-OpenVpnInteractiveServiceRoutePoC.ps1": {
+      "checked_at": "2026-12-13T04:29:47Z",
+      "oid": "2573417bd2f8c29a0cbe49988a5db9e6c16f9400"
+    },
+    "https://raw.githubusercontent.com/skoveit/cve-2026-32941/1971b64c35b5962d02d1981f403f75a2d673020a/mtls_poc.go": {
+      "checked_at": "2026-12-13T04:30:18Z",
+      "oid": "30e2783180d6f5a60b199f0121bbdda7fcd83406"
+    },
+    "https://raw.githubusercontent.com/ull0a/msrmapper/786498c8676f207389d114a1805afe69a377871b/client/LnvMSRIODriver.cpp": {
+      "checked_at": "2026-12-13T04:30:55Z",
+      "oid": "db777424296ecc93af6d71644e0555d54d8b1e4e"
+    }
+  },
+  "version": 1
+}

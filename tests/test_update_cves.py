@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -36,6 +37,76 @@ class RepositoryClassificationTests(unittest.TestCase):
             update_cves.qualifying_repo_cves(repo, 2026, []),
             {"CVE-2026-31431"},
         )
+
+    def test_exact_revision_exclusion_does_not_hide_later_or_unknown_source(self) -> None:
+        candidate = self.repo("AcmeSecurity/CVE-2026-31431-PoC", "CVE-2026-31431 PoC",
+                              "Proof of concept for CVE-2026-31431.")
+        candidate["root"] = {"entries": [{"name": "poc.py", "type": "blob"}]}
+        candidate["defaultBranchRef"] = {"target": {"oid": "a" * 40}}
+        with tempfile.TemporaryDirectory() as directory:
+            registry = Path(directory) / "reviews.json"
+            registry.write_text(json.dumps({"version": 1, "reviews": [], "exclusions": [
+                {"cve": "CVE-2026-31431", "repository": candidate["nameWithOwner"],
+                 "revision": "a" * 40, "revision_scoped": True,
+                 "reason": "Pinned source contains no vulnerability trigger."}
+            ]}))
+            with patch.object(update_cves.source_artifacts, "REVIEWS", registry):
+                self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+                self.assertNotIn(("CVE-2026-31431", candidate["nameWithOwner"].lower()),
+                                 update_cves.source_artifacts.excluded_pairs())
+                candidate["defaultBranchRef"]["target"]["oid"] = "b" * 40
+                self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []),
+                                 {"CVE-2026-31431"})
+                candidate.pop("defaultBranchRef")  # REST search does not supply a HEAD.
+                self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []),
+                                 {"CVE-2026-31431"})
+                payload = json.loads(registry.read_text())
+                payload["exclusions"].append({
+                    "cve": "CVE-2026-31431", "repository": candidate["nameWithOwner"],
+                    "revision": "a" * 40, "revision_scoped": False,
+                    "reason": "Repository-wide exclusion."
+                })
+                registry.write_text(json.dumps(payload))
+                self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
+    def test_scoped_exclusion_rediscovery_survives_stale_candidate_revision(self) -> None:
+        cve = "CVE-2026-31431"
+        name = f"AcmeSecurity/{cve}-PoC"
+        revision = "b" * 40
+        candidate = self.repo(name, f"Exploit for {cve}", f"Proof of concept for {cve}.")
+        candidate["defaultBranchRef"] = {"target": {"oid": revision}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            reviews = root / "reviews.json"
+            reviews.write_text(json.dumps({"version": 1, "reviews": [], "exclusions": [
+                {"cve": cve, "repository": name, "revision": "a" * 40,
+                 "revision_scoped": True, "reason": "Old revision has no exploit."}
+            ]}))
+            candidates = root / "candidates.json"
+            candidates.write_text(json.dumps({"version": 1, "repositories": {name.lower(): {
+                "cves": [cve], "revision": "a" * 40}}}))
+            with patch.object(update_cves.source_artifacts, "REVIEWS", reviews), \
+                    patch.object(update_cves.source_artifacts, "CANDIDATES", candidates), \
+                    patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                    patch.object(update_cves, "search_without_range", return_value=[candidate]), \
+                    patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                        {name}, {name: candidate["readmeMd"]["text"]},
+                        {name: [{"name": "poc.py", "type": "blob"}]})), \
+                    patch.object(update_cves, "CVES", root / "cves"):
+                discovered = update_cves.discover_github_pocs(
+                    "test", years=[2026], lookback_days=1, backfill=False, cve_filter={cve})
+                pinned = f"https://github.com/{name}/tree/{revision}"
+                self.assertEqual(discovered, {cve: [pinned]})
+                self.assertEqual(update_cves.source_artifacts.pinned_revision(pinned), revision)
+                self.assertTrue(update_cves.source_artifacts.excluded_link_cve(cve, candidate["url"]))
+                _, accepted, _ = update_cves.sync_markdown({}, discovered, {}, dry_run=False)
+                self.assertEqual(accepted[cve], [pinned])
+                self.assertIn(pinned, (root / "cves/2026" / f"{cve}.md").read_text())
+                with patch.object(build_site, "load_source_exclusions", return_value=set()), \
+                        patch.object(build_site, "scoped_source_pairs", return_value={(cve, name.lower())}), \
+                        patch.object(build_site, "source_candidate_rows", return_value={
+                            name.lower(): {"cves": [cve], "revision": "a" * 40}}):
+                    self.assertEqual(build_site.dedupe_source_links([pinned], cve), [pinned])
 
     def test_rejects_generic_readme_reference(self) -> None:
         repo = self.repo(
@@ -181,6 +252,164 @@ class RepositoryClassificationTests(unittest.TestCase):
                 candidate["root"] = {"entries": None}
                 self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
 
+    def test_runnable_pocs_survive_soft_and_mixed_purpose_labels(self) -> None:
+        cases = (
+            (
+                "sardine-web/nemesiis-CVE-2026-142748",
+                "Hybrid detection & exploitation toolkit for CVE-2026-142748 in ASP.NET Framework, now patched",
+                "# NemesIIS PoC Toolkit\n\nProof of concept for CVE-2026-142748.\n"
+                "```bash\npython3 nemesiis.py target exec --cmd whoami\n```",
+                "nemesiis.py",
+            ),
+            (
+                "ZafranYusof/nemes-iis-toolkit",
+                "CVE-2026-142748 probe + exploit payload toolkit",
+                "Deliver the CVE-2026-142748 exploit payload.\n"
+                "```bash\npython nemeis.py -t targets.txt\n```",
+                "nemeis.py",
+            ),
+            (
+                "secdev02/IISniper",
+                "CVE-2026-142748 pre-auth RCE for IIS + ASP.NET Framework",
+                "Proof-of-concept exploit for CVE-2026-142748.\n"
+                "```bash\npython3 iisniper.py -u https://target --cmd whoami\n```",
+                "iisniper.py",
+            ),
+            (
+                "r4vencrane/Zero-NemesIIS",
+                "Fleet verifier for CVE-2026-142748 pre-auth ASP.NET/IIS RCE",
+                "Inventory verifier for CVE-2026-142748 based on the public PoC.\n"
+                "```bash\n./zero_nemesiis.py -t https://target --exec whoami\n```",
+                "zero_nemesiis.py",
+            ),
+        )
+        for name, description, readme, artifact in cases:
+            with self.subTest(name=name):
+                candidate = self.repo(name, description, readme)
+                candidate["root"] = {"entries": [{"name": artifact, "type": "blob"}]}
+                self.assertEqual(
+                    update_cves.qualifying_repo_cves(candidate, 2026, []),
+                    {"CVE-2026-142748"},
+                )
+                candidate["root"] = {"entries": [{"name": "unrelated.py", "type": "blob"}]}
+                self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
+    def test_self_assessment_with_cve_named_script_is_not_a_poc(self) -> None:
+        candidate = self.repo(
+            "researcher/CVE-2026-142748-selfassessment",
+            "Self assessment scripts for CVE-2026-142748",
+            "CVE-2026-142748 is exploited in the wild. Run the local patch check with "
+            "`powershell CVE-2026-142748-windows.ps1`.",
+        )
+        candidate["root"] = {"entries": [{"name": "CVE-2026-142748-windows.ps1", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
+    def test_dummy_poc_that_disclaims_exploitation_is_not_a_poc(self) -> None:
+        candidate = self.repo(
+            "researcher/CVE-2026-21509-PoC",
+            "Educational PoC for CVE-2026-21509",
+            "This PoC does NOT exploit CVE‑2026‑21509 and contains only dummy OLE artifacts. "
+            "It simulates harmless structural markers for defender visibility.",
+        )
+        candidate["root"] = {"entries": [{"name": "poc-cve-2026-21509.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
+    def test_bundled_mock_simulation_is_not_a_real_target_poc(self) -> None:
+        candidate = self.repo(
+            "researcher/CVE-2019-1234-PoC", "CVE-2019-1234 PoC",
+            "Simulation only, using a bundled mock server. Proof of concept for CVE-2019-1234.",
+        )
+        candidate["root"] = {"entries": [{"name": "server.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2019, []), set())
+
+        candidate["readmeMd"]["text"] += "\n```bash\npython3 exec.py --cmd id\n```"
+        candidate["root"] = {"entries": [{"name": "exec.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2019, []), set())
+
+        mixed = self.repo(
+            "researcher/CVE-2019-1234-PoC", "CVE-2019-1234 PoC",
+            "This includes a stand-in lab server. poc.py also accepts an arbitrary target URL "
+            "and sends the CVE-2019-1234 payload to that target.",
+        )
+        mixed["root"] = {"entries": [{"name": "poc.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(mixed, 2019, []), {"CVE-2019-1234"})
+
+    def test_help_only_execution_is_not_an_active_poc(self) -> None:
+        candidate = self.repo(
+            "researcher/CVE-2026-1234", "CVE-2026-1234 details",
+            "# CVE-2026-1234\n\nUsage: run `python3 exec.py --help` for options.\n"
+            "```bash\npython3 exec.py --help\n```",
+        )
+        candidate["root"] = {"entries": [{"name": "exec.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+        candidate["readmeMd"]["text"] = "# CVE-2026-1234\n\n```bash\npython3 exec.py -h\n```"
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+        candidate["readmeMd"]["text"] = "# CVE-2026-1234\n\n```bash\npython3 exec.py --version\n```"
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+        candidate["readmeMd"]["text"] += "\n```bash\npython3 exec.py -h https://target --exec id\n```"
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), {"CVE-2026-1234"})
+
+    def test_cve_named_active_tool_does_not_need_a_poc_label(self) -> None:
+        candidate = self.repo(
+            "seifallahhomrani1/CVE-2026-145705",
+            "HTTP/2 range over-read chained with ViewState deserialization RCE",
+            "# CVE-2026-145705\n\n"
+            "```bash\npython3 iis2bleed.py target --cmd whoami\n"
+            "python3 iis2bleed.py target --shell --lhost 192.0.2.1\n```",
+        )
+        candidate["root"] = {"entries": [{"name": "iis2bleed.py", "type": "blob"}]}
+        self.assertEqual(
+            update_cves.qualifying_repo_cves(candidate, 2026, []),
+            {"CVE-2026-145705"},
+        )
+        candidate["root"] = {"entries": [{"name": "unrelated.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
+    def test_dotnet_framework_product_name_does_not_hide_active_tool(self) -> None:
+        candidate = self.repo(
+            "NaiLuo003/CVE-2026-142748-NemesIIS-EXP",
+            "CVE-2026-142748 ASP.NET Framework remote code execution tool",
+            "# CVE-2026-142748\n\n"
+            "```bash\npython nemesiis.py --target http://TARGET --cmd whoami\n```",
+        )
+        candidate["root"] = {"entries": [{"name": "nemesiis.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []),
+                         {"CVE-2026-142748"})
+
+        candidate["root"] = {"entries": [{"name": "unrelated.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+        candidate["root"] = {"entries": [{"name": "nemesiis.py", "type": "blob"}]}
+        candidate["description"] = "CVE-2026-142748 automation framework"
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
+    def test_toolkit_help_command_does_not_prove_a_poc(self) -> None:
+        candidate = self.repo(
+            "researcher/CVE-2026-31431-toolkit",
+            "PoC toolkit for CVE-2026-31431",
+            "PoC toolkit for CVE-2026-31431.\n"
+            "```bash\npython format.py --help\n```",
+        )
+        candidate["root"] = {"entries": [{"name": "format.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
+    def test_runnable_defensive_only_tool_is_not_a_poc(self) -> None:
+        candidate = self.repo(
+            "researcher/CVE-2026-31431-detection",
+            "Detection and exploitation prevention toolkit",
+            "Detects exploitation attempts for CVE-2026-31431 without sending a payload.\n"
+            "```bash\npython3 detector.py target --output findings.json\n```",
+        )
+        candidate["root"] = {"entries": [{"name": "detector.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+        candidate = self.repo(
+            "researcher/CVE-2026-142748-IIS-audit",
+            "Read-only PowerShell audit for CVE-2026-142748; no exploit code",
+            "Patch verification for CVE-2026-142748. This audit never sends an exploit payload.\n"
+            "```powershell\npowershell .\\audit.ps1 -Target host\n```",
+        )
+        candidate["root"] = {"entries": [{"name": "audit.ps1", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
     def test_non_code_artifacts_do_not_override_defensive_classification(self) -> None:
         cve = "CVE-2026-31431"
         for path, kind in ((f"{cve}.yml", "blob"), (f"{cve}.yar", "blob"), (f"{cve}.md", "blob"),
@@ -260,6 +489,61 @@ class RepositoryClassificationTests(unittest.TestCase):
         self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), {"CVE-2026-1234"})
         candidate["readmeMd"]["text"] = "PoC for CVE-2026-1234:\n```sh\npython absent_exploit.py localhost\n```"
         self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), set())
+
+    def test_readme_only_placeholder_source_is_not_a_poc(self) -> None:
+        candidate = self.repo("researcher/widget-repro", "Widget research", "")
+        candidate["root"] = {"entries": [{"name": "README.md", "type": "blob"}]}
+        for code in (
+            "import os",
+            "def exploit():\n    pass",
+            "import os\npayload = 'example'",
+            "def example():\n    raise NotImplementedError\nprint(example())",
+            "def example():\n    raise NotImplementedError()\nexample()",
+            "def example():\n    helper()\nexample()",
+            "import os\nprint(os.system('id'))",
+            "import json\nprint(json.dumps('example'))",
+            "import math\nprint(math.sqrt(4))",
+        ):
+            with self.subTest(code=code):
+                candidate["readmeMd"]["text"] = f"PoC for CVE-2022-22965:\n```python\n{code}\n```"
+                self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2022, []), set())
+        candidate["readmeMd"]["text"] = (
+            "PoC for CVE-2022-22965:\n```python\n"
+            "import requests\n"
+            "requests.post(target, data={"
+            "'class.module.classLoader.resources.context.parent.pipeline.first.pattern': payload})\n```"
+        )
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2022, []), {"CVE-2022-22965"})
+
+    def test_readme_only_argparse_stub_is_not_a_poc(self) -> None:
+        cve = "CVE-2020-5221"
+        candidate = self.repo("researcher/widget-repro", "Widget research",
+                              f"PoC for {cve}:\n```python\n"
+                              "import argparse\n"
+                              "parser = argparse.ArgumentParser()\n"
+                              "parser.add_argument('--target')\n```")
+        candidate["root"] = {"entries": [{"name": "README.md", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2020, []), set())
+
+    def test_readme_only_generic_parse_call_is_not_a_poc(self) -> None:
+        cve = "CVE-2020-5221"
+        candidate = self.repo("researcher/widget-repro", "Widget research",
+                              f"PoC for {cve}:\n```python\n"
+                              "from widget import parse\n"
+                              "parse('anything')\n```")
+        candidate["root"] = {"entries": [{"name": "README.md", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2020, []), set())
+
+    def test_readme_only_idle_call_is_not_reproduction_evidence(self) -> None:
+        candidate = self.repo("researcher/widget-repro", "Widget research", "")
+        candidate["root"] = {"entries": [{"name": "README.md", "type": "blob"}]}
+        for code in ("import time\ntime.sleep(1)",
+                     "import random\nrandom.seed(1)",
+                     "import datetime\ndatetime.datetime.now()",
+                     "data = {'value': 1}\ndata.get('value')"):
+            with self.subTest(code=code):
+                candidate["readmeMd"]["text"] = f"PoC for CVE-2022-22965:\n```python\n{code}\n```"
+                self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2022, []), set())
 
     def test_readme_library_usage_is_not_a_reproducer(self) -> None:
         for code in (
@@ -395,8 +679,73 @@ class RepositoryClassificationTests(unittest.TestCase):
         candidate["root"]["entries"].append({"name": "CVE-2026-1234.py", "type": "blob"})
         self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), {"CVE-2026-1234"})
 
+    def test_readme_current_year_collection_skips_old_year_tree_scan(self) -> None:
+        name = "researcher/large-cve-2026-catalogue"
+        candidate = self.repo(name, "Security catalogue", "")
+        candidate["pushedAt"] = "2026-12-13T10:00:00Z"
+        readme = " ".join(f"CVE-2026-{number}" for number in range(1000, 1200))
+        now = datetime(2026, 12, 13, 12, tzinfo=timezone.utc)
+        failures: list[str] = []
+        completed: list[datetime] = []
+        with patch.object(update_cves, "search_readme_window", return_value=[candidate]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: readme}, {name: [{"name": "CVE-2026-1000", "type": "tree"}]})), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves, "readme_nested_source_cves",
+                             side_effect=AssertionError("current-year tree must not be fetched")):
+            found = update_cves.discover_github_pocs(
+                "test", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=now, readme_checkpoint=now.isoformat(),
+                readme_budget_seconds=360, failures=failures, completed_readme_current=completed)
+        self.assertEqual(found, {})
+        self.assertEqual(failures, [])
+        self.assertEqual(completed, [now])
+
 
 class ReferenceAndMarkdownTests(unittest.TestCase):
+    def test_existing_published_entry_retries_when_official_date_is_missing(self) -> None:
+        cve = "CVE-2020-5221"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            md = root / "cves/2020" / f"{cve}.md"
+            md.parent.mkdir(parents=True)
+            md.write_text(f"### [{cve}](https://www.cve.org/CVERecord?id={cve})\n"
+                          "### Description\n\nPublished content.\n\n### POC\n")
+            dates = root / "dates.json"
+            dates.write_text("{}\n")
+            with patch.object(update_cves, "CVES", root / "cves"), \
+                    patch.object(update_cves, "DATES_FILE", dates), \
+                    patch.object(update_cves, "RECORD_STATE_FILE", root / "record-state.json"), \
+                    patch.object(update_cves, "load_kev", return_value={}), \
+                    patch.object(update_cves, "fetch_missing_records") as fetch, \
+                    patch.object(update_cves, "record_dates"), \
+                    patch.object(sync_cve_metadata, "record_metrics"):
+                update_cves.ensure_cve_entries({cve}, dry_run=True)
+                self.assertEqual(fetch.call_args.args[0], {cve})
+                fetch.reset_mock()
+                dates.write_text(json.dumps({cve: ["2020-01-22", "2024-08-04"]}))
+                update_cves.ensure_cve_entries({cve}, dry_run=True)
+                self.assertEqual(fetch.call_args.args[0], set())
+
+    def test_github_inventory_dedupes_case_variants_on_append_and_reconcile(self) -> None:
+        cve = "CVE-2026-142748"
+        first = "https://github.com/dr34mhacks/NEMESIIS-CVE-2026-142748-POC"
+        second = "https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inventory = root / "github.txt"
+            inventory.write_text(f"{cve} - {first}\n{cve} - {second}\n")
+            md = root / "cves/2026" / f"{cve}.md"
+            md.parent.mkdir(parents=True)
+            md.write_text(f"#### Github\n- {first}\n- {second}\n")
+            with patch.object(update_cves, "GITHUB_LIST", inventory), \
+                    patch.object(update_cves, "CVES", root / "cves"), \
+                    patch("link_health.unavailable", return_value=False):
+                self.assertEqual(update_cves.append_inventory(inventory, {cve: [second]}, dry_run=False), 0)
+                self.assertEqual(update_cves.reconcile_inventory(
+                    inventory, "#### Github", {cve: [second]}, dry_run=False), (0, 1))
+            self.assertEqual(inventory.read_text(), f"{cve} - {first}\n")
+
     def record(self) -> dict:
         return {
             "cveMetadata": {"cveId": "CVE-2026-31431", "state": "PUBLISHED"},
@@ -571,8 +920,96 @@ No PoCs found on GitHub currently.
                 self.assertEqual(update_cves.section_links(updated, '#### Nuclei'), [nuclei])
                 self.assertTrue(updated.endswith(newline))
 
+    def test_rejected_transition_prunes_three_inventories_without_other_cves(self) -> None:
+        rejected, other = "CVE-2026-31431", "CVE-2026-31432"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cves = root / "cves"
+            folder = cves / "2026"
+            folder.mkdir(parents=True)
+            github = root / "github.txt"
+            references = root / "references.txt"
+            verified = root / "reference_pocs.txt"
+            rejected_url = "https://github.com/owner/rejected-poc"
+            other_url = "https://github.com/owner/other-poc"
+            (folder / f"{rejected}.md").write_text(
+                f"### POC\n#### Reference\n- https://example.org/rejected\n\n"
+                f"#### Github\n- {rejected_url}\n")
+            (folder / f"{other}.md").write_text(
+                f"### POC\n#### Reference\n- https://example.org/other\n\n"
+                f"#### Github\n- {other_url}\n")
+            for path, rejected_link, other_link in (
+                (github, rejected_url, other_url),
+                (references, "https://example.org/rejected", "https://example.org/other"),
+                (verified, "https://example.org/rejected", "https://example.org/other"),
+            ):
+                path.write_text(f"{rejected} - {rejected_link}\n{other} - {other_link}\n")
+            paths = (github, references, verified)
+            original = [path.read_text() for path in paths]
+            record = {rejected: {"cveMetadata": {"cveId": rejected, "state": "REJECTED"}}}
+            with patch.object(update_cves, "CVES", cves), \
+                    patch.object(update_cves, "GITHUB_LIST", github), \
+                    patch.object(update_cves, "REFERENCE_LIST", references), \
+                    patch.object(update_cves, "VERIFIED_REFERENCE_LIST", verified), \
+                    patch.object(update_cves, "RECORD_STATE_FILE", root / "record-state.json"), \
+                    patch.object(update_cves, "load_kev", return_value={}):
+                update_cves.sync_markdown(record, {}, {}, dry_run=True)
+                self.assertEqual([path.read_text() for path in paths], original)
+                update_cves.sync_markdown(record, {}, {}, dry_run=False)
+                update_cves.reconcile_inventory(github, "#### Github", {}, dry_run=False)
+                update_cves.reconcile_inventory(references, "#### Reference", {}, dry_run=False)
+            for path in paths:
+                self.assertNotIn(rejected + " - ", path.read_text())
+                self.assertIn(other + " - ", path.read_text())
+            self.assertTrue((folder / f"{rejected}.md").read_text().startswith("<!-- CVE record: REJECTED -->"))
+
 
 class DiscoveryFailureTests(unittest.TestCase):
+    def test_incremental_discovery_includes_bounded_created_date_lane(self) -> None:
+        cve = "CVE-2026-142748"
+        name = "secdev02/IISniper"
+        candidate = {
+            "nameWithOwner": name,
+            "url": f"https://github.com/{name}",
+            "description": f"{cve} pre-auth RCE for IIS + ASP.NET Framework",
+            "isFork": False,
+        }
+        calls = []
+
+        def search(client, terms, qualifier, start, end):
+            calls.append((terms, qualifier, start, end))
+            return [candidate] if qualifier == "created" and "in:name,description,topics" in terms else []
+
+        with patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name},
+                    {name: f"Proof-of-concept exploit for {cve}.\n```bash\npython3 iisniper.py --cmd whoami\n```"},
+                    {name: [{"name": "iisniper.py", "type": "blob"}]},
+                )):
+            found = update_cves.discover_github_pocs(
+                "test",
+                years=[2026],
+                lookback_days=1,
+                backfill=False,
+                cve_filter=set(),
+                window_end=date(2026, 12, 13),
+                created_window_end=datetime(2026, 12, 13, 7, tzinfo=timezone.utc),
+                checkpoints={"2026": "2026-12-12"},
+                include_created=True,
+            )
+
+        self.assertEqual(found, {cve: [candidate["url"]]})
+        self.assertEqual(len(calls), 2 * len(update_cves.discovery_search_terms("CVE-2026")) + 1)
+        self.assertEqual({qualifier for _, qualifier, _, _ in calls}, {"pushed", "created"})
+        self.assertEqual({(start, end) for terms, _, start, end in calls if terms != "CVE- in:name"},
+                         {(date(2026, 12, 11), date(2026, 12, 13))})
+        self.assertEqual([(start, end) for terms, _, start, end in calls if terms == "CVE- in:name"],
+                         [(datetime(2026, 12, 12, 7, tzinfo=timezone.utc),
+                           datetime(2026, 12, 13, 7, tzinfo=timezone.utc))])
+
     def test_failed_older_search_partition_preserves_newer_results(self):
         client = update_cves.GitHubClient('test')
         fresh = {'nameWithOwner': 'owner/CVE-2024-1234-poc'}
@@ -615,8 +1052,8 @@ class DiscoveryFailureTests(unittest.TestCase):
         with patch.object(client, 'search_page', side_effect=search):
             rows = list(update_cves.search_range(client, 'CVE-2026', 'pushed', date(2026, 10, 20), date(2026, 10, 20)))
         self.assertEqual(len(rows), 2)
-        self.assertTrue(any('00:00:00+00:00..2026-10-20T11:59:59+00:00' in q for q in calls))
-        self.assertTrue(any('12:00:00+00:00..2026-10-20T23:59:59+00:00' in q for q in calls))
+        self.assertTrue(any('00:00:00Z..2026-10-20T11:59:59Z' in q for q in calls))
+        self.assertTrue(any('12:00:00Z..2026-10-20T23:59:59Z' in q for q in calls))
 
     def test_authentication_failure_does_not_fan_out_search_windows(self):
         client = update_cves.GitHubClient('test')
@@ -633,12 +1070,12 @@ class DiscoveryFailureTests(unittest.TestCase):
             self.assertEqual(list(update_cves.search_without_range(client, 'CVE-2021-44228')), rows)
         self.assertEqual(partition.call_args.args[1:4], ('CVE-2021-44228', 'created', date(2008, 1, 1)))
 
-    def test_saturated_hour_still_reports_incomplete_discovery(self):
+    def test_saturated_minute_still_reports_incomplete_discovery(self):
         start = update_cves.datetime(2026, 10, 20, tzinfo=update_cves.timezone.utc)
         client = update_cves.GitHubClient('test')
         with patch.object(client, 'search_page', return_value={'repositoryCount': 1500}) as search:
             with self.assertRaisesRegex(update_cves.IncompleteSearch, 'more than 1000'):
-                list(update_cves.search_range(client, 'CVE-2026', 'pushed', start, start + update_cves.timedelta(minutes=59, seconds=59)))
+                list(update_cves.search_range(client, 'CVE-2026', 'pushed', start, start + update_cves.timedelta(seconds=59)))
         search.assert_called_once()
 
     def test_rate_limits_stop_partition_fanout(self):
@@ -735,16 +1172,34 @@ class DiscoveryFailureTests(unittest.TestCase):
                 list(update_cves.search_without_range(client, "CVE-2026"))
         self.assertEqual(fetch.call_count, 2)
 
+    def test_paginated_search_rejects_changed_total_even_when_names_match_first_count(self) -> None:
+        first = {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/one"}],
+                 "pageInfo": {"hasNextPage": True, "endCursor": "next"}}
+        second = {"repositoryCount": 1, "nodes": [{"nameWithOwner": "owner/two"}],
+                  "pageInfo": {"hasNextPage": False}}
+        for ranged in (False, True):
+            client = update_cves.GitHubClient("test")
+            pages = [first, second, first, second] if ranged else [first, second]
+            with self.subTest(ranged=ranged), patch.object(client, "search_page", side_effect=pages):
+                with self.assertRaisesRegex(RuntimeError, "count changed from 2 to 1"):
+                    list(update_cves.search_range(client, "CVE-2026", "created", date(2026, 12, 12),
+                                                  date(2026, 12, 12)) if ranged else
+                         update_cves.search_without_range(client, "CVE-2026"))
+
     def test_server_failure_restarts_query_without_translating_graphql_cursor(self) -> None:
-        first = {"data": {"search": {"repositoryCount": 3, "nodes": [{"nameWithOwner": "owner/poc-0"}],
+        first = {"data": {"search": {"repositoryCount": 3, "nodes": [{"nameWithOwner": "owner/graphql-only"}],
                  "pageInfo": {"hasNextPage": True, "endCursor": "graphql-cursor"}}, "rateLimit": {"remaining": 100}}}
         failure = update_cves.error.HTTPError("url", 502, "bad gateway", {}, None)
-        rest = {"total_count": 3, "incomplete_results": False, "items": [self.rest_repo(n) for n in range(3)]}
+        partial = {"total_count": 3, "incomplete_results": False,
+                   "items": [self.rest_repo(n) for n in range(2)]}
+        rest = {"total_count": 3, "incomplete_results": False,
+                "items": [self.rest_repo(n) for n in range(3)]}
         client = update_cves.GitHubClient("test")
-        with patch.object(update_cves, "http_json", side_effect=[first, failure, rest]) as fetch, \
+        with patch.object(update_cves, "http_json", side_effect=[first, failure, partial, rest]) as fetch, \
                 patch.object(update_cves.time, "sleep"):
             rows = list(update_cves.search_without_range(client, "CVE-2026"))
-        self.assertEqual({row["nameWithOwner"] for row in rows}, {f"owner/poc-{n}" for n in range(3)})
+        self.assertEqual([row["nameWithOwner"] for row in rows], [f"owner/poc-{n}" for n in range(3)])
+        self.assertEqual(fetch.call_count, 4)
         self.assertIn("page=1", fetch.call_args.args[0])
         self.assertNotIn("graphql-cursor", fetch.call_args.args[0])
         self.assertEqual(rows[-1]["repositoryTopics"]["nodes"], [{"topic": {"name": "poc"}}])

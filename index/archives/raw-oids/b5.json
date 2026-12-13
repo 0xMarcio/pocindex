@@ -1,0 +1,34 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xterror/cve-2026-82329-jfrog-artifactory-/4492337e0ce5656b7d708712ee8ae1c5ab4e2b12/CVE-2026-82329.py": {
+      "checked_at": "2026-12-13T04:23:21Z",
+      "oid": "97781f0496f5f7496eab346a2046bcf6165580bf"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-41452/daf5c6373b8790cd80ed8d1f8c38099adc5d1692/scanner.py": {
+      "checked_at": "2026-12-13T04:27:56Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:57Z"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2023-41346/684ddedc863297791f19e2f456eca8e304dd8c5c/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:25Z",
+      "oid": "697334ab60e28808bab036852305e0e946b4e168"
+    },
+    "https://raw.githubusercontent.com/mihat2/resetnightmare-impacket/d679b1f1ea7e818ede2da7d6f9a0eb99f77f0da9/resetnightmare.py": {
+      "checked_at": "2026-12-13T04:28:59Z",
+      "oid": "88a40ea4e2f5e6206b471f5749f69de7c7920bd8"
+    },
+    "https://raw.githubusercontent.com/overgrowncarrot1/cve-2026-49179-active-directory-writespnscript-command-injection/eb43f71a01c95af3e9c6fbab1ccf33a2bfb30215/spn_prl_exploit.py": {
+      "checked_at": "2026-12-13T04:29:25Z",
+      "oid": "5b87b59ff090ec3894881d603e6e89154751109b"
+    },
+    "https://raw.githubusercontent.com/qasim1401/cve-2025-58226-poc/7c707abbce8b3f82b1e2d27084983b901055c859/poc.py": {
+      "checked_at": "2026-12-13T04:29:36Z",
+      "oid": "38ff1dd5a716bbcd21cec2000b52aeab994ac9c6"
+    },
+    "https://raw.githubusercontent.com/re4/noisytcp-poc/35aa6b5945ffa6c2a78903523588d325342d775a/noisytcp.c": {
+      "checked_at": "2026-12-13T04:29:45Z",
+      "oid": "4eba9b5505bbdb8301ed596d568917e533595b0c"
+    }
+  },
+  "version": 1
+}

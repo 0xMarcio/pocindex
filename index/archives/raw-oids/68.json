@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-45140/4aa74e8f3f37c4140fa8668adb701ea095860d66/CVE-2026-45140-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:36Z",
+      "oid": "11def373e23f835ed8eff85e15a52658667cb5df"
+    },
+    "https://raw.githubusercontent.com/alexandrov666/cve-2023-54391-rce/6e5c130071b1c296a944461b6ecfd4c4990d8a7c/CVE-2023-54391.py": {
+      "checked_at": "2026-12-13T04:23:56Z",
+      "oid": "9b261d90ce638251c84689f986dc1f3c441f8be6"
+    },
+    "https://raw.githubusercontent.com/codenamepetrel/salt-cve-2020-11651-poc/0eb4301b5cc5062b49b3f5f0471e74dec87fa390/salt_rce.py": {
+      "checked_at": "2026-12-13T04:24:36Z",
+      "oid": "81c927b3ca61601956e7e14a3a593efeaa246a99"
+    },
+    "https://raw.githubusercontent.com/edyekomu/cve-2014-6271-poc/4afd45422e95a5093c0cc7d941621180ed2f99f8/cve-2014-6271.py": {
+      "checked_at": "2026-12-13T04:25:35Z",
+      "oid": "87c1c92ba1f0124f51243a712f5ce968f702166d"
+    },
+    "https://raw.githubusercontent.com/hackfutsecroot/click2shell/02b32f445fe85edf2a5b954087ad800b8857cd8e/click2shell_ajax_installer_poc.py": {
+      "checked_at": "2026-12-13T04:26:53Z",
+      "oid": "52f5840b87a26d515bd599dc3f22ed2091ee4303"
+    },
+    "https://raw.githubusercontent.com/saina15/cve-2020-14343-lab/d9e676ba5de79900a3ffa88611cfaa22bd9e1506/exploit/reproduce.py": {
+      "checked_at": "2026-12-13T04:30:01Z",
+      "oid": "9dfb7d4ef3e90bab1d7346bafeca069895dcbf3b"
+    },
+    "https://raw.githubusercontent.com/xeyalm/nemesiis-cve-2026-142748/d061624cc351cb00178564b797c531d817d5c2a8/NemesIIS-CVE-2026-142748.py": {
+      "checked_at": "2026-12-13T04:31:15Z",
+      "oid": "fe59500b315b9c699b835333556899b6ba208af6"
+    }
+  },
+  "version": 1
+}

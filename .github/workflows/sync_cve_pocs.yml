@@ -17,7 +17,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 85
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -44,7 +44,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PYTHONUNBUFFERED: '1'
-        run: exec python3 scripts/update_cves.py --skip-cvelist --rotate-older-year --years 2 --lookback-days 3
+        run: exec python3 scripts/update_cves.py --skip-cvelist --rotate-older-year --years 2 --lookback-days 3 --skip-readmes
 
       - name: Verify the generated index
         run: |
@@ -106,9 +106,9 @@ jobs:
       # would otherwise wait for its daily schedule. Dispatching is exempt.
       - name: Rebuild and deploy the site
         if: steps.commit.outputs.pushed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run site.yml --ref main
+        uses: ./.github/actions/deploy-site
+        with:
+          token: ${{ github.token }}
 
       - name: Report incomplete daily sync
         if: steps.cvelist.outcome == 'failure' || steps.discovery.outcome == 'failure'

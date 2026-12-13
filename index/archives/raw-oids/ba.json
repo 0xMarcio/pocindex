@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/element2023h/cve-2026-120232/9c86e7ab7bf94937d5fb7c7c9cf7f24d32e5044a/POC.cpp": {
+      "checked_at": "2026-12-13T04:25:35Z",
+      "oid": "63fc531c432d9b4e3f8e47851466ea69cc8d77e9"
+    },
+    "https://raw.githubusercontent.com/hu2ie/cve-2021-38759/cac2c4610f5510f0fc2c81c8b5b1616d6c8db2d0/poc.py": {
+      "checked_at": "2026-12-13T04:27:07Z",
+      "oid": "09c946955ed7959176e516ddddb2a1b9d466ccd4"
+    }
+  },
+  "version": 1
+}

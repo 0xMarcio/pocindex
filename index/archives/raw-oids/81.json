@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ashrafzaryouh/cve-2026-43786/4f818b0a5ebe259217b5e780b5c1abc2274dc2f8/CVE-2026-43786.c": {
+      "checked_at": "2026-12-13T04:24:08Z",
+      "oid": "f36cce51bdb03b1f4859c4e231835c1a83b9c2f8"
+    },
+    "https://raw.githubusercontent.com/google/security-research/95f6678d4041f9f86d63efc6b9a14bf653e80747/pocs/linux/kernelctf/CVE-2025-38477_cos/exploit/cos-109-17800.519.32/exploit.c": {
+      "checked_at": "2026-12-13T04:26:36Z",
+      "oid": "72e41e9e87dc0af425abffcfd82471a29777a720"
+    },
+    "https://raw.githubusercontent.com/gumbita/cve-2025-5548-freefloat-ftp-walkthrough/f7fc061bb6eae8789b35eea464820dcabcdb6036/scripts/04Python3ControlEIP.py": {
+      "checked_at": "2026-12-13T04:26:51Z",
+      "oid": "6eff954dda7d6e1db4d26d96be8531ecbd268bdc"
+    },
+    "https://raw.githubusercontent.com/morgenlicht1210/log4j2-cve-2021-44228-poc/e58a07f334d9f86b01047c2dc07dd60673afbb85/poc.py": {
+      "checked_at": "2026-12-13T04:29:05Z",
+      "oid": "8a522eba785c43c8f6f484df2572a58ca6518748"
+    }
+  },
+  "version": 1
+}

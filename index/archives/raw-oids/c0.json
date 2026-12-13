@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/7xd10/cve-2026-120318/45a48fca94eb719697aa81186633f20e375edb50/poc/poc.sh": {
+      "checked_at": "2026-12-13T04:23:31Z",
+      "oid": "4f7553b983a0448ccede7ce535f0c0f28b2b9a5f"
+    },
+    "https://raw.githubusercontent.com/google/security-research/e9b6a52ba9497082275948d2040a1dc562e7e8c7/pocs/linux/kernelctf/CVE-2025-38083_cos_mitigation/exploit/cos-109-17800.519.1/exploit.c": {
+      "checked_at": "2026-12-13T04:26:45Z",
+      "oid": "c8b31cea665f3ea6e0fd871933876ba51bea2985"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-7873/c845fda9c652495336be0a72e107236766d15a7d/scanner.py": {
+      "checked_at": "2026-12-13T04:28:05Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:06Z"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-123633/073153e52efadfd4f2e01ea357faf174682c2a51/poc.py": {
+      "checked_at": "2026-12-13T04:28:37Z",
+      "oid": "8f61f0a1202384ac2952132752d1176916a298d5"
+    }
+  },
+  "version": 1
+}

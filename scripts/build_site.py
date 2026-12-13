@@ -23,6 +23,7 @@ INDEX = ROOT / "index"
 DOCS_DIR = ROOT / "docs"
 BLACKLIST = INDEX / "blacklist.txt"
 TRENDING_INPUT = INDEX / "trending.json"
+DISCOVERY_STATE = INDEX / "github_discovery_state.json"
 CVE_OUTPUT = DOCS_DIR / "CVE_list.json"
 TRENDING_OUTPUT = DOCS_DIR / "trending_poc.json"
 REPO_META = INDEX / "repo_meta.json"
@@ -269,9 +270,23 @@ def reviewed_artifact_keys() -> Dict[str, set[str]]:
     from source_artifacts import ArtifactEvidence, load_reviews
     result: Dict[str, set[str]] = {}
     for row in load_reviews():
+        if (row.get("companion_only")
+                or (row["cve"], row["repository"].lower(), row["revision"]) in load_scoped_source_exclusions()):
+            continue
         artifact = ArtifactEvidence(row["cve"], row["repository"], row["path"], row["revision"],
                                     row["sha256"], row["id"])
         result.setdefault(row["cve"], set()).add(link_key(artifact.url))
+    return result
+
+
+@lru_cache(maxsize=1)
+def companion_artifact_paths() -> Dict[str, set[tuple[str, str, str]]]:
+    from source_artifacts import load_reviews
+    result: Dict[str, set[tuple[str, str, str]]] = {}
+    for row in load_reviews():
+        if row.get("companion_only"):
+            result.setdefault(row["cve"], set()).add(
+                (row["repository"].lower(), row["revision"], row["path"]))
     return result
 
 
@@ -281,25 +296,69 @@ def load_source_exclusions() -> set[tuple[str, str]]:
     return excluded_pairs()
 
 
+@lru_cache(maxsize=1)
+def load_scoped_source_exclusions() -> set[tuple[str, str, str]]:
+    from source_artifacts import exclusion_rows
+    return {(row["cve"], row["repository"].lower(), row["revision"])
+            for row in exclusion_rows() if row.get("revision_scoped")}
+
+
+@lru_cache(maxsize=1)
+def source_candidate_rows() -> dict[str, dict]:
+    path = INDEX / 'source_artifact_candidates.json'
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding='utf-8')).get('repositories', {})
+
+
+@lru_cache(maxsize=1)
+def scoped_source_pairs() -> set[tuple[str, str]]:
+    return {(cve, repository) for cve, repository, _ in load_scoped_source_exclusions()}
+
+
+def scoped_source_excluded(cve: str, repository: str, url: str) -> bool:
+    if (cve, repository) not in scoped_source_pairs():
+        return False
+    from source_artifacts import excluded_link_cve
+    return excluded_link_cve(cve, url, candidates=source_candidate_rows())
+
+
 def dedupe_source_links(urls: Iterable[str], cve_id: str, *, preserve_paths: bool = False) -> List[str]:
+    from source_artifacts import pinned_revision
     selected: Dict[str, tuple[int, str]] = {}
+    reviewed_selected: Dict[str, Dict[str, str]] = {}
     order: Dict[str, int] = {}
     reviewed = reviewed_artifact_keys().get(cve_id, set()) if not preserve_paths else set()
-
-    def rank(url: str) -> tuple:
-        if link_key(url) in reviewed:
-            return (-1, poc_link_rank(url, cve_id), link_key(url))
-        return (0, poc_link_rank(url, cve_id), "")
+    companions = companion_artifact_paths().get(cve_id, set())
 
     for index, url in enumerate(urls):
-        if (cve_id, repo_from_url(url)) in load_source_exclusions():
+        artifact_key = link_key(url)
+        repo = repo_from_url(url) or link_health.repository(url)
+        revision = pinned_revision(url)
+        if revision is not None:
+            parsed = urlparse(url)
+            parts = parsed.path.strip("/").split("/")
+            path = parts[3:] if parsed.hostname == "raw.githubusercontent.com" else parts[4:]
+            if (repo, revision, unquote("/".join(path))) in companions:
+                continue
+        if ((cve_id, repo) in load_source_exclusions()
+                or scoped_source_excluded(cve_id, repo, url)):
             continue
         key = link_key(url) if preserve_paths else source_key(url)
         order.setdefault(key, index)
+        if artifact_key in reviewed:
+            reviewed_selected.setdefault(key, {}).setdefault(artifact_key, url)
+            continue
         current = selected.get(key)
-        if current is None or rank(url) < rank(current[1]):
+        if current is None or poc_link_rank(url, cve_id) < poc_link_rank(current[1], cve_id):
             selected[key] = (index, url)
-    return [selected[key][1] for key in sorted(selected, key=order.get)]
+    result = []
+    for key in sorted(order, key=order.get):
+        if key in reviewed_selected:
+            result.extend(reviewed_selected[key].values())
+        else:
+            result.append(selected[key][1])
+    return result
 
 
 def advisory_rank(row: list, cve_id: str) -> tuple[int, int, int]:
@@ -446,16 +505,17 @@ def build_cve_list(blacklist: Collection[str]) -> tuple[List[Dict[str, object]],
             for links in curated.values()
             for url in links
         }
+        reviewed_keys = reviewed_artifact_keys().get(cve_id, set())
         poc_candidates: List[str] = []
         for link in references:
             key = source_key(link)
             if (
-                key not in curated_keys
+                (key not in curated_keys or link_key(link) in reviewed_keys)
                 and reference_is_verified_poc(cve_id, link, metadata, verified_references)
             ):
                 poc_candidates.append(link)
         for link in github_links:
-            if source_key(link) not in curated_keys:
+            if source_key(link) not in curated_keys or link_key(link) in reviewed_keys:
                 poc_candidates.append(link)
         poc_entries = dedupe_source_links(poc_candidates, cve_id)
         for field, url in archived.get(cve_id, []):
@@ -621,13 +681,30 @@ def build_epss(cve_entries: List[Dict[str, object]]) -> Dict[str, object]:
 
 def build_trending(blacklist: Collection[str]) -> List[Dict[str, object]]:
     """The trending job's own output, minus anything the blacklist covers."""
+    import releases
     rows = json.loads(TRENDING_INPUT.read_text(encoding="utf-8"))
-    return [
-        row for row in rows
-        if row.get("url") and not is_blacklisted(str(row["url"]), blacklist)
-        and not link_health.unavailable(str(row["url"]))
-        and (row.get("cve"), repo_from_url(str(row["url"]))) not in load_source_exclusions()
-    ]
+    shards = {}
+    published = []
+    for row in rows:
+        url = str(row.get("url") or "")
+        repo = repo_from_url(url) or link_health.repository(url)
+        cve = row.get("cve")
+        if isinstance(cve, str) and re.fullmatch(r'CVE-\d{4}-\d{4,}', cve):
+            year = cve[4:8]
+            if year not in shards:
+                path = INDEX / 'releases' / f'{year}.json'
+                shards[year] = json.loads(path.read_text(encoding='utf-8')).get('entries', {}) if path.exists() else {}
+            try:
+                release = shards[year].get(releases.key(cve, url)) if url else None
+            except ValueError:
+                release = None
+            if release and release.get('gone') and release.get('gone_reason') == 'withdrawn':
+                continue
+        if (url and not is_blacklisted(url, blacklist) and not link_health.unavailable(url)
+                and (cve, repo) not in load_source_exclusions()
+                and not scoped_source_excluded(cve, repo, url)):
+            published.append(row)
+    return published
 
 
 def trending_score(row: dict, *, now: datetime | None = None) -> float:
@@ -677,7 +754,7 @@ def build_landed(cve_payload: list[dict], repo_meta: dict, kev: dict,
         stars = meta[0] if meta else current.get("stars") if repository else None
         rows.append({
             "year": int(cve.split("-")[1]), "cve": cve, "url": url,
-            "name": parts[-1] or cve, "stars": stars,
+            "name": current.get("name") or parts[-1] or cve, "stars": stars,
             "desc": current.get("desc") or entries[cve].get("desc", ""), "released": artifact["released"],
             "basis": artifact["basis"], "kev": cve in kev, "page": f"/{cve}",
             "landed": True, "source": parsed.hostname, "artifact": not root_link,
@@ -722,10 +799,12 @@ def main() -> int:
                for field in ['poc', *(f for _, f in CURATED)] for url in entry.get(field, [])}
     # Fallback entries point into Wayback; retain the original-to-capture map.
     allowed.update(key for key, row in archive_rows.items()
-                   if archive_pocs.valid_snapshot(row) and archive_pocs.identity(row['snapshot']['url']) in allowed)
+                   if any(archive_pocs.identity(snap['url']) in allowed
+                          for snap in archive_pocs.verified_snapshots(row)))
     allowed.update(parent for key, row in archive_rows.items() if key in allowed
                    for parent in (row.get('parents') or ([row['parent']] if row.get('parent') else [])))
-    snapshots = archive_pocs.published_snapshots(archive_rows, allowed)
+    snapshots = archive_pocs.published_snapshots(archive_rows, allowed,
+                                                 release_rows=archive_pocs.eligible_ledger())
     aliases = {archive_pocs.identity(url): value for url, value in snapshots.items()}
     for entry in cve_payload:
         for field in ['poc', *(field for _, field in CURATED)]:
@@ -755,18 +834,27 @@ def main() -> int:
     frontpage_candidates = build_trending(blacklist)
     trending_items = enrich_trending(frontpage_candidates, repo_meta, kev, indexed)
     landed_items = build_landed(cve_payload, repo_meta, kev, ledger, candidates=frontpage_candidates)
-    write_json(
-        TRENDING_OUTPUT,
-        {
-            "generated": datetime.now(timezone.utc).isoformat(),
-            "total_cves": total_cves,
-            "with_pocs": len(cve_payload),
-            "items": trending_items,
-            "landed": landed_items,
-            "ranking": "stars_weighted_by_artifact_release_age",
-        },
-        indent=2,
-    )
+    refreshed = None
+    if DISCOVERY_STATE.exists():
+        value = json.loads(DISCOVERY_STATE.read_text(encoding="utf-8")).get("refreshed")
+        if value is not None:
+            if not isinstance(value, str):
+                raise ValueError("Invalid index refresh time")
+            stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if stamp.tzinfo is None:
+                raise ValueError("Index refresh time has no timezone")
+            refreshed = stamp.astimezone(timezone.utc).isoformat()
+    feed = {
+        "generated": datetime.now(timezone.utc).isoformat(),
+        "total_cves": total_cves,
+        "with_pocs": len(cve_payload),
+        "items": trending_items,
+        "landed": landed_items,
+        "ranking": "stars_weighted_by_artifact_release_age",
+    }
+    if refreshed:
+        feed["refreshed"] = refreshed
+    write_json(TRENDING_OUTPUT, feed, indent=2)
 
     print(
         f"Wrote {CVE_OUTPUT.name} ({len(cve_payload)} of {total_cves} CVEs), "

@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/capivara-research/cve-2026-124576/9158ef48b3c48770b9e2f1586e15aaa03e0c9b45/poc/poc.sh": {
+      "checked_at": "2026-12-13T04:24:28Z",
+      "oid": "3634afa9919551f116d218ab6a89b25d5588cb51"
+    },
+    "https://raw.githubusercontent.com/completetech-security/beyondtrust-remote-support-cve-2026-102764-check/da598bcd0f330b9274d0bb4a30218a11296e452b/beyondtrust_remote_support_cve_2026_102764_check.py": {
+      "checked_at": "2026-12-13T04:24:38Z",
+      "oid": "d80a04b40a2a76aeca930e6460f4034085cb53b6"
+    },
+    "https://raw.githubusercontent.com/l0lsuit/cve-2025-32432-craftcms-rce/b7e2bbd0a2766276764819e15c8b767a96ea4671/cve-2025-32432.py": {
+      "checked_at": "2026-12-13T04:28:30Z",
+      "oid": "4ff4d8fa24eef95f154b8cbaa504526af3d80ad4"
+    },
+    "https://raw.githubusercontent.com/thebarel/cve-2026-111497/969732fbca6d5d7c9787d729e0b88b655f447897/exploits/curl/crash/serve-crash-payload.py": {
+      "checked_at": "2026-12-13T04:30:45Z",
+      "oid": "7b999f95ca6a4aa75e503d34834b09c919b7bf2e"
+    }
+  },
+  "version": 1
+}

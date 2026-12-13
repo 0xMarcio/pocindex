@@ -1,0 +1,41 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/carterlasalle/cve-2026-116567/d8ed12ada110b030156e4a074bdc32ec482cd785/rtmpcrash.py": {
+      "checked_at": "2026-12-13T04:24:29Z",
+      "oid": "46cc85556ffbdb57a35a0d0f42da34a4fd85921a"
+    },
+    "https://raw.githubusercontent.com/completetech-llc/netscaler-cve-2026-88771-check/f9711b68939bac0ee84ba13910bb4b8ad5d5b50f/netscaler_check.py": {
+      "checked_at": "2026-12-13T04:24:36Z",
+      "oid": "63845bcda1399325b1571039ee729e3c219049a0"
+    },
+    "https://raw.githubusercontent.com/conistical/cve-2026-48907/abb1caf4e7a8000b5526f618b492911dc87c7bb9/poc.py": {
+      "checked_at": "2026-12-13T04:24:54Z",
+      "oid": "c36ab69bad9f0956f6eb327c8dac34423547b1a3"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-19478/2bfe1243ea2a948b34dd97931e90ec0d837d92c9/gitlab_exploit.py": {
+      "checked_at": "2026-12-13T04:25:40Z",
+      "oid": "b0764843ec6faa7b6dfcdb6ee1f5d680d83c3960"
+    },
+    "https://raw.githubusercontent.com/lastowl/lg-webos2-root/02ab6c224b748a2136afc50ae7b1226708160b8b/src/rootsh.c": {
+      "checked_at": "2026-12-13T04:28:31Z",
+      "oid": "249cdb7d03ce94fd5007828cec3cfba0eba9e646"
+    },
+    "https://raw.githubusercontent.com/oopnv70-lab/ghostlock-apk/5c96870190430fe8508791c6e7597b5e72e9e665/app/src/main/java/com/ghostlock/app/MainActivity.java": {
+      "checked_at": "2026-12-13T04:29:22Z",
+      "oid": "0ec8ecd2ad7bfca2dc552ea30829b7f3ad96b7a6"
+    },
+    "https://raw.githubusercontent.com/sfewer-r7/cve-2026-55040/dd8a1a120a2dea26eda78ea0005e12c8d51f03da/CVE-2026-55040.py": {
+      "checked_at": "2026-12-13T04:30:11Z",
+      "oid": "b8a353ebb00a21f7491415b4a59b6e7612ad020b"
+    },
+    "https://raw.githubusercontent.com/woshigenm/cve-2026-98499/34a9d04c2c619569cdddc87f42acf288532c7b5f/src/poc.c": {
+      "checked_at": "2026-12-13T04:31:12Z",
+      "oid": "91c759deca0b9ba09560a64fcf5fea1f8760e0ef"
+    },
+    "https://raw.githubusercontent.com/zer0sumgam3/cve-2026-66066-poc/a1ee739228f1e4baf58d7a144837653827ba5fc2/rails_vips_oast_poc.py": {
+      "checked_at": "2026-12-13T04:31:31Z",
+      "oid": "a0b0958248d0c0b179ce948ea72fb1a6b7e8b294"
+    }
+  },
+  "version": 1
+}

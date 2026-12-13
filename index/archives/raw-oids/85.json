@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/basesixtythree/b63-poc-cve-2026-33186/949a69fc4e7a3d0d0710656f3554666a8e3d20a9/poc/exploit_opt.py": {
+      "checked_at": "2026-12-13T04:24:16Z",
+      "oid": "991c9602eae5897f00282722b36c7fd87e02da7d"
+    },
+    "https://raw.githubusercontent.com/cyb3r-w0lf/cve-2026-49881/778a44e783dbcf53cf60f826a34e7bb67781f3ec/viewer/index.html": {
+      "checked_at": "2026-12-13T04:24:57Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:24:58Z"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-49869/803617fbb457a2890dbea009ba87c5c379e53afd/poc.py": {
+      "checked_at": "2026-12-13T04:25:41Z",
+      "oid": "d4597ec4598ec93cc542b5f86d5f1c7c2fadb4f1"
+    },
+    "https://raw.githubusercontent.com/horkimhab/cve-2026-35273/3c39411ffd78f39c77568bc1238440034fa26380/cve-2026-35273.py": {
+      "checked_at": "2026-12-13T04:27:05Z",
+      "oid": "fcf7884bee2c419c0691c411f89b863f8f15260d"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-6875/6c42e81cc2a0bf646c8a7e82a33bb6c704aef5ee/scanner.py": {
+      "checked_at": "2026-12-13T04:28:05Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:05Z"
+    },
+    "https://raw.githubusercontent.com/kayes817/cve-2026-103889/d1f7e8e26394752996ebb9dc79ce7700ebd2a61c/CVE-2026-103889.py": {
+      "checked_at": "2026-12-13T04:28:16Z",
+      "oid": "3cf654f9b74bfaf51d2302acfbf20a192efbdfa4"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-123890/fe7dfc3d955ccb544db0f18f6a2f6afe8ec3dd40/poc.py": {
+      "checked_at": "2026-12-13T04:28:37Z",
+      "oid": "0488d9779b8031b934b70e2f50feff3a689a931c"
+    }
+  },
+  "version": 1
+}

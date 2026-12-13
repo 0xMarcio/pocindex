@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/01xjb/cve-2026-23744-poc/25655dd2c4a64a28fc4d1e6e902c35b2b65bdbe8/exploit.py": {
+      "checked_at": "2026-12-13T04:23:10Z",
+      "oid": "90e92b97c3666feee90c9821b00c11ba2665324e"
+    },
+    "https://raw.githubusercontent.com/calculusdetective/page_jack_pwn/49135a9fb8091e96b293d9f4cd941c6b1ea51f13/challenge/exp.c": {
+      "checked_at": "2026-12-13T04:24:25Z",
+      "oid": "782efbc9521c67661e75522563887a9a569d7b59"
+    },
+    "https://raw.githubusercontent.com/erberkan/cve-2026-42536-poc/45bf0f7936acc249831816628f05627ac725dc07/poc.py": {
+      "checked_at": "2026-12-13T04:25:42Z",
+      "oid": "c0d2bc4c5cd69a39256ee07a6375fe1229afcb32"
+    },
+    "https://raw.githubusercontent.com/ilhomjonr/cve-2026-70376/802ee46de3fa38f0bc917e82d758fbbfaf59d404/exploit/pluck_csrf_rce.py": {
+      "checked_at": "2026-12-13T04:27:11Z",
+      "oid": "c6d472a4e173ace3f93c67948144bc3b5c426c72"
+    },
+    "https://raw.githubusercontent.com/zer0matt/milan0day2026/f1de76da7d2a5c299800dde4f8b59410622302fc/main.cpp": {
+      "checked_at": "2026-12-13T04:31:30Z",
+      "oid": "60c1c7b8d783315836822db6b6334b4f6f635d07"
+    }
+  },
+  "version": 1
+}

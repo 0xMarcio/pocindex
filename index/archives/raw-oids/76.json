@@ -1,0 +1,19 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/devianntsec/cve-2025-55182/1628273a30b2a171ab82689de58bffc4633e4b54/exploit/react2shell.py": {
+      "checked_at": "2026-12-13T04:25:14Z",
+      "oid": "4671e581d666828ca59fed01655fa6bc1722c762"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-111497/fd47c3b4ef5f34d341bdda0ff373d721fde34214/poc.py": {
+      "checked_at": "2026-12-13T04:25:39Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:39Z"
+    },
+    "https://raw.githubusercontent.com/k52-ai/cve-2020-36847/8b99bd60f2893bbc0a9a2638a75e7a085829fe92/cve-2020-36847.py": {
+      "checked_at": "2026-12-13T04:28:13Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:13Z"
+    }
+  },
+  "version": 1
+}

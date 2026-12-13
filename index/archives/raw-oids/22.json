@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/chor4o/cve-2026-6460-poc/0387f1b70077fb00c366085ccb49ab1316f3a9db/poc.py": {
+      "checked_at": "2026-12-13T04:24:34Z",
+      "oid": "75c45c9eec0d8f19b8d0dc921b909fadd32fc61e"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-34197/1efddfc02543b8c81025f0fb55fcaa5baccfaa42/scanner.py": {
+      "checked_at": "2026-12-13T04:27:50Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:50Z"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2023-48022/ed252dcdde4d0c415f03b83dd535bbf41df2a6a0/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:26Z",
+      "oid": "964b258c71c05dc324960c97e5f0d193c37ba5d8"
+    },
+    "https://raw.githubusercontent.com/pinebudweiser/cve-2026-107821-poc/541330b7c93faf359a420e8136b60afba970cea5/exploit/13.1.0/lab_exploit.py": {
+      "checked_at": "2026-12-13T04:29:32Z",
+      "oid": "8f958ed4d649ba925c94b4c24bed9d87db03d7ee"
+    },
+    "https://raw.githubusercontent.com/rigby721/cev-2020-25213_wp-file-manger_exploit/046c4e164841873b4c211837f02b97bd82450411/wp_filemangaer_rce.py": {
+      "checked_at": "2026-12-13T04:29:51Z",
+      "oid": "402c362981ff95d1f21602677b3599580974fbba"
+    }
+  },
+  "version": 1
+}

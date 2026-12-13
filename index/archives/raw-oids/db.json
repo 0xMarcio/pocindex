@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-2699/07547dae918a83574175f2cf66ff4062fbf87849/scanner.py": {
+      "checked_at": "2026-12-13T04:27:41Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:41Z"
+    },
+    "https://raw.githubusercontent.com/li-dahua/s25u-ghostlock-kernelsu-lkm/77f882c2931f0e1be6090de19968472a1f7d6c99/tools/patchko.py": {
+      "checked_at": "2026-12-13T04:28:34Z",
+      "oid": "5dee6e93add7e5477f1d1731dbee823d4a69ec76"
+    },
+    "https://raw.githubusercontent.com/p34nut2/cve-2025-32432-exploit-by-p34nut/c21af66ab3dba34d59a88509e8706206b18d51f8/craftcms_rce_exploit_php.py": {
+      "checked_at": "2026-12-13T04:29:27Z",
+      "oid": "89bc2f877cf74193107f3882e0fa98e3cb394dbc"
+    }
+  },
+  "version": 1
+}

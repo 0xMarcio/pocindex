@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/emphereio/php-eol-backports/c9c340275e415ef36f0529c29c804b82c9454e60/smoke/run.sh": {
+      "checked_at": "2026-12-13T04:25:36Z",
+      "oid": "55b5b7324e6dfa1e8ccc7d7fb8c3107687c2be63"
+    },
+    "https://raw.githubusercontent.com/hika-sec/http2shell-cve-2026-111497/2365a6e7c054e39820c02543020fe03a501907ff/poc/poc.py": {
+      "checked_at": "2026-12-13T04:27:03Z",
+      "oid": "722cbab6b7b9c0db762e07d8bd1ecb66155c35e0"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-22679/4ec018c1ce9714664ae9ea94b0e1d25c3839dbb5/scanner.py": {
+      "checked_at": "2026-12-13T04:27:38Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:39Z"
+    },
+    "https://raw.githubusercontent.com/woshigenm/cve-2026-98260/bc533686660bfdb4eaee64fe5a93e5d38c26a0a0/src/poc.c": {
+      "checked_at": "2026-12-13T04:31:12Z",
+      "oid": "cb3cceb30806e199f4e2ec55ba79170def2a2df9"
+    }
+  },
+  "version": 1
+}

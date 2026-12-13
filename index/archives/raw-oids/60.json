@@ -1,0 +1,44 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/code-raisan/cve-2026-101107-poc-sba6rce-safety/39432d18590330503b9d33986762a1613329620e/src/main.ts": {
+      "checked_at": "2026-12-13T04:24:35Z",
+      "oid": "8d40792559d8e71c7c3a39cc365c34ed01b7bdf6"
+    },
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-58044-check/d9eed628161431223a2de8a88846132c46d8d94d/node_cve_2026_58044_check.py": {
+      "checked_at": "2026-12-13T04:24:52Z",
+      "oid": "9e2088b070daf8597829e9457836cedb215d8f47"
+    },
+    "https://raw.githubusercontent.com/d0lf1/htb-enigma-poc/5a2ba0afca352ac97f92bebe67de1719f4d8cbcc/exploit.py": {
+      "checked_at": "2026-12-13T04:24:59Z",
+      "oid": "5bcc7aac9de8425df83bdd6445d00acd255f9337"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2026-97229-gitlab-ci-rce/aa5be387ae98b97e9e1752ecd60a30cbf6584e4a/exploit.py": {
+      "checked_at": "2026-12-13T04:26:09Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:09Z"
+    },
+    "https://raw.githubusercontent.com/jhonjairo-coder/nemesiis_poc-/5e1f67d8cd143e2cfcf86328daead76fabf23eb9/nemesiis.py": {
+      "checked_at": "2026-12-13T06:38:47Z",
+      "oid": "ac54b57561cf0bfdcbbe2e578c226aa375f4e84d"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-39987/73174b9c648c45af0f5043fddced5e32960d0f43/scanner.py": {
+      "checked_at": "2026-12-13T04:27:54Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:54Z"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2024-40891/e514de41b2395f02e6a93a5240c781591ed24c4a/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:27Z",
+      "oid": "3537119b236fb9bb7e62d292adbbc1428645bae4"
+    },
+    "https://raw.githubusercontent.com/r3vpwnx/cve-2025-8110/424aa310bf427cd0f0226da57a3ac555ef2cd1e8/gogs_symlink_root.sh": {
+      "checked_at": "2026-12-13T04:29:41Z",
+      "oid": "ac1ac412865201b42c8fc1b20f30faf50dfb53db"
+    },
+    "https://raw.githubusercontent.com/zabirasnawi/testofpoc/42ee27de772761f7461da3e79417618df0a983a9/webroot/api/app.php": {
+      "checked_at": "2026-12-13T04:31:28Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:31:28Z"
+    }
+  },
+  "version": 1
+}

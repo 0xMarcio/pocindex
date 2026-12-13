@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/adwmc/cve-poc-index/79f37c2a2bac81393b2df19e20c4a2a325103eaa/pocs/iis/rce/CVE-2026-142748/poc.py": {
+      "checked_at": "2026-12-13T06:38:44Z",
+      "oid": "711203e63906aab30cb5a6c1e5d1ae0c1f7c5c42"
+    },
+    "https://raw.githubusercontent.com/alinaclark672377250/cve-2025-53770/affcc61d0ec46a2bce8079d644b205616e6b65ab/README.md": {
+      "checked_at": "2026-12-13T04:23:59Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:59Z"
+    },
+    "https://raw.githubusercontent.com/jburgess-r7/cve-2026-97229-poc/b640022435a460276311adf48b9d1768a06a1448/poc.py": {
+      "checked_at": "2026-12-13T04:27:22Z",
+      "oid": "0bc7ccbe6b04bbd46be290d79cd59105d711449b"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-33057/f552e3f6287de4dcf878d61005b5f48905a24d9e/scanner.py": {
+      "checked_at": "2026-12-13T04:27:48Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:48Z"
+    },
+    "https://raw.githubusercontent.com/lxdwnpiper/cve-2026-142748-iis-rce/3c9d96e7bd237eba41508801f6b227c153ab8692/poc.py": {
+      "checked_at": "2026-12-13T04:28:48Z",
+      "oid": "dcb3896cb23e5e620fb0f966316a67ed64af8de1"
+    },
+    "https://raw.githubusercontent.com/rubnet/ghostlock-rmx3031/8daf2bf7618f9d8d97d0465090fe7be343c2f6f3/stage1.c": {
+      "checked_at": "2026-12-13T04:29:56Z",
+      "oid": "6cc79111b6ac6867b2d85905815d5b7e7ec9ab72"
+    },
+    "https://raw.githubusercontent.com/yingcaipro-cmd/cve-2026-130847/7aaa35ea4c186de53c767bcae27e00eaafb8ce75/poc/cve-2026-130847_users_api_reset_admin_password.py": {
+      "checked_at": "2026-12-13T04:31:19Z",
+      "oid": "96902122bb60c08cd5d3fc9e9afeb5b72771a410"
+    }
+  },
+  "version": 1
+}

@@ -223,6 +223,23 @@ test('repository and artifact rows distinguish zero, missing metadata and non-re
   assert.match(vm.runInContext("repositoryCells('https://github.com/owner/poc')", context), />today<\/span>/);
 });
 
+test('ordinary pinned PoCs retain repository styling and nofollow while showing distinct files', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const root = 'https://github.com/Owner/PoC';
+  const revision = 'a'.repeat(40);
+  const first = `${root}/blob/${revision}/exploit/first.py`;
+  const second = `${root}/blob/${revision}/exploit/second.py`;
+  const links = vm.runInContext(`uniqueSourceLinks(${JSON.stringify([root, first, second])})`, context);
+  assert.deepEqual(Array.from(links), [first, second]);
+  for (const [url, path] of [[first, 'first.py'], [second, 'second.py']]) {
+    const row = vm.runInContext(`pocRow(${JSON.stringify(url)})`, context);
+    assert.doesNotMatch(row, /class="poc-tag/);
+    assert.match(row, /rel="nofollow noopener"/);
+    assert.match(row, new RegExp(`PoC/exploit/${path.replace('.', '\\.')}`));
+  }
+});
+
 test('late repository metadata reorders a long PoC list by stars regardless of CVE spelling', async t => {
   let finishMetadata;
   const repositories = new Promise(resolve => { finishMetadata = resolve; });
@@ -255,7 +272,7 @@ test('an open tab refreshes one complete data snapshot without losing its search
   vm.runInContext("Date.now = () => Date.parse('2026-10-21T12:30:00Z')", context);
   await new Promise(setImmediate);
   vm.runInContext("state.pocOpen.add('CVE-2026-1234')", context);
-  const feed = { ...original, generated: '2026-10-21T12:00:00Z' };
+  const feed = { ...original, generated: '2026-10-21T12:00:00Z', refreshed: '2026-10-21T11:00:00Z' };
   const entries = [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://github.com/owner/current'] }];
   const data = { '/trending_poc.json': feed, '/CVE_list.json': entries,
     '/repo_meta.json': { 'owner/current': [42, '2026-10-21'] }, '/cvss.json': {},
@@ -264,7 +281,7 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.equal(await vm.runInContext('refreshData(true)', context), true);
   finishOldMetadata({ 'owner/current': [1, '2020-01-01'] });
   await new Promise(setImmediate);
-  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 30 minutes ago');
+  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 2 hours ago');
   assert.equal(vm.runInContext('state.query', context), 'widget');
   assert.equal(vm.runInContext('state.sort', context), 'NEWEST');
   assert.equal(vm.runInContext("[...state.filters.source].join(',')", context), 'GITHUB');
@@ -274,7 +291,7 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.doesNotMatch(elements.get('[data-results]').innerHTML, /href="https:\/\/github.com\/owner\/poc"/);
   vm.runInContext("Date.now = () => Date.parse('2026-10-21T14:00:00Z')", context);
   assert.equal(await vm.runInContext('refreshData(true)', context), false);
-  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 2 hours ago');
+  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 3 hours ago');
 });
 
 test('failed or mixed-generation refreshes keep the previous searchable data', async t => {
@@ -389,6 +406,37 @@ test('curated artifact paths survive search rendering without duplicate reposito
   assert.equal(vm.runInContext(`normalizedLink(${JSON.stringify(variants[0])}) === normalizedLink(${JSON.stringify(base)})`, context), true);
 });
 
+test('search keeps distinct reviewed source files from one repository', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/ananyadwivedi1010/INE_Assignment';
+  const base = `${repo}/blob/a6f10a8397f0460c8b8cadab7676b0b433fae9d9/scripts/`;
+  const pins = ['detect_cve.py', 'validate_cgi_handling.py', 'validate_traversal.py'].map(path => base + path);
+  context.reviewedEntry = { cve: 'CVE-2021-41773', poc: [repo, ...pins] };
+  const links = Array.from(vm.runInContext('rankedLinks(reviewedEntry)', context));
+  assert.deepEqual(links, pins.slice().sort());
+  const html = vm.runInContext('resultRow(reviewedEntry)', context);
+  for (const pin of pins) assert.ok(html.includes(`href="${pin}"`), pin);
+  for (const path of ['detect_cve.py', 'validate_cgi_handling.py', 'validate_traversal.py']) {
+    assert.ok(html.includes(`>INE_Assignment/scripts/${path}</a>`), path);
+  }
+});
+
+test('a curated branch does not hide a reviewed immutable source', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/tenable/poc';
+  const path = 'SchneiderElectric/InduSoft/cve_2018_8840_indusoft_rce.py';
+  const pin = `${repo}/blob/2e059363445565bee52566cf34ebc7f5982e5610/${path}`;
+  const collection = `${repo}/blob/master/${path}`;
+  context.reviewedEntry = { cve: 'CVE-2018-8840', poc: [pin], collections: [collection] };
+  const links = Array.from(vm.runInContext('entryLinks(reviewedEntry)', context));
+  assert.deepEqual(links, [pin, collection]);
+  const html = vm.runInContext('resultRow(reviewedEntry)', context);
+  assert.ok(html.includes(`href="${pin}"`));
+  assert.ok(html.includes(`href="${collection}"`));
+});
+
 test('advisories from a PoC repository are hidden only when they repeat a listed PoC URL', async t => {
   const { context } = startPage(t, { trending: new Promise(() => {}) });
   await new Promise(setImmediate);
@@ -487,6 +535,7 @@ test('malformed or untrusted snapshot records fall back to a lookup and links ar
     { url: snapshot },
     { url: `https://web.archive.org/web/${stamp}/javascript:alert(1)`, timestamp: stamp },
     { url: `https://web.archive.org/web/${stamp}/https://example.com/poc`, timestamp: stamp },
+    { url: `https://web.archive.org/web/${stamp}/https://github.com/owner/other`, timestamp: stamp },
     { url: `${snapshot}"><script>alert(1)</script>`, timestamp: stamp },
     { url: `${snapshot} onmouseover=alert(1)`, timestamp: stamp },
     snapshot, null, [snapshot, stamp]
@@ -497,10 +546,38 @@ test('malformed or untrusted snapshot records fall back to a lookup and links ar
     assert.ok(row.includes(`<a class="wayback is-lookup" href="https://web.archive.org/web/*/${url}"`), JSON.stringify(record));
     assert.doesNotMatch(row, /is-snapshot|<script|onmouseover/);
   }
-  // The Wayback Machine may record the scheme, www. or default port differently.
-  context.record = { url: `https://web.archive.org/web/${stamp}/http://www.github.com:80/owner/poc`, timestamp: stamp };
+  // Scheme and www. do not change the page; an explicit port does.
+  context.record = { url: `https://web.archive.org/web/${stamp}/http://www.github.com/owner/poc`, timestamp: stamp };
   assert.match(vm.runInContext(`archives = { ${JSON.stringify(url)}: record }; pocRow(${JSON.stringify(url)})`, context),
     /class="wayback is-snapshot"/);
+  context.record = { url: `https://web.archive.org/web/${stamp}/http://www.github.com:80/owner/poc`, timestamp: stamp };
+  assert.match(vm.runInContext(`archives = { ${JSON.stringify(url)}: record }; pocRow(${JSON.stringify(url)})`, context),
+    /class="wayback is-lookup"/);
+  const ported = 'http://github.com:80/owner/poc';
+  context.record = { url: `https://web.archive.org/web/${stamp}/http://github.com:80/owner/poc/`, timestamp: stamp };
+  assert.match(vm.runInContext(`archives = { ${JSON.stringify(ported)}: record }; archiveLink(${JSON.stringify(ported)}, 'poc')`, context),
+    /class="wayback is-snapshot"/);
+  context.record = { url: `https://web.archive.org/web/${stamp}/https://github.com/OWNER/POC/`, timestamp: stamp };
+  assert.match(vm.runInContext(`archives = { ${JSON.stringify(url)}: record }; pocRow(${JSON.stringify(url)})`, context),
+    /class="wayback is-snapshot"/);
+  for (const [original, changed] of [
+    ['https://example.com/blog/post', 'https://example.com/blog/post/'],
+    ['https://github.com/owner/poc/blob/main/README.md', 'https://github.com/owner/poc/blob/main/README.md/'],
+    [rawFile('poc.py'), rawFile('poc.py/')]
+  ]) {
+    context.record = { url: `https://web.archive.org/web/${stamp}/${changed}`, timestamp: stamp };
+    assert.match(vm.runInContext(`archives = { ${JSON.stringify(original)}: record }; ` +
+      `archiveLink(${JSON.stringify(original)}, 'poc')`, context), /class="wayback is-lookup"/);
+  }
+  const raw = rawFile('poc.py');
+  context.record = { url: `https://web.archive.org/web/${stamp}/${raw.replace('/owner/poc/', '/OWNER/POC/')}`,
+    timestamp: stamp };
+  assert.match(vm.runInContext(`archives = { ${JSON.stringify(raw)}: record }; archiveLink(${JSON.stringify(raw)}, 'poc')`, context),
+    /class="wayback is-snapshot"/);
+  const anchored = `${url}#proof`;
+  context.record = { url: snapshot, timestamp: stamp };
+  assert.match(vm.runInContext(`archives = { ${JSON.stringify(anchored)}: record }; ` +
+    `archiveLink(${JSON.stringify(anchored)}, 'poc')`, context), /class="wayback is-snapshot"/);
   const query = "https://example.com/exploit?id=1&name='x'";
   context.record = { url: `https://web.archive.org/web/${stamp}/${query}`, timestamp: stamp };
   const linked = vm.runInContext(`archives = { ${JSON.stringify(query)}: record }; archiveLink(${JSON.stringify(query)}, '<b>"label"</b>')`, context);
@@ -606,6 +683,25 @@ test('saved files are disclosed beside a snapshot or a lookup without counting a
     '123456.json</a></div></details>'));
   // No saved file or snapshot is looked up again.
   assert.doesNotMatch(html, /\/web\/\*\/https:\/\/(?:web\.archive\.org|raw\.githubusercontent\.com|hackerone\.com\/reports\/123456\.json)/);
+});
+
+test('a shared archive shows only files and snapshots released for the displayed CVE', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/owner/poc';
+  const capture = savedFile(rawFile('CVE-2026-5678/poc.py'));
+  context.record = { url: `https://web.archive.org/web/20261022161013/${repo}`,
+    timestamp: '20261022161013', cves: ['CVE-2026-5678'],
+    files: [{ ...capture, cves: ['CVE-2026-5678'] }] };
+  const wrong = vm.runInContext(`archives = { ${JSON.stringify(repo)}: record }; ` +
+    `archiveLink(${JSON.stringify(repo)}, 'poc', 'CVE-2026-1234') + ` +
+    `sourceFiles(${JSON.stringify(repo)}, 'poc', new Set(), 'CVE-2026-1234')`, context);
+  assert.match(wrong, /find archive/);
+  assert.doesNotMatch(wrong, /class="sources"/);
+  const correct = vm.runInContext(`archiveLink(${JSON.stringify(repo)}, 'poc', 'CVE-2026-5678') + ` +
+    `sourceFiles(${JSON.stringify(repo)}, 'poc', new Set(), 'CVE-2026-5678')`, context);
+  assert.match(correct, /class="wayback is-snapshot"/);
+  assert.match(correct, /class="sources"/);
 });
 
 test('saved files must be captures of the linked page\'s own files', async t => {
@@ -772,7 +868,7 @@ test('an open saved-files list stays open while results re-render', async t => {
   assert.ok(results().includes(`data-sources="${repo}"><summary`));
 });
 
-test('late or failed archive data never blocks search, reorders results or drops snapshots', async t => {
+test('late or failed archive data never blocks search, reorders results or drops retained scopes', async t => {
   let finishArchives;
   const archives = new Promise(resolve => { finishArchives = resolve; });
   const entries = ['CVE-2025-1234', 'CVE-2024-1234'].map(cve => ({ cve, desc: 'widget', poc: [`https://github.com/owner/${cve}`] }));
@@ -792,22 +888,222 @@ test('late or failed archive data never blocks search, reorders results or drops
   assert.ok(results().includes(`class="wayback is-snapshot" href="${snapshot}"`));
   assert.ok(results().includes(`<a href="${saved.url}"`));
   assert.equal(elements.get('[data-status]').textContent, status);
-  // A refresh whose archive download fails or is unusable keeps the snapshot and saved file shown.
-  for (const [at, failure] of ['error', 'malformed'].entries()) {
+  // A failed refresh keeps existing enrichment. An invalid replacement keeps
+  // failed scopes, but a files-only row still removes the omitted page scope.
+  for (const [at, failure] of ['error', 'malformed', 'bad capture', 'bad file'].entries()) {
     const feed = { generated: `2026-10-21T1${at}:00:00Z`, with_pocs: 2, total_cves: 2, items: [], landed: [] };
     context.fetch = async url => {
       const file = url.split('?')[0];
       if (file === '/archives.json' && failure === 'error') throw new Error('Unavailable');
       return { ok: true, json: async () => file === '/trending_poc.json' ? feed : file === '/CVE_list.json' ? entries
-        : file === '/archives.json' ? [] : {} };
+        : file === '/archives.json' ? failure === 'bad capture' ? { [original]: { url: 'not-a-capture', timestamp: 'bad' } }
+          : failure === 'bad file' ? { [original]: { files: [{ original: saved.original, url: 'not-a-capture' }] } }
+          : [] : {} };
     };
     assert.equal(await vm.runInContext('refreshData(true)', context), true);
     await new Promise(setImmediate);
     assert.deepEqual(ids(), ['CVE-2025-1234', 'CVE-2024-1234']);
-    assert.ok(results().includes(`class="wayback is-snapshot" href="${snapshot}"`), failure);
+    assert.equal(results().includes(`class="wayback is-snapshot" href="${snapshot}"`), failure !== 'bad file', failure);
     assert.ok(results().includes(`<a href="${saved.url}"`), failure);
     assert.equal(elements.get('[data-notices]').hidden, true);
   }
+});
+
+test('a failed archive download retries when the feed has not changed', async t => {
+  const feed = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  const { context, elements } = startPage(t, { search: '?q=widget', trending: feed, archivesError: true });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/owner/poc';
+  const snapshot = `https://web.archive.org/web/20261021120000/${repo}`;
+  let downloads = 0;
+  context.fetch = async url => {
+    const file = url.split('?')[0];
+    if (file === '/archives.json') downloads++;
+    return { ok: true, json: async () => file === '/trending_poc.json' ? feed
+      : file === '/archives.json' ? { [repo]: { url: snapshot, timestamp: '20261021120000' } } : {} };
+  };
+  assert.equal(await vm.runInContext('refreshData(true)', context), false);
+  await new Promise(setImmediate);
+  assert.equal(downloads, 1);
+  assert.match(elements.get('[data-results]').innerHTML, /class="wayback is-snapshot"/);
+  assert.equal(await vm.runInContext('refreshData(true)', context), false);
+  assert.equal(downloads, 1);
+});
+
+test('a malformed archive response keeps the working map and retries', async t => {
+  const feed = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  const { context } = startPage(t, { trending: feed, archivesError: true });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/owner/poc';
+  const snapshot = `https://web.archive.org/web/20261021120000/${repo}`;
+  let downloads = 0;
+  context.fetch = async url => {
+    const file = url.split('?')[0];
+    if (file === '/archives.json') downloads++;
+    return { ok: true, json: async () => file === '/trending_poc.json' ? feed
+      : file === '/archives.json' ? downloads === 1 ? { error: { message: 'unavailable' } }
+        : { [repo]: { url: snapshot, timestamp: '20261021120000' } } : {} };
+  };
+  assert.equal(await vm.runInContext('refreshData(true)', context), false);
+  await new Promise(setImmediate);
+  assert.equal(downloads, 1);
+  assert.equal(vm.runInContext(`confirmedSnapshot(${JSON.stringify(repo)}, 'CVE-2026-1234')`, context), null);
+  assert.equal(await vm.runInContext('refreshData(true)', context), false);
+  await new Promise(setImmediate);
+  assert.equal(downloads, 2);
+  assert.ok(vm.runInContext(`confirmedSnapshot(${JSON.stringify(repo)}, 'CVE-2026-1234')`, context));
+});
+
+test('a mixed archive refresh updates valid rows, retains invalid replacements and retries', async t => {
+  const original = { generated: '2026-10-21T10:00:00Z', with_pocs: 3, total_cves: 3, items: [], landed: [] };
+  const feed = { ...original, generated: '2026-10-21T11:00:00Z' };
+  const [fresh, preserved, missing] = ['fresh', 'preserved', 'missing'].map(name => `https://github.com/owner/${name}`);
+  const capture = (url, stamp) => ({ url: `https://web.archive.org/web/${stamp}/${url}`, timestamp: stamp });
+  const old = capture(preserved, '20261021090000');
+  old.files = [savedFile(rawFile('poc.py', 'owner/preserved'))];
+  const entries = [fresh, preserved, missing].map((url, index) => ({
+    cve: `CVE-2026-${1234 + index}`, desc: 'widget', poc: [url]
+  }));
+  const { context } = startPage(t, { search: '?q=widget', entries, trending: original,
+    archives: { [fresh]: capture(fresh, '20261021090000'), [preserved]: old } });
+  await new Promise(setImmediate);
+
+  const next = capture(fresh, '20261021110000');
+  let downloaded = 0;
+  let archiveData = {
+    [fresh]: next,
+    [preserved]: capture('https://github.com/owner/other', '20261021110000'),
+    [missing]: { url: 'not-a-capture', timestamp: 'bad',
+      files: [savedFile(rawFile('poc.py', 'owner/missing'))] }
+  };
+  context.fetch = async url => {
+    const file = url.split('?')[0];
+    if (file === '/archives.json') downloaded++;
+    return { ok: true, json: async () => file === '/trending_poc.json' ? feed
+      : file === '/CVE_list.json' ? entries : file === '/archives.json' ? archiveData : {} };
+  };
+  assert.equal(await vm.runInContext('refreshData(true)', context), true);
+  await new Promise(setImmediate);
+  const shown = url => vm.runInContext(`confirmedSnapshot(${JSON.stringify(url)})?.url || null`, context);
+  assert.equal(shown(fresh), next.url);
+  assert.equal(shown(preserved), old.url);
+  assert.equal(vm.runInContext(`savedFiles(${JSON.stringify(preserved)}).length`, context), 1);
+  assert.equal(shown(missing), null);
+  assert.equal(vm.runInContext(`savedFiles(${JSON.stringify(missing)}).length`, context), 1);
+  assert.equal(vm.runInContext('archiveLoadedEpoch === dataEpoch', context), false);
+
+  archiveData = { [fresh]: next, [preserved]: capture(preserved, '20261021120000'),
+    [missing]: capture(missing, '20261021120000') };
+  assert.equal(await vm.runInContext('refreshData(true)', context), false);
+  await new Promise(setImmediate);
+  assert.equal(downloaded, 2);
+  assert.equal(shown(preserved), archiveData[preserved].url);
+  assert.equal(shown(missing), archiveData[missing].url);
+  assert.equal(vm.runInContext('archiveLoadedEpoch === dataEpoch', context), true);
+});
+
+test('a malformed archive replacement does not restore revoked CVE associations', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/owner/poc';
+  const saved = { ...savedFile(rawFile('poc.py')), cves: ['CVE-2026-1234'] };
+  const previous = { [repo]: { url: `https://web.archive.org/web/20261021120000/${repo}`,
+    timestamp: '20261021120000', cves: ['CVE-2026-1234'], files: [saved] } };
+  const check = replacement => {
+    context.previous = previous;
+    context.replacement = { [repo]: replacement };
+    return vm.runInContext('archives = checkedArchivePayload(replacement, previous).rows; ' +
+      `[
+        !!confirmedSnapshot(${JSON.stringify(repo)}, 'CVE-2026-1234'),
+        savedFiles(${JSON.stringify(repo)}, 'CVE-2026-1234').length,
+        checkedArchivePayload(replacement, previous).complete
+      ]`, context);
+  };
+  const malformed = { url: 'not-a-capture', timestamp: 'bad' };
+  assert.deepEqual(Array.from(check({ ...malformed, cves: ['CVE-2026-5678'], files: [] })), [false, 0, false]);
+  assert.deepEqual(Array.from(check({ ...malformed, cves: ['CVE-2026-1234'],
+    files: [{ ...saved, url: 'not-a-capture', cves: ['CVE-2026-5678'] }] })), [true, 0, false]);
+  assert.deepEqual(Array.from(check({ ...malformed, cves: ['CVE-2026-1234'], files: [] })), [true, 0, false]);
+  assert.deepEqual(Array.from(check({ ...malformed, cves: ['CVE-2026-1234'],
+    files: [{ ...saved, url: 'not-a-capture' }] })), [true, 1, false]);
+  assert.deepEqual(Array.from(check(null)), [true, 1, false]);
+});
+
+test('a partial archive response replaces valid file scopes and keeps only failed scopes', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/owner/poc';
+  const cves = ['CVE-2026-1234', 'CVE-2026-5678'];
+  const oldA = { ...savedFile(rawFile('a.py'), '20261022160000'), cves };
+  const newA = { ...savedFile(oldA.original, '20261021120000'), cves };
+  const oldB = { ...savedFile(rawFile('b.py'), '20261022160000'), cves };
+  const broken = file => ({ ...file, url: 'not-a-capture', timestamp: '20261023120000' });
+  context.previous = { [repo]: { files: [oldA, oldB, { ...oldB, cves: [...cves].reverse() }] } };
+  context.replacement = { [repo]: { files: [newA, broken(newA), broken(oldB)] } };
+  const result = vm.runInContext('checkedArchivePayload(replacement, previous)', context);
+  assert.equal(result.complete, false);
+  assert.equal(result.rows[repo].files.length, 2);
+  assert.equal(result.rows[repo].files[0].url, newA.url);
+  assert.equal(result.rows[repo].files[1].url, oldB.url);
+  vm.runInContext('archives = checkedArchivePayload(replacement, previous).rows', context);
+  const shown = Array.from(vm.runInContext(`savedFiles(${JSON.stringify(repo)}, 'CVE-2026-1234')`, context),
+    file => file.capture.url);
+  assert.deepEqual(shown, [newA.url, oldB.url]);
+});
+
+test('a files-only archive replacement cannot revive a previous page snapshot', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/owner/poc';
+  const oldFile = savedFile(rawFile('old.py'));
+  const nextFile = savedFile(rawFile('next.py'), '20261023120000');
+  context.previous = { [repo]: {
+    url: `https://web.archive.org/web/20261021120000/${repo}`,
+    timestamp: '20261021120000',
+    cves: ['CVE-2026-1234'],
+    files: [oldFile]
+  } };
+  context.replacement = { [repo]: {
+    files: [nextFile, { ...oldFile, url: 'not-a-capture' }]
+  } };
+  const result = vm.runInContext('checkedArchivePayload(replacement, previous)', context);
+  assert.equal(result.complete, false);
+  assert.equal('url' in result.rows[repo], false);
+  assert.deepEqual(Array.from(result.rows[repo].files, file => file.url), [nextFile.url, oldFile.url]);
+  vm.runInContext('archives = checkedArchivePayload(replacement, previous).rows', context);
+  assert.equal(vm.runInContext(`confirmedSnapshot(${JSON.stringify(repo)}, 'CVE-2026-1234')`, context), null);
+
+  context.replacement = { [repo]: {
+    files: [{ ...oldFile, url: 'not-a-capture' }]
+  } };
+  const malformed = vm.runInContext('checkedArchivePayload(replacement, previous)', context);
+  assert.equal(malformed.complete, false);
+  assert.equal('url' in malformed.rows[repo], false);
+  assert.deepEqual(Array.from(malformed.rows[repo].files, file => file.url), [oldFile.url]);
+});
+
+test('a rejected new archive row stays a lookup without retrying the same publication', async t => {
+  const original = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  const feed = { ...original, generated: '2026-10-21T11:00:00Z' };
+  const repo = 'https://example.com/blog/post';
+  const entries = [{ cve: 'CVE-2026-1234', desc: 'widget', poc: [repo] }];
+  const { context } = startPage(t, { search: '?q=widget', entries, trending: original });
+  await new Promise(setImmediate);
+  let downloaded = 0;
+  context.fetch = async url => {
+    const file = url.split('?')[0];
+    if (file === '/archives.json') downloaded++;
+    return { ok: true, json: async () => file === '/trending_poc.json' ? feed
+      : file === '/CVE_list.json' ? entries : file === '/archives.json'
+        ? { [repo]: { url: `https://web.archive.org/web/20261021120000/${repo}/`, timestamp: '20261021120000' } }
+        : {} };
+  };
+  assert.equal(await vm.runInContext('refreshData(true)', context), true);
+  await new Promise(setImmediate);
+  assert.equal(vm.runInContext(`confirmedSnapshot(${JSON.stringify(repo)})`, context), null);
+  assert.equal(vm.runInContext('archiveLoadedEpoch === dataEpoch', context), true);
+  assert.equal(await vm.runInContext('refreshData(true)', context), false);
+  assert.equal(downloaded, 1);
 });
 
 test('snapshots and saved files published with the homepage survive a failed archive download', async t => {
@@ -815,7 +1111,8 @@ test('snapshots and saved files published with the homepage survive a failed arc
   const snapshot = `https://web.archive.org/web/20251021093000/${original}`;
   const file = savedFile(rawFile('poc.py'));
   const name = { getAttribute: () => original };
-  const row = { querySelector: () => name };
+  const detail = { getAttribute: () => '/CVE-2026-1234' };
+  const row = { querySelector: selector => selector === '.trend-detail' ? detail : name };
   const sources = { getAttribute: attribute => attribute === 'data-sources' ? original : null };
   const published = [
     { getAttribute: () => snapshot, closest: selector => selector === '.trend-row' ? row : null },
@@ -832,6 +1129,27 @@ test('snapshots and saved files published with the homepage survive a failed arc
   assert.ok(rows.includes(`<details class="sources" style="--files:1" data-sources="${original}"><summary`));
   assert.ok(rows.includes(`<a href="${file.url}"`));
   assert.doesNotMatch(rows, /is-lookup/);
+});
+
+test('homepage snapshots keep their CVE when the archive download fails', async t => {
+  const original = 'https://github.com/owner/poc';
+  const snapshot = `https://web.archive.org/web/20261021120000/${original}`;
+  const file = savedFile(rawFile('CVE-2026-1234.py'));
+  const row = { querySelector: selector => ({ getAttribute: () =>
+    selector === '.trend-detail' ? '/CVE-2026-1234' : original }) };
+  const sources = { getAttribute: () => original };
+  const published = [
+    { getAttribute: () => snapshot, closest: selector => selector === '.trend-row' ? row : null },
+    { getAttribute: () => file.url, closest: selector => selector === 'details.sources' ? sources : row }
+  ];
+  const entries = ['CVE-2026-1234', 'CVE-2026-5678'].map(cve => ({ cve, desc: 'widget', poc: [original] }));
+  const { context } = startPage(t, { search: '?q=widget', entries, published,
+    trending: new Promise(() => {}), archivesError: true });
+  await new Promise(setImmediate);
+  assert.ok(vm.runInContext(`confirmedSnapshot(${JSON.stringify(original)}, 'CVE-2026-1234')`, context));
+  assert.equal(vm.runInContext(`confirmedSnapshot(${JSON.stringify(original)}, 'CVE-2026-5678')`, context), null);
+  assert.equal(vm.runInContext(`savedFiles(${JSON.stringify(original)}, 'CVE-2026-1234').length`, context), 1);
+  assert.equal(vm.runInContext(`savedFiles(${JSON.stringify(original)}, 'CVE-2026-5678').length`, context), 0);
 });
 
 test('a stalled trending feed does not block a bookmarked search', async t => {
@@ -876,7 +1194,8 @@ test('newest sorts by publication date rather than identifier allocation order',
 
 test('unavailable homepage feeds keep the published view until a complete feed arrives', async t => {
   const feed = { items: [], landed: [], total_cves: 1, with_pocs: 0, generated: '2026-10-06T09:00:00Z' };
-  for (const bad of [new Error('Feed unavailable'), {}, { ...feed, landed: null }, { ...feed, generated: 'invalid' }]) {
+  for (const bad of [new Error('Feed unavailable'), {}, { ...feed, landed: null },
+    { ...feed, generated: 'invalid' }, { ...feed, refreshed: 'invalid' }]) {
     const { elements, context } = startPage(t, { entries: [], trending: bad instanceof Error ? Promise.reject(bad) : bad });
     await new Promise(setImmediate);
     assert.match(elements.get('[data-trend-rows]').innerHTML, /Prerendered PoC/);

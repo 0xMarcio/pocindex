@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/google/security-research/6d13604a1e531f99d34e52b2173bb2c9c88be0b6/pocs/linux/kernelctf/CVE-2025-39964_lts_cos_mitigation/exploit/cos-121-18867.199.28/exploit.c": {
+      "checked_at": "2026-12-13T04:26:29Z",
+      "oid": "bc31a19551efdbec032b924f6cf85047b7f736fb"
+    },
+    "https://raw.githubusercontent.com/kagancapar/cve-2026-5201/366637dd0eb865f208eb5707e777d46da275dd4c/reproducer/craft_cve_2026_5201.py": {
+      "checked_at": "2026-12-13T04:28:14Z",
+      "oid": "d45a25d03599c4d4615133cb815328a1145bd486"
+    },
+    "https://raw.githubusercontent.com/striga-ai/cve-2026-103663/931664097afa2b98964a931e89095ae1c46cfd09/registry.py": {
+      "checked_at": "2026-12-13T04:30:25Z",
+      "oid": "90ecc8cce4f2e93cca7a0f15861cabc973ea3ac7"
+    },
+    "https://raw.githubusercontent.com/yora1928/cve-2020-5902/260b660584312a8c64fe6c1dd50f6a0f468e5c90/cve-2020-5902-exploit.py": {
+      "checked_at": "2026-12-13T04:31:23Z",
+      "oid": "53490c9fbd27c7918f16823aeec907c890cbf438"
+    },
+    "https://raw.githubusercontent.com/yukonga/cve-2026-98260/dd278c2b2e163e7b699ffa98bf94c136650e32bd/timer/timer.c": {
+      "checked_at": "2026-12-13T04:31:27Z",
+      "oid": "67506c5b09d90d92b0aedb9c8005688bedf34de9"
+    }
+  },
+  "version": 1
+}

@@ -32,6 +32,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from brand import BRAND, DESCRIPTION, FONTS, REPO_LINK, SITE, SLUG, SOURCES_LINE, SPONSOR_LINK, SUBTITLE, TITLE, host
+from source_artifacts import pinned_revision
 
 DOCS = os.path.join(ROOT, "docs")
 RELATED = 6
@@ -239,15 +240,17 @@ def link_host(url: str) -> str:
     return re.sub(r"^www\.", "", re.sub(r":[0-9]*\Z", "", match[1].lower())) if match else ""
 
 
-def confirmed_snapshot(url: str, archives: dict) -> dict | None:
+def confirmed_snapshot(url: str, archives: dict, cve: str | None = None) -> dict | None:
     """The capture archives.json confirms for this exact link: a valid snapshot,
     stamped as recorded, of a page on the link's own host."""
     record = archives.get(url)
+    if cve and isinstance(record, dict) and isinstance(record.get('cves'), list) and cve not in record['cves']:
+        return None
     capture = wayback_capture(record.get("url")) if isinstance(record, dict) else None
     if not capture or capture["stamp"] != record.get("timestamp"):
         return None
-    host = link_host(url)
-    return capture if host and link_host(capture["original"]) == host else None
+    identity = snapshot_page_identity(url)
+    return capture if identity and snapshot_page_identity(capture["original"]) == identity else None
 
 
 def capture_date(stamp: str) -> str:
@@ -262,7 +265,7 @@ def archived_name(label: str, capture: dict | None) -> str:
     return f' aria-label="{esc(name)}"'
 
 
-def archive_link(url: str, label: str, archives: dict) -> str:
+def archive_link(url: str, label: str, archives: dict, cve: str | None = None) -> str:
     """The Wayback Machine beside a PoC link, drawn as archiveLink in logic.js
     draws it: the confirmed snapshot, or a lookup that claims nothing. A link
     that is itself a snapshot is stamped, and any other archive link gets nothing."""
@@ -273,7 +276,7 @@ def archive_link(url: str, label: str, archives: dict) -> str:
     host = link_host(url)
     if not host or re.search(r"(?:^|\.)archive\.org\Z", host):
         return ""
-    snapshot = confirmed_snapshot(url, archives)
+    snapshot = confirmed_snapshot(url, archives, cve)
     if snapshot:
         date = capture_date(snapshot["stamp"])
         name = f"snapshot of {label} on the Wayback Machine, captured {date}"
@@ -301,6 +304,25 @@ def link_identity(url: str) -> str:
     target = link_target(url)
     host = link_host(target)
     return host + link_path(target) if host else target
+
+
+def snapshot_page_identity(url: str) -> str:
+    """Ignore fragments, GitHub repository casing and its optional root slash."""
+    target = link_target(url)
+    authority = AUTHORITY.match(target)
+    if not authority or not authority[1]:
+        return ""
+    raw_host = authority[1].lower()
+    host = re.sub(r"^www\.", "", raw_host)
+    tail = link_path(target).split("#", 1)[0]
+    path, separator, query = tail.partition("?")
+    if raw_host in {"github.com", "www.github.com", "raw.githubusercontent.com"}:
+        parts = path.split("/")
+        parts[1:3] = [part.lower() for part in parts[1:3]]
+        path = "/".join(parts)
+    if re.fullmatch(r"github\.com(?::(?:80|443))?", host) and re.fullmatch(r"/[^/]+/[^/]+/", path):
+        path = path[:-1]
+    return host + path + separator + query
 
 
 def decoded(path: str) -> str:
@@ -331,7 +353,7 @@ def source_file(parent: str, original: str) -> dict | None:
     return {"key": saved[1], "name": f"{saved[1]}.json", "commit": ""} if saved and saved[1] == report[1] else None
 
 
-def saved_files(url: str, archives: dict) -> list[dict]:
+def saved_files(url: str, archives: dict, cve: str | None = None) -> list[dict]:
     """The saved files archives.json confirms for this exact link, as savedFiles
     in logic.js reads them: valid captures, stamped as recorded, of files that
     belong to it. One capture per file, the latest, in a stable order."""
@@ -339,6 +361,8 @@ def saved_files(url: str, archives: dict) -> list[dict]:
     files = record.get("files") if isinstance(record, dict) else None
     found: dict = {}
     for file in files if isinstance(files, list) else ():
+        if cve and isinstance(file, dict) and isinstance(file.get('cves'), list) and cve not in file['cves']:
+            continue
         capture = wayback_capture(file.get("url")) if isinstance(file, dict) else None
         original = file.get("original") if capture else None
         if (not isinstance(original, str) or not original or capture["stamp"] != file.get("timestamp")
@@ -352,19 +376,19 @@ def saved_files(url: str, archives: dict) -> list[dict]:
     return sorted(found.values(), key=lambda saved: saved["original"])
 
 
-def shown_files(url: str, archives: dict, listed: frozenset | set = frozenset()) -> list[dict]:
+def shown_files(url: str, archives: dict, listed: frozenset | set = frozenset(), *, cve: str | None = None) -> list[dict]:
     """The saved files a link discloses. A snapshot in place of a lost original
     discloses that original's files; a file listed in a row of its own is not
     repeated."""
-    return [saved for saved in saved_files(link_target(url), archives)
+    return [saved for saved in saved_files(link_target(url), archives, cve)
             if link_identity(saved["original"]) not in listed]
 
 
-def source_files(url: str, label: str, archives: dict, listed: frozenset | set = frozenset()) -> str:
+def source_files(url: str, label: str, archives: dict, listed: frozenset | set = frozenset(), *, cve: str | None = None) -> str:
     """A link's saved files, disclosed beside its Wayback control as sourceFiles
     in logic.js discloses them. Each opens the capture of one file's bytes, so
     none stands for the whole source and none gets an archive control of its own."""
-    files = shown_files(url, archives, listed)
+    files = shown_files(url, archives, listed, cve=cve)
     if not files:
         return ""
     count = f"{len(files)} file{'' if len(files) == 1 else 's'}"
@@ -447,12 +471,12 @@ def content_state(entry: dict, data: dict, previous: dict) -> list[str]:
     archives = data.get("archives") or {}
     links = [url for field in ("poc", *(key for key, _, _ in SOURCES)) for url in entry.get(field) or []]
     snapshots = {url: [capture["url"], capture["stamp"]] for url in links
-                 if (capture := confirmed_snapshot(url, archives))}
+                 if (capture := confirmed_snapshot(url, archives, cid))}
     if snapshots:
         payload["archives"] = snapshots
     listed = frozenset(map(link_identity, links))
     files = {url: [[saved["original"], saved["capture"]["url"], saved["capture"]["stamp"]] for saved in shown]
-             for url in links if (shown := shown_files(url, archives, listed))}
+             for url in links if (shown := shown_files(url, archives, listed, cve=cid))}
     if files:
         payload["files"] = files
 
@@ -506,7 +530,7 @@ def build_related(cves: list) -> dict:
 
 
 def link_rows(urls: list, repo_meta: dict, *, trusted: bool = False, collection: bool = False,
-              archives: dict | None = None, listed: frozenset = frozenset()) -> str:
+              archives: dict | None = None, listed: frozenset = frozenset(), cve: str | None = None) -> str:
     """One row per source link.
 
     The repository list is crowd-sourced: anyone can publish a repository named
@@ -538,7 +562,8 @@ def link_rows(urls: list, repo_meta: dict, *, trusted: bool = False, collection:
     for url in sorted(urls, key=rank):
         source, capture = target(url)
         label = source[len(GITHUB):] if source.startswith(GITHUB) else source
-        path = artifact_label(source) if trusted else ""
+        pinned_file = not trusted and "/blob/" in urlsplit(source).path and pinned_revision(source)
+        path = artifact_label(source) if trusted or pinned_file else ""
         repository = repo_of(source)
         meta = repo_meta.get(repository or "")
         detail = (f"Repo stars {meta[0]}★ · pushed {esc(meta[1]) or 'N/A'}" if meta
@@ -546,11 +571,16 @@ def link_rows(urls: list, repo_meta: dict, *, trusted: bool = False, collection:
         if path and collection:
             repository = "/".join(urlsplit(source).path.strip("/").split("/")[:2])
             label, detail = path, f"{esc(repository)} · {detail}"
-        label = short(label, 90)
-        archive = archive_link(url, label, archives) if archives is not None else ""
+        # A pinned file is the PoC, not just its repository. Keep its path and
+        # filename visible so two files in one repository remain distinct.
+        if pinned_file and path:
+            label = f"{urlsplit(source).path.strip('/').split('/')[1]}/{path}"
+        else:
+            label = short(label, 90)
+        archive = archive_link(url, label, archives, cve) if archives is not None else ""
         note = " · ".join(part for part in (detail, archive) if part)
         note = f"<span>{note}</span>" if note else ""
-        files = source_files(url, label, archives, listed) if archives is not None else ""
+        files = source_files(url, label, archives, listed, cve=cve) if archives is not None else ""
         rows.append(
             f'<li><a href="{esc(url)}" rel="{rel}" target="_blank"{archived_name(label, capture)}>'
             f"{esc(label)}</a>{note}{files}</li>"
@@ -693,13 +723,13 @@ def page(entry: dict, data: dict) -> str:
     if pocs:
         blocks.append(
             f"<h2>Proof-of-concept exploits ({len(pocs):,})</h2>"
-            f'<ul class="cve-links">{link_rows(pocs, data["repo_meta"], archives=archives, listed=rowed)}</ul>'
+            f'<ul class="cve-links">{link_rows(pocs, data["repo_meta"], archives=archives, listed=rowed, cve=cid)}</ul>'
         )
     for key, heading, _ in SOURCES:
         urls = entry.get(key) or []
         if urls:
             listed_rows = link_rows(urls, data["repo_meta"], trusted=True, collection=key == "collections",
-                                    archives=archives, listed=rowed)
+                                    archives=archives, listed=rowed, cve=cid)
             blocks.append(f'<h2>{heading} ({len(urls)})</h2><ul class="cve-links">{listed_rows}</ul>')
 
     siblings = "".join(
@@ -1011,8 +1041,8 @@ def trend_rows(items: object, landed: bool, now: datetime | None = None, archive
             f'{trend_age(item.get("released" if landed else "pushed"), now)}'
             f'<div class="trend-name-cell">{flagged}<a class="trend-name" href="{esc(item.get("url"))}" '
             f'target="_blank" rel="nofollow noopener"{archived_name(label, wayback_capture(url))}>{esc(name)}</a>'
-            f'<div class="trend-sub">{detail}{archive_link(url, label, archives)}'
-            f'{source_files(url, label, archives, listed)}</div></div>'
+            f'<div class="trend-sub">{detail}{archive_link(url, label, archives, item.get("cve"))}'
+            f'{source_files(url, label, archives, listed, cve=item.get("cve"))}</div></div>'
             f'<span class="trend-desc">{esc(item.get("desc") or "Description unavailable")}</span></div>'
         )
     empty = "No recent releases in this build." if landed else "No trending entries in this build."

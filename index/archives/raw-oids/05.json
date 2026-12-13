@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/1amrahul/php2shell-cve-2026-109618-cve-2026-109619/f9527fb7dad0e121f9375dee1e2cbc1575a35eb7/poc/trigger.py": {
+      "checked_at": "2026-12-13T04:23:23Z",
+      "oid": "fbd023a1411c3f977b5a6b57d172a2da214ede6a"
+    },
+    "https://raw.githubusercontent.com/defaultch40s/cve-2023-26360/70cb0007f47695f17eff82e9ef83f672494775f1/CVE-2023-26360.py": {
+      "checked_at": "2026-12-13T04:25:10Z",
+      "oid": "ef7cf72dbc37da32bc2a0c351fe9aecb1026dfb4"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2022-40624/18f1923ee9c51c4c69bbee0b0b7f8334557db995/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:24Z",
+      "oid": "8c5445e457325c98c1ce04446ed6bd3d1c1b9952"
+    }
+  },
+  "version": 1
+}

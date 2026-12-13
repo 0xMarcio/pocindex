@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xblackash/cve-2026-43786/4f818b0a5ebe259217b5e780b5c1abc2274dc2f8/CVE-2026-43786.c": {
+      "checked_at": "2026-12-13T04:23:14Z",
+      "oid": "f36cce51bdb03b1f4859c4e231835c1a83b9c2f8"
+    },
+    "https://raw.githubusercontent.com/capivara-research/cve-2026-105950/646d2c946168ae60970b62998b9b63609ac7e014/poc.php": {
+      "checked_at": "2026-12-13T04:24:26Z",
+      "oid": "00a7e24da9a35d6ef894cabcd7eb26e8ad1f64fa"
+    },
+    "https://raw.githubusercontent.com/googlesky/cve-2026-116244/96427c5e9066837c819a9470d8a09c1f41752637/lab.sh": {
+      "checked_at": "2026-12-13T04:26:48Z",
+      "oid": "2c5d77e75a25dd38fc6886c4f4ad1803c5032b26"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/al4n4n/cve-2026-110186/c18034c1d0230e1a65aecd8dd19cd65f3645b13a/poc.py": {
+      "checked_at": "2026-12-13T04:23:50Z",
+      "oid": "f54533186519e8601b8af39cdd92e831526df169"
+    },
+    "https://raw.githubusercontent.com/boreas37/cve-2026-56705/e83d955c329051d0ddc6ef90b90dc70889d55ca1/poc.py": {
+      "checked_at": "2026-12-13T04:24:24Z",
+      "oid": "5d88da561799bf14f733eaa624329795acf7db24"
+    },
+    "https://raw.githubusercontent.com/d4ytox/cve-2022-44384/246aaf695806d4230d0d81c3677079b0a20afc98/exploit.py": {
+      "checked_at": "2026-12-13T04:25:03Z",
+      "oid": "ff55cd312a77a52cea2ee5314386d1acf9013201"
+    },
+    "https://raw.githubusercontent.com/thiscitze/cve-2026-98432-root-shell/ae84032cffb412894e4ed56bff75165b524b355a/build.sh": {
+      "checked_at": "2026-12-13T04:30:49Z",
+      "oid": "3d64462a056b3c1fb3c2fd18ce89cb0ed9149894"
+    }
+  },
+  "version": 1
+}

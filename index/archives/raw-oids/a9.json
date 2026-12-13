@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/crystalxyn/cve-2026-98260/9a512c0b6d982fccbb0d25581434a11175035656/98260.c": {
+      "checked_at": "2026-12-13T04:24:56Z",
+      "oid": "90be38dfdd78ac93bbe205b761c7df7d5a3bb300"
+    },
+    "https://raw.githubusercontent.com/exdev994/cve-2026-111058-cve-2026-111057-mercury-rce/aac3c553ec680ab7d314288c5678ce7410879fb3/poc/payloads.py": {
+      "checked_at": "2026-12-13T04:25:48Z",
+      "oid": "4e2f4d07bfa62737f8ae4e9dda1126fbb15ab583"
+    },
+    "https://raw.githubusercontent.com/gacce/testrun35http/ccfb62fea536d1c23f27245ef5b4f8728a7cb00f/pasted_poc.py": {
+      "checked_at": "2026-12-13T04:26:01Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:01Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/a79461ab7a0dd016f09ca98375d4b65ca05fdbf3/pocs/linux/kernelctf/CVE-2026-23278_cos/exploit/cos-121-18867.381.30/exploit.cpp": {
+      "checked_at": "2026-12-13T04:26:39Z",
+      "oid": "3e7255b6d434756cda3cea0eeb8783091e686abe"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-15826/a5ecd21667604ad58c9cb634a362d5a23b33beec/scanner.py": {
+      "checked_at": "2026-12-13T04:27:31Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:31Z"
+    },
+    "https://raw.githubusercontent.com/themalwareguardian/cve-2025-4275/d808800e2431ed27a65315fc947937144603596a/02%20Exploitation%20Flow%20Analysis/PoC/02_Create_NVRAM_Variables/Script02_1_inject_variables.c": {
+      "checked_at": "2026-12-13T04:30:47Z",
+      "oid": "a0a196238546adec95dd540c1b2b704176d72e89"
+    },
+    "https://raw.githubusercontent.com/watchtowrlabs/watchtowr-vs-citrix-netscaler-cve-2026-88772/ccf05a7675a1c65da90534a8c819d738390c8e05/watchTowr-vs-Citrix-Netscaler-CVE-2026-88772.py": {
+      "checked_at": "2026-12-13T04:31:08Z",
+      "oid": "574dd97fb79b97870f2551ce6d1bdc9e009586ee"
+    }
+  },
+  "version": 1
+}

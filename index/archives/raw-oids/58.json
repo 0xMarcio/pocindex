@@ -1,0 +1,23 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ben956/mrexploit/07bca9130da69861a3acbeb84b8d5d26c5dfed99/agent/poc_search.py": {
+      "checked_at": "2026-12-13T04:24:18Z",
+      "oid": "9e3e8e79e13a83e1a5ebb35aabd76de00a931fa9"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-1357/2227d2bab005ddc521412e6e168831b6966514c8/scanner.py": {
+      "checked_at": "2026-12-13T04:27:26Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:27Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-34400/43a9e1edbc16ba1748b29aefb6f6d8afbc2a8b3c/scanner.py": {
+      "checked_at": "2026-12-13T04:27:50Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:50Z"
+    },
+    "https://raw.githubusercontent.com/turtlearm/ksmbrace/6ee8aa508102aae79800ea5f01cd67e525e4a55d/exploit.py": {
+      "checked_at": "2026-12-13T04:30:52Z",
+      "oid": "c60b007d1f54b9e213d026c2b704a213ba271a13"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/gzzcoo/geonetwork-unauthenticatedrce/8f15ab7d8f0194e7743aedc0e5fb2af8dbbbd490/GeoNetWork-RCE.py": {
+      "checked_at": "2026-12-13T04:26:52Z",
+      "oid": "685ac2bfa646af3e0a2a67dd39cffc6317488195"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-119179/a07c6d267b65d3173f9b182f1ea970e52a98fc1c/poc.py": {
+      "checked_at": "2026-12-13T04:28:36Z",
+      "oid": "d276103cc3d541de62a38cf71a375ed93e869033"
+    },
+    "https://raw.githubusercontent.com/quyicheng03-boop/xiaomi15-dada-cve-2026-64560/cb2a9232615cd06c80e598aca7439e07f25c57d9/src/exploit-fanout.c": {
+      "checked_at": "2026-12-13T04:29:38Z",
+      "oid": "98660abf7ebfa118303aac0d988f85ce44600fc2"
+    },
+    "https://raw.githubusercontent.com/santoshkalluri/cve-2026-74583/daffda7d82b028b7a1baab7447bc760cbdb1f285/route4_kasan_repro.c": {
+      "checked_at": "2026-12-13T04:30:06Z",
+      "oid": "0d0a6eeef213b255223b78a198ae94786b934c33"
+    },
+    "https://raw.githubusercontent.com/syscallh00k/cve-2026-111444/2c210211d33f459f8421cc71089d9ce1d6980742/cve_2026_111444.py": {
+      "checked_at": "2026-12-13T04:30:28Z",
+      "oid": "ce6de7170c032fad127f92452506cbe48d5b7339"
+    },
+    "https://raw.githubusercontent.com/vulnsvnc/cve-2026-133274/b7da8ff435bf156c021b631a2425aa10317ac1a7/CVE-2026-133274_THC-Hydra_PoC.py": {
+      "checked_at": "2026-12-13T04:31:04Z",
+      "oid": "ea87a971412e2135d1e3cbe79ecba48ec0b54dd4"
+    }
+  },
+  "version": 1
+}

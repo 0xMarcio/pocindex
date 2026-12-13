@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/david-alvarez-rosa/php-rce/b7f9fcbc4f5012bed965f46e8dbd374202cab701/exploits/fast_fire.py": {
+      "checked_at": "2026-12-13T04:25:06Z",
+      "oid": "2da3650bc00d827b423620f58f01953d472e7b4e"
+    },
+    "https://raw.githubusercontent.com/godylockz/cve-2026-142748/bc23ed56cd94f909ca23d2e65f8dd34259ab180a/nemesiis_poc.py": {
+      "checked_at": "2026-12-13T04:26:17Z",
+      "oid": "65d930752a923664aff3cd2f802fb0a5cea4d3be"
+    },
+    "https://raw.githubusercontent.com/googlesky/cve-2026-121529/ed288f657ad31ab6ecb55bf728ebd9864d7b45c5/poc/poc.py": {
+      "checked_at": "2026-12-13T04:26:48Z",
+      "oid": "864160d1ba87136083658ad7760f90a9e52f1b82"
+    },
+    "https://raw.githubusercontent.com/himfatihoner/cve-2026-142119/719fac90f4ef988962301399374b5aa43be8840e/CVE-2026-142119.sh": {
+      "checked_at": "2026-12-13T04:27:03Z",
+      "oid": "2cfc8ec5a6524b7031e6c400abd4404718013e9b"
+    },
+    "https://raw.githubusercontent.com/xixinping/367-nginx-chunked-size/a739cc6402df4be281a9c811cc7cacc2c4361224/nginx-1.3.9/src/core/ngx_connection.c": {
+      "checked_at": "2026-12-13T04:31:16Z",
+      "oid": "c818114dfebd30a5fd071906e64a5f04f27c4015"
+    }
+  },
+  "version": 1
+}

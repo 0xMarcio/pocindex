@@ -1,0 +1,36 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ghost-bx1/consulk8s-cve-2026-110720/367f2b0ad48e36892894f9ed21fe67de0ead7767/exploit.py": {
+      "checked_at": "2026-12-13T04:26:06Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:06Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/8e964c541c95dba7c3b241d7d3970eaab9c194b1/pocs/linux/kernelctf/CVE-2025-21756_lts_cos/exploit/lts-6.6.75/exploit.c": {
+      "checked_at": "2026-12-13T04:26:34Z",
+      "oid": "c625f3651036d521653bd1b6913d5f7e535d73db"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-18351/f23db68efa99582ad9432e19218f7e34b07c1b34/scanner.py": {
+      "checked_at": "2026-12-13T04:27:33Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:33Z"
+    },
+    "https://raw.githubusercontent.com/maxprog-svg/cve-2026-64849/014c16e79f4e478e8fcc250e8fd8f5d413c90646/README.md": {
+      "checked_at": "2026-12-13T04:28:58Z",
+      "oid": "e52911e503dc3c0b96440482b8480477f330a733"
+    },
+    "https://raw.githubusercontent.com/tangrs/cve-2026-1668-poc/45a0e58e247a2a93e2019024b571cac6e1d0e177/shell.c": {
+      "checked_at": "2026-12-13T04:30:29Z",
+      "oid": "996e0aec635045adbb012b4cbee100f02f089976"
+    },
+    "https://raw.githubusercontent.com/turturikaboy87/nemesiis-cve-2026-142748/2d6c41165af9b0df462635914f8c6d80f8cd099c/nemesiis.py": {
+      "checked_at": "2026-12-13T04:30:53Z",
+      "oid": "dd3a39aa88df11858273e7ba73b342aa7cb6cbe4"
+    },
+    "https://raw.githubusercontent.com/utkarsssh17/cve-2026-110152-chrome-ngle-rce-poc/c1ffa22dd63d8aa5447acf309a252ab1e4beb357/page.html": {
+      "checked_at": "2026-12-13T04:30:59Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:59Z"
+    }
+  },
+  "version": 1
+}

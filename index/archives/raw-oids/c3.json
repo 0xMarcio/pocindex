@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-106074-check/127e2cb8b45116e15cefebc2c89e90476b33707f/node_cve_2026_106074_check.py": {
+      "checked_at": "2026-12-13T04:24:48Z",
+      "oid": "ac1a532783872f2806a5447ecd06271c039a76f4"
+    },
+    "https://raw.githubusercontent.com/devianntsec/cve-2021-4034/7a129bf13f50ba0e99b719b7f90b0538d6b4c7d0/exploit/pwnkit.py": {
+      "checked_at": "2026-12-13T04:25:12Z",
+      "oid": "591360f62ae045de1f31061c06b19b515043940c"
+    },
+    "https://raw.githubusercontent.com/duypt02/cve-2026-71965-poc/8da0e3b1cfba4607e37515915d6f67060b87166d/vpn01-cve-rogue-server.py": {
+      "checked_at": "2026-12-13T04:25:31Z",
+      "oid": "e5d5434e5b40894c17cac733b0febd32c37f76cb"
+    },
+    "https://raw.githubusercontent.com/google/security-research/22f33c07219ea5b5782b95fb30fe423a214df618/pocs/linux/kernelctf/CVE-2026-31419_cos/exploit/cos-121-18867.294.134/exploit.cc": {
+      "checked_at": "2026-12-13T04:26:22Z",
+      "oid": "61ca78f58b170412d06ad2f5d47bffc1364fc168"
+    },
+    "https://raw.githubusercontent.com/jnadvid/nemesiis_detector/56fbf5d06558a68ac5de6ed8c899ea1ba364771f/nemesiis_scanner.py": {
+      "checked_at": "2026-12-13T06:38:48Z",
+      "oid": "56e8ef856f0ecfe66e1e7c1a38f4a9f8032920e8"
+    },
+    "https://raw.githubusercontent.com/k52-ai/k52-cve-arsenal/903758cda84b52644e1db22762a12f97c0cab432/CVE-2018-7600/drupal.py": {
+      "checked_at": "2026-12-13T04:28:14Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:14Z"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2023-32311/aaf4ef9fe1a30de9ef920c08bfed7c9ce77fcf14/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:24Z",
+      "oid": "c894ba39a232b20b602c27a98a4125681f4cd631"
+    },
+    "https://raw.githubusercontent.com/mk017-hk/cve-2025-5548/e8273bb93332a8238280d5a9ebbf6a2e147a7756/poc/crash_poc.py": {
+      "checked_at": "2026-12-13T04:29:01Z",
+      "oid": "2824693689a2e493b9315f9179cdf4735ea20757"
+    },
+    "https://raw.githubusercontent.com/th3purge/cve-2026-39987/bef4bb223ab1244b510bce7931319080c96d7bd4/exploit.py": {
+      "checked_at": "2026-12-13T04:30:44Z",
+      "oid": "457a2243015326da4826f679d5043cb3d01e3d0c"
+    }
+  },
+  "version": 1
+}

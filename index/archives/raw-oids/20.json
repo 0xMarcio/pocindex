@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-62062/9f100acdb78de6cd8218b1726f81ddc8f496cfcc/CVE-2026-62062-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:38Z",
+      "oid": "24c0eacd7c32d52b9350d945c261357a11b3f925"
+    },
+    "https://raw.githubusercontent.com/aduli198/cve-2026-109618_cve-2026-109619/5cd00ece8c00642850334b2037b58cba6fa5853b/exploit.py": {
+      "checked_at": "2026-12-13T04:23:46Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:46Z"
+    },
+    "https://raw.githubusercontent.com/boreas37/cve-2026-64638-poc-xss2shell-/8d5dac5e8ec190f9247070824877f4c0691dd0fe/xss2shell.py": {
+      "checked_at": "2026-12-13T04:24:24Z",
+      "oid": "a99efbad7384a771712978ff12007147d482eb5f"
+    },
+    "https://raw.githubusercontent.com/galaxy-sc/cve-2026-123158/95330dbc967d935d73f031678e9dac26a2b6a99b/CVE-2026-123158.go": {
+      "checked_at": "2026-12-13T04:26:02Z",
+      "oid": "5e7f74fc21cadf8e0d749a6ffcab758066eea9bb"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/nginx-exploits/cc4553b32213f699b5b3774a7411f2aad1b50dcf/cve-2026-123633-123007/exploit.py": {
+      "checked_at": "2026-12-13T04:26:12Z",
+      "oid": "eb092ef6a37ec2c47d31f328bfc1b6e4ad9d7bf4"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2019-7256/313fb0084b982222330e93b2f7377b5b8b74180e/mock/mock_emerge.py": {
+      "checked_at": "2026-12-13T04:28:23Z",
+      "oid": "4394b5bb9e92b5d52ab941867499206fa6636d77"
+    },
+    "https://raw.githubusercontent.com/matesz44/cve-2025-64512/9fcba6b2432623b420b479d44081f38167252b7a/mkpdf.py": {
+      "checked_at": "2026-12-13T04:28:57Z",
+      "oid": "2e4f19949047b256ae1be93b8a2ac1c2a5d431b8"
+    },
+    "https://raw.githubusercontent.com/pr0t31n/aether-b/e7bcad55f67d76268e087f3796ffd5aafb60634f/aether_b.py": {
+      "checked_at": "2026-12-13T04:29:33Z",
+      "oid": "0bb6aad248796432d6f89d0f7eb6062d62b7142f"
+    },
+    "https://raw.githubusercontent.com/sardine-web/nemesiis-cve-2026-142748/d37843fd92f5b977e6951b380f9277f653081d03/nemesiis.py": {
+      "checked_at": "2026-12-13T04:53:16Z",
+      "oid": "f33425ee03c7b1caec8107e89f3939b10817e250"
+    }
+  },
+  "version": 1
+}

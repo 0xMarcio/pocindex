@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: 'pages'
-  cancel-in-progress: true
+  queue: max
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -24,6 +25,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify the deployment revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -94,6 +100,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Verify the deployment is current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$current" != "$GITHUB_SHA" ]; then
+            echo "::error title=Stale Pages build::main is $current, build is $GITHUB_SHA"
+            exit 1
+          fi
+
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v5

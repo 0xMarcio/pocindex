@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xmadhusankha/nemesiis-poc-cve-2026-142748/a28649542e1288f0293883f1d63ef60ff93f3f98/nemesiis.py": {
+      "checked_at": "2026-12-13T04:23:19Z",
+      "oid": "eb995ae452ffd4107adf6a9956c75e198f46135c"
+    },
+    "https://raw.githubusercontent.com/billreyor/php2shell/767332bdf84c1ba56a3c7036d2cca82902206ce8/run.sh": {
+      "checked_at": "2026-12-13T04:24:21Z",
+      "oid": "b6e7f7b7ddad697d4053e1076d2ca576fe77fcac"
+    },
+    "https://raw.githubusercontent.com/catermaozi/cve-2026-111497-poc/068d8e36551d35c8fb42cf983697aedb013ed2b6/cve_2026_111497.py": {
+      "checked_at": "2026-12-13T04:24:30Z",
+      "oid": "6f5eeb2e4e3e30134dd7755be35113d09c98e28c"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-19598/a524e6ce143e1914f1a49cc1e049d44c0ec6ea48/scanner.py": {
+      "checked_at": "2026-12-13T04:27:35Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:35Z"
+    },
+    "https://raw.githubusercontent.com/louzaonet/php2shell_hunt/7831eae21c88fc4df72ef8bd37dcd7568d8f108a/php2shell_hunt.py": {
+      "checked_at": "2026-12-13T04:28:44Z",
+      "oid": "1010986b2f0670996ff387002a7c066a06b916e8"
+    },
+    "https://raw.githubusercontent.com/nanhang-950/cve-2026-80914-poc/bbae24ffd3325943c7fdab7bc9eca549e132a9f5/exploit.c": {
+      "checked_at": "2026-12-13T04:29:13Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:13Z"
+    }
+  },
+  "version": 1
+}

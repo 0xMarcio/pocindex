@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/molanp/cve-2026-98260-vivo-s60-poc/87cfd524fa133dcabfb740aff5636dc7b2e6448a/timer-t28-kernel15-cleanup.c": {
+      "checked_at": "2026-12-13T04:29:05Z",
+      "oid": "15ad085948ee67eac423505e8d7c923b0827f780"
+    },
+    "https://raw.githubusercontent.com/nafiez/metasploit-cve-2026-54121-certighost/94dc609f7a99467940b3f72e68873028e6757798/cve_2026_54121_certighost.rb": {
+      "checked_at": "2026-12-13T04:29:12Z",
+      "oid": "2e0f1e983d5651c8647e24586e17856ce7384af7"
+    },
+    "https://raw.githubusercontent.com/rat5ak/cve-2026-66804-crossdevice-service-eop/c2719500edc46eedec8e0d001d6f7a04fb5b5d88/crossdevice-portable/crossdevice_v7_public.c": {
+      "checked_at": "2026-12-13T04:29:44Z",
+      "oid": "a9e5230dacee3fe5862347f4d716858baf9fb056"
+    }
+  },
+  "version": 1
+}

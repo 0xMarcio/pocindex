@@ -1,0 +1,43 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/d4ytox/cve-2018-7602/762fdb7a7663df133875ad1e08477d744479fe53/exploit.py": {
+      "checked_at": "2026-12-13T04:25:01Z",
+      "oid": "95dec3acee4f10f59971ab7c677eb4de624ee051"
+    },
+    "https://raw.githubusercontent.com/dinosn/php-cve-2026-10961x-lab-poc/2edf63cb745ce4cdff106f5ad5cfe4bf3191268d/scripts/reproduce.py": {
+      "checked_at": "2026-12-13T04:25:26Z",
+      "oid": "61d5294a44808d93d8e02cf31ac98db54ba1f3a5"
+    },
+    "https://raw.githubusercontent.com/gagaltotal/cve-2026-mikrotik-poc/38ee17f7092c25dcbfec96b653bd8048dc4993e7/CVE-2026-86060.py": {
+      "checked_at": "2026-12-13T04:26:01Z",
+      "oid": "d382d2ad5f4790b5ada2824e7aecf62b85c95aaa"
+    },
+    "https://raw.githubusercontent.com/hunt-benito/one-salt-to-forge-them-all-cve-2026-114612-forged-admin-session-in-litellm/2bb82965a4e91d357b8a877c4eead03cf6620c3f/poc.py": {
+      "checked_at": "2026-12-13T04:27:07Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:07Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-33478/0cc5689512d1d3a941b34899f54d1b671cc8e509/scanner.py": {
+      "checked_at": "2026-12-13T04:27:49Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:49Z"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-119618/e882a16327d702ecf39123b2f2c902cd5613bff5/h2.py": {
+      "checked_at": "2026-12-13T04:28:36Z",
+      "oid": "da1bccce6765ad90336ab554c8208afdc451944d"
+    },
+    "https://raw.githubusercontent.com/neoartemis37/overlayfs-privesc-cve-2022-0944/9368bc72fe640d8c0e45d495c1ee2a0720643f3e/exploit.py": {
+      "checked_at": "2026-12-13T04:29:14Z",
+      "oid": "878015c7513b54b5982759846b670a301ab323b8"
+    },
+    "https://raw.githubusercontent.com/santilpz28/php2shell-pub/db2b8e93dc8008fb4c76eda8ea7eb5515acb5673/php2shell_rce_exploit.py": {
+      "checked_at": "2026-12-13T04:30:05Z",
+      "oid": "79d84ed69483371be56599eec2612219bee2f109"
+    },
+    "https://raw.githubusercontent.com/ylh440104/infinitycore-android-cve-2026-98385/058d99c9c8eabe7ad428819d757831a2eb67d918/sched_lpe.c": {
+      "checked_at": "2026-12-13T04:31:21Z",
+      "oid": "814db7036b457ec21e7382c47cc0052244b6d409"
+    }
+  },
+  "version": 1
+}

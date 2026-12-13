@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-13447/726810e0ef68bc73127c461ff46b202c63de49a1/CVE-2026-13447-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:34Z",
+      "oid": "a58a1b928d3243abc918d20264673833e4b04941"
+    },
+    "https://raw.githubusercontent.com/al4n4n/cve-2026-58115/d6ce4158de29a3c548a466f3ab51af05776f3c07/poc.py": {
+      "checked_at": "2026-12-13T04:23:53Z",
+      "oid": "17691c0a3999088176998084ab15ca2aa54f2b5d"
+    },
+    "https://raw.githubusercontent.com/cyrilshaji38/php2shell_offsec/06e624a27da0bd9e1b0c869746dd9b30fdabe9bd/52704.py": {
+      "checked_at": "2026-12-13T04:24:59Z",
+      "oid": "b503a2caefa55e49d392ffe0e7e0458d88366f22"
+    },
+    "https://raw.githubusercontent.com/dexteon/php2shell-poc/7954978507c1d285ed738f897ca6b8a0da1a02ff/offsets.py": {
+      "checked_at": "2026-12-13T04:25:19Z",
+      "oid": "3052b6e34cb32fcd97eafb18bb793e7d0b4c3f02"
+    },
+    "https://raw.githubusercontent.com/mushr00w/cve-2026-56290/99b55a3a2838db3493295ccbc31d9c718339b6a4/CVE-2026-56290.py": {
+      "checked_at": "2026-12-13T04:29:10Z",
+      "oid": "f044cd612b5347b1e9f9f0a50f53f1af315eec27"
+    },
+    "https://raw.githubusercontent.com/sgkdev/bad_garbage/90e8c024213a4cbc068fdda475d3e28c511b5aa2/BAD_GARBAGE.c": {
+      "checked_at": "2026-12-13T04:30:12Z",
+      "oid": "c4e0f24b79c462407e96f968f061b4460c63a8a6"
+    },
+    "https://raw.githubusercontent.com/snizi/cve-2026-18963-exploit/df4cb250fc0058953cc760c834bc1cc290af1168/cve_2026_18963_poc.py": {
+      "checked_at": "2026-12-13T04:30:21Z",
+      "oid": "a2ed0b08ca51ec1eee4020f679a0d459850f98bf"
+    },
+    "https://raw.githubusercontent.com/studiogangster/cve-2026-119618/5bae9b897c2ab4394420cf8e5f89c50c5052d2e4/cve_2026_119618_exploit.py": {
+      "checked_at": "2026-12-13T04:30:26Z",
+      "oid": "c92bbdaebb50938006c2a90d9aa60a1282ea3542"
+    },
+    "https://raw.githubusercontent.com/uday952/cve-2026-12118-poc-/1305cb783fe3cb397a338e2946e13888a97929f5/poc.py": {
+      "checked_at": "2026-12-13T04:30:54Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:54Z"
+    }
+  },
+  "version": 1
+}

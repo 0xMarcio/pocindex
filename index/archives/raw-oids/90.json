@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/delphos-labs/disclosures/9d5aa792a3e9861ec0e241607cae30ce834656e2/DirtyCBC/poc.c": {
+      "checked_at": "2026-12-13T04:25:10Z",
+      "oid": "d5953bb4b4ff4dcf17d5468d6e5f2d7aa8a710f0"
+    },
+    "https://raw.githubusercontent.com/dexteon/cve-2018-4990-poc/5d1c5a8a07e1b62872842c0823209c21436a7f80/poc.py": {
+      "checked_at": "2026-12-13T04:25:16Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:16Z"
+    },
+    "https://raw.githubusercontent.com/ex-cal1bur/cve-2026-88965/b8ec044073aa25a9b764902a748354251a17b593/CVE-2026-88965.sh": {
+      "checked_at": "2026-12-13T04:25:47Z",
+      "oid": "1f69c324279f8e2b79a6e36e3a60fe4049345e6d"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-9586/eece0174abb2ab2f8740ff33e8aed53485d59107/scanner.py": {
+      "checked_at": "2026-12-13T04:28:08Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:08Z"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-133234/b1095caae7b9ac000097e29dedcfb98f380e7365/poc.py": {
+      "checked_at": "2026-12-13T04:28:40Z",
+      "oid": "bd1e4088401088077e5875cfd92a0c2ffb87a294"
+    },
+    "https://raw.githubusercontent.com/rmhowe425/poc-cve-2026-107327/b598a61c2ffcf9b4b344603bd9ac1ff389c4ec01/poc.py": {
+      "checked_at": "2026-12-13T04:29:52Z",
+      "oid": "081350ab37c39a258a10ce6ad3f9987c7433ccca"
+    },
+    "https://raw.githubusercontent.com/rockkingdom/marimo-cve-2026-39987/6aae9ecd52f9d0087e4fcf8113f0f3608a16f294/CVE-2026-39987.py": {
+      "checked_at": "2026-12-13T04:29:55Z",
+      "oid": "5d78ed343f3205b429f90c831574608171c6a4e7"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,60 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xcyp1337/cve-2026-116512/a497fd66188f086a2d3a653a248ad24622a6fbcc/CVE-2026-116512.py": {
+      "checked_at": "2026-12-13T04:23:16Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:17Z"
+    },
+    "https://raw.githubusercontent.com/anirbala98/cve-2026-3576/3605dc9a45d71405197ded473b94e0a64aece9aa/exploit.py": {
+      "checked_at": "2026-12-13T04:24:03Z",
+      "oid": "a3bebdf0560feb466a3dc7bfef4a096792048809"
+    },
+    "https://raw.githubusercontent.com/azrvs/mirth-connect-cve-2023-43208/d351a8e1e1c7d2cafd3ad8997bc02c610717c3d5/mirth_rce.py": {
+      "checked_at": "2026-12-13T04:24:12Z",
+      "oid": "fb8b7de1092c718af2845945f464d8b522ba5111"
+    },
+    "https://raw.githubusercontent.com/carlengoss/galaxy-tab-s10-fe-root-temporal/3f34b5d68ee4e16ac858660701cf5b2996b1dada/app-launcher/app/src/main/java/com/lenkosln/tabs10root/RootService.java": {
+      "checked_at": "2026-12-13T04:24:28Z",
+      "oid": "b9d46b1ae37bc5069bdfb963329604b0d9253954"
+    },
+    "https://raw.githubusercontent.com/censys-research/nginx2root/0b0d2ca29d01ace88fc037c3f2035951206a3a39/suite/models.py": {
+      "checked_at": "2026-12-13T04:24:32Z",
+      "oid": "4e8cb796e0edbdd17c6aa60e6fd6383995437cd9"
+    },
+    "https://raw.githubusercontent.com/deadcoder-404/androidexpro-/ef8cb71cf4da9fbbcc1acfa9271b006f81b3bb3f/scanner_modem.py": {
+      "checked_at": "2026-12-13T04:25:08Z",
+      "oid": "8340ae200c7fb10b328148e3a387c0de666168e3"
+    },
+    "https://raw.githubusercontent.com/google/security-research/825829e3234bc7ea780b89a48160a7d6bdc40efd/pocs/linux/kernelctf/CVE-2024-46800_lts_cos_mitigation/exploit/cos-109-17800.309.7/exploit.c": {
+      "checked_at": "2026-12-13T04:26:32Z",
+      "oid": "18f4b7dcd4e4ee52a275399033e996bdaca2c47a"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-42271/fd64f9d9d5394303189c32e67a195d67cab160cf/scanner.py": {
+      "checked_at": "2026-12-13T04:27:58Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:58Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-42281/1f8e61af7f9db677f03ca872b82a7b2efc22bb4e/scanner.py": {
+      "checked_at": "2026-12-13T04:27:58Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:59Z"
+    },
+    "https://raw.githubusercontent.com/joshuavanderpoll/cve-2026-124827/91720f01a51b6ef68e22c9fe269d4b96980d7015/CVE-2026-124827.py": {
+      "checked_at": "2026-12-13T04:28:09Z",
+      "oid": "7db7ed7e34299e7d41a170fe1d2a79945a393aec"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2023-41348/479c7b03b0dcf43a78a8f96841cc34dd97183658/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:26Z",
+      "oid": "6517959a6c668d29d151244114f3bbaedbb9ec95"
+    },
+    "https://raw.githubusercontent.com/lrenyaaa/agm3-w09hn-temproot/678f96485068e7642ae48f60281448bfc24099c2/src/honor_agm3.c": {
+      "checked_at": "2026-12-13T04:28:45Z",
+      "oid": "58bdf24737cbb772753f3b74748bc3bc88c6e2fa"
+    },
+    "https://raw.githubusercontent.com/skorpion96/cve-2026-40000/6e002a77f25ebc62cb6b0566f00c47fd0fee2433/IntentLauncher/build.sh": {
+      "checked_at": "2026-12-13T04:30:18Z",
+      "oid": "40f147bc1a3e39fbd766725c530bfad4ba9729ce"
+    }
+  },
+  "version": 1
+}

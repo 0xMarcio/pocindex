@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/34zy/cve-2026-86950/2c5286d0e3cac58cd521aca59a4397d68e6c2ea5/exploit_full.py": {
+      "checked_at": "2026-12-13T04:23:24Z",
+      "oid": "bf0faf7a6f134611c4cbeeeec709d2865b36f499"
+    },
+    "https://raw.githubusercontent.com/downitch/cve-2026-98432_poc/42c278b4fed5fa3b7315cbea1f07b62132b85f4f/poc.py": {
+      "checked_at": "2026-12-13T04:25:29Z",
+      "oid": "0f248ca7385977484592f25249997a68eae0d99e"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-58048-poc-exploit/e1e0a154b5d08a2fa8111a1da7136cd348dc79f3/exploit.py": {
+      "checked_at": "2026-12-13T04:30:37Z",
+      "oid": "d2e589d674c758d0e74e4b68c37a604410395a02"
+    }
+  },
+  "version": 1
+}

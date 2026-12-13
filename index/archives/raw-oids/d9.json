@@ -1,0 +1,36 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/beyavuz/cve-2026-105080-poc/4e44d398d632eee8a2f9ac757aae6e76558ac02d/exploit.py": {
+      "checked_at": "2026-12-13T04:24:18Z",
+      "oid": "25165058bfd00c4f826fef8a945f97a8a775719b"
+    },
+    "https://raw.githubusercontent.com/hack-ita/php2shell-cve-2026-109618-109619/2f3eca9c2a2cedfbd66d8aee3477f1c34823e665/poc_109618.py": {
+      "checked_at": "2026-12-13T04:26:53Z",
+      "oid": "ca4956f7fc01ba6317f30f2b21ecb6310bdc2e7a"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2025-2746/5c7ac249460718acf5b2244870387d6d76d4e8b3/scanner.py": {
+      "checked_at": "2026-12-13T04:27:25Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:26Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-41176/d6354e1c9e6f4ea977dfe3dbc842842b1b4837b9/scanner.py": {
+      "checked_at": "2026-12-13T04:27:55Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:56Z"
+    },
+    "https://raw.githubusercontent.com/sanaullahamanullah/nemesiis/728dd7202c8f737d7b9e207b2fa7d9b1b2700e55/iisniper.py": {
+      "checked_at": "2026-12-13T06:38:49Z",
+      "oid": "be1ddd7d6f7e93dc6ce473e98ca907e28586c42d"
+    },
+    "https://raw.githubusercontent.com/santilpz28/php2shell-pub-en/33dea37397c862925862fc34fa75ec5ecbc7f2aa/php2shell_rce_exploit.py": {
+      "checked_at": "2026-12-13T04:30:05Z",
+      "oid": "79d84ed69483371be56599eec2612219bee2f109"
+    },
+    "https://raw.githubusercontent.com/shohruhyuldashev/cve-2026-86777-alchemycms-navigation-disclosure/6a5a243594bf82307d48d926b5be2584ca730155/README.md": {
+      "checked_at": "2026-12-13T04:30:15Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:15Z"
+    }
+  },
+  "version": 1
+}

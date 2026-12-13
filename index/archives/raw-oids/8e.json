@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-142748/3e8597a997491012f6c3d970ea299568f7026712/poc.py": {
+      "checked_at": "2026-12-13T04:26:55Z",
+      "oid": "aeda4c5cbe3049bd43d82f82abf7f916ad5a7252"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-38360/5efd13f50a676d53f6f863ea792cc9f76c7b5ba6/scanner.py": {
+      "checked_at": "2026-12-13T04:27:52Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:53Z"
+    },
+    "https://raw.githubusercontent.com/k52-ai/cve-2026-63030/207b72eda8dd9a2d1a66e12287b57aef0b5e6f55/script.go": {
+      "checked_at": "2026-12-13T04:28:13Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:14Z"
+    },
+    "https://raw.githubusercontent.com/lushinshang/php2shell-cve-2026-109618/52f8e07e14ed0cdc4e1ff90c86c43003871175ad/index.html": {
+      "checked_at": "2026-12-13T04:28:47Z",
+      "oid": "d364cefdbcbf4462a16be4c86f3de7414eac66f9"
+    },
+    "https://raw.githubusercontent.com/pubglite55/oppofindn2-ghostlock/fbb3bb6e23734b5ddd551279d65a4c299c357af8/exploit/src/fops.c": {
+      "checked_at": "2026-12-13T04:29:35Z",
+      "oid": "3ecbd7390d5787dd5f9b6e4234d399d6316fd21b"
+    }
+  },
+  "version": 1
+}

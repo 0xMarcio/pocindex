@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ashrafzaryouh/cve-2026-125350/a64ce0c60995de4982f6cb3ae763663f7b869bbb/CVE-2026-125350.html": {
+      "checked_at": "2026-12-13T04:24:07Z",
+      "oid": "4726a8cab5b788e4d07cebfeed4bbbdec66c1f6c"
+    },
+    "https://raw.githubusercontent.com/blackhatexploitation/exploit-for-cve-2026-142748/01ae979e4b34e0ee78c1baa3bd834f55f814660a/sploitus.py": {
+      "checked_at": "2026-12-13T04:24:21Z",
+      "oid": "54195dd18db436c134288ba83fb7bceb38dcc767"
+    },
+    "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-88773-check/f3822f61d74245080a8b99c074b8f9b080811747/netscaler_cve_2026_88773_check.py": {
+      "checked_at": "2026-12-13T04:24:42Z",
+      "oid": "d8c714f25d4ec1855e651a12b3677c45b44cc0ff"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-19089/54fc236957dce0f6a45614ff911fb67876c4ffc7/scanner.py": {
+      "checked_at": "2026-12-13T04:27:34Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:35Z"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-123633-poc-toolkit/065227c8d13063c8157f110c0ec678f5541b21ba/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:30:32Z",
+      "oid": "2b77c816d2c2f4b4b40214be81770a8f2c06134c"
+    }
+  },
+  "version": 1
+}

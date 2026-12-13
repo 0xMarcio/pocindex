@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dexteon/langchain-tfidf-pickle-rce-cve-2024-2057/709f37f7f9e6bef76a17c5ba202d2b4713d907c2/poc/build_malicious_pickle.py": {
+      "checked_at": "2026-12-13T04:25:18Z",
+      "oid": "8ce1438fcc180e30f3c18f8a1a138a5da2f119a3"
+    },
+    "https://raw.githubusercontent.com/jamezx32/cve-2024-2887/9e8370c145a66812d7508ca525632156c698af9b/poc/public_externref_struct.js": {
+      "checked_at": "2026-12-13T04:27:21Z",
+      "oid": "f306f76b80047071abe74aefc8179621e795a130"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-40280/c9d27fe8be89902e2c3e010f8fdff73417b50c2f/scanner.py": {
+      "checked_at": "2026-12-13T04:27:54Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:54Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-46670/7a00ecf0be5ee0868b520921ef0a096aba542e07/scanner.py": {
+      "checked_at": "2026-12-13T04:28:02Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:02Z"
+    },
+    "https://raw.githubusercontent.com/r4ch1d0/cve-2018-14667_lab_poc/c261c73779ab63ce093a8df09cdb1617e163c438/exploit/src/main/java/Main.java": {
+      "checked_at": "2026-12-13T04:29:42Z",
+      "oid": "53089f28993fd76108075fb9ce698328c449aeaa"
+    },
+    "https://raw.githubusercontent.com/vobando007/cve-2025-4609-mojo-poc/b53c981341b76c8ab5a444193ee83b7613ddada4/poc.html": {
+      "checked_at": "2026-12-13T04:31:03Z",
+      "oid": "3b9db3b57e47cb5ab454a8e21008b4506bd3e8b3"
+    },
+    "https://raw.githubusercontent.com/vulnsvnc/cve-2026-133305/73e302475c66e2c8048fb5c7de0629371f9430a3/poc.py": {
+      "checked_at": "2026-12-13T04:31:05Z",
+      "oid": "6f870a84e13d1fe8898de5e941de15f188a16b7a"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4xura/cve-2026-31431-copy-fail/31ac27ea2ca206f062eee4eb2e566c044c556864/exploit-scripts/exploit.c": {
+      "checked_at": "2026-12-13T04:23:29Z",
+      "oid": "4a15b2ccf20c9038f9934fc8713d1f90633b3ac9"
+    },
+    "https://raw.githubusercontent.com/completetech-security/sonicwall-sma1000-cve-2026-102257-check/eb0cdfd0db1121063ad8eb147c5b1495902abc47/sonicwall_sma1000_cve_2026_102257_check.py": {
+      "checked_at": "2026-12-13T04:24:54Z",
+      "oid": "f6e6f43c7285e734fd4ad8964d2288ed3cbf2cfd"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-24898/34194766b0211c99d62909a0acdc852592802c06/scanner.py": {
+      "checked_at": "2026-12-13T04:27:40Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:40Z"
+    },
+    "https://raw.githubusercontent.com/kuzeyardabulut/cve-2025-8045/5597a3fc1538c10a8a5fdafbdb72e199184bdeb2/exploit.c": {
+      "checked_at": "2026-12-13T04:28:29Z",
+      "oid": "66111d63cbfeaa225fdda65793d8570fe3ed313b"
+    },
+    "https://raw.githubusercontent.com/santihabib/cve-2026-109619/3b815cb8a2569468a320fe71d110bc75116c98da/build.sh": {
+      "checked_at": "2026-12-13T04:30:04Z",
+      "oid": "3e8ffc666dba3fde90c4482f63f01dfc200ba4dc"
+    }
+  },
+  "version": 1
+}

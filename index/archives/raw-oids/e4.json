@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dinosn/givewp-cve-2026-82222-rce-lab/0deb650a78c16d54e2a9a0f89c87f482ca84aa57/poc/direct-pop-control.php": {
+      "checked_at": "2026-12-13T04:25:25Z",
+      "oid": "a466db5ebe13c3c2b6ad9f1530c13be9259d5d22"
+    },
+    "https://raw.githubusercontent.com/dyp2005/hdu-is-work1/8990d44d72f8451dc700718060d5c41d1ec03051/seed.py": {
+      "checked_at": "2026-12-13T04:25:32Z",
+      "oid": "18fd288ba72b1311c8d9dc7055757cafaa849d25"
+    },
+    "https://raw.githubusercontent.com/nek-3231/cve-2025-4609-mojo-poc/b53c981341b76c8ab5a444193ee83b7613ddada4/poc.html": {
+      "checked_at": "2026-12-13T04:29:14Z",
+      "oid": "3b9db3b57e47cb5ab454a8e21008b4506bd3e8b3"
+    },
+    "https://raw.githubusercontent.com/syrex1013/php2shell/06b2e5bd59a382bf5427deff8c6cd578ab7ab143/poc.py": {
+      "checked_at": "2026-12-13T04:30:28Z",
+      "oid": "5b0641429cbf1b29e64ce26c134f04df98741191"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-54121-poc-exploit/8cf289e0002fe9ff6af057795607695b69775763/exploit.py": {
+      "checked_at": "2026-12-13T04:30:36Z",
+      "oid": "6ee2d7ac1ea9fd55af412205205d9eda878f104b"
+    }
+  },
+  "version": 1
+}

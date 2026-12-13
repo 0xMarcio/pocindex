@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/anubhavv106/security-advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Simple-Inventory-System-edit.php-SQLi.md": {
+      "checked_at": "2026-12-13T10:04:51Z",
+      "oid": "8dbb11b746358689f3c7a9a0d3708e8b6f9ddf84"
+    },
+    "https://raw.githubusercontent.com/dinosn/cve-2026-123890/fa24c4f64c6d8283f984bd88551720257a63e1b7/vc123890_poc.py": {
+      "checked_at": "2026-12-13T04:25:23Z",
+      "oid": "839a506fb03f4150273e6a32b26db7b760e6a13e"
+    },
+    "https://raw.githubusercontent.com/heshamash/cve-2026-11417-aws-cdk-rce/4fb8b12113e8fa82b595dac60af3abf63941a197/poc/app.ts": {
+      "checked_at": "2026-12-13T04:27:02Z",
+      "oid": "f0717e6e2ec5e687512e21cda0ac19be9c6bb682"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-3300/7724ae5253872fab6ce3ff4f9f7695638f1001cd/scanner.py": {
+      "checked_at": "2026-12-13T04:27:47Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:47Z"
+    },
+    "https://raw.githubusercontent.com/zhengjunyi23-source/lab1-secure-api/467c8f486d20339a83cdad7f81a12f5c0522360f/cve-2020-1938-fix/poc.py": {
+      "checked_at": "2026-12-13T04:31:32Z",
+      "oid": "131481f2b9cdeecf2142b3d0b5e53060f84cb08b"
+    }
+  },
+  "version": 1
+}

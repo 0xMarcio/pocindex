@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/pandora401/cve-2026-142748/34aea775e4706b8bb5ab17564cd3f73baf038bd9/POC.py": {
+      "checked_at": "2026-12-13T04:29:27Z",
+      "oid": "dacd060d7246471b3cf305ef426406872c2f665a"
+    },
+    "https://raw.githubusercontent.com/r3vpwnx/cve-2007-2447/3b42b6cb7ccbc774047cbc77c0fb21f8f7a137e2/smb3.0.20_exp.py": {
+      "checked_at": "2026-12-13T04:29:40Z",
+      "oid": "6ccbe6a285a8b36ee7049460917998a7a3d629cd"
+    },
+    "https://raw.githubusercontent.com/sib1110/cve-2024-2961/87bc63c3619a8af9cff5910f4c8e78179f9ba722/exploit/cnext-exploit.py": {
+      "checked_at": "2026-12-13T04:30:16Z",
+      "oid": "d8f72c8e35fca1ab20def537e240a002861bcdea"
+    },
+    "https://raw.githubusercontent.com/ylh440104/infinitycore-android-cve-2026-97941/e59ed8ee2620b9c52b0a7c56bfb50a2656f73d74/slab_trigger.c": {
+      "checked_at": "2026-12-13T04:31:21Z",
+      "oid": "5f489f932f6bd343350b06a047fc0e6c19d6d81e"
+    }
+  },
+  "version": 1
+}

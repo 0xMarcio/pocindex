@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/alexand0www/cve-2023-54391-rce/6e5c130071b1c296a944461b6ecfd4c4990d8a7c/CVE-2023-54391.py": {
+      "checked_at": "2026-12-13T04:23:55Z",
+      "oid": "9b261d90ce638251c84689f986dc1f3c441f8be6"
+    },
+    "https://raw.githubusercontent.com/ex6p/fuel-cms-1.4.1---remote-code-execution-/ce6f69663218a3ac2ef0b004046465e9c3fe3467/47138-python3.py": {
+      "checked_at": "2026-12-13T04:25:48Z",
+      "oid": "fda19446dbd13011aaa27e29ef2097c4bb03c14d"
+    },
+    "https://raw.githubusercontent.com/godylockz/cve-2026-109618-php2shell/2889f3e6d1777219375c75877f0124d6e1a9bc4e/php2shell.py": {
+      "checked_at": "2026-12-13T04:26:17Z",
+      "oid": "976e90ca9dc1b3baa0632ec8117a8e9d82426f4e"
+    },
+    "https://raw.githubusercontent.com/google/security-research/3c38be02941d10268350b17541d09856a9bc02d6/pocs/linux/kernelctf/CVE-2022-23222_cos/exploit/cos-105-17412.294.62/exploit.c": {
+      "checked_at": "2026-12-13T04:26:25Z",
+      "oid": "5f24c18dd21d576012803ef11cc66f89380e48e3"
+    },
+    "https://raw.githubusercontent.com/open0x01/php2shell/de298b4c6b4202d00f0c4910239b7ea7ed8369a0/php2shell.go": {
+      "checked_at": "2026-12-13T04:29:23Z",
+      "oid": "95b6b20b6ffdb385a001fa779b2a8d295184e230"
+    },
+    "https://raw.githubusercontent.com/xaoczenon/cve-2026-20896/9b9d08462f77e1685b3a8da200bd90e200536f43/poc.py": {
+      "checked_at": "2026-12-13T04:31:14Z",
+      "oid": "291677182f0095c6e3ea78c3442d99fa5ab05ccb"
+    },
+    "https://raw.githubusercontent.com/zz2266/cve-2026-99320/927d73365b70de1e23d3915594e2256a68cc01d5/exploit/uaf_test.c": {
+      "checked_at": "2026-12-13T04:31:33Z",
+      "oid": "8fa92bb7803f3a260271f7f792dfada9734f8a3e"
+    }
+  },
+  "version": 1
+}

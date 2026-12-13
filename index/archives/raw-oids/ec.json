@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/akshit0203/cve-2015-1201-wordpress-reflex-gallery-plugin-rce-poc/149003e0b2850791b886a61cacc9207c39c9f312/reflex_gallery_36374_poc.py": {
+      "checked_at": "2026-12-13T04:23:49Z",
+      "oid": "8529651a2e6e1f098b8f1d4d18e0cf0f4f12bd71"
+    },
+    "https://raw.githubusercontent.com/google/security-research/090538ae42fce94110d86e9466418e2543945a9f/pocs/linux/kernelctf/CVE-2025-38001_lts_cos_mitigation/exploit/cos-109-17800.519.1/exploit.c": {
+      "checked_at": "2026-12-13T04:26:18Z",
+      "oid": "98fc52006d200f97a1abcb5b7f7435cb0f9b5066"
+    },
+    "https://raw.githubusercontent.com/google/security-research/8e99b67f871a4cb78fae355f9b763aa682bf3e63/pocs/linux/kernelctf/CVE-2023-52926_lts/exploit/lts-6.6.66/exploit.c": {
+      "checked_at": "2026-12-13T04:26:34Z",
+      "oid": "09e365ffe151a63040610060c165f0c876ba2f25"
+    },
+    "https://raw.githubusercontent.com/karollooool/cve-2026-50416-writeup-and-poc/212eac00047f68837a614603bc9335644796f587/supporting_proof_remote_trigger.c": {
+      "checked_at": "2026-12-13T04:28:16Z",
+      "oid": "752f8441b1a18002d7f8f0114b4a8d91d2f00c58"
+    },
+    "https://raw.githubusercontent.com/mrdark-ops/cve-2026-40281-exploit/6c1eea51cb84f9a1c272b0b194e828a3270c13db/CVE-2026-40281.py": {
+      "checked_at": "2026-12-13T04:29:07Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:07Z"
+    },
+    "https://raw.githubusercontent.com/pimentelabylio-png/ps4silversuidsss/3f05d1173fbd8b4855c55b25dcb0dea751dfcee2/exploit.html": {
+      "checked_at": "2026-12-13T04:29:32Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:32Z"
+    }
+  },
+  "version": 1
+}

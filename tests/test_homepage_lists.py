@@ -199,11 +199,10 @@ class HomepageListTests(unittest.TestCase):
         stamp = "20261006160000"
         archives = {
             SHARED: {"url": f"https://web.archive.org/web/{stamp}/{SHARED}", "timestamp": stamp},
-            # Recorded with another scheme, www. and port: still this page.
-            LANDED[2]["url"]: {"url": f"https://web.archive.org/web/{stamp}/http://exploit-db.com:80/exploits/50592",
+            LANDED[2]["url"]: {"url": f"https://web.archive.org/web/{stamp}/{LANDED[2]['url']}",
                                "timestamp": stamp},
-            # Another site's capture is not this link's snapshot.
-            KERNELCTF + "mitigation": {"url": f"https://web.archive.org/web/{stamp}/https://example.com/", "timestamp": stamp},
+            # Another path on the same host is not this link's snapshot.
+            KERNELCTF + "mitigation": {"url": f"https://web.archive.org/web/{stamp}/{KERNELCTF}other", "timestamp": stamp},
         }
         views = browser(FEED, archives)
         landed = build_pages.trend_rows(LANDED, True, NOW, archives)

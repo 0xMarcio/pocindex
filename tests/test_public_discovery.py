@@ -66,6 +66,7 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertIn('is:public', query.split())
         self.assertNotIn('archived:false', query.split())
         client = Mock()
+        client.rest_queries = set()
         client.search_page.return_value = {'repositoryCount': 0, 'nodes': [], 'pageInfo': {'hasNextPage': False}}
         list(update_cves.search_without_range(client, CVE))
         self.assertIn('is:public', client.search_page.call_args.args[0].split())

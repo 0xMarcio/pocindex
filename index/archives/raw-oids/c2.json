@@ -1,0 +1,37 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4minx/cve-2026-63030/f8de0618a6094f2e69977fa1e8d1246788a693f2/POC.py": {
+      "checked_at": "2026-12-13T04:23:28Z",
+      "oid": "23b81d833f1b222667b5f7ede0626e53a7f1d779"
+    },
+    "https://raw.githubusercontent.com/abraxas/cve-2026-19089-woocommerce-tyche/e31907a7c02b5e4002ccafb720c0ed34bc0c4176/CVE-2026-19089-WooCommerce-Tyche-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:35Z",
+      "oid": "6594b292b32deebc84d8e11db70bab055aebff6c"
+    },
+    "https://raw.githubusercontent.com/babymushr00w/cve-2026-116512/9f88401c95105154abd97bef2f529e1b17a32fe9/CVE-2026-116512.py": {
+      "checked_at": "2026-12-13T04:24:14Z",
+      "oid": "ca8114ce40016c69a3b783453e68f5101fb88392"
+    },
+    "https://raw.githubusercontent.com/d4ytox/cve-2021-22204/72fd64a2922900ce83f84550dff4b883518ec300/exploit.py": {
+      "checked_at": "2026-12-13T04:25:02Z",
+      "oid": "67036f930bc0a26797fa3fe268ac6aaaeb43136a"
+    },
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-11800-poc/55f094a2cb55888b874c076bb1a473451fe4af5f/poc.py": {
+      "checked_at": "2026-12-13T04:25:53Z",
+      "oid": "8d43a3e57d109fe984db81044148b5dcf69f3b51"
+    },
+    "https://raw.githubusercontent.com/foxcornlab/php-worker-pin/d5ac36e16773f2d20971c297dd3cc2254e40b49f/php2shell.php": {
+      "checked_at": "2026-12-13T04:25:57Z",
+      "oid": "b638a39515ab23f8d92e7861b710a6357e0564aa"
+    },
+    "https://raw.githubusercontent.com/hideki233/cve-2025-3248-langflow-rce/91edf941826e26990147872e29ffe760aff08248/exploit.py": {
+      "checked_at": "2026-12-13T04:27:02Z",
+      "oid": "3a066639417bbca9bd271ede69db1711f2d6b7d4"
+    },
+    "https://raw.githubusercontent.com/shahid-xt/cve-2026-132746-vtiger-crm-wsapp-sqli-/e99b0d9f5a7e8af26262a36c42254cfd0dde5a00/poc.py": {
+      "checked_at": "2026-12-13T04:30:13Z",
+      "oid": "8ffdf463a040c55db123ec69af9f4298c362bec7"
+    }
+  },
+  "version": 1
+}

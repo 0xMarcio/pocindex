@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/eshkoreee/cve-2021-4034/a83cfc527079922eb2a9fb868463783db3a1ecf4/exploit.c": {
+      "checked_at": "2026-12-13T04:25:43Z",
+      "oid": "aaa9340b558002e56d69df3053383cbad77e23d8"
+    },
+    "https://raw.githubusercontent.com/fahad21313/cve-2026-112652-secpolicy-research/7e49dd3a5b27f0456312e5e5c422ed3da6b366aa/diff/analyze.py": {
+      "checked_at": "2026-12-13T04:25:49Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:49Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/e0c462526bf221a5bf61185a82f21f8d941a7a9b/pocs/linux/kernelctf/CVE-2024-26824_mitigation/exploit/mitigation-v4-6.6/exploit.c": {
+      "checked_at": "2026-12-13T04:26:44Z",
+      "oid": "fa479f3d144bc5a2f627bace849e5fb4c6707daf"
+    },
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-64564/1bfe09c177aa39fb5101c932499ce14a3ff778dc/lpe_debian.6.12.95.c": {
+      "checked_at": "2026-12-13T04:26:56Z",
+      "oid": "395d018b6d9c0d3628eabf778e8e7484f820522a"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2024-9441/15700a745b9717c0f1dbcb843327f1d9e0b46578/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:27Z",
+      "oid": "221ad24e27184312d6d409826e07505d9c32fc65"
+    }
+  },
+  "version": 1
+}

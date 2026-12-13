@@ -1,0 +1,41 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abiyeenzo/cve-2026-31431/81ba49ab9a59a758ed3c88b159104480ed82b9a0/exploit.py": {
+      "checked_at": "2026-12-13T04:23:32Z",
+      "oid": "40bd06f8a710e878dab5a5471f22c0531f833c3d"
+    },
+    "https://raw.githubusercontent.com/devianntsec/cve-2024-51324/1cbb5d47c2b163ef47ac5f99be32cfb8b36ab79e/exploit/byovd_killer.py": {
+      "checked_at": "2026-12-13T04:25:13Z",
+      "oid": "0da219aa001a853bc8f8afcbe22fbb5081d24c9e"
+    },
+    "https://raw.githubusercontent.com/dexteon/cve-2026-137827-apache-http2-poc/651c9efcbe600a6076bc7fac66e73efa3f84bab6/poc_h2_race.py": {
+      "checked_at": "2026-12-13T07:37:54Z",
+      "oid": "248f597578856c0f078e9cd2535e2de72a934770"
+    },
+    "https://raw.githubusercontent.com/google/security-research/13bec865ecef22c8b17f4e27fd865e1ead575fea/pocs/linux/kernelctf/CVE-2025-37798_lts_cos_mitigation/exploit/cos-105-17412.535.55/exploit.c": {
+      "checked_at": "2026-12-13T04:26:19Z",
+      "oid": "e2606c5313f69b401cf920cb4e86a6daaca21fc8"
+    },
+    "https://raw.githubusercontent.com/longg66/cve-2025-21479_iqooneo7speed/d0c60ca2d413ea8c3a8296590bc22fae28c09a0a/source/cheese.c": {
+      "checked_at": "2026-12-13T04:28:43Z",
+      "oid": "8c4884b217a88c3fb9deff0e21a47a12c29ee27a"
+    },
+    "https://raw.githubusercontent.com/remmons-r7/rapid7-cve-2026-15409/aa1562b3cc6e0ea91bb2ad7393fa16c255697f0f/cve-2026-15409.py": {
+      "checked_at": "2026-12-13T04:29:48Z",
+      "oid": "29dc8cb4a7b6f3497645c79244a7b23f8337f489"
+    },
+    "https://raw.githubusercontent.com/ylh440104/infinitycore-android-cve-2026-89754/90e1a82db41aaa6753038f22fb909a96e4bcb181/mm_lpe.c": {
+      "checked_at": "2026-12-13T04:31:20Z",
+      "oid": "825d0f8ef800b996790d9ac849f094ae83b65703"
+    },
+    "https://raw.githubusercontent.com/yuwkaaa/cve-2026-107268/98222b8816d11d0fe04ea0dc7bef2fca8551115a/exploit.py": {
+      "checked_at": "2026-12-13T04:31:28Z",
+      "oid": "4e566cfd33584b1e190d7a8543cddc68cbfe2d54"
+    },
+    "https://raw.githubusercontent.com/zz2266/staleroute-cve-2026-99320/927d73365b70de1e23d3915594e2256a68cc01d5/exploit/uaf_test.c": {
+      "checked_at": "2026-12-13T04:31:34Z",
+      "oid": "8fa92bb7803f3a260271f7f792dfada9734f8a3e"
+    }
+  },
+  "version": 1
+}

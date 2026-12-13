@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dexteon/mlflow-dbfs-path-traversal-cve-2024-8859/d0433dcbb32804c5218ccd33e48ef31c328b1576/poc/exploit.py": {
+      "checked_at": "2026-12-13T04:25:19Z",
+      "oid": "52337c7307ec78bb930a5ea4c54dbecf4447bbde"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/dotnet-tarball-cve-2026-114148/0d97fbe265c31bc46bc26ec492d5361e293b6ac4/exploit.py": {
+      "checked_at": "2026-12-13T04:26:10Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:10Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-25939/263f469c86d59a91b9928f1bace1632743dccdd0/scanner.py": {
+      "checked_at": "2026-12-13T04:27:40Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:41Z"
+    },
+    "https://raw.githubusercontent.com/latifox/php2shell-pmb-poc/38afe7b9b64124310f0487fe1b94e2048c2857ed/poc/pocket_poc.py": {
+      "checked_at": "2026-12-13T04:28:31Z",
+      "oid": "4dd89291d49360e8b99ff4140b7c181105f95111"
+    },
+    "https://raw.githubusercontent.com/muba76ma/node2shell-lab/bcbc96f8d8c8cbbfcbb331c18f902d6f3c33a902/index.html": {
+      "checked_at": "2026-12-13T04:29:08Z",
+      "oid": "b8f135c586a700e957137677d6969522812aa2ae"
+    },
+    "https://raw.githubusercontent.com/thecybergeek/iis2bleed-research/0287f2ee6e22f4a5a881a6797c05e9cf3d6d34d4/iis2bleed.py": {
+      "checked_at": "2026-12-13T06:38:51Z",
+      "oid": "c767a7f3b7d38eb2dce4084cb91506be1272d395"
+    },
+    "https://raw.githubusercontent.com/xqi1337/cve-2026-79707-exploitation/899cd194babd3fcbe3f4d9e646c203345dda8cf7/main.py": {
+      "checked_at": "2026-12-13T04:31:17Z",
+      "oid": "7e2e81fd11fd5108841c4e1224fc2d769335a1b4"
+    }
+  },
+  "version": 1
+}

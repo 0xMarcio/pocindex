@@ -1,0 +1,9 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/yanixos/apache-cve-2026-129448/b7bbebb1eab66f2187f8847ec8212cf0a4eec2e6/exploit/roller_exploit.py": {
+      "checked_at": "2026-12-13T04:31:18Z",
+      "oid": "b716219d1e83e5d55acdfc1fe6086f3bb14ca1ec"
+    }
+  },
+  "version": 1
+}

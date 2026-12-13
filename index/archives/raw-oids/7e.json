@@ -1,0 +1,58 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/achrafzaryouh/cve-2026-24061/6bf0666cf9377f3810757948e71a3c9ec5194cd3/telnetd.py": {
+      "checked_at": "2026-12-13T04:23:44Z",
+      "oid": "d45e383e72152e2ebaece4857fad7869591becf2"
+    },
+    "https://raw.githubusercontent.com/dazbot13-boopt/sc9863a-flash-free/d8c44d8dd4c832c46f60b388c5efcef84cfc6bd0/scripts/build_flash_cmd.py": {
+      "checked_at": "2026-12-13T04:25:08Z",
+      "oid": "4e9e1e6f06c1f25b67b6e428d5e5310758e37527"
+    },
+    "https://raw.githubusercontent.com/e4zyy/project-cve-2026-33017/db91e0efe5c7117e8032180bd09abc19941e1d86/LangflowRCE.py": {
+      "checked_at": "2026-12-13T04:25:33Z",
+      "oid": "6da40b97167993c87a7fb1fc69b4e2e6da2f97ba"
+    },
+    "https://raw.githubusercontent.com/engoreoo/php2shell-cve-2026-109618-cve-2026-109619-poc/ea437cffbcff678ac7395e658513436d5d969e0a/poc_escalate.py": {
+      "checked_at": "2026-12-13T04:25:38Z",
+      "oid": "2230c637dbdf26866b4468a9384e9c8332d75593"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-18963/8b6b0d2171c827a82b5a3ea94de45bced510fc29/exploit.py": {
+      "checked_at": "2026-12-13T04:25:39Z",
+      "oid": "0a007bd164d4d1e596f666c4602f10d36e62dd5c"
+    },
+    "https://raw.githubusercontent.com/evenomn/actions-test/ba16f878597cb3cb8765cdf37056d338366f3aa6/vulnmon/http.py": {
+      "checked_at": "2026-12-13T04:25:45Z",
+      "oid": "17feba6a34b6ea1930a4fca799f9d56a32398903"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-29059/53207095bb409ae70cd965fca973ec94c7e9f881/scanner.py": {
+      "checked_at": "2026-12-13T04:27:45Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:45Z"
+    },
+    "https://raw.githubusercontent.com/ricardojoserf/cve-2026-63286/86a2921f275ffd550d5443afa07bd100f495fcb6/acs_decrypt.py": {
+      "checked_at": "2026-12-13T04:29:51Z",
+      "oid": "ffd363d8e63318ae97e4e88c796ac9d4bc191228"
+    },
+    "https://raw.githubusercontent.com/suisdavid/php2shell/167085410a9342fafbd1bd64f5006920dbc83b8e/exploit.py": {
+      "checked_at": "2026-12-13T04:30:26Z",
+      "oid": "6d4aac7a8cae833ada2c530c0ed40664fd941d9c"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-41091-poc-exploit/f109aa4eb6b5d91a1ef51207b1129c324f7ae6d1/basic_poc.cpp": {
+      "checked_at": "2026-12-13T04:30:35Z",
+      "oid": "47ad5f4d64f5f5ecb517e505ad7632a0dfcb6387"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-85706-poc-toolkit/e14e6fce53d83553438dbe83d953678cd6cf6d68/exploit.py": {
+      "checked_at": "2026-12-13T04:30:41Z",
+      "oid": "6ee1e42295f38f834f6ef59fce6084c8e4d2f3f2"
+    },
+    "https://raw.githubusercontent.com/themalwareguardian/cve-2025-4275/53b51089e65751b4b475319ceab3fc0e022c122e/02%20Exploitation%20Flow%20Analysis/PoC/02_Create_NVRAM_Variables/Script02_1_inject_variables.c": {
+      "checked_at": "2026-12-13T04:30:46Z",
+      "oid": "a0a196238546adec95dd540c1b2b704176d72e89"
+    },
+    "https://raw.githubusercontent.com/vitalelele/cve-2026-109618-poc/56fcdaa3875644cc6681036d6c0753d1e05a46e8/exploit.py": {
+      "checked_at": "2026-12-13T04:31:02Z",
+      "oid": "dda71b1327566b91ea0d344825167588c19372ac"
+    }
+  },
+  "version": 1
+}

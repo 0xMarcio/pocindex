@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xgh057r3c0n/cve-2026-0740/eaee5cd0d4998941da888f8ebc9290f79eb3cad2/CVE-2026-0740.py": {
+      "checked_at": "2026-12-13T04:23:18Z",
+      "oid": "8646d116da281f4418a3821fd396b4b7692435d6"
+    },
+    "https://raw.githubusercontent.com/aomsin2526/xperia_5_bl_unlocker_poc/f1601cc72db85680048cf384c7157d5cb01912a9/main.c": {
+      "checked_at": "2026-12-13T04:24:04Z",
+      "oid": "58d22663f8880bc7c47410c2ae80d396ae53a661"
+    },
+    "https://raw.githubusercontent.com/ilnarildarovuch2/cve-2026-143532-poc/c2fd14b598c8c5d61ca7edfc4bdf46f1ee1a5752/poc.cpp": {
+      "checked_at": "2026-12-13T04:27:11Z",
+      "oid": "3978b097d5398b801f012abdd8aadc30a51d958b"
+    },
+    "https://raw.githubusercontent.com/minanagehsalalma/cve-2026-6837-zyxel-export-cgi-command-injection/c56284daa03023618fa4757f2f861e5cd8c63081/poc/reproduce.sh": {
+      "checked_at": "2026-12-13T04:29:00Z",
+      "oid": "7b64e63bc5b5e7892f9209a08952068d200a129d"
+    },
+    "https://raw.githubusercontent.com/moriz82/php2shell-poc/963568d162181a9e749f54c803aa1907ce309c8d/exploit.py": {
+      "checked_at": "2026-12-13T04:29:05Z",
+      "oid": "0d135edc188ce62b1b86cb700d3514343e6c1d2c"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/fellipgomes/br-php2shell/e34a531712395a579435f9c7c66dc4c3f7521c97/check-CVE-2026-109619.py": {
+      "checked_at": "2026-12-13T04:25:51Z",
+      "oid": "0afd26074719e61893c4527bc51766dae8da085d"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/authenticatorflaw-cve-2026-80097/a95b0c93d589ce6640c1a7dd03935a71ceb5aa1f/exploit.py": {
+      "checked_at": "2026-12-13T04:26:05Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:06Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/65f1302c157dcaee9c7f9dde1c13d251d1181d5e/pocs/linux/kernelctf/CVE-2024-26921_lts_cos/exploit/cos-97-16919.450.26/exploit.c": {
+      "checked_at": "2026-12-13T04:26:29Z",
+      "oid": "c17a40b14ac090c2591c2a1d1b8d410e20731863"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-41679/fa64574cd70c84c9407d78568eaa1aa51bf32312/scanner.py": {
+      "checked_at": "2026-12-13T04:27:57Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:57Z"
+    },
+    "https://raw.githubusercontent.com/remiboudreau/cve-2024-4367/6ab1f844b10e82ddc88a0f5e437e6d0bfdff9425/generate-poc-pdf.py": {
+      "checked_at": "2026-12-13T04:29:48Z",
+      "oid": "cdc6819f802033bcfbd04d5d08da54b7f0bf4e0e"
+    }
+  },
+  "version": 1
+}

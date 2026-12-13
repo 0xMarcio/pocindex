@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/berabuddies/redis-poc/351e8a7a8174e0146461f453048c879cfe19d17d/A_exploit_stock.py": {
+      "checked_at": "2026-12-13T04:24:18Z",
+      "oid": "955262b5596e246e7f539ba2636fdaba198c1452"
+    },
+    "https://raw.githubusercontent.com/completetech-llc/netscaler-cve-2026-88772-check/4307853efd405a6e08e947e1fd9eed338e22fcd2/netscaler_check.py": {
+      "checked_at": "2026-12-13T04:24:37Z",
+      "oid": "cc4f1cf2101a74b65e1a7d4cddd7c9eb9342cb72"
+    },
+    "https://raw.githubusercontent.com/enessubass/hardened-j0-gnark-batch-plume/33e8d21806945acc093c35fc4efbeba83563035f/hardened_j0_zk.go": {
+      "checked_at": "2026-12-13T04:25:37Z",
+      "oid": "303fd87de5abff1eae52ea793c34c9cf37cf5151"
+    },
+    "https://raw.githubusercontent.com/gandli/cve-2026-97229-lab/34f76b01b9b36f743bb6ea66f43e9b4f3c1fa61a/remote_exploit.py": {
+      "checked_at": "2026-12-13T04:26:02Z",
+      "oid": "4825c1c91ceb745e1f01364d1295ee63dee05e14"
+    },
+    "https://raw.githubusercontent.com/officerwasu/php2shell/2dd9af47b668e83d28041567cec4397fbdc3c305/php2shell_poc.py": {
+      "checked_at": "2026-12-13T04:29:21Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:21Z"
+    },
+    "https://raw.githubusercontent.com/ozcanpng/cve-2026-73673/d91e95540f3f8264b4def7ef5c9791ae5af6d00e/poc/request.sh": {
+      "checked_at": "2026-12-13T04:29:26Z",
+      "oid": "1595b71544f9ddb4d1879485c6d5b5df4d319338"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/d4ytox/cve-2021-21425/46e44b760c03b6033905c51cde7be59dae8f5533/exploit.py": {
+      "checked_at": "2026-12-13T04:25:02Z",
+      "oid": "ded443d916f1d5a19539ec5fec63431872580930"
+    },
+    "https://raw.githubusercontent.com/eternullsec/cve-2026-103648/9e3ac4ec4f05dd9c91fd40a51ea6f71c66304d22/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:25:43Z",
+      "oid": "48e32829ce36ff4316d298271372a238715a77b0"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-42796/823654df2a0dff5a669e528afac883eb3c33c10b/scanner.py": {
+      "checked_at": "2026-12-13T04:27:59Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:00Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-4631/4a72c1df1fa2ec23881eaf9bcd8a6ec02243335f/scanner.py": {
+      "checked_at": "2026-12-13T04:28:01Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:01Z"
+    },
+    "https://raw.githubusercontent.com/mr-ochobot/cve-2016-5195/9dc58d6f8452dac8511d7fa7a08b63c93e300ef3/dirtycow.c": {
+      "checked_at": "2026-12-13T04:29:06Z",
+      "oid": "68e0a67bbdd49b22a338c08b804ca9e2affdb46e"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,40 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/5e7en/kyopwna/4257d3d44ea9593dbbc9c4442bd6f6e2608a7579/exploit.py": {
+      "checked_at": "2026-12-13T04:23:30Z",
+      "oid": "aac7bc396cb1dfcf2ba34a167bf98290b6521459"
+    },
+    "https://raw.githubusercontent.com/arkylin/cve-2026-98260-asteroids/68a55270bef186c47a922def4c4a25c2399d3cb0/src/exploit-fanout-asteroids.c": {
+      "checked_at": "2026-12-13T04:24:06Z",
+      "oid": "2bc94d14ef24a1a22d9fac933714f259801d5635"
+    },
+    "https://raw.githubusercontent.com/debjit604/php2shell-cve-2026-109618-cve-2026-109619/09b7bad1488b8ae63aa862db38c81d92e9cb8bd4/poc.py": {
+      "checked_at": "2026-12-13T04:25:10Z",
+      "oid": "8b6606413a58179ba50d9d41e33ee7c0a21cd257"
+    },
+    "https://raw.githubusercontent.com/dexteon/cve-2023-26369-poc/6651bbd1095d484bc9907ec74e5657686d4a7771/poc.py": {
+      "checked_at": "2026-12-13T04:25:17Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:17Z"
+    },
+    "https://raw.githubusercontent.com/df2029/cs-build/15ec19176c07ad29200d0e0bac61ff5699fe0712/clearsword/poc.c": {
+      "checked_at": "2026-12-13T04:25:20Z",
+      "oid": "4b0830bda14be8b389a88bd0c4893d65fdcf53fb"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-18072/6604e235d5f7ec4470accabf83da25a2accc5343/scanner.py": {
+      "checked_at": "2026-12-13T04:27:33Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:33Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-3055/6525fd98f1b9db39e6281a9cbdb3d0c9698c7def/scanner.py": {
+      "checked_at": "2026-12-13T04:27:45Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:45Z"
+    },
+    "https://raw.githubusercontent.com/maalfer/cve-2026-123158/92100fb419092e018d84a32442c118ecb1328ce4/exploit.py": {
+      "checked_at": "2026-12-13T04:28:52Z",
+      "oid": "850287d8f15134a6cb0b97ca5b14f88f2b5e928d"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dexteon/cve-2021-28550-poc/423ac34d96b559ed193145946329a3839a5c8177/poc.py": {
+      "checked_at": "2026-12-13T04:25:16Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:17Z"
+    },
+    "https://raw.githubusercontent.com/dexteon/langchain-sitemap-ssrf-cve-2023-46229/ae70e0a298c197885f1dc6e1caf1711911825ab1/poc/serve_sitemap.py": {
+      "checked_at": "2026-12-13T04:25:18Z",
+      "oid": "1b504fef7fac8921ee66c41f4ffeabb1b80f471f"
+    },
+    "https://raw.githubusercontent.com/iceberg-deep/nemesiis-callback-poc/0d0bf59ff9c655bcadfcb2e0dfb084d6df629651/probe.py": {
+      "checked_at": "2026-12-13T04:27:10Z",
+      "oid": "1e38c166b26dfff5a963a8eaf331510413ba2047"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2023-41011/0b80feb3b57fb28a92a64669d75c523c09c4f21a/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:25Z",
+      "oid": "ef6949c744f9fecae3eadfda3bb14ac6ad1dc72d"
+    },
+    "https://raw.githubusercontent.com/sorganeil/duplicate2shell-cve-2026-123751-cve-2026-39755/05204b1bee8a8ef5070219746681884c1d385ab3/duplicate2shell.py": {
+      "checked_at": "2026-12-13T04:30:23Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:23Z"
+    }
+  },
+  "version": 1
+}

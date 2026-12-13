@@ -1,0 +1,36 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/douglasmun/cve-2026-123158_sshole_lab/e7f34d8575adde1c035a7770b29304b4c7511da3/repro/cryptspy.c": {
+      "checked_at": "2026-12-13T04:25:28Z",
+      "oid": "8ae61d3f6f7f821af361f9891e1d0a2ad1ea20ee"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-40897/254adb1be2bd91721205d170e6315f7f5c094de8/server.js": {
+      "checked_at": "2026-12-13T04:25:40Z",
+      "oid": "8831c9d2e9e4007695deaa29577148a435422a5f"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-18577/8945f567a6dd0f070035f6c4b70e6ccf903820bb/scanner.py": {
+      "checked_at": "2026-12-13T04:27:33Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:34Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-18963/c28899ae559b4065172a3f9161eede44792f1d71/scanner.py": {
+      "checked_at": "2026-12-13T04:27:34Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:34Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-21643/3b5b8f13ccf0cfab84bb6335a346006e00c3fd15/scanner.py": {
+      "checked_at": "2026-12-13T04:27:37Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:37Z"
+    },
+    "https://raw.githubusercontent.com/lisbickq/cve-2026-52856-poc/a41c50a6225df44a190eb88ee2e37abca097b409/CVE-2026-52856-PoC.py": {
+      "checked_at": "2026-12-13T04:28:34Z",
+      "oid": "fddd9408692f31b9999761c9be0725cbf9a47aa1"
+    },
+    "https://raw.githubusercontent.com/rockkingdom/cve-2026-33439-python-poc/ecd74084b1a375f9a0b2d883b48c4384b705c513/exploit.py": {
+      "checked_at": "2026-12-13T04:29:54Z",
+      "oid": "01ef8f6ee7ad15b68604f8cf05ca5038db97e0b0"
+    }
+  },
+  "version": 1
+}

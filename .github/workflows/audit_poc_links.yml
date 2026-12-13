@@ -17,7 +17,7 @@ concurrency:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -95,9 +95,9 @@ jobs:
       # would otherwise wait for its daily schedule. Dispatching is exempt.
       - name: Rebuild and deploy the site
         if: steps.commit.outputs.pushed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run site.yml --ref main
+        uses: ./.github/actions/deploy-site
+        with:
+          token: ${{ github.token }}
 
       - name: Report incomplete repository checks
         if: always() && steps.link_audit.outcome == 'failure'

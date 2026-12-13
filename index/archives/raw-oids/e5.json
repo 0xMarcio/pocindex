@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/264312431/picohaxx/e6ba3c932727aee84a8c7546a0ade9c3643985ca/2023-33107.c": {
+      "checked_at": "2026-12-13T04:23:24Z",
+      "oid": "bfbcfcc132f93c46d2821e858b9821615e487bba"
+    },
+    "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-88771-check/f9711b68939bac0ee84ba13910bb4b8ad5d5b50f/netscaler_check.py": {
+      "checked_at": "2026-12-13T04:24:41Z",
+      "oid": "63845bcda1399325b1571039ee729e3c219049a0"
+    },
+    "https://raw.githubusercontent.com/google/security-research/44f6ce022306a9869b5b51bb251cb0b667ec6d56/pocs/linux/kernelctf/CVE-2023-52927_cos/exploit/cos-109-17800.436.33/exploit.c": {
+      "checked_at": "2026-12-13T04:26:26Z",
+      "oid": "d3566b9a00fc9934549c1b2a861e2755b16b0269"
+    },
+    "https://raw.githubusercontent.com/rmhowe425/poc-cve-2026-107328/8a1b4486a5fc111ada43d37e509ea1f40371322d/poc.py": {
+      "checked_at": "2026-12-13T04:29:53Z",
+      "oid": "5e8d53992a225292640ee188fa49965c862a701d"
+    },
+    "https://raw.githubusercontent.com/unclecheng-li/poc-lab/a7b3459f93ae837c5784f92be02c690ed5ce7c70/Web%20Servers%20%26%20Protocols/CVE-2026-145705%20IIS2Bleed/exploit/iis2bleed.py": {
+      "checked_at": "2026-12-13T06:38:51Z",
+      "oid": "026d17ae24a03b28f9f7aef31560a03a798b5bb1"
+    }
+  },
+  "version": 1
+}

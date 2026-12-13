@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/adri22235/ps4-13xx-research/c952f81604a4fed71a31e227c8ea2a45bb88f103/exploit_1400.html": {
+      "checked_at": "2026-12-13T04:23:45Z",
+      "oid": "f67ff3afca5e36b0cb0f6161860109e9d15118d7"
+    },
+    "https://raw.githubusercontent.com/anubhavv106/security-advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-add_event.php_SQLi.md": {
+      "checked_at": "2026-12-13T10:04:49Z",
+      "oid": "3757fcb666e4fb4af5359dfacdb2cb4cf86a6c96"
+    },
+    "https://raw.githubusercontent.com/google/security-research/9c5e122d3c46b292fe273aab9d42810b279c5b72/pocs/linux/kernelctf/CVE-2025-21703_lts_cos/exploit/cos-109-17800.372.99/exploit.c": {
+      "checked_at": "2026-12-13T04:26:37Z",
+      "oid": "5c71f35e1adcac0bb9430d5f524aae7b747a437b"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-21877/ccb4a3aef286613751a7bba8652a41f06caf217b/scanner.py": {
+      "checked_at": "2026-12-13T04:27:38Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:38Z"
+    },
+    "https://raw.githubusercontent.com/paradoxis/cve-2026-57239/54616c605d521e6cb83a4841247fcf53b1e9a1c6/src/main.rs": {
+      "checked_at": "2026-12-13T04:29:28Z",
+      "oid": "c3763bdb84f4b14ec411700ac4e321cb5d7c4588"
+    }
+  },
+  "version": 1
+}

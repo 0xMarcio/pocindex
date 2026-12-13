@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/capivara-research/cve-2026-116004/345b6a18b43cfc97e70be76796cfacdbd3362107/poc/payload.html": {
+      "checked_at": "2026-12-13T04:24:27Z",
+      "oid": "b8f21f48780de7432876d9d2acf44a6b9e6de11d"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-27493/bbe78b84bd240355a8782e5a7cf3c5d5107e415a/scanner.py": {
+      "checked_at": "2026-12-13T04:27:42Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:42Z"
+    },
+    "https://raw.githubusercontent.com/prasanna3072/cve-2024-21626-project/497764e2b7672693bc2a37c91a5ae1c60e6f2c95/exploit/Dockerfile": {
+      "checked_at": "2026-12-13T07:37:54Z",
+      "oid": "27ac64fa6770cd6f101f7a7cdf423c6066113077"
+    },
+    "https://raw.githubusercontent.com/sam00/node2shell-cve-2026-111497-poc/9808d3496ff2ff88ff9771273da4ea9cf8b08afa/brotli_payload.py": {
+      "checked_at": "2026-12-13T04:30:03Z",
+      "oid": "0b5cb1420e9ebaa465747386ae5f4b0ae8e3af9a"
+    },
+    "https://raw.githubusercontent.com/v4bel/januscape/f7f5d56600b3306d6def191fa9e1de4d55af3d45/poc.c": {
+      "checked_at": "2026-12-13T04:30:59Z",
+      "oid": "3178b5c1173f9acb68cbb77777ea418d770e7c00"
+    }
+  },
+  "version": 1
+}

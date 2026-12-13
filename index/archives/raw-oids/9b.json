@@ -1,0 +1,28 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/hemal-maniar/php2shell-poc/abace53eedaec0cc816a7c6a17c41f08d43e133a/exploit/php2shell_exploit.py": {
+      "checked_at": "2026-12-13T04:27:01Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:02Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-3296/bf67e88c8c529b48038d9a1b5d300aa0632cbc7d/scanner.py": {
+      "checked_at": "2026-12-13T04:27:46Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:47Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-42647/0de89de3c7cc883cd44ecfd3ccc9c25154d2b98e/scanner.py": {
+      "checked_at": "2026-12-13T04:27:59Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:59Z"
+    },
+    "https://raw.githubusercontent.com/m0ud4/cve-2026-105810/3148952e167705c0fd425806b977b3cd253a222a/poc.py": {
+      "checked_at": "2026-12-13T04:28:50Z",
+      "oid": "a1cbf9db3137e5e062cc430dcf842e411af40799"
+    },
+    "https://raw.githubusercontent.com/showy-headteacher114/cve-2025-66398/60b04e521d4354c4fbf4815a43aed49079151814/cve-2025-66398.py": {
+      "checked_at": "2026-12-13T04:30:15Z",
+      "oid": "16d9694481919cd4753a353003fb907a0e89e638"
+    }
+  },
+  "version": 1
+}

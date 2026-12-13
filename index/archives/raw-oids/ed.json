@@ -1,0 +1,44 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-48356/c7ee3c32e4ccf1fd339df187d2ee209d9ca67c62/CVE-2026-48356-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:37Z",
+      "oid": "630c32a1d0c0f967dc0f7ba822f1145c53bb8796"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2025-29927-nextjs-middleware-bypass/a30356fb3eb0db4b62e5584e3698675fc1a1c08b/poc.py": {
+      "checked_at": "2026-12-13T04:26:07Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:07Z"
+    },
+    "https://raw.githubusercontent.com/glizzy5oblin/rev0ke/00bc139a54292a8ba5f06f52fe84f6fe96250e77/poc/CVE-2026-43689/poc_cve_2026_43689.c": {
+      "checked_at": "2026-12-13T04:26:15Z",
+      "oid": "13a862f679c00299fc8ce91f2bd3e28723a969ce"
+    },
+    "https://raw.githubusercontent.com/google/security-research/cf6a7dcc92259d32932e67d2791a5bc14f92b9d8/pocs/linux/kernelctf/CVE-2025-39682_lts_cos_mitigation/exploit/cos-121-18867.90.97/exploit.c": {
+      "checked_at": "2026-12-13T04:26:42Z",
+      "oid": "88cc1938e95a29df4b9b4ea3d773721075e1a735"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-149132/1fd9cc7f56ed2500995ebb140c62b76e14a1fcfb/scanner.py": {
+      "checked_at": "2026-12-13T04:27:28Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:29Z"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-124020/733d68d0b2ce6b17a1dad7fcec0c05c64cfe6701/poc.py": {
+      "checked_at": "2026-12-13T04:28:38Z",
+      "oid": "2733daf96e75702f70b119b78e3526667e119545"
+    },
+    "https://raw.githubusercontent.com/r3vpwnx/cve-2025-58434/6da5eed92302a4e5824a33c69aff946ac5e0056e/flowise_ato_foothold.py": {
+      "checked_at": "2026-12-13T04:29:41Z",
+      "oid": "71f727c985dbc5b2c9e025b94a69a3997798db39"
+    },
+    "https://raw.githubusercontent.com/testerxma/php2shellx/9b30a6f118b3c12fed09ef5afc4cc4cae1d2095c/exploit_enhanced.py": {
+      "checked_at": "2026-12-13T04:30:44Z",
+      "oid": "745d6fd86db787c634ae6a3e4c62734b20cfc934"
+    },
+    "https://raw.githubusercontent.com/uday952/cve-2026-104711-poc-new-variant/08477ee27b53753f9ab1f2737bd4facc41a6fe27/exploit.py": {
+      "checked_at": "2026-12-13T04:30:54Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:54Z"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/googlesky/cve-2026-121653/75dfef8fe59e34b4edadd4c4aebec77ce21fa797/poc/poc.py": {
+      "checked_at": "2026-12-13T04:26:48Z",
+      "oid": "8a506f4a27ceb4d677f2975f6e5f86a58986187b"
+    },
+    "https://raw.githubusercontent.com/mluex0/cve-2026-23744-poc/02c08fb4d10c10d1b9a29a853e2f458131e89f29/CVE_2026_23744.py": {
+      "checked_at": "2026-12-13T04:29:02Z",
+      "oid": "0dc7658bc4f5bed83674be92e6e87e38375fd05f"
+    },
+    "https://raw.githubusercontent.com/red-darkin/cve-2026-18963-keycloak/6f7c119e52343c7e4fa04d858cba75a9992c62cd/exploit.py": {
+      "checked_at": "2026-12-13T04:29:46Z",
+      "oid": "e4ab28bcdba91a96f8ae18d75cd7a3dceee10bf2"
+    },
+    "https://raw.githubusercontent.com/ricardojoserf/axis-rce/91c8c56ccdd7ccbfe125913bf143dd4cabb73692/main.py": {
+      "checked_at": "2026-12-13T04:29:51Z",
+      "oid": "5011c505b54132fb3bf70dbac8047087359f4011"
+    },
+    "https://raw.githubusercontent.com/rwxrwxs/alfa-shell-bypass/fdd00a5ec38010f763a087f47bc33a3c0e79b2ac/poc.py": {
+      "checked_at": "2026-12-13T04:29:57Z",
+      "oid": "79c155a31fa764a4a88fd9de17dd848fb27f31ec"
+    }
+  },
+  "version": 1
+}

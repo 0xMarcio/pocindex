@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dinosn/cve-2026-142748-htb-lab/bdde3ac9c30e1c2b612b23d6eee4a0e933903628/poc.py": {
+      "checked_at": "2026-12-13T04:25:23Z",
+      "oid": "556e07a4d447d7a1369058163e779be916282965"
+    },
+    "https://raw.githubusercontent.com/is3x/cti-exploit-index/b25c721d4b13d0667d9b29c6fe41f9dc16eb0a5f/build-exploit-index.py": {
+      "checked_at": "2026-12-13T04:27:17Z",
+      "oid": "853dcb96dcbf5fc9fc888391514b8bffadb58f62"
+    },
+    "https://raw.githubusercontent.com/joshuavanderpoll/cve-2026-104748/a62378830b5be4e3180c2aea3224e9ecc8f9b877/fix.py": {
+      "checked_at": "2026-12-13T04:28:09Z",
+      "oid": "8b26700b8d6781a4e9ec3cd86e87089138280ee8"
+    },
+    "https://raw.githubusercontent.com/yairhinkis/cve-2026-56096/3a505965dfd1a75d8d49dcf7e6a0cc735347837a/poc.py": {
+      "checked_at": "2026-12-13T04:31:18Z",
+      "oid": "317fdc166c8d9108d7115efdd36f19907f777d80"
+    }
+  },
+  "version": 1
+}

@@ -28,6 +28,7 @@ from update_cves import (
     is_blacklisted_repo,
     is_valid_cve,
     load_blacklist,
+    README_FIELDS,
     replace_section,
     section_links,
 )
@@ -88,11 +89,9 @@ def collect_repositories() -> tuple[dict[str, list[tuple[Path, str]]], set[str]]
 
 REPO_FIELDS = (
     "{ nameWithOwner databaseId createdAt description isFork isPrivate visibility stargazerCount pushedAt "
+    "defaultBranchRef { target { oid } } "
     "repositoryTopics(first: 20) { nodes { topic { name } } } "
-    'readmeMd: object(expression: "HEAD:README.md") { ... on Blob { text } } '
-    'readmeUpper: object(expression: "HEAD:README.MD") { ... on Blob { text } } '
-    'readmeRst: object(expression: "HEAD:README.rst") { ... on Blob { text } } '
-    'readmeBare: object(expression: "HEAD:README") { ... on Blob { text } } '
+    f"{README_FIELDS} "
     'root: object(expression: "HEAD:") { ... on Tree { entries { name type } } } }'
 )
 
@@ -266,6 +265,7 @@ def is_repository_url(url: str) -> bool:
 
 def restore_recovered(ledger: dict, repositories: dict, live_urls: set[str], *, dry_run: bool = False) -> int:
     """Restore previously published links after fresh availability and content checks."""
+    import source_artifacts
     from build_site import (CURATED, link_key, load_managed_references, load_metadata,
                             load_reference_exclusions, load_source_exclusions,
                             load_verified_references, reference_is_verified_poc)
@@ -277,6 +277,10 @@ def restore_recovered(ledger: dict, repositories: dict, live_urls: set[str], *, 
     managed, verified = load_managed_references(), load_verified_references()
     live = {link_health.url_key(url) for url in live_urls}
     headers = {field: header for header, field in CURATED}
+    scoped = {}
+    for rule in source_artifacts.exclusion_rows():
+        if rule.get("revision_scoped"):
+            scoped.setdefault((rule["cve"], rule["repository"].lower()), set()).add(rule["revision"])
     github, references = {}, {}
     manual = {}
     restored = 0
@@ -285,6 +289,9 @@ def restore_recovered(ledger: dict, repositories: dict, live_urls: set[str], *, 
             continue
         cve, url = row["cve"], row["url"]
         name, pair = link_health.repository(url), (cve, link_key(url))
+        repository_root = is_repository_url(url)
+        scoped_revisions = scoped.get((cve, name)) if name else None
+        revision = None
         if (link_health.unavailable(url) or pair in excluded
                 or (cve, name) in source_excluded
                 or name and is_blacklisted_repo(name, blacklist)
@@ -296,11 +303,16 @@ def restore_recovered(ledger: dict, repositories: dict, live_urls: set[str], *, 
             if (not repo or repo.get("isPrivate") is not False or repo.get("visibility") != "PUBLIC"
                     or (row.get("repo") and row["repo"] != repo.get("databaseId"))):
                 continue
+            if scoped_revisions:
+                revision = (source_artifacts.pinned_revision(url)
+                            or source_artifacts.repository_revision(repo))
+                if not re.fullmatch(r"[0-9a-f]{40}", revision) or revision in scoped_revisions:
+                    continue
             if not row.get("repo"):
                 created, removed = timestamp(repo.get("createdAt")), timestamp(row.get("gone"))
                 if not created or not removed or created > removed:
                     continue
-        if is_repository_url(url):
+        if repository_root:
             if cve not in qualifying_repo_cves(repo, int(cve.split("-")[1]), blacklist):
                 continue
             header = GITHUB_SECTION
@@ -324,20 +336,22 @@ def restore_recovered(ledger: dict, repositories: dict, live_urls: set[str], *, 
             text = handle.read()
         if markdown_record_status(text) in {"REJECTED", "ABSENT"}:
             continue
+        restored_url = (f"{url.rstrip('/')}/tree/{revision}"
+                        if repository_root and scoped_revisions else url)
         existing = section_links(text, header)
-        updated, changed = replace_section(text, header, [*existing, url], SECTION_EMPTY[header])
-        if not changed and url not in existing:
+        updated, changed = replace_section(text, header, [*existing, restored_url], SECTION_EMPTY[header])
+        if not changed and restored_url not in existing:
             continue
         restored += int(changed)
         if changed and not dry_run:
             with path.open("w", encoding="utf-8", newline="") as handle:
                 handle.write(updated)
         if header == GITHUB_SECTION:
-            github.setdefault(cve, []).append(url)
+            github.setdefault(cve, []).append(restored_url)
         elif header == REFERENCE_SECTION:
-            references.setdefault(cve, []).append(url)
+            references.setdefault(cve, []).append(restored_url)
             if manual_approval and pair not in managed:
-                manual.setdefault(cve, []).append(url)
+                manual.setdefault(cve, []).append(restored_url)
     append_inventory(GITHUB_LIST, github, dry_run=dry_run)
     append_inventory(REFERENCE_LIST, references, dry_run=dry_run)
     append_inventory(INDEX / "reference_pocs.txt", manual, dry_run=dry_run)

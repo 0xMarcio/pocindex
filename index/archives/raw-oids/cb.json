@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4minx/cve-2026-72898/b8cbed7dce56be1046bbdde4a2e171f3196b3adc/cve-2026-72898_poc.py": {
+      "checked_at": "2026-12-13T04:23:28Z",
+      "oid": "bb3aa4cae5288f4e38745450960c76911bd8f943"
+    },
+    "https://raw.githubusercontent.com/abraxas/cve-2026-87902/fcdeb72db0a2755190a7636a6aab02b1a94fc02d/CVE-2026-87902-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:43Z",
+      "oid": "54db1cedb12a57c38c02abadd48a27dd8faf59c9"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-42589/e13b59a97e4d039273173258ac24493644a74537/scanner.py": {
+      "checked_at": "2026-12-13T04:27:59Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:59Z"
+    },
+    "https://raw.githubusercontent.com/longg66/cve-2025-21479_iqooneo7speed/1b45301fc76028a54f14342b368a13e74e660264/source/cheese.c": {
+      "checked_at": "2026-12-13T04:28:42Z",
+      "oid": "8c4884b217a88c3fb9deff0e21a47a12c29ee27a"
+    },
+    "https://raw.githubusercontent.com/yora1928/cve_2026_2113/5b43099bf5e9d5cea04666bb4f03402649a107e5/cve_2026_2113.py": {
+      "checked_at": "2026-12-13T04:31:24Z",
+      "oid": "8d9fb1107042fd009f03d3548730d4d9f697a5d2"
+    }
+  },
+  "version": 1
+}

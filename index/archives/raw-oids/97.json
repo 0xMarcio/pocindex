@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/fokku/inf2005-acw3/7de97413c70a071453f682d828d32b090bdf991c/lab/backend/app.py": {
+      "checked_at": "2026-12-13T04:25:57Z",
+      "oid": "2473782671bd85b59de0b2ba01c8f09e46f6475a"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-19478/3d23e9137e55a68eda982f71ccc34dfcd91e8593/scanner.py": {
+      "checked_at": "2026-12-13T04:27:35Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:35Z"
+    },
+    "https://raw.githubusercontent.com/luckyfishono/php2shell-619-poc/fd2800ccbef7e75f7995776ad69741b11d49da4b/exploit.py": {
+      "checked_at": "2026-12-13T04:28:46Z",
+      "oid": "fbc62c4c72435a92bde255a440871f887c7c5077"
+    },
+    "https://raw.githubusercontent.com/scorpion-security-labs/cve-2025-71384/728fd77be9473738383d4fde67e80ec24727f192/CVE-2025-71384-PoC.py": {
+      "checked_at": "2026-12-13T04:30:07Z",
+      "oid": "b34567023136281b7c56ce7aba9096273c784754"
+    },
+    "https://raw.githubusercontent.com/themalwareguardian/cve-2019-25485/66df1ebbfc85cdd11802fb150337e4e9d9d7cb69/Vulnerability/Exploit/x64/04x64Python3ControllRIP.py": {
+      "checked_at": "2026-12-13T04:30:46Z",
+      "oid": "9af62a446276f33908da90b70457b31b5454b5aa"
+    },
+    "https://raw.githubusercontent.com/ylh440104/infinitycore-android-cve-2026-80775/06fef5f5e19a308341aee1641e8d67f0dc52e86d/futex_lpe.c": {
+      "checked_at": "2026-12-13T04:31:20Z",
+      "oid": "5d65619f34773c14982d3d4a4d3546717ff16a36"
+    }
+  },
+  "version": 1
+}

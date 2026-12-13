@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/alihzsec/cve-2024-28000/f17ab1cc2195e8356f5a771b2a3127a99278597d/expl/main.go": {
+      "checked_at": "2026-12-13T04:23:57Z",
+      "oid": "b502cefd6a9ac6de0c0143e90fb41148426c2359"
+    },
+    "https://raw.githubusercontent.com/amartinsec/cve-2026-142748-nemesiis-poc/f08e2210e40d97d2c5df32e6ccfe9d7e6d06a5d7/nemeiis_poc.py": {
+      "checked_at": "2026-12-13T04:24:00Z",
+      "oid": "d02d06c0e8a2f85c7d32948bd848a723334e2476"
+    },
+    "https://raw.githubusercontent.com/hazem777-g/cve-2026-9999-poc/922a9d1e175cd2958b1e19fc308fd2b70a56d398/CVE-2026-9999.py": {
+      "checked_at": "2026-12-13T04:27:01Z",
+      "oid": "89a9e24d7e9c931ba2c62f93514469c2e29367f1"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-41179/4dc35d1cba3cc286e3a7906789c804a29a0facbd/scanner.py": {
+      "checked_at": "2026-12-13T04:27:56Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:56Z"
+    },
+    "https://raw.githubusercontent.com/kpgc10kai/timerroot/c15112ad55e6425be549d5959acd8c7e40d05344/app/src/main/java/com/kpgc/timerroot/UserService.java": {
+      "checked_at": "2026-12-13T04:28:21Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:22Z"
+    },
+    "https://raw.githubusercontent.com/themalwareguardian/cve-2018-14847/aa6122a1ed39eb669191ccddc0a59ccdc8d89a48/Exploit/Exploit_CVE_2018_14847.py": {
+      "checked_at": "2026-12-13T04:30:45Z",
+      "oid": "00fb05e3af4045f87fe0ef329ce57a0b1c1b3e2c"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,37 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/anubhavv106/security-advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-add_tour.php-SQLi.md": {
+      "checked_at": "2026-12-13T10:04:49Z",
+      "oid": "ab921b25946a744b2fa933fac90267b9d9a9c3ea"
+    },
+    "https://raw.githubusercontent.com/araizcorp/cve-2026-142748-orpheus-iis/4c5a92fd7d6ac06ae00cb21391dec05d8b397b51/orpheus_iis.py": {
+      "checked_at": "2026-12-13T04:24:05Z",
+      "oid": "ff2702d179c2d94c55de836ce84af4e7c8b020ab"
+    },
+    "https://raw.githubusercontent.com/ashu7ank/cve-2026-92392/60547e8d2ffe759c3d501a0fa4810d0b2db5b1b1/CVE-2026-92392.py": {
+      "checked_at": "2026-12-13T04:24:08Z",
+      "oid": "d009dc707318adb3b422543a6e6a32a83f36be0b"
+    },
+    "https://raw.githubusercontent.com/completetech-security/atlassian-cve-2026-21589-check/e2852495663f9b072f0506537b568a0973f4bfd3/atlassian_cve_2026_21589_check.py": {
+      "checked_at": "2026-12-13T04:24:38Z",
+      "oid": "4d164a47df98f41c8bceb1eb40090c3521370533"
+    },
+    "https://raw.githubusercontent.com/d6fault/cve-2026-95675/f2240d1b17f2335d8662d4a28e62bc60cc7a8b4e/poc.py": {
+      "checked_at": "2026-12-13T04:25:04Z",
+      "oid": "281c84c98508b761cbe41c7ce5b450243ef66f56"
+    },
+    "https://raw.githubusercontent.com/google/security-research/dd650feebb9bab03b3f47af0b114cf262fc48f02/pocs/linux/kernelctf/CVE-2025-40214_lts/exploit/lts-6.12.56/exploit.cc": {
+      "checked_at": "2026-12-13T04:26:44Z",
+      "oid": "edcaf2b5728f4837495f6a2f82d337b9c46e2cc1"
+    },
+    "https://raw.githubusercontent.com/karollooool/cve-2026-83991-writeup-and-poc/a255ea1f51943e356c86c1cc143f8e57ae963152/main_poc.c": {
+      "checked_at": "2026-12-13T04:28:16Z",
+      "oid": "2f5b303218e55e75e1e44bd0e1fe7802c23b02b9"
+    },
+    "https://raw.githubusercontent.com/lokey0905/nokia34-cve-2023-33107/fa0ea8dd2c706f9d6f93fd8d48497f5a8d554a32/tools/extract_kernel_symbols.py": {
+      "checked_at": "2026-12-13T04:28:42Z",
+      "oid": "1437e9f2502f760f07e3ad8db9d396bec5f9562a"
+    }
+  },
+  "version": 1
+}

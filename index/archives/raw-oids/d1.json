@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/keitan339/primefaces-cve-2017-1000486/173fe052ea52a5f2f0a0f99a6ce1ae7b2dd2eb9c/CVE-2017-1000486-master/payload.js": {
+      "checked_at": "2026-12-13T04:28:17Z",
+      "oid": "4adeebcd7afd1fd1c3196e795749e2b89ce332db"
+    },
+    "https://raw.githubusercontent.com/ostorlab/agent_asteroid/1a69d8191e15abdf04822e0eea04eba226c4022f/agent/exploits/cve_2026_142748.py": {
+      "checked_at": "2026-12-13T06:38:49Z",
+      "oid": "8e86fb9dd3ba60a59bbbdcee6a3c6984d7a1ad9a"
+    },
+    "https://raw.githubusercontent.com/ressl/cve-2026-87902-poc/d2b8e1c1df5585b093329ff9f42be240821bbf7d/lab/up.sh": {
+      "checked_at": "2026-12-13T04:29:49Z",
+      "oid": "c292ca55c0c096f8c49ee24f571fa859839b13cc"
+    },
+    "https://raw.githubusercontent.com/ukmihiran/cve-2026-142748-nemesiis-poc/e63758b7845fbe543ee27a8f5ea621b582b5bff7/CVE-2026-142748_Remote_PoC.py": {
+      "checked_at": "2026-12-13T04:30:54Z",
+      "oid": "98f08ae8c2c955c6dcaa890f6dfc43eae7471d70"
+    },
+    "https://raw.githubusercontent.com/v4bel/zapscape/db798ddef4164e517d28fef60d08f866794e7cf4/poc.c": {
+      "checked_at": "2026-12-13T04:30:59Z",
+      "oid": "5d08e18f876a032446573f04644910968d0c0c98"
+    }
+  },
+  "version": 1
+}

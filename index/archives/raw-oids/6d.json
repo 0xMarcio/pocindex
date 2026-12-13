@@ -1,0 +1,50 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4minx/cve-2024-32507/84a3774939c875d5ed743272adb49be5aade3248/poc_lwp_reset.py": {
+      "checked_at": "2026-12-13T04:23:27Z",
+      "oid": "b12fa550afe458042c6613eedbb1576f9605289f"
+    },
+    "https://raw.githubusercontent.com/chjwoo7/java4shell/022c016d59a36ac8eb95b17161f9997820db98b1/java4shell.py": {
+      "checked_at": "2026-12-13T04:24:33Z",
+      "oid": "654d75361b7fe1e9310326d0b47cebb214e552eb"
+    },
+    "https://raw.githubusercontent.com/dexteon/cve-2026-142748-poc/f03a3133c2c79a835b2bfdf2c94422878f204569/poc.py": {
+      "checked_at": "2026-12-13T04:25:17Z",
+      "oid": "7d3c57a1ac6933b90d23970ddb44562aa963aaf7"
+    },
+    "https://raw.githubusercontent.com/evenomn/cve-2026-132825/5035615d554f245da48e856dc04e86af5bca2d08/poc/bigshot.c": {
+      "checked_at": "2026-12-13T04:25:47Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:47Z"
+    },
+    "https://raw.githubusercontent.com/ghs053020-stack/cve-2024-21626/7f235f1d250629c3bb794665e73de79e6f5473c2/exploit/solve.py": {
+      "checked_at": "2026-12-13T04:26:14Z",
+      "oid": "7705e267a60bfae2892694d73da4d9cdc4c25e39"
+    },
+    "https://raw.githubusercontent.com/ijlalhaider313/nemesiis-checker/b229321242472107fa482a000820b009437802ca/nemesiis_checker.py": {
+      "checked_at": "2026-12-13T06:38:46Z",
+      "oid": "d4d1c408eaa5ba8e96e23db4bb85da913875a7cb"
+    },
+    "https://raw.githubusercontent.com/koast18/cve-2023-6931-hitv205n/aa83da3add807a973e983093d9662cf1602b0cd0/exploit.c": {
+      "checked_at": "2026-12-13T04:28:20Z",
+      "oid": "bd7d59632eccc175f50570587b2184360976ff08"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-67279-86060-toolkit/4cf1fea9411a24b080a1c341c9d81ddc21ad8747/exploit.py": {
+      "checked_at": "2026-12-13T04:30:39Z",
+      "oid": "2eb4fd93bac829ce9e15a64188f6bc4ab460d1ef"
+    },
+    "https://raw.githubusercontent.com/vukma25/cve-2021-4034/ef206323814dee429b2b89ac9de268adb48adfe6/exploit.c": {
+      "checked_at": "2026-12-13T04:31:04Z",
+      "oid": "23b3c4429547ceb7296cbea499ed6249e6d9f156"
+    },
+    "https://raw.githubusercontent.com/wh1t3w1s4/cve-2024-0264-poc/5b4fd55d49743296c78f16c02e560b1a2328efb8/rce.py": {
+      "checked_at": "2026-12-13T04:31:10Z",
+      "oid": "c242ce31df0f0e1e29f07d5ded0bc60440247beb"
+    },
+    "https://raw.githubusercontent.com/yuwkaaa/cve-2026-118569/71214b5b043b02e12467e91db2a0fb1b49ee6628/exploit.py": {
+      "checked_at": "2026-12-13T04:31:28Z",
+      "oid": "00513e8ff99639d29f5a6e52b15b5c034e4166cb"
+    }
+  },
+  "version": 1
+}

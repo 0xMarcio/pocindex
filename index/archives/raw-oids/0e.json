@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-45247/7ff821d6ef11476bc14a50a8f45e48e1eef189c5/scanner.py": {
+      "checked_at": "2026-12-13T04:28:01Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:01Z"
+    },
+    "https://raw.githubusercontent.com/masriyan/cve-2026-85097/d268979af8344de6e36b28331fca0d2d931d02be/bricksforge_checker.py": {
+      "checked_at": "2026-12-13T04:28:56Z",
+      "oid": "9af25d6c58c644b2de765310882f23b6b602dc40"
+    },
+    "https://raw.githubusercontent.com/r0rt1z2/cve-2023-6241-jm/a0921de7b36c91f948cce820385ecfb98bccc6c9/src/payload.c": {
+      "checked_at": "2026-12-13T04:29:39Z",
+      "oid": "476005ce5d284ae7518f1a177e595d7667d45f51"
+    },
+    "https://raw.githubusercontent.com/tuwiliyt/cve-2026-109618/457824e642cb328219ee69f19e7674a9db678843/lab-setup.sh": {
+      "checked_at": "2026-12-13T04:30:53Z",
+      "oid": "cda1abe55088d3928769c575bfdffa9c25ae872f"
+    }
+  },
+  "version": 1
+}

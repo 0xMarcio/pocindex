@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-12793/1791af1467b6d8c9cd574ce4d3ba6bc8ff442571/CVE-2026-12793-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:33Z",
+      "oid": "ce23b7750fa4889475895c4de4dd91c80731ff73"
+    },
+    "https://raw.githubusercontent.com/joe1sn/cve_2023_28252/43fd8fbdcfc2c0ad7058d97d88f6e9aa249fb80e/exp/CVE_2023_28252/poc.cpp": {
+      "checked_at": "2026-12-13T04:27:23Z",
+      "oid": "9893a0f32a7d126d4aaa4c3d16bf0fd380d310a0"
+    },
+    "https://raw.githubusercontent.com/kikozz/cve-2024-21338/f2e2b75ca6a30bef6e8c79e9d901a1ffada5b6a8/README.md": {
+      "checked_at": "2026-12-13T04:28:19Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:19Z"
+    },
+    "https://raw.githubusercontent.com/umarrehmansiddiqui/cve-2026-0073/65d415b757c11ba9bc928843675f02a53485f8e0/adb_bypass.py": {
+      "checked_at": "2026-12-13T04:30:57Z",
+      "oid": "097df4e5460916fafcb8a4b1c3387b3401caf67d"
+    },
+    "https://raw.githubusercontent.com/vpxuser/cve-2026-59310/7e6493d5a54bd022ec97c1398b04d74050f46772/cve-2026-59310.py": {
+      "checked_at": "2026-12-13T04:31:04Z",
+      "oid": "67a263be58af428da46b9b1933d1a91d3b092763"
+    }
+  },
+  "version": 1
+}

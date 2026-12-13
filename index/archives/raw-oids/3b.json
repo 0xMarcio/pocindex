@@ -1,0 +1,39 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/1nightlovel/cve-2026-109618/b90ea92941133ba377afbf9949b6cd36fce20de5/php2shell_scanner.py": {
+      "checked_at": "2026-12-13T04:23:24Z",
+      "oid": "3f76e9332f919f8d90c8da0f054d6ab34aeb5de9"
+    },
+    "https://raw.githubusercontent.com/dullpurple-sloop726/cve-2026-31431-linux-copy-fail/154f1eacea66f240068d1168677a99bde50f4c4f/src/main.rs": {
+      "checked_at": "2026-12-13T04:25:30Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:31Z"
+    },
+    "https://raw.githubusercontent.com/gichirimaku/wp2shell-poc/f15049ff53d3f3ae873aeb38176a1a511b8cd9f9/wp2shell.py": {
+      "checked_at": "2026-12-13T04:26:15Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:15Z"
+    },
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-64531/31249954c5d5d70de271cbfd772efd455e804451/ovswrap-poc.py": {
+      "checked_at": "2026-12-13T04:26:56Z",
+      "oid": "76f3ddd183641d6ef4d5673cff27f445f1159537"
+    },
+    "https://raw.githubusercontent.com/madebyrokit/cve_2026_40976/29ea3125747aae6feed6df9e538adac76adf9b1e/poc.py": {
+      "checked_at": "2026-12-13T04:28:53Z",
+      "oid": "11e397eb57d746796f89085917a12197fa0ab9ae"
+    },
+    "https://raw.githubusercontent.com/mk017-hk/cve-2025-5548/a20d4ffd06089b54cbc7b544c9804869e8fd4ec1/poc/crash_poc.py": {
+      "checked_at": "2026-12-13T04:29:01Z",
+      "oid": "bdabd8bd3261d6f0694c9b8fc3d71e376cc275cb"
+    },
+    "https://raw.githubusercontent.com/pattingbabies/php2shell-cve-2026-109618-109619/c5d64fbd6de2744c825ca45862c4586d7be22b35/exploit_aarch64.py": {
+      "checked_at": "2026-12-13T04:29:28Z",
+      "oid": "1248a438346b97d9ccdfab2696e5da863aee8c59"
+    },
+    "https://raw.githubusercontent.com/r4ch1d0/cve-2018-14667_lab_poc/4f9b9bef2265a15c2ef6fa973488e5b693f12f30/exploit/src/main/java/Main.java": {
+      "checked_at": "2026-12-13T04:29:42Z",
+      "oid": "53089f28993fd76108075fb9ce698328c449aeaa"
+    }
+  },
+  "version": 1
+}

@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 import traceback
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib import error, parse, request
@@ -33,6 +33,8 @@ LANDED_DAYS = 10
 LANDED_ROWS = 10
 LANDED_BATCH = 20
 LANDED_LIMIT = 200
+INDEX_HISTORY_LIMIT = 10
+LANDED_LANE_MIN = 15
 HISTORY_LIMIT = 40
 HISTORY_REMAINING = HISTORY_LIMIT
 HISTORY_RETRY_HOURS = 4
@@ -55,11 +57,13 @@ from update_cves import (load_blacklist, qualifying_repo_cves, attach_source_art
                          repository_is_nonpublic, discovery_search_terms, extract_cves, readme_text,
                          root_has_cve_artifact, is_valid_cve, topic_names, README_FIELDS, README_PATHS)
 import releases
+import source_artifacts
 from source_artifacts import reviewed_artifacts, reviewed_cves, load_reviews, identity_cves
 from sync_repo_metadata import remember as remember_repository_metadata
 
 README = os.path.join(ROOT, "README.md")
 TRENDING = os.path.join(ROOT, "index", "trending.json")
+GITHUB_INDEX = os.path.join(ROOT, "index", "github.txt")
 KEV = os.path.join(ROOT, "index", "kev.json")
 STATS = os.path.join(ROOT, "docs", "stats.json")
 DESC_LIMIT = 110
@@ -74,6 +78,14 @@ KEV_MARK = f'<img src="{RAW}/kev.svg" alt="KEV" title="CISA known exploited" hei
 
 
 class OutOfTime(RuntimeError):
+    pass
+
+
+class SearchSaturated(RuntimeError):
+    pass
+
+
+class IncompleteSearch(RuntimeError):
     pass
 
 
@@ -103,7 +115,9 @@ def incomplete(lane: str, problem: BaseException | str, kept: str) -> None:
     note(f"{lane} incomplete: {problem}; {kept}")
 
 
-def search(query: str, *, limit: int = SEARCH_LIMIT) -> tuple[int, list[dict]]:
+def search(query: str, *, limit: int = SEARCH_LIMIT,
+           reject_saturated: bool = False,
+           allow_partial: bool = False) -> tuple[int, list[dict]]:
     """How many repositories a search matches, and every one it exposes, most
     recently updated first."""
     if "is:public" not in query.split():
@@ -115,7 +129,7 @@ def search(query: str, *, limit: int = SEARCH_LIMIT) -> tuple[int, list[dict]]:
     if token:
         headers["Authorization"] = f"Bearer {token}"
     found: list[dict] = []
-    seen: set[str] = set()
+    seen: set[int | str] = set()
     total = 0
     global SEARCH_NOT_BEFORE
     limit = min(limit, SEARCH_LIMIT)
@@ -154,6 +168,13 @@ def search(query: str, *, limit: int = SEARCH_LIMIT) -> tuple[int, list[dict]]:
                 if attempt == 2:
                     raise
             else:
+                if (not isinstance(payload, dict) or type(payload.get("total_count")) is not int
+                        or payload["total_count"] < 0 or not isinstance(payload.get("items"), list)):
+                    raise RuntimeError(f"GitHub search returned malformed results for {query}")
+                if reject_saturated and payload["total_count"] >= SEARCH_LIMIT:
+                    raise SearchSaturated(
+                        f"GitHub search reached the {SEARCH_LIMIT}-repository result cap for {query}"
+                    )
                 # A search that runs out of time still answers, with whatever
                 # it had found so far.
                 if not payload.get("incomplete_results"):
@@ -161,17 +182,23 @@ def search(query: str, *, limit: int = SEARCH_LIMIT) -> tuple[int, list[dict]]:
                 if attempt == 2:
                     raise RuntimeError(f"GitHub returned incomplete results for {query}")
             pause(delay, "a GitHub search retry")
-        total = int(payload.get("total_count") or 0)
+        total = max(total, int(payload.get("total_count") or 0))
         items = payload.get("items") or []
         for repo in items:
-            # Results shift between pages while they are read, so a repository
-            # can come back twice; GitHub names are case-insensitive.
+            # Results shift between pages while they are read. A rename can
+            # also return the same repository under two different names.
             name = str(repo.get("full_name") or "").lower()
-            if name and name not in seen and not repository_is_nonpublic(repo):
-                seen.add(name)
-                found.append(repo)
-        if not items or len(found) >= min(total, limit):
+            identity = repo.get("id") if type(repo.get("id")) is int and repo["id"] > 0 else name
+            if name and identity not in seen:
+                seen.add(identity)
+                if not repository_is_nonpublic(repo):
+                    found.append(repo)
+        if len(seen) >= min(total, limit):
             break
+        if not items:
+            break
+    if len(seen) < min(total, limit) and not allow_partial:
+        raise IncompleteSearch(f"GitHub search returned only {len(seen)} of {min(total, limit)} repositories for {query}")
     return total, found[:limit]
 
 
@@ -236,19 +263,39 @@ def release_dates(repositories: list[dict], token: str, paths: dict[str, list[st
     global HISTORY_REMAINING
     now = releases.utcnow()
     queued, reused = [], []
+
+    def repository_evidence(repo):
+        return {name: value for name, value in {
+            "repo": repo.get("id"), "created": repo.get("created_at"),
+            "pushed_at": repo.get("pushed_at"), "head": repo.get("revision"),
+        }.items() if value is not None}
+
+    def deferred_evidence(repo, url):
+        evidence = {"error": "History inspection deferred", "deferred": True}
+        selected = paths.get((repo["full_name"], cve_of(repo), url), [])
+        if url != repo["html_url"] and artifact_file_url(url) and len(selected) == 1:
+            evidence["artifact_path"] = selected[0]
+        return evidence
+
     for repo in repositories:
         cve = cve_of(repo)
         url = repo.get("_artifact_url") or repo["html_url"]
         old = ledger.get(releases.key(cve, url), {})
+        scoped = paths.get((repo["full_name"], cve, url), []) if url != repo["html_url"] else None
+        exact_file = url != repo["html_url"] and artifact_file_url(url)
+        same_artifact = (scoped is None or not exact_file
+                         or len(scoped) == 1 and (not old.get("paths") or old.get("paths") == scoped))
+        replaced = releases.repository_replaced(old, repo.get("id"))
         checked = releases.timestamp(old.get("checked"))
-        dated = (old.get("commit_verified") and old.get("released")
+        dated = (not replaced and same_artifact and old.get("commit_verified") and old.get("released")
                  and (old.get("history_version") or 0) >= releases.HISTORY_VERSION)
-        cooling = (not dated and HISTORY_RETRY_HOURS > 0 and old.get("head") == repo.get("revision")
+        cooling = (not replaced and same_artifact and not dated and HISTORY_RETRY_HOURS > 0
+                   and old.get("head") == repo.get("revision")
                    and checked and datetime.now(timezone.utc) - checked < timedelta(hours=HISTORY_RETRY_HOURS))
         if dated or cooling:
             reused.append((repo, url, None))
         elif HISTORY_REMAINING <= 0:
-            reused.append((repo, url, {"error": "History inspection deferred", "deferred": True}))
+            reused.append((repo, url, deferred_evidence(repo, url)))
         else:
             HISTORY_REMAINING -= 1
             queued.append((repo, url))
@@ -256,9 +303,53 @@ def release_dates(repositories: list[dict], token: str, paths: dict[str, list[st
     def inspect(candidate):
         repo, url = candidate
         if time_left() < HISTORY_SECONDS:
-            return repo, url, {"error": "History inspection deferred", "deferred": True}
+            return repo, url, deferred_evidence(repo, url)
+        cve = cve_of(repo)
+        history = None
+        if repo.get("_pinned_file"):
+            path = None
+            try:
+                history = releases.GitHubHistory(headers)
+                history.begin(budget_seconds=HISTORY_SECONDS)
+                path = paths[(repo["full_name"], cve, url)][0]
+                entries = history.qualifying(repo["full_name"], repo["revision"], [path], cve)
+                attributed = False
+                for entry in entries:
+                    reviewed = source_artifacts.reviewed_blob_identity(
+                        repo["full_name"], entry["path"], revision=repo["revision"], cves={cve},
+                        oid=entry.get("sha"), size=entry.get("size"), include_companions=False,
+                        reviews=history.reviews)
+                    if reviewed:
+                        attributed = True
+                        break
+                    source = history.blob(repo["full_name"], entry)
+                    mentioned = source_artifacts.identity_cves(source.decode("utf-8", "replace"))
+                    approved = source_artifacts.approved_cves_for_artifact(
+                        repo["full_name"], entry["path"], source, reviews=history.reviews)
+                    if cve in approved or ((not mentioned or cve in mentioned) and cve in (
+                            mentioned | source_artifacts.identity_cves(entry["path"]))):
+                        attributed = True
+                        break
+                if not attributed:
+                    return repo, url, {"artifact_path": path,
+                                       "error": "Pinned source has no qualifying artifact for the indexed CVE"}
+            except Exception as problem:
+                result = {"error": str(problem)}
+                if path is not None:
+                    result["artifact_path"] = path
+                if isinstance(problem, releases.HistoryDeferred):
+                    result.update(repository_evidence(repo), deferred=True, checked=now)
+                elif releases.transient_history_error(problem):
+                    result["transient"] = True
+                return repo, url, result
+        artifact = url != repo["html_url"]
+        exact_file = artifact and artifact_file_url(url)
+        selected_paths = (paths.get((repo["full_name"], cve, url), []) if artifact else
+                          paths.get((repo["full_name"], cve), paths.get(repo["full_name"], [])))
         evidence = releases.current_repository_evidence(
-            repo, paths.get(repo["full_name"], []), headers, cve=cve_of(repo),
+            repo, selected_paths, headers, cve=cve, history=history,
+            artifact_path=selected_paths[0] if exact_file and len(selected_paths) == 1 else None,
+            max_requests=40, prior=ledger.get(releases.key(cve_of(repo), artifact_link(repo)[0])),
         )
         return repo, url, evidence
 
@@ -266,8 +357,20 @@ def release_dates(repositories: list[dict], token: str, paths: dict[str, list[st
         inspected = list(pool.map(inspect, queued)) + reused
     for repo, url, evidence in inspected:
         identity = releases.key(cve_of(repo), url)
+        transient = bool(evidence and evidence.get("transient"))
+        if transient:
+            lane = f"CVE-{cve_of(repo).split('-')[1]} release history"
+            if lane not in INCOMPLETE:
+                incomplete(lane, evidence.get("error", "GitHub history unavailable"),
+                           "kept prior dates and left unverified sources pending")
+            evidence = {name: value for name, value in evidence.items() if name != "checked"}
+        if evidence is not None and (not evidence.get("deferred") or
+                                     releases.repository_replaced(ledger.get(identity, {}), repo.get("id"))):
+            evidence = {**repository_evidence(repo), **evidence}
         row = releases.record(ledger, cve_of(repo), url, evidence)
-        if evidence is not None and not evidence.get("deferred"):
+        if transient:
+            row.pop("checked", None)
+        elif evidence is not None and not evidence.get("deferred"):
             row.update(checked=now, head=repo.get("revision"))
     releases.resolve_copies(ledger)
     releases.mark_bulk(ledger)
@@ -277,8 +380,45 @@ def release_dates(repositories: list[dict], token: str, paths: dict[str, list[st
                     _copy=bool(row.get("copy")), _bulk=bool(row.get("bulk")))
 
 
+def search_saturated_window(query: str, start: date, end: date) -> tuple[int, list[dict]]:
+    """Split a capped or shifting recent search into complete inclusive UTC days."""
+    try:
+        return search(query, reject_saturated=True)
+    except (SearchSaturated, IncompleteSearch):
+        pass
+    marker = f"pushed:>={start.isoformat()}"
+    if start > end or marker not in query.split():
+        raise ValueError("a saturated search needs its bounded pushed window")
+    total = 0
+    found = {}
+    day = start
+    while day <= end:
+        daily_query = query.replace(marker, f"pushed:{day.isoformat()}..{day.isoformat()}", 1)
+        daily_found = {}
+        expected = 0
+        for _ in range(3):
+            daily_total, rows = search(daily_query, reject_saturated=True, allow_partial=True)
+            expected = max(expected, daily_total)
+            for repo in rows:
+                name = str(repo.get("full_name") or "").lower()
+                if name:
+                    identity = repo.get("id") if type(repo.get("id")) is int and repo["id"] > 0 else name
+                    daily_found.setdefault(identity, repo)
+            if len(daily_found) >= expected:
+                break
+        else:
+            raise IncompleteSearch(
+                f"GitHub search returned only {len(daily_found)} of {expected} repositories for {daily_query}"
+            )
+        total += expected
+        found.update(daily_found)
+        day += timedelta(days=1)
+    return total, list(found.values())
+
+
 def search_candidates(identifier: str, filters: str, *,
-                      failures: list[str] | None = None) -> tuple[int, list[dict]]:
+                      failures: list[str] | None = None,
+                      saturated_window: tuple[date, date] | None = None) -> tuple[int, list[dict]]:
     """Collect candidates; optionally retain successful queries after a failure."""
     found = {}
     queries = discovery_search_terms(identifier)
@@ -287,12 +427,16 @@ def search_candidates(identifier: str, filters: str, *,
     for name in sorted(aliases):
         owner, repository = name.split("/", 1)
         queries.append(f'"{repository}" in:name user:{owner}')
-    for terms in queries:
+    for position, terms in enumerate(queries):
         query = f"{terms} {filters} fork:false"
         # The landed README lane can judge at most this many recent rows.
         # Keep the full search window for per-year trending candidates.
         try:
-            _, rows = search(query, limit=LANDED_LIMIT) if identifier == "CVE" and "in:readme" in terms else search(query)
+            if position == 0 and saturated_window is not None:
+                _, rows = search_saturated_window(query, *saturated_window)
+            else:
+                _, rows = (search(query, limit=LANDED_LIMIT)
+                           if identifier == "CVE" and "in:readme" in terms else search(query))
         except OutOfTime:
             raise
         except Exception as problem:
@@ -309,15 +453,115 @@ def search_candidates(identifier: str, filters: str, *,
     return len(found), list(found.values())
 
 
-def just_landed(token: str, ledger: dict | None = None) -> list[dict]:
+def unverified_index_candidates(ledger: dict, *, limit: int = INDEX_HISTORY_LIMIT) -> list[dict]:
+    """Retry indexed PoCs without release proof, including old-push creations."""
+    import link_health
+    from build_site import load_metadata
+
+    new, pending = [], []
+    metadata = load_metadata()
+    with open(GITHUB_INDEX, encoding="utf-8") as handle:
+        for line in handle:
+            cve, separator, url = line.rstrip("\n").partition(" - ")
+            if (not separator or not re.fullmatch(r"CVE-\d{4}-\d{4,}", cve)
+                    or (metadata.get(cve) or {}).get("rejected")):
+                continue
+            name = link_health.repository(url)
+            if not name:
+                continue
+            row = ledger.get(releases.key(cve, url))
+            if row and (row.get("released") or row.get("gone") or row.get("copy") or row.get("bulk")
+                        or row.get("imported") or not row.get("seen")):
+                continue
+            checked = (max((moment for field in ("checked", "gate_checked")
+                            if (moment := releases.timestamp(row.get(field)))), default=None)
+                       if row else None)
+            if checked and (
+                datetime.now(timezone.utc) - checked < timedelta(hours=HISTORY_RETRY_HOURS)
+            ):
+                continue
+            candidate = {"cve": cve, "_cve": cve, "_index_pending": True,
+                         "full_name": name, "name": name.split("/", 1)[1],
+                         "html_url": f"https://github.com/{name}", "_requested_url": url}
+            if row:
+                pending.append((row["seen"], checked.isoformat() if checked else row["seen"], candidate))
+            else:
+                new.append(candidate)
+    new.sort(key=lambda item: tuple(map(int, item["cve"].split("-")[1:])), reverse=True)
+    recent = [item[2] for item in sorted(pending, key=lambda item: item[0], reverse=True)]
+    oldest = [item[2] for item in sorted(pending, key=lambda item: item[1])]
+    selected = new[:limit if not pending else (limit * 7 + 9) // 10]
+    chosen = {(row["cve"], row["_requested_url"]) for row in selected}
+    remaining = limit - len(selected)
+    for group in (recent[:remaining * 7 // 10], oldest, recent, new):
+        for row in group:
+            key = row["cve"], row["_requested_url"]
+            if len(selected) == limit:
+                return selected
+            if key not in chosen:
+                selected.append(row)
+                chosen.add(key)
+    return selected
+
+
+def indexed_artifact_path(url: str, default_branch: str) -> tuple[str, str | None] | None:
+    """Resolve an indexed source URL to its exact history scope."""
+    try:
+        parsed = parse.urlsplit(url)
+    except ValueError:
+        return None
+    parts = [parse.unquote(part) for part in parsed.path.strip("/").split("/")]
+    host = (parsed.hostname or "").lower()
+    if host in {"github.com", "www.github.com"}:
+        if len(parts) == 2:
+            return "", None
+        if (len(parts) < 4 or parts[2] not in {"blob", "tree", "raw"}
+                or parts[2] in {"blob", "raw"} and len(parts) < 5):
+            return None
+        kind = parts[2]
+        tail = "/".join(parts[3:])
+    elif host == "raw.githubusercontent.com" and len(parts) >= 4:
+        kind = "raw"
+        tail = "/".join(parts[2:])
+    else:
+        return None
+    head, _, remainder = tail.partition("/")
+    if source_artifacts.valid_revision(head):
+        path, revision = remainder, head
+    elif default_branch and tail.startswith(default_branch + "/"):
+        path, revision = tail[len(default_branch) + 1:], None
+    else:
+        return None
+    if not path:
+        return ("", revision) if kind == "tree" and revision else None
+    return (path, revision) if source_artifacts.valid_path(path) else None
+
+
+def artifact_file_url(url: str) -> bool:
+    """Whether a source URL identifies one file rather than a directory."""
+    try:
+        parsed = parse.urlsplit(url)
+    except ValueError:
+        return False
+    parts = parsed.path.strip("/").split("/")
+    host = (parsed.hostname or "").lower()
+    return bool(
+        host == "raw.githubusercontent.com" and len(parts) >= 4
+        or host in {"github.com", "www.github.com"} and len(parts) >= 5 and parts[2] in {"blob", "raw"}
+    )
+
+
+def just_landed(token: str, ledger: dict | None = None, *, index_pending: list[dict] | None = None) -> list[dict]:
     """First qualifying artifact releases, independently of stars or Trending."""
     ledger = releases.load_ledger() if ledger is None else ledger
     started = time.monotonic()
-    cutoff = datetime.now(timezone.utc) - timedelta(days=LANDED_DAYS)
-    since = cutoff.date().isoformat()
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=LANDED_DAYS)
+    since = cutoff.date()
     failures: list[str] = []
     try:
-        _, rows = search_candidates("CVE", f"pushed:>={since}", failures=failures)
+        _, rows = search_candidates("CVE", f"pushed:>={since}", failures=failures,
+                                    saturated_window=(since, now.date()))
     except OutOfTime as problem:
         incomplete("just landed", problem, "listed from the release ledger alone")
         return []
@@ -333,15 +577,49 @@ def just_landed(token: str, ledger: dict | None = None) -> list[dict]:
     candidates.sort(key=lambda repo: str(repo.get("pushed_at") or ""), reverse=True)
     # README matches include many general repositories. Give that lane its
     # own budget so it cannot displace the name/description candidates.
-    pool = [repo for repo in candidates if cve_of(repo)][:LANDED_LIMIT]
-    pool += [repo for repo in candidates if not cve_of(repo)][:LANDED_LIMIT]
-    pool.sort(key=lambda repo: str(repo.get("pushed_at") or ""), reverse=True)
+    pending = (index_pending or [])[:INDEX_HISTORY_LIMIT]
+    pending_names = {(repo["full_name"].lower(), repo["_cve"]) for repo in pending}
+    named = [repo for repo in candidates if cve_of(repo) and
+             (repo["full_name"].lower(), cve_of(repo)) not in pending_names][:LANDED_LIMIT]
+    readme = [repo for repo in candidates if not cve_of(repo)][:LANDED_LIMIT]
+    reserved = named[:LANDED_LANE_MIN] + readme[:LANDED_LANE_MIN]
+    tail = named[LANDED_LANE_MIN:] + readme[LANDED_LANE_MIN:]
+    tail.sort(key=lambda repo: str(repo.get("pushed_at") or ""), reverse=True)
+    pool = pending + reserved + tail
+    reserved_count = len(pending) + len(reserved)
+    # Imported history can put a repository's creation after its last push.
+    # Old release evidence may be later still. Bound every uninspected suffix
+    # before deciding that its rows cannot enter the ten newest releases.
+    import link_health
+    names = {repo["full_name"].lower() for repo in pool}
+    historical: dict[str, datetime] = {}
+    for row in ledger.values():
+        name = link_health.repository(str(row.get("url") or ""))
+        if name not in names:
+            continue
+        for field in ("released", "created", "public", "commit", "merged", "source"):
+            moment = releases.timestamp(row.get(field))
+            if moment and (name not in historical or moment > historical[name]):
+                historical[name] = moment
+        if row.get("absence_verified"):
+            moment = releases.timestamp(row.get("seen"))
+            if moment and (name not in historical or moment > historical[name]):
+                historical[name] = moment
+    suffix_latest = []
+    for repo in pool:
+        created = releases.timestamp(repo.get("created_at"))
+        pushed = releases.timestamp(repo.get("pushed_at"))
+        if created is None or pushed is None:
+            suffix_latest.append(now)
+        else:
+            suffix_latest.append(max(created, pushed, historical.get(repo["full_name"].lower(), created)))
+    for index in range(len(suffix_latest) - 2, -1, -1):
+        suffix_latest[index] = max(suffix_latest[index], suffix_latest[index + 1])
     fresh: list[dict] = []
     judged = rejected = undated = 0
     for start in range(0, len(pool), LANDED_BATCH):
-        if len(fresh) >= LANDED_ROWS and (
-            str(pool[start].get("pushed_at") or "") <= fresh[LANDED_ROWS - 1]["_released"]
-        ):
+        if (len(fresh) >= LANDED_ROWS and start >= reserved_count
+                and suffix_latest[start] <= releases.timestamp(fresh[LANDED_ROWS - 1]["_released"])):
             break
         batch = pool[start:start + LANDED_BATCH]
         try:
@@ -351,6 +629,13 @@ def just_landed(token: str, ledger: dict | None = None) -> list[dict]:
         except Exception as problem:
             incomplete("just landed", problem, f"kept {len(fresh)} rows from {judged} judged candidates")
             break
+        accepted_pairs = {(cve_of(repo), repo.get("_artifact_url") or repo["html_url"])
+                          for repo in accepted}
+        for repo in batch:
+            if not repo.get("_index_pending") or (repo["_cve"], repo["_requested_url"]) in accepted_pairs:
+                continue
+            row = releases.record(ledger, repo["_cve"], repo["_requested_url"])
+            row["gate_checked"] = releases.utcnow()
         judged += len(batch)
         rejected += len(batch) - len(accepted)
         for repo in accepted:
@@ -360,7 +645,7 @@ def just_landed(token: str, ledger: dict | None = None) -> list[dict]:
             elif cutoff <= released <= datetime.now(timezone.utc) and not repo.get("_copy") and not repo.get("_bulk"):
                 fresh.append(repo)
         fresh.sort(key=lambda repo: repo["_released"], reverse=True)
-    note(f"just landed: {judged} of {len(candidates)} candidates judged, "
+    note(f"just landed: {judged} of {len(candidates) + len(pending)} candidates judged, "
          f"{len(fresh)} qualified, {rejected} rejected, {undated} awaiting release evidence "
          f"in {time.monotonic() - started:.0f}s")
     return fresh[:LANDED_ROWS]
@@ -391,14 +676,15 @@ def ledger_landed(ledger: dict, candidates: list[dict]) -> list[dict]:
             continue
         siblings = [link for link in entry.get("poc", []) if source_key(link) == source_key(url)]
         identity = releases.key(cve, url)
-        if identity not in {releases.key(cve, link) for link in dedupe_source_links([*siblings, url], cve)}:
+        retained = {releases.key(cve, link) for link in dedupe_source_links([*siblings, url], cve)}
+        if identity not in retained:
             continue
         current = ledger.get(identity, {})
         if any(current.get(flag) for flag in ("copy", "gone", "bulk")):
             continue
         if not curated:
             rows = {other: item for other, item in rows.items()
-                    if other == identity or cve_of(item) != cve
+                    if other in retained or cve_of(item) != cve
                     or source_key(item.get("_artifact_url") or item["html_url"]) != source_key(url)}
         rows[identity] = repo
     return sorted(rows.values(), key=lambda repo: repo["_released"], reverse=True)[:LANDED_ROWS]
@@ -508,7 +794,8 @@ def qualifying_repositories(
     code: dict[str, list[str]] = {}
     blacklist = load_blacklist()
     fields = """
-      databaseId createdAt pushedAt isPrivate visibility defaultBranchRef { target { oid } }
+      databaseId description stargazerCount isFork createdAt pushedAt isPrivate visibility
+      defaultBranchRef { name target { oid } }
     """ + README_FIELDS + """
       root: object(expression: \"HEAD:\") {
         ... on Tree { entries { name type oid } }
@@ -534,6 +821,12 @@ def qualifying_repositories(
             if content is None:
                 continue
             full_name = str(repo.get("full_name") or "")
+            repo.setdefault("description", content.get("description") or "")
+            repo.setdefault("created_at", content.get("createdAt"))
+            repo.setdefault("pushed_at", content.get("pushedAt"))
+            repo.setdefault("stargazers_count", content.get("stargazerCount") or 0)
+            repo.setdefault("fork", content.get("isFork"))
+            repo.setdefault("private", content.get("isPrivate"))
             topics = [
                 {"topic": {"name": str(topic)}}
                 for topic in repo.get("topics") or []
@@ -551,16 +844,36 @@ def qualifying_repositories(
             wanted = (extract_cves(f"{full_name.replace('_', ' ')} {candidate['description']} "
                                   f"{' '.join(topic_names(candidate))} {readme_text(candidate)}")
                       | reviewed_cves(full_name))
+            scoped = (indexed_artifact_path(repo["_requested_url"],
+                      str((content.get("defaultBranchRef") or {}).get("name") or ""))
+                      if repo.get("_index_pending") else None)
+            if repo.get("_index_pending"):
+                owner, name = full_name.lower().split("/", 1)
+                if (content.get("isFork") or repository_is_nonpublic(content)
+                        or full_name.lower() in blacklist or owner == name or name.endswith(".github.io")
+                        or scoped and scoped[1] and repo["_cve"] in source_artifacts.excluded_cves(full_name, scoped[1])):
+                    continue
+            requested = parse.urlsplit(repo["_requested_url"]) if scoped else None
+            requested_parts = requested.path.strip("/").split("/") if requested else []
+            pinned_file = bool(scoped and scoped[0] and scoped[1] and (
+                requested.hostname == "raw.githubusercontent.com"
+                or (len(requested_parts) >= 3 and requested_parts[2] in {"blob", "raw"})))
             years = {int(cve.split("-")[1]) for cve in wanted}
             if repo.get("_year"):
                 years &= {repo["_year"]}
             attach_source_artifacts(candidate, {"Authorization": f"Bearer {token}"}, blacklist, cves=wanted)
             qualified = {cve for year in years for cve in qualifying_repo_cves(candidate, year, blacklist)}
+            if repo.get("_cve"):
+                qualified &= {repo["_cve"]}
             if len(wanted) > 5:
                 # A collection's stars and latest commit describe the whole
                 # repository. Only a dedicated CVE name or a reviewed artifact
                 # can supply a single-CVE homepage row; retain its index links.
                 qualified &= identity_cves(full_name) | {item.cve for item in reviewed_artifacts(candidate)}
+            if pinned_file:
+                # The indexed URL names immutable source, which can remain
+                # public after the repository's current HEAD stops mentioning it.
+                qualified.add(repo["_cve"])
             if not qualified:
                 continue
             specific = {cve for cve in qualified if root_has_cve_artifact(candidate, cve)}
@@ -577,16 +890,35 @@ def qualifying_repositories(
             entries = ((content.get("root") or {}).get("entries") or [])
             readme_path = next((path for field, path in README_PATHS.items()
                                 if (content.get(field) or {}).get("text")), None)
-            code[full_name] = releases.artifact_paths(
+            selected_paths = releases.artifact_paths(
                 entries, cve, readme_path=readme_path, readme_qualified=True, limit=PATHS_PER_REPO,
             )
             if artifacts := reviewed_artifacts(candidate):
                 matching = [item for item in artifacts if item.cve == cve]
-                code[full_name] = sorted({item.path for item in matching})[:PATHS_PER_REPO]
                 if matching:
+                    selected_paths = sorted({item.path for item in matching})[:PATHS_PER_REPO]
                     from build_site import dedupe_source_links
-                    repo["_artifact_url"] = dedupe_source_links([item.url for item in matching], cve)[0]
-            repo["revision"] = ((content.get("defaultBranchRef") or {}).get("target") or {}).get("oid")
+                    links = dedupe_source_links([item.url for item in matching], cve)
+                    if not links:
+                        continue
+                    repo["_artifact_url"] = (repo["_requested_url"] if repo.get("_requested_url") in links
+                                              else links[0])
+                    # The release date belongs to the published source URL,
+                    # not to an older sibling file in the same repository.
+                    selected = [item.path for item in matching if item.url == repo["_artifact_url"]]
+                    code[(full_name, cve, repo["_artifact_url"])] = selected[:1]
+            code[(full_name, cve)] = selected_paths
+            code[full_name] = list(dict.fromkeys([*code.get(full_name, []), *selected_paths]))[:PATHS_PER_REPO]
+            if repo.get("_index_pending"):
+                if scoped is None:
+                    continue
+                path, _ = scoped
+                code[(full_name, cve, repo["_requested_url"])] = [path] if path else selected_paths
+                repo["_artifact_url"] = repo["_requested_url"]
+                if pinned_file:
+                    repo["_pinned_file"] = True
+            default_revision = ((content.get("defaultBranchRef") or {}).get("target") or {}).get("oid")
+            repo["revision"] = source_artifacts.pinned_revision(repo.get("_artifact_url") or "") or default_revision
             repo["id"] = content.get("databaseId") or repo.get("id")
             accepted.append(repo)
     return accepted, code
@@ -648,11 +980,11 @@ def popularity(repo: dict) -> float:
                            "pushed": repo.get("_shipped"), "shared_repository": repo.get("_shared_repository")})
 
 
-def time_ago(timestamp: str) -> str:
+def time_ago(timestamp: str, *, at: datetime | None = None) -> str:
     moment = releases.timestamp(timestamp)
     if moment is None:
         return ""
-    delta = datetime.now(timezone.utc) - moment
+    delta = (at if at is not None else datetime.now(timezone.utc)) - moment
     if len(timestamp) == 10:
         return f"{max(0, delta.days)}d ago"
     if delta.total_seconds() < 0:
@@ -705,9 +1037,9 @@ def shorten(text: str) -> str:
     return text[:DESC_LIMIT].rsplit(" ", 1)[0] + "\u2026"
 
 
-def table_row(item: dict, when: str) -> str:
+def table_row(item: dict, when: str, *, at: datetime | None = None) -> str:
     """One README row, drawn from the same item the feed publishes."""
-    return (f"| {star_cell(item.get('stars'))} | {time_ago(when)} "
+    return (f"| {star_cell(item.get('stars'))} | {time_ago(when, at=at)} "
             f"| {KEV_MARK if item.get('kev') else ''}[{item.get('name')}]({item.get('url')}) "
             f"| {shorten(item.get('desc'))} |")
 
@@ -935,13 +1267,28 @@ def previous_items() -> list[dict]:
     return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
-def carried_rows(previous: list[dict], year: int, kev: set[str]) -> list[dict]:
+def carried_rows(previous: list[dict], year: int, kev: set[str], ledger: dict | None = None,
+                 published_pairs: set[tuple[str, str]] | None = None) -> list[dict]:
     import link_health
     from build_site import trending_score
     rows = []
+    published = ({releases.key(cve, url) for cve, url in published_pairs}
+                 if published_pairs is not None else None)
     for item in previous:
         url = str(item.get("url") or "")
-        if item.get("trending") and item.get("year") == year and url and not link_health.unavailable(url):
+        cve = str(item.get("cve") or "")
+        try:
+            identity = releases.key(cve, url)
+        except ValueError:
+            continue
+        release = (ledger or {}).get(identity, {})
+        # A corpus row removed since the previous homepage build must not be
+        # carried through a transient GitHub failure. Homepage-only rows have
+        # no corpus field and remain eligible for the existing fallback.
+        removed = bool(published is not None and release.get("field") and identity not in published)
+        withdrawn = bool(release.get("gone") and (published is None or identity not in published))
+        if (item.get("trending") and item.get("year") == year and not link_health.unavailable(url)
+                and not removed and not withdrawn and not source_artifacts.excluded_link_cve(cve, url)):
             row = {key: value for key, value in item.items() if key != "landed"}
             row.update(kev=row.get("cve") in kev, score=trending_score(row))
             rows.append(row)
@@ -971,6 +1318,33 @@ def finish(seconds: float, budget: float | None) -> int:
     return PARTIAL_EXIT if INCOMPLETE else 0
 
 
+def corpus_publication_pairs() -> set[tuple[str, str]]:
+    return set(releases.published_pairs())
+
+
+def publication_candidates(repositories: list[dict], ledger: dict,
+                           corpus_pairs: set[tuple[str, str]]) -> list[dict]:
+    published = {releases.key(cve, url) for cve, url in corpus_pairs}
+    eligible = []
+    for repo in repositories:
+        identity = releases.key(cve_of(repo), artifact_link(repo)[0])
+        release = ledger.get(identity, {})
+        # Discovery may publish a new homepage-only artifact. It must not,
+        # however, revive a previously corpus-owned link removed by a source job.
+        if release.get("field") and identity not in published:
+            continue
+        eligible.append(repo)
+    return eligible
+
+
+def final_publication_pairs(items: list[dict], fresh: list[dict],
+                            corpus_pairs: set[tuple[str, str]] | None = None) -> list[tuple[str, str]]:
+    pairs = set(corpus_pairs if corpus_pairs is not None else corpus_publication_pairs())
+    pairs.update((item["cve"], item["url"]) for item in items)
+    pairs.update((cve_of(repo), artifact_link(repo)[0]) for repo in fresh)
+    return sorted(pairs)
+
+
 def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
          budget: float | None = None) -> int:
     import link_health
@@ -987,11 +1361,13 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
     kev = known_exploited()
     previous = previous_items()
     items: list[dict] = []
-    sections: list[list[str]] = []
+    year_rows: list[tuple[int, list[dict]]] = []
 
     token = github_token()
     ledger = releases.load_ledger()
-    fresh = just_landed(token, ledger)
+    fresh = just_landed(token, ledger, index_pending=unverified_index_candidates(ledger))
+    corpus_pairs = corpus_publication_pairs()
+    fresh = publication_candidates(fresh, ledger, corpus_pairs)
     observations = list(fresh)
     for year in range(current_year, current_year - YEARS, -1):
         started = time.monotonic()
@@ -1000,6 +1376,7 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
             searched = len(repositories)
             repositories, paths = qualifying_repositories(repositories, token)
             repositories = published_repositories(repositories)
+            repositories = publication_candidates(repositories, ledger, corpus_pairs)
             repositories = [repo for repo in repositories if not link_health.unavailable(artifact_link(repo)[0])]
             observations.extend(repositories)
             release_dates(repositories, token, paths, ledger)
@@ -1007,7 +1384,7 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
                 [str(r.get("full_name") or "") for r in repositories], token, paths
             )
         except Exception as problem:
-            rows = carried_rows(previous, year, kev)
+            rows = carried_rows(previous, year, kev, ledger, corpus_pairs)
             incomplete(f"CVE-{year}", problem, f"kept {len(rows)} rows from the previous run")
         else:
             for repo in repositories:
@@ -1048,20 +1425,25 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
         if not rows:
             continue
         items.extend(rows)
-        sections.append([
-            f"## Trending in {year}",
-            "",
-            "| Repo stars | Updated | Repository | Description |",
-            "| --- | --- | --- | --- |",
-            *(table_row(row, row["pushed"]) for row in rows),
-        ])
+        year_rows.append((year, rows))
 
     remember_repository_metadata(observations)
+    # Reconcile after discovery has finished, against every link that will be
+    # public in either the corpus or this homepage build. Earlier source jobs
+    # can remove or restore links after the last ledger writer ran.
+    ledger = releases.reconcile(ledger, final_publication_pairs(items, fresh, corpus_pairs))
     landed = ledger_landed(ledger, fresh)
 
-    stamp = now.strftime("%Y%m%d%H%M")
+    completed_at = datetime.now(timezone.utc)
+    stamp = completed_at.strftime("%Y%m%d%H%M")
     # No hyphens: they are the field separator in a shields badge path.
-    synced = now.strftime("%d %b %Y %H:%M UTC")
+    synced = completed_at.strftime("%d %b %Y %H:%M UTC")
+    sections = [
+        [f"## Trending in {year}", "", "| Repo stars | Updated | Repository | Description |",
+         "| --- | --- | --- | --- |",
+         *(table_row(row, row["pushed"], at=completed_at) for row in rows)]
+        for year, rows in year_rows
+    ]
     lines = header(stamp, synced)
     if landed:
         lines.append("## Just landed")
@@ -1100,7 +1482,7 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
                 "kev": exploited,
                 "landed": True,
             })
-            lines.append(table_row(items[-1], repo["_released"]))
+            lines.append(table_row(items[-1], repo["_released"], at=completed_at))
         lines.append("")
     for index, block in enumerate(sections):
         if index == FOLDED_AFTER and len(sections) > FOLDED_AFTER:

@@ -1,0 +1,43 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/anubhavv106/security-advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Simple-Inventory-System-delete.php-SQLi.md": {
+      "checked_at": "2026-12-13T10:04:50Z",
+      "oid": "86ddf445abb1e4a13e7a9afc214e4b432467213d"
+    },
+    "https://raw.githubusercontent.com/edward-w-jack/cve-2026-9198/53688b81c64bf34ec7d16bf688c1f42220edd2ba/CVE-2026-9198.py": {
+      "checked_at": "2026-12-13T04:25:34Z",
+      "oid": "9fd3839564fa5406f7c4ef793b52cc19f73f06a4"
+    },
+    "https://raw.githubusercontent.com/elitexspam/def4cer/71e2b5751245c65d17383ada37d0cf2a6438dffe/message.py": {
+      "checked_at": "2026-12-13T04:25:36Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:36Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/33c35b8e9eb143658f1112b5e8b1c93a38df519f/pocs/linux/kernelctf/CVE-2024-26582_lts/exploit/lts-6.1.77/exploit.c": {
+      "checked_at": "2026-12-13T04:26:24Z",
+      "oid": "9156cca733a8f9de6f7639d74f291511ab875698"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-15733/36051fd2a8ab443f02e9d9f6198e52cc1429ef06/scanner.py": {
+      "checked_at": "2026-12-13T04:27:30Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:31Z"
+    },
+    "https://raw.githubusercontent.com/kevinisgoated24-spec/ps5-14.20-jailbreak-research/ea65e0b2cfdf1c4cb25ffe052e071342f379a17d/exploit/fontface_serve.html": {
+      "checked_at": "2026-12-13T04:28:18Z",
+      "oid": "44dfaeaaa33b21bd94d756b16b9709a6df8104c3"
+    },
+    "https://raw.githubusercontent.com/mohammad-jafar-shabib/cve-2026-12413-libreswan-poc/705bffd18137a01857a5e3c99bd94e86b370beec/poc/ikev2_frag_dos.py": {
+      "checked_at": "2026-12-13T04:29:04Z",
+      "oid": "0ce2397a20a304edc9ad15e50ff18f8b9d957b4d"
+    },
+    "https://raw.githubusercontent.com/ms-0x404/cve-2026-92099/747fc109a40e3334e3c6ecf65aa632870635b0aa/CVE-2026-92099.py": {
+      "checked_at": "2026-12-13T04:29:07Z",
+      "oid": "31e795123baac8395a9db0de95194369d8c6dfb0"
+    },
+    "https://raw.githubusercontent.com/starry2233/cve-2026-25262-poc/a6a8d0789da29378a5e41b2322a0543f81d9f529/BHAS26-Qualcomm-BootROM-%E6%B7%B1%E5%BA%A6%E6%8A%80%E6%9C%AF%E6%8A%A5%E5%91%8A.html": {
+      "checked_at": "2026-12-13T04:30:24Z",
+      "oid": "27d7ba92c313e7ceeff1f9eafb3d68d8b707e1d6"
+    }
+  },
+  "version": 1
+}

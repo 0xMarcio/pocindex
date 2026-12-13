@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/007bsd/ml-kem-key-recovery/6c03f162c573c07d30988faf337ae01354293b28/neon-cve-2026-6330/code/live_recover_neon.py": {
+      "checked_at": "2026-12-13T04:23:09Z",
+      "oid": "c67d5959564b20c8ebf8a2051d194b38729fbf08"
+    },
+    "https://raw.githubusercontent.com/anubhavv106/security-advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-tour_reserves.php-SQLi.md": {
+      "checked_at": "2026-12-13T10:04:50Z",
+      "oid": "02692e3682a9bfd2ec64880fec0cd485a5d0315a"
+    },
+    "https://raw.githubusercontent.com/baba01hacker666/cve-2026-23111/34c0c094f26dd7b09ee3f0d16a4ffc2ffd8214d3/exploit.c": {
+      "checked_at": "2026-12-13T04:24:14Z",
+      "oid": "9453502657c88768388d7f63f43f9a01a71b781c"
+    },
+    "https://raw.githubusercontent.com/lesterlam/onigmo-cve-2026-110264/881ded5fa9d9c5658c72a49b1d7bf729a3896dcc/apply_vendor_fix.py": {
+      "checked_at": "2026-12-13T04:28:33Z",
+      "oid": "7720b6a4b0ced27d9bdf13895a08090e5462d2fe"
+    },
+    "https://raw.githubusercontent.com/maximilianomeyer/cve-2026-33017/5ea4e01aa992c9c5392dba5448af345f55c4e2e5/CVE-2026-33017.py": {
+      "checked_at": "2026-12-13T04:28:57Z",
+      "oid": "534b51963628c48c15e2606e23e8dc752d379076"
+    },
+    "https://raw.githubusercontent.com/timosar/woff2shell/0b98ab4c1a7c1731846cbda37a9f834af07d868a/create.py": {
+      "checked_at": "2026-12-13T04:30:49Z",
+      "oid": "8ed2c84b19a1b1d18224083515382bbc74467264"
+    }
+  },
+  "version": 1
+}

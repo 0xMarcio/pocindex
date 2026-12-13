@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/google/security-research/2271225f5c3187751d5df3f4fc29b20f3ff836ef/pocs/linux/kernelctf/CVE-2023-5717_mitigation/exploit/mitigation-v3b-6.1.55/exploit.c": {
+      "checked_at": "2026-12-13T04:26:21Z",
+      "oid": "f3836b3809d26bdb39c4a02663fe0d3fa9fe7a09"
+    },
+    "https://raw.githubusercontent.com/theocyg/cve-2023-46604/19a9d9129aa1d4a3b26c96c698bf60c3c2d952e7/exploit.py": {
+      "checked_at": "2026-12-13T04:30:48Z",
+      "oid": "aa7bc7683c03e08eeb239412e412b937a9f39033"
+    },
+    "https://raw.githubusercontent.com/yonliud/cve-2026-0303/a606bb7161da812001f92e2f2cd4edeb4d9740c9/exploit/external-checks/poc_check.py": {
+      "checked_at": "2026-12-13T04:31:23Z",
+      "oid": "19c015d8d78e57b70d9d9e6a5c5be3f63b3f684f"
+    }
+  },
+  "version": 1
+}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import gzip
+import hashlib
 import io
 import json
 import sys
@@ -19,11 +20,16 @@ import releases
 
 URL = 'https://github.com/owner/poc'
 CVE = 'CVE-2026-1234'
+BLOB = 'c' * 40
+RAW_PROOF = {'expected_blobs': [BLOB], 'strict_blobs': True}
 
 
 def snapshot(url=URL, stamp=None):
     stamp = stamp or datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')
-    return {'url': archive.snapshot_url(url, stamp), 'timestamp': stamp, 'verified_at': archive.now()}
+    result = {'url': archive.snapshot_url(url, stamp), 'timestamp': stamp, 'verified_at': archive.now()}
+    if archive.pinned_file(url):
+        result['blob'] = BLOB
+    return result
 
 
 class ArchiveTests(unittest.TestCase):
@@ -75,6 +81,8 @@ class ArchiveTests(unittest.TestCase):
     def test_inventory_limits_cve_year_and_preserves_source_paths(self):
         ledger = {
             'old': {'url': URL + '-old', 'cve': 'CVE-2025-1234'},
+            'old-released-now': {'url': URL + '-old-released-now', 'cve': 'CVE-2022-22965',
+                                 'created': archive.now()},
             'new': {'url': URL, 'cve': CVE, 'head': 'b' * 40, 'sha': 'a' * 40,
                     'commit_verified': True, 'paths': ['wrong.py'], 'history_paths': ['PoC x.py']},
             'future': {'url': URL, 'cve': 'CVE-2027-4567'},
@@ -86,10 +94,311 @@ class ArchiveTests(unittest.TestCase):
                 patch.object(build_site, 'load_blacklist', return_value={'owner/poc-blocked'}), \
                 patch.object(build_site, 'load_source_exclusions', return_value={(CVE, 'owner/poc-excluded')}):
             result = archive.inventory()
-        self.assertEqual(len(result), 2)
+        self.assertEqual(len(result), 3)
         self.assertEqual(set(result[URL]['cves']), {CVE, 'CVE-2027-4567'})
+        self.assertIn('CVE-2022-22965', result[URL + '-old-released-now']['cves'])
         raw = next(v for v in result.values() if v.get('parent'))
         self.assertTrue(raw['original'].endswith('/' + 'a' * 40 + '/PoC%20x.py'))
+
+    def test_canonical_old_release_is_not_queued_from_a_later_copy(self):
+        old = {'url': URL, 'cve': 'CVE-2025-1234', 'released': '2025-12-01T00:00:00Z',
+               'created': '2026-11-01T00:00:00Z', 'copy': 'another artifact'}
+        with patch.object(releases, 'load_ledger', return_value={'old': old}):
+            self.assertEqual(archive.eligible_ledger(), [])
+
+    def test_old_reviewed_primary_enters_inventory_without_opening_historical_repos(self):
+        old_cve = 'CVE-2025-1234'
+        other_cve = 'CVE-2024-1234'
+        revision = 'a' * 40
+        primary = f'{URL}/blob/{revision}/poc.py'
+        companion = f'{URL}/blob/{revision}/helper.py'
+        unrelated = f'{URL}/blob/{revision}/other.py'
+        unavailable = f'{URL}/blob/{revision}/unavailable.py'
+        withdrawn = f'{URL}/blob/{revision}/withdrawn.py'
+        reviews = [
+            {'cve': old_cve, 'repository': 'owner/poc', 'revision': revision,
+             'path': path, 'sha256': 'b' * 64, 'id': path,
+             **({'companion_only': True} if path == 'helper.py' else {})}
+            for path in ('poc.py', 'helper.py', 'unavailable.py', 'withdrawn.py')
+        ]
+        urls = (primary, companion, unrelated, unavailable, withdrawn, URL,
+                f'https://github.com/other/poc/blob/{revision}/poc.py')
+        ledger = {str(i): {'url': url, 'cve': old_cve,
+                           'released': '2025-12-01T00:00:00Z',
+                           **({'sha': 'd' * 40, 'commit_verified': True,
+                               'history_paths': ['poc.py', 'helper.py']} if url == primary else {}),
+                           **({'gone': '2026-01-01', 'gone_reason': 'unavailable'}
+                              if url == withdrawn else {})}
+                  for i, url in enumerate(urls)}
+        ledger['other-cve'] = {'url': primary, 'cve': other_cve,
+                               'released': '2024-12-01T00:00:00Z'}
+        with patch.object(releases, 'load_ledger', return_value=ledger), \
+                patch('source_artifacts.load_reviews', return_value=reviews), \
+                patch.object(archive.link_health, 'unavailable',
+                             side_effect=lambda url: url == unavailable), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            eligible = archive.eligible_ledger()
+            self.assertEqual({(row['cve'], row['url']) for row in eligible}, {(old_cve, primary)})
+            result = archive.inventory()
+            raw = f'https://raw.githubusercontent.com/owner/poc/{revision}/poc.py'
+            self.assertEqual(set(result), {primary, raw})
+            self.assertTrue(result[primary]['reviewed_primary'])
+            self.assertNotIn(raw, archive.select_targets(result, {}, capture=True))
+
+            manifest = {primary: {'complete': True, 'scan_version': 6, 'repository': 'owner/poc',
+                                  'revision': revision,
+                                  'files': [{'path': 'poc.py', 'oid': BLOB, 'cves': [old_cve]},
+                                            {'path': 'helper.py', 'oid': 'e' * 40, 'cves': [old_cve]}]}}
+            with patch.object(archive, 'load_source_manifests', return_value=manifest):
+                result = archive.inventory()
+            helper = f'https://raw.githubusercontent.com/owner/poc/{revision}/helper.py'
+            self.assertEqual(set(result), {primary, raw, helper})
+            self.assertEqual(archive.exact_blob(result[raw]), BLOB)
+            self.assertTrue(result[raw]['reviewed_primary'])
+            self.assertEqual(archive.exact_blob(result[helper]), 'e' * 40)
+            self.assertNotIn('reviewed_primary', result[helper])
+            self.assertEqual(result[helper]['parent'], primary)
+            self.assertIn(raw, archive.select_targets(result, {}, capture=True))
+            self.assertIn(helper, archive.select_targets(result, {}, capture=True))
+
+    def test_old_unavailable_reviewed_primary_remains_an_archive_fallback(self):
+        old_cve = 'CVE-2025-1234'
+        revision = 'a' * 40
+        unavailable = f'{URL}/blob/{revision}/poc.py'
+        withdrawn = f'{URL}/blob/{revision}/withdrawn.py'
+        reviews = [
+            {'cve': old_cve, 'repository': 'owner/poc', 'revision': revision,
+             'path': path, 'sha256': 'b' * 64, 'id': path}
+            for path in ('poc.py', 'withdrawn.py')
+        ]
+        ledger = {
+            'unavailable': {'url': unavailable, 'cve': old_cve, 'released': '2025-12-01T00:00:00Z',
+                            'gone': '2026-01-01T00:00:00Z', 'gone_reason': 'unavailable'},
+            'withdrawn': {'url': withdrawn, 'cve': old_cve, 'released': '2025-12-01T00:00:00Z',
+                          'gone': '2026-01-01T00:00:00Z', 'gone_reason': 'withdrawn'},
+        }
+        records = {url: {'original': url, 'cves': [old_cve], 'snapshot': snapshot(url)}
+                   for url in (unavailable, withdrawn)}
+        self.dead.return_value = True
+        with patch.object(releases, 'load_ledger', return_value=ledger), \
+                patch('source_artifacts.load_reviews', return_value=reviews), \
+                patch.object(build_site, 'load_blacklist', return_value=set()), \
+                patch.object(build_site, 'load_source_exclusions', return_value=set()), \
+                patch.object(build_site, 'load_reference_exclusions', return_value=set()), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={}), \
+                patch.object(archive, 'scoped_source_exclusions', return_value={}):
+            self.assertEqual(archive.eligible_ledger(), [])
+            self.assertEqual([row['url'] for row in archive.eligible_ledger(
+                include_unavailable_reviewed=True)], [unavailable])
+            self.assertEqual(archive.archived_fallbacks(records)[old_cve],
+                             [('poc', records[unavailable]['snapshot']['url'])])
+
+    def test_reviewed_pinned_parent_uses_only_exact_root_manifest_file_proof(self):
+        old_cve, other_cve = 'CVE-2024-27198', 'CVE-2024-9999'
+        revision = 'a' * 40
+        parent = f'{URL}/blob/{revision}/poc.py'
+        raw = f'https://raw.githubusercontent.com/owner/poc/{revision}/poc.py'
+        reviews = [{'cve': old_cve, 'repository': 'owner/poc', 'revision': revision,
+                    'path': 'poc.py', 'sha256': 'b' * 64, 'id': 'reviewed'}]
+        manifest = {URL: {'complete': True, 'scan_version': 6, 'repository': 'Owner/PoC',
+                          'revision': revision, 'files': [
+                              {'path': 'poc.py', 'oid': BLOB, 'cves': [old_cve, other_cve]}]}}
+        ledger = {'reviewed': {'url': parent, 'cve': old_cve,
+                               'released': '2024-03-05T16:50:19Z'}}
+        with patch.object(releases, 'load_ledger', return_value=ledger), \
+                patch('source_artifacts.load_reviews', return_value=reviews), \
+                patch.object(archive, 'load_source_manifests', return_value=manifest), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            self.assertEqual({row['url'] for row in archive.eligible_ledger()}, {parent})
+            targets = archive.inventory()
+            self.assertEqual(set(targets), {parent, raw})
+            self.assertEqual(archive.exact_blob(targets[raw]), BLOB)
+            self.assertIn(raw, archive.select_targets(targets, {}, capture=True))
+            selection = archive.source_selection({'original': raw, 'cves': [old_cve, other_cve]},
+                                                 parent, manifest, {})
+            self.assertEqual(selection['cves'], [old_cve])
+            self.assertEqual(selection['oid'], BLOB)
+            self.assertEqual(archive.source_selection({'original': raw, 'cves': [old_cve]},
+                                                      parent, manifest, {raw: 'd' * 40}), {})
+            manifest[URL]['revision'] = 'd' * 40
+            self.assertIsNone(archive.source_selection({'original': raw, 'cves': [old_cve]},
+                                                        parent, manifest, {}))
+            manifest[URL]['revision'] = revision
+            manifest[URL]['files'][0]['cves'] = [other_cve]
+            self.assertIsNone(archive.source_selection({'original': raw, 'cves': [old_cve, other_cve]},
+                                                        parent, manifest, {}))
+
+    def test_scoped_revision_exclusion_skips_pinned_pages_and_raw_targets(self):
+        excluded_revision, other_revision = 'a' * 40, 'b' * 40
+        page = URL + '/blob/' + excluded_revision + '/poc.py'
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + excluded_revision + '/poc.py'
+        allowed = URL + '/tree/' + other_revision + '/poc'
+        scoped = {('owner/poc', excluded_revision): {CVE}}
+        ledger = {str(i): {'url': url, 'cve': CVE} for i, url in enumerate((page, raw, allowed, URL))}
+        with patch.object(releases, 'load_ledger', return_value=ledger), \
+                patch.object(archive, 'scoped_source_exclusions', return_value=scoped):
+            self.assertEqual({row['url'] for row in archive.eligible_ledger()}, {allowed, URL})
+
+        parent = {'url': URL, 'cve': CVE, 'sha': excluded_revision, 'commit_verified': True,
+                  'history_paths': ['poc.py'], 'history_blobs': {'poc.py': BLOB}}
+        manifest = {URL: {'scan_version': 6, 'repository': 'owner/poc', 'revision': excluded_revision,
+                          'files': [{'path': 'poc.py', 'oid': BLOB, 'cves': [CVE]}]}}
+        with patch.object(archive, 'eligible_ledger', return_value=[parent]), \
+                patch.object(archive, 'load_source_manifests', return_value=manifest), \
+                patch.object(archive, 'load_raw_oids', return_value={}), \
+                patch.object(archive, 'scoped_source_exclusions', return_value=scoped):
+            self.assertEqual(set(archive.inventory()), {URL})
+
+    def test_pending_raw_capture_is_not_resumed_after_revision_exclusion(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        scoped = {('owner/poc', 'a' * 40): {CVE}}
+        with tempfile.TemporaryDirectory() as directory:
+            archive.save_records({raw: {'original': raw, 'parent': URL, 'cves': [CVE],
+                                        'lookup_required': True}}, {raw}, Path(directory))
+            with patch.object(archive, 'inventory', return_value={URL: self.target}), \
+                    patch.object(archive, 'eligible_ledger', return_value=[{'url': URL, 'cve': CVE}]), \
+                    patch.object(archive, 'load_source_manifests', return_value={}), \
+                    patch.object(archive, 'load_raw_oids', return_value={}), \
+                    patch.object(archive, 'scoped_source_exclusions', return_value=scoped), \
+                    patch.object(sys, 'argv', ['archive_pocs', '--stats', '--directory', directory]), \
+                    patch('sys.stdout', new_callable=io.StringIO) as output:
+                self.assertEqual(archive.main(), 0)
+            self.assertEqual(json.loads(output.getvalue())['targets'], 1)
+
+    def test_scoped_parent_revision_cannot_reappear_through_archives(self):
+        excluded_revision = 'a' * 40
+        page = URL + '/blob/' + excluded_revision + '/poc.py'
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'b' * 40 + '/poc.py'
+        scoped = {('owner/poc', excluded_revision): {CVE}}
+        ledger = [{'url': page, 'cve': CVE, 'released': '2026-12-01T00:00:00Z',
+                   'gone_reason': 'unavailable', 'field': 'poc'}]
+        rows = {page: {'original': page, 'cves': [CVE], 'snapshot': snapshot(page)},
+                raw: {'original': raw, 'parent': page, 'cves': [CVE], 'snapshot': snapshot(raw), **RAW_PROOF}}
+        with patch.object(archive, 'scoped_source_exclusions', return_value=scoped), \
+                patch.object(archive, 'load_raw_oids', return_value={}), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'eligible_ledger', return_value=ledger):
+            self.assertEqual(archive.published_snapshots(rows, {page}, manifests={}, release_rows=ledger), {})
+            self.assertFalse(archive.archived_fallbacks(rows).get(CVE))
+
+    def test_copy_capture_uses_its_own_introduction_not_the_canonical_date(self):
+        copy = {'url': URL, 'cve': CVE, 'released': '2026-10-23T00:00:00Z',
+                'created': '2026-10-27T04:07:00Z', 'copy': 'another artifact'}
+        bounds = archive.release_bounds([copy])
+        self.assertEqual(bounds[URL][CVE], '20261027040200')
+        old = snapshot(stamp='20261027035000')
+        published = archive.published_snapshots({URL: {'original': URL, 'cves': [CVE], 'snapshot': old}},
+                                                {URL}, manifests={}, release_rows=[copy])
+        self.assertEqual(published, {})
+
+    def test_shared_url_keeps_earliest_capture_bound_and_recaptures_for_later_cve(self):
+        other = 'CVE-2026-5678'
+        ledger = [{'url': URL, 'cve': CVE, 'created': '2026-10-01T00:00:00Z'},
+                  {'url': URL, 'cve': other, 'created': '2026-12-11T00:00:00Z'}]
+        manifest = {URL: {'scan_version': 3, 'repository': 'owner/poc', 'revision': 'a' * 40,
+                          'files': [{'path': 'later.py', 'oid': 'b' * 40, 'cves': [other]}]}}
+        with patch.object(archive, 'eligible_ledger', return_value=ledger), \
+                patch.object(archive, 'load_source_manifests', return_value=manifest):
+            targets = archive.inventory()
+        parent = targets[URL]
+        raw = next(row for row in targets.values() if row.get('parent'))
+        self.assertEqual(parent['not_before'], '2026-10-01T00:00:00Z')
+        self.assertEqual(parent['recapture_after'], '2026-12-11T00:00:00Z')
+        self.assertEqual(raw['not_before'], '2026-12-11T00:00:00Z')
+        self.assertEqual(raw['recapture_after'], '2026-12-11T00:00:00Z')
+        old = {'original': URL, 'snapshot': snapshot(stamp='20261115000000'),
+               'recapture_after': '2026-10-01T00:00:00Z', 'next_check_at': archive.after(30 * 86400)}
+        self.assertEqual(archive.select_targets({URL: parent}, {URL: old}, capture=True), [URL])
+        self.assertTrue(archive.valid_snapshot({'original': URL, 'snapshot': old['snapshot']}))
+
+    def test_pending_replacement_repository_cannot_inherit_the_previous_archive(self):
+        created = '2026-11-09T04:04:23Z'
+        ledger = [{'url': URL, 'cve': CVE, 'pending': True, 'released': None,
+                   'created': created, 'repo': 1450917666}]
+        with patch.object(archive, 'eligible_ledger', return_value=ledger), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            target = archive.inventory()[URL]
+        self.assertEqual(target['not_before'], created)
+        old = {'original': URL, 'cves': [CVE], 'repo_id': '1442778556',
+               'snapshot': snapshot(stamp='20261110000000'),
+               'next_check_at': archive.after(30 * 86400)}
+        self.assertEqual(archive.select_targets({URL: target}, {URL: old}, capture=True), [URL])
+        self.assertEqual(archive.published_snapshots({URL: old}, {URL}, manifests={},
+                                                     release_rows=ledger, raw_oids={}), {})
+        unavailable = [{**ledger[0], 'gone_reason': 'unavailable'}]
+        with patch.object(archive, 'eligible_ledger', return_value=unavailable), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            self.assertFalse(archive.archived_fallbacks({URL: old}).get(CVE))
+        rows = {URL: copy.deepcopy(old)}
+        archive.process(URL, target, rows, self.client, capture=True)
+        self.assertEqual(rows[URL]['repository_replaced'], '1442778556')
+        self.client.submit.assert_called_once_with(URL, retry=True)
+
+    def test_replacement_repository_cannot_inherit_old_raw_attachments_or_fallbacks(self):
+        created = '2026-11-09T04:04:23Z'
+        ledger = [{'url': URL, 'cve': CVE, 'pending': True, 'released': None,
+                   'created': created, 'repo': 1450917666}]
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        rows = {
+            URL: {'original': URL, 'cves': [CVE], 'repo_id': '1442778556',
+                  'snapshot': snapshot(stamp='20261109040100')},
+            raw: {'original': raw, 'parent': URL, 'parents': {URL: URL}, 'cves': [CVE],
+                  **RAW_PROOF, 'snapshot': snapshot(raw, '20261109040200')},
+        }
+        self.assertEqual(archive.published_snapshots(
+            rows, {URL}, manifests={}, release_rows=ledger, raw_oids={}), {})
+
+        target = {'original': URL, 'cves': [CVE], 'priority': '', 'repo_id': '1450917666',
+                  'not_before': created, 'recapture_after': created}
+        archive.process(URL, target, rows, self.client, capture=True)
+        self.assertEqual(rows[URL]['repository_replaced'], '1442778556')
+        self.assertEqual(archive.published_snapshots(
+            rows, {URL}, manifests={}, release_rows=ledger, raw_oids={}), {})
+
+        unavailable = [{**ledger[0], 'gone_reason': 'unavailable'}]
+        self.dead.return_value = True
+        with patch.object(archive, 'eligible_ledger', return_value=unavailable), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            self.assertFalse(archive.archived_fallbacks(rows).get(CVE))
+
+    def test_replacement_marker_clears_only_for_a_current_new_repository_capture(self):
+        old = snapshot(stamp='20261110000000')
+        row = {'original': URL, 'cves': [CVE], 'repo_id': '1450917666',
+               'repository_replaced': '1442778556', 'not_before': '2026-11-09T04:04:23Z',
+               'recapture_after': '2026-11-12T00:00:00Z', 'snapshot': old,
+               'candidate': copy.deepcopy(old)}
+        with patch.object(archive, 'verify_snapshot', return_value=True):
+            archive.verify_candidate(row)
+        self.assertEqual(row['repository_replaced'], '1442778556')
+        self.assertEqual(archive.best_snapshot(row)['url'], old['url'])
+        self.assertEqual(archive.publishable_snapshots(row), [])
+
+        current = snapshot(stamp='20261113000000')
+        row['candidate'] = current
+        with patch.object(archive, 'verify_snapshot', return_value=True):
+            archive.verify_candidate(row)
+        self.assertNotIn('repository_replaced', row)
+        self.assertEqual(archive.verified_snapshots(row), [current])
+        self.assertEqual(archive.best_publishable_snapshot(row), current)
+
+    def test_undated_shared_cve_keeps_old_capture_eligible(self):
+        other = 'CVE-2026-5678'
+        ledger = [{'url': URL, 'cve': CVE, 'created': '2026-10-24T00:00:00Z'},
+                  {'url': URL, 'cve': other, 'pending': True, 'released': None}]
+        with patch.object(archive, 'eligible_ledger', return_value=ledger), \
+                patch.object(archive, 'load_source_manifests', return_value={}):
+            target = archive.inventory()[URL]
+        self.assertNotIn('not_before', target)
+        self.assertEqual(target['recapture_after'], '2026-10-24T00:00:00Z')
+        old = snapshot(stamp='20261023000000')
+        result = archive.published_snapshots({URL: {'original': URL, 'cves': [CVE, other], 'snapshot': old}},
+                                             {URL}, manifests={}, release_rows=ledger)
+        self.assertEqual(result[URL]['cves'], [other])
 
     def test_snapshot_validation_rejects_fake_hosts_invalid_dates_and_private_urls(self):
         good = snapshot()
@@ -117,6 +426,43 @@ class ArchiveTests(unittest.TestCase):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'b' * 40 + '/path/PoC%20file.py'
         self.assertEqual(result[raw]['parent'], archive.identity(parent))
         self.assertEqual(result[raw]['parent_original'], parent)
+
+    def test_pinned_links_reassociate_their_existing_exact_raw_captures(self):
+        cases = [
+            ('CVE-2026-137827',
+             URL + '/blob/' + 'a' * 40 + '/poc_h2_race.py', 'poc_h2_race.py'),
+            ('CVE-2026-143466',
+             URL.replace('owner/poc', 'Owner/PoC') + '/blob/' + 'a' * 40
+             + '/CVE-2026-143466/CVE-2026-143466-ubuntu.c',
+             'CVE-2026-143466/CVE-2026-143466-ubuntu.c'),
+        ]
+        for cve, parent, path in cases:
+            with self.subTest(cve=cve):
+                raw = f'https://raw.githubusercontent.com/owner/poc/{"a" * 40}/{path}'
+                row = {'original': raw, 'parent': URL, 'parents': {URL: URL}, 'cves': [cve],
+                       **RAW_PROOF, 'snapshot': snapshot(raw)}
+                release = {'url': parent, 'cve': cve, 'created': '2026-12-01T00:00:00Z',
+                           'repo': 123, 'history_blobs': {path: 'd' * 40}}
+                manifest = {archive.identity(parent): {
+                    'complete': True, 'scan_version': 6, 'repository': 'owner/poc',
+                    'revision': 'a' * 40,
+                    'files': [{'path': path, 'oid': BLOB, 'cves': [cve]}],
+                }}
+                self.assertNotIn(parent, archive.published_snapshots(
+                    {archive.identity(raw): row}, {archive.identity(parent)}, manifests={},
+                    release_rows=[release], raw_oids={}))
+                raw_oids = {archive.identity(raw): BLOB} if cve == cases[0][0] else {}
+                published = archive.published_snapshots(
+                    {archive.identity(raw): row}, {archive.identity(parent)}, manifests=manifest,
+                    release_rows=[release], raw_oids=raw_oids)
+                self.assertEqual(published[parent]['files'][0]['original'], raw)
+                self.assertEqual(published[parent]['files'][0]['cves'], [cve])
+                self.dead.return_value = True
+                with patch.object(archive, 'eligible_ledger', return_value=[release]), \
+                        patch.object(archive, 'load_source_manifests', return_value=manifest), \
+                        patch.object(archive, 'load_raw_oids', return_value=raw_oids):
+                    fallback = archive.archived_fallbacks({archive.identity(raw): row})
+                self.assertEqual(fallback[cve], [('poc', row['snapshot']['url'])])
 
     def test_lookup_rejects_capture_of_a_different_url(self):
         client = archive.Client()
@@ -197,7 +543,7 @@ class ArchiveTests(unittest.TestCase):
 
     def test_uncertain_raw_submission_is_looked_up_before_retry(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        target = {**self.target, 'original': raw, 'parent': URL}
+        target = {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}
         self.rows[raw] = {**target, 'lookup_required': True}
         self.client.lookup.return_value = snapshot(raw)
         with patch.object(archive, 'verify_snapshot', return_value=True):
@@ -280,7 +626,7 @@ class ArchiveTests(unittest.TestCase):
 
     def test_expired_raw_job_keeps_recovery_pending_when_lookup_is_unavailable(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        target = {**self.target, 'original': raw, 'parent': URL}
+        target = {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}
         for expired in (True, False):
             for blocked in (True, False):
                 with self.subTest(expired=expired, blocked=blocked), tempfile.TemporaryDirectory() as directory:
@@ -409,12 +755,106 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(result[URL]['files'][0]['original'], raw)
         self.assertEqual(archive.published_snapshots(rows, set(), manifests={}), {})
 
+    def test_saved_files_keep_their_own_cve_association(self):
+        import build_pages
+        other = 'CVE-2026-5678'
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/CVE-2026-5678/poc.py'
+        rows = {raw: {'original': raw, 'parent': URL, 'cves': [other], 'snapshot': snapshot(raw)}}
+        ledger = [{'url': URL, 'cve': cve} for cve in (CVE, other)]
+        published = archive.published_snapshots(rows, {URL}, manifests={}, release_rows=ledger)
+        self.assertEqual(published[URL]['files'][0]['cves'], [other])
+        self.assertEqual(build_pages.shown_files(URL, published, cve=CVE), [])
+        self.assertEqual(len(build_pages.shown_files(URL, published, cve=other)), 1)
+
+    def test_non_github_child_capture_is_published_under_its_parent(self):
+        parent = 'https://hackerone.com/reports/2980839'
+        child = parent + '.json'
+        rows = {child: {'original': child, 'parent': parent, 'parent_original': parent,
+                        'cves': [CVE], 'snapshot': snapshot(child)}}
+        published = archive.published_snapshots(rows, {parent}, manifests={}, raw_oids={})
+        self.assertEqual(published[parent]['files'], [
+            {'original': child, 'url': rows[child]['snapshot']['url'],
+             'timestamp': rows[child]['snapshot']['timestamp'], 'cves': [CVE]},
+        ])
+
+    def test_new_release_cannot_publish_an_older_capture_for_that_cve(self):
+        import build_pages
+        other = 'CVE-2026-5678'
+        old = snapshot(stamp='20261007014831')
+        rows = {URL: {'original': URL, 'cves': [CVE, other], 'snapshot': old}}
+        ledger = [{'url': URL, 'cve': CVE, 'created': '2026-10-01T00:00:00Z'},
+                  {'url': URL, 'cve': other, 'commit': '2026-11-10T13:10:53Z', 'commit_verified': True}]
+        published = archive.published_snapshots(rows, {URL}, manifests={}, release_rows=ledger)
+        self.assertEqual(published[URL]['cves'], [CVE])
+        self.assertIsNotNone(build_pages.confirmed_snapshot(URL, published, CVE))
+        self.assertIsNone(build_pages.confirmed_snapshot(URL, published, other))
+        rows[URL]['latest_snapshot'] = snapshot(stamp='20261111120000')
+        published = archive.published_snapshots(rows, {URL}, manifests={}, release_rows=ledger)
+        self.assertEqual(published[URL]['cves'], [CVE, other])
+        self.assertEqual(published[URL]['timestamp'], '20261111120000')
+
+    def test_newer_capture_of_another_original_does_not_replace_this_one(self):
+        other = 'https://github.com/owner/other'
+        old = snapshot(stamp='20261111120000')
+        rows = {URL: {'original': URL, 'cves': [CVE], 'snapshot': old,
+                      'latest_snapshot': snapshot(other, stamp='20261211120000')}}
+        self.assertEqual(archive.best_snapshot(rows[URL]), old)
+        self.assertEqual(archive.published_snapshots(rows, {URL}, manifests={})[URL]['url'], old['url'])
+
+    def test_changed_release_bound_requeues_an_old_verified_capture_once(self):
+        old = snapshot(stamp='20261007014831')
+        row = {'original': URL, 'snapshot': old, 'not_before': '2026-10-01T00:00:00Z',
+               'next_check_at': archive.after(30 * 86400)}
+        target = {**self.target, 'not_before': '2026-11-10T13:10:53Z'}
+        self.assertEqual(archive.select_targets({URL: target}, {URL: row}, capture=True), [URL])
+        row['not_before'] = target['not_before']
+        self.assertEqual(archive.select_targets({URL: target}, {URL: row}, capture=True), [])
+
+    def test_recapture_asks_for_fresh_bytes_and_does_not_accept_an_old_match_as_current(self):
+        old = snapshot(stamp='20261007014831')
+        target = {**self.target, 'not_before': '2026-10-01T00:00:00Z',
+                  'recapture_after': '2026-11-10T13:10:53Z'}
+        row = {**target, 'snapshot': old}
+        self.rows[URL] = row
+        with patch.object(archive, 'verify_snapshot', return_value=True):
+            row['candidate'] = dict(old)
+            archive.verify_candidate(row)
+        self.assertEqual(row['status'], 'retry')
+        self.assertEqual(row['error'], 'capture-before-latest-release')
+        self.assertEqual(archive.best_snapshot(row)['url'], old['url'])
+        row.pop('candidate', None)
+        archive.process(URL, target, self.rows, self.client, capture=True)
+        self.client.submit.assert_called_once_with(URL, retry=True)
+
     def test_source_file_can_recover_a_dead_parent_without_a_page_capture(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/PoC.py'
         rows = {raw: {'original': raw, 'parent': URL, 'cves': [CVE], 'snapshot': snapshot(raw)}}
         self.dead.return_value = True
         with patch.object(archive, 'eligible_ledger', return_value=[{'cve': CVE, 'url': URL, 'field': 'nuclei'}]):
             self.assertEqual(archive.archived_fallbacks(rows)[CVE], [('nuclei', rows[raw]['snapshot']['url'])])
+
+    def test_companion_only_capture_remains_an_attachment_not_sole_fallback(self):
+        revision = 'a' * 40
+        primary = f'https://raw.githubusercontent.com/owner/poc/{revision}/poc.py'
+        helper = f'https://raw.githubusercontent.com/owner/poc/{revision}/docker-compose.yml'
+        reviews = [
+            {'cve': CVE, 'repository': 'owner/poc', 'revision': revision,
+             'path': 'poc.py', 'sha256': 'b' * 64, 'id': 'primary'},
+            {'cve': CVE, 'repository': 'owner/poc', 'revision': revision,
+             'path': 'docker-compose.yml', 'sha256': 'd' * 64, 'id': 'helper',
+             'companion_only': True},
+        ]
+        rows = {url: {'original': url, 'parent': URL, 'cves': [CVE],
+                      **RAW_PROOF, 'snapshot': snapshot(url)} for url in (primary, helper)}
+        self.dead.return_value = True
+        with patch.object(archive, 'eligible_ledger', return_value=[{'cve': CVE, 'url': URL}]), \
+                patch('source_artifacts.load_reviews', return_value=reviews), \
+                patch.object(archive, 'load_source_manifests', return_value={}):
+            self.assertFalse(archive.archived_fallbacks({helper: rows[helper]}).get(CVE))
+            self.assertEqual(archive.archived_fallbacks(rows)[CVE],
+                             [('poc', rows[primary]['snapshot']['url'])])
+            published = archive.published_snapshots(rows, {URL, primary}, manifests={})
+        self.assertIn(helper, {file['original'] for file in published[URL]['files']})
 
     def test_dead_parent_fallback_respects_current_source_selection(self):
         from archive_sources import SCAN_VERSION
@@ -453,6 +893,24 @@ class ArchiveTests(unittest.TestCase):
             fallback = archive.archived_fallbacks(rows)
         self.assertFalse(fallback.get(CVE))
         self.assertEqual(fallback[correct], [('poc', rows[raw]['snapshot']['url'])])
+
+    def test_scoped_exclusion_hides_old_raw_revision_but_keeps_new_one(self):
+        old, current = ['https://raw.githubusercontent.com/owner/poc/' + revision * 40 + '/poc.py'
+                        for revision in ('a', 'b')]
+        rows = {raw: {'original': raw, 'parent': URL, 'cves': [CVE], 'snapshot': snapshot(raw)}
+                for raw in (old, current)}
+        scoped = [{'cve': CVE, 'repository': 'owner/poc', 'revision': 'a' * 40,
+                   'revision_scoped': True}]
+        with patch('source_artifacts.exclusion_rows', return_value=scoped), \
+                patch.object(archive, 'eligible_ledger', return_value=[{'cve': CVE, 'url': URL}]), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            published = archive.published_snapshots(rows, {URL}, manifests={}, raw_oids={})
+            self.dead.return_value = True
+            fallback = archive.archived_fallbacks(rows)
+        self.assertNotIn(old, published)
+        self.assertEqual({file['original'] for file in published[URL]['files']}, {current})
+        self.assertEqual(fallback[CVE], [('poc', rows[current]['snapshot']['url'])])
 
     def test_snapshot_original_alias_keeps_saved_files_on_dead_repo_page(self):
         import build_pages
@@ -565,6 +1023,79 @@ class ArchiveTests(unittest.TestCase):
             self.assertTrue(archive.valid_snapshot(archive.load_records(destination)[URL]))
             self.assertEqual(json.loads((destination / 'control.json').read_text()), control)
 
+    def test_checkpoint_merge_preserves_both_verified_capture_dates(self):
+        early = snapshot(stamp='20261001000000')
+        late = snapshot(stamp='20261211000000')
+        with tempfile.TemporaryDirectory() as directory:
+            source, destination = Path(directory) / 'incoming', Path(directory) / 'current'
+            incoming = {URL: {**self.target, 'checked_at': '2026-12-12T00:00:00Z', 'status': 'retry'}}
+            existing = {URL: {**self.target, 'checked_at': '2026-12-11T00:00:00Z',
+                              'snapshot': early, 'latest_snapshot': late}}
+            archive.save_records(incoming, {URL}, source)
+            archive.save_records(existing, {URL}, destination)
+            with patch.object(sys, 'argv', ['archive', '--directory', str(destination), '--merge-from', str(source)]):
+                self.assertEqual(archive.main(), 0)
+            merged = archive.load_records(destination)[URL]
+            self.assertEqual(merged['snapshot'], early)
+            self.assertEqual(merged['latest_snapshot'], late)
+
+    def test_checkpoint_merge_preserves_submission_history_independent_of_checked_at(self):
+        other = URL + '/other'
+        with tempfile.TemporaryDirectory() as directory:
+            source, destination = Path(directory) / 'incoming', Path(directory) / 'current'
+            incoming = {
+                URL: {**self.target, 'checked_at': '2026-12-13T05:32:15Z',
+                      'submitted_at': '2026-12-13T02:38:52Z',
+                      'submissions': {'date': '2026-12-13', 'count': 0}},
+                other: {'original': other, 'cves': [CVE], 'checked_at': '2026-12-13T05:32:25Z',
+                        'submitted_at': '2026-12-12T12:35:20Z',
+                        'submissions': {'date': '2026-12-12', 'count': 1}},
+            }
+            current = {
+                URL: {**self.target, 'checked_at': '2026-12-13T04:38:30Z',
+                      'submitted_at': '2026-12-13T04:35:55Z',
+                      'submissions': {'date': '2026-12-13', 'count': 1}},
+                other: {'original': other, 'cves': [CVE], 'checked_at': '2026-12-13T04:45:09Z',
+                        'submitted_at': '2026-12-13T04:42:50Z',
+                        'submissions': {'date': '2026-12-13', 'count': 1}},
+            }
+            archive.save_records(incoming, set(incoming), source)
+            archive.save_records(current, set(current), destination)
+            with patch.object(sys, 'argv', ['archive', '--directory', str(destination),
+                                            '--merge-from', str(source)]):
+                self.assertEqual(archive.main(), 0)
+            merged = archive.load_records(destination)
+        self.assertEqual(merged[URL]['submitted_at'], current[URL]['submitted_at'])
+        self.assertEqual(merged[URL]['submissions'], current[URL]['submissions'])
+        self.assertEqual(merged[other]['submitted_at'], current[other]['submitted_at'])
+        self.assertEqual(merged[other]['submissions'], current[other]['submissions'])
+
+    def test_checkpoint_merge_unions_raw_oid_shards_and_rejects_conflicts(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        conflict = raw.replace('poc.py', 'other.py')
+        deferred = raw.replace('poc.py', 'deferred.py')
+        retry = archive.after(7 * 86400)
+        with tempfile.TemporaryDirectory() as directory:
+            source, destination = Path(directory) / 'incoming', Path(directory) / 'current'
+            incoming = {raw: {'oid': BLOB, 'checked_at': archive.now()},
+                        conflict: {'oid': 'd' * 40, 'checked_at': archive.now()},
+                        deferred: {'error': 'oid-conflict', 'checked_at': archive.now(),
+                                   'next_check_at': retry}}
+            current = {conflict: {'oid': 'e' * 40, 'checked_at': archive.after(-60)},
+                       deferred: {'oid': 'f' * 40, 'checked_at': archive.after(-60)}}
+            archive.save_raw_oid_records(incoming, set(incoming), source / 'raw-oids')
+            archive.save_raw_oid_records(current, set(current), destination / 'raw-oids')
+            with patch.object(sys, 'argv', ['archive', '--directory', str(destination),
+                                            '--merge-from', str(source)]):
+                self.assertEqual(archive.main(), 0)
+                self.assertEqual(archive.main(), 0)
+            merged = archive.load_raw_oid_records(destination / 'raw-oids')
+        self.assertEqual(merged[raw]['oid'], BLOB)
+        self.assertEqual(merged[conflict]['error'], 'oid-conflict')
+        self.assertNotIn('oid', merged[conflict])
+        self.assertGreaterEqual(merged[conflict]['next_check_at'], archive.after(7 * 86400 - 5))
+        self.assertEqual(merged[deferred]['next_check_at'], retry)
+
     def test_quota_and_retry_after_are_respected(self):
         client = archive.Client('dummy', 'dummy')
         with patch.object(client, 'json', return_value={'daily_captures': 30000, 'daily_captures_limit': 30000, 'available': 3}):
@@ -664,7 +1195,7 @@ class ArchiveTests(unittest.TestCase):
         clock, visited = [0.0], []
         base = datetime.now(timezone.utc).replace(microsecond=0)
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        targets = {raw: {**self.target, 'original': raw, 'parent': URL}}
+        targets = {raw: {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}}
         pending = {URL + str(i): {**self.target, 'original': URL + str(i), 'job_id': f'job-{i}',
                                   'submitted_at': archive.now(), 'next_check_at': ''} for i in range(3)}
         targets.update({k: {**self.target, 'original': k} for k in pending})
@@ -689,7 +1220,8 @@ class ArchiveTests(unittest.TestCase):
         clock, checked, submitted = [100.0], [], []
         base = datetime.now(timezone.utc).replace(microsecond=0)
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/'
-        targets = {raw + name: {**self.target, 'original': raw + name, 'parent': URL} for name in ('a.py', 'b.py')}
+        targets = {raw + name: {**self.target, 'original': raw + name, 'parent': URL, **RAW_PROOF}
+                   for name in ('a.py', 'b.py')}
         def capacity(client):
             checked.append(clock[0])
             return 1 if len(checked) in {2, 4} else 0
@@ -713,7 +1245,8 @@ class ArchiveTests(unittest.TestCase):
 
     def test_raw_verification_has_priority_without_starving_page_captures(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/'
-        targets = {raw + str(i) + '.py': {**self.target, 'original': raw + str(i) + '.py', 'parent': URL} for i in range(5)}
+        targets = {raw + str(i) + '.py': {**self.target, 'original': raw + str(i) + '.py',
+                                          'parent': URL, **RAW_PROOF} for i in range(5)}
         targets.update({URL + str(i): {**self.target, 'original': URL + str(i)} for i in range(2)})
         rows = {key: {**target, 'candidate': snapshot(key),
                       'next_check_at': archive.after(-10 if target.get('parent') else -3600)} for key, target in targets.items()}
@@ -733,9 +1266,10 @@ class ArchiveTests(unittest.TestCase):
 
     def test_uncertain_file_submission_resumes_instead_of_waiting_behind_new_files(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/'
-        targets = {raw + str(i) + '.py': {**self.target, 'original': raw + str(i) + '.py', 'parent': URL} for i in range(20)}
+        targets = {raw + str(i) + '.py': {**self.target, 'original': raw + str(i) + '.py',
+                                          'parent': URL, **RAW_PROOF} for i in range(20)}
         uncertain = raw + 'uncertain.py'
-        targets[uncertain] = {**self.target, 'original': uncertain, 'parent': URL}
+        targets[uncertain] = {**self.target, 'original': uncertain, 'parent': URL, **RAW_PROOF}
         rows = {uncertain: {**targets[uncertain], 'lookup_required': True, 'submitted_at': archive.after(-7200)}}
         visited = []
         def process(key, target, state, client, **kwargs):
@@ -754,9 +1288,10 @@ class ArchiveTests(unittest.TestCase):
     def test_recovered_file_keeps_capture_priority_across_worker_restarts(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/'
         targets = {raw + str(i) + '.py': {**self.target, 'original': raw + str(i) + '.py',
-                                        'parent': URL + str(i)} for i in range(100)}
+                                        'parent': URL + str(i), **RAW_PROOF} for i in range(100)}
         recovered = raw + 'recovered.py'
-        targets[recovered] = {**self.target, 'original': recovered, 'parent': URL, 'priority': '2026-01-01'}
+        targets[recovered] = {**self.target, 'original': recovered, 'parent': URL,
+                              'priority': '2026-01-01', **RAW_PROOF}
         rows = {recovered: {**targets[recovered], 'status': 'queued', 'submitted_at': archive.after(-7200),
                             'lookup_checked_at': archive.now(), 'next_check_at': ''}}
         with tempfile.TemporaryDirectory() as directory:
@@ -796,9 +1331,20 @@ class ArchiveTests(unittest.TestCase):
                 archive.Client().json(archive.API + '/status/user')
         self.assertGreaterEqual(caught.exception.cooldown, 1200)
 
+    def test_replay_server_failure_has_a_cooldown_and_counts_as_an_outage(self):
+        opener = MagicMock()
+        opener.open.side_effect = HTTPError(URL, 503, 'unavailable', {}, None)
+        with patch.object(archive.request, 'build_opener', return_value=opener), \
+                patch.object(archive.time, 'sleep'):
+            with self.assertRaises(archive.ArchiveError) as caught:
+                archive.verify_snapshot(snapshot(), URL)
+        self.assertEqual(str(caught.exception), 'replay-http-503')
+        self.assertGreaterEqual(caught.exception.cooldown, 600)
+        self.assertTrue(archive.service_outage(caught.exception))
+
     def test_invalid_capacity_response_keeps_due_replay_available(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        targets = {URL: self.target, raw: {**self.target, 'original': raw, 'parent': URL}}
+        targets = {URL: self.target, raw: {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}}
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
             archive.save_records({raw: {**targets[raw], 'candidate': snapshot(raw)}}, {raw}, path)
@@ -812,18 +1358,20 @@ class ArchiveTests(unittest.TestCase):
                     patch.object(archive, 'process', side_effect=process) as work, \
                     patch.object(archive.time, 'sleep', side_effect=AssertionError('No work should wait')), \
                     patch.object(sys, 'argv', ['archive_pocs', '--capture', '--directory', directory, '--max-seconds', '60']):
-                self.assertEqual(archive.main(), 0)
+                self.assertEqual(archive.main(), 1)
             capacity.assert_called_once()
             work.assert_called_once()
             self.assertIn('capture_retry_after', json.loads((path / 'control.json').read_text()))
             self.assertNotIn('retry_after', json.loads((path / 'control.json').read_text()))
+            self.assertTrue(archive.valid_snapshot(archive.load_records(path)[raw]))
 
     def test_capacity_transport_outage_does_not_starve_delayed_raw_verification(self):
         clock, checked, visited = [0.0], [], []
         base = datetime.now(timezone.utc).replace(microsecond=0)
         stamp = lambda seconds=0: (base + timedelta(seconds=clock[0] + seconds)).strftime('%Y-%m-%dT%H:%M:%SZ')
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/'
-        targets = {URL: self.target, **{raw + name: {**self.target, 'original': raw + name, 'parent': URL}
+        targets = {URL: self.target, **{raw + name: {**self.target, 'original': raw + name,
+                                                     'parent': URL, **RAW_PROOF}
                                        for name in ('a.py', 'b.py')}}
         rows = {key: {**targets[key], 'candidate': snapshot(key), 'next_check_at': stamp(delay)}
                 for key, delay in ((raw + 'a.py', 120), (raw + 'b.py', 150))}
@@ -846,14 +1394,90 @@ class ArchiveTests(unittest.TestCase):
                     patch.object(archive.time, 'monotonic', side_effect=lambda: clock[0]), \
                     patch.object(archive.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
                     patch.object(sys, 'argv', ['archive_pocs', '--capture', '--directory', directory, '--max-seconds', '240']):
-                self.assertEqual(archive.main(), 0)
+                self.assertEqual(archive.main(), 1)
             self.assertEqual(visited, [raw + 'a.py', raw + 'b.py'])
             self.assertEqual(checked, [0, 30, 90])
             self.assertNotIn('retry_after', json.loads((path / 'control.json').read_text()))
+            self.assertTrue(all(archive.valid_snapshot(archive.load_records(path)[key]) for key in visited))
+
+    def test_capacity_transport_pause_recovered_in_batch_stays_successful(self):
+        clock = [0.0]
+        base = datetime.now(timezone.utc).replace(microsecond=0)
+        stamp = lambda seconds=0: (base + timedelta(seconds=clock[0] + seconds)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        def complete(key, target, rows, client, **kwargs):
+            rows[key] = {**target, 'status': 'not-found', 'next_check_at': stamp(3600)}
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(archive, 'inventory', return_value={URL: self.target}), \
+                    patch.object(archive, 'credentials', return_value=('dummy', 'dummy')), \
+                    patch.object(archive.Client, 'capacity', side_effect=[archive.ArchiveError('transport-TimeoutError'), 1]) as capacity, \
+                    patch.object(archive, 'process', side_effect=complete) as process, \
+                    patch.object(archive, 'now', side_effect=stamp), \
+                    patch.object(archive, 'after', side_effect=stamp), \
+                    patch.object(archive.time, 'monotonic', side_effect=lambda: clock[0]), \
+                    patch.object(archive.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
+                    patch.object(sys, 'argv', ['archive_pocs', '--capture', '--directory', directory, '--max-seconds', '100']):
+                self.assertEqual(archive.main(), 0)
+            self.assertEqual(capacity.call_count, 2)
+            process.assert_called_once()
+            self.assertGreaterEqual(clock[0], 30)
+
+    def test_idle_capture_does_not_report_transport_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(archive, 'inventory', return_value={}), \
+                    patch.object(archive, 'credentials', return_value=('dummy', 'dummy')), \
+                    patch.object(archive.Client, 'capacity') as capacity, \
+                    patch.object(archive, 'process') as process, \
+                    patch.object(sys, 'argv', ['archive_pocs', '--capture', '--directory', directory, '--max-seconds', '1']):
+                self.assertEqual(archive.main(), 0)
+            capacity.assert_not_called()
+            process.assert_not_called()
+
+    def test_capture_and_replay_transport_breakers_preserve_checkpoints_and_fail_batch(self):
+        for operation, control_name in (('capture', 'control.json'), ('replay', 'replay-control.json')):
+            with self.subTest(operation=operation), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory)
+                row = {**self.target, 'candidate': snapshot()} if operation == 'replay' else {**self.target}
+                archive.save_records({URL: row}, {URL}, path)
+                def blocked(key, target, rows, client, **kwargs):
+                    client.operation = operation
+                    raise archive.ArchiveError('service-transport-failures', cooldown=900)
+                with patch.object(archive, 'inventory', return_value={URL: self.target}), \
+                        patch.object(archive, 'credentials', return_value=('dummy', 'dummy')), \
+                        patch.object(archive.Client, 'capacity', return_value=1) as capacity, \
+                        patch.object(archive, 'process', side_effect=blocked), \
+                        patch.object(sys, 'argv', ['archive_pocs', '--capture', '--directory', directory, '--max-seconds', '2']):
+                    self.assertEqual(archive.main(), 1)
+                self.assertEqual(capacity.call_count, int(operation == 'capture'))
+                saved = archive.load_records(path)[URL]
+                self.assertEqual(saved['status'], 'retry')
+                self.assertEqual(saved['error'], 'service-transport-failures')
+                self.assertGreater(saved['next_check_at'], archive.now())
+                self.assertTrue((path / control_name).exists())
+
+    def test_replay_transport_pause_recovered_in_batch_stays_successful(self):
+        clock = [0.0]
+        base = datetime.now(timezone.utc).replace(microsecond=0)
+        class ClockDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return (base + timedelta(seconds=clock[0])).astimezone(tz) if tz else base + timedelta(seconds=clock[0])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            archive.save_records({URL: {**self.target, 'candidate': snapshot(), 'next_check_at': ''}}, {URL}, path)
+            with patch.object(archive, 'inventory', return_value={URL: self.target}), \
+                    patch.object(archive, 'credentials', return_value=('dummy', 'dummy')), \
+                    patch.object(archive, 'verify_snapshot', side_effect=[archive.ArchiveError('service-transport-failures', cooldown=10), True]) as verify, \
+                    patch.object(archive, 'datetime', ClockDateTime), \
+                    patch.object(archive.time, 'monotonic', side_effect=lambda: clock[0]), \
+                    patch.object(archive.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
+                    patch.object(sys, 'argv', ['archive_pocs', '--capture', '--directory', directory, '--max-seconds', '60']):
+                self.assertEqual(archive.main(), 0)
+            self.assertEqual(verify.call_count, 2)
+            self.assertTrue(archive.valid_snapshot(archive.load_records(path)[URL]))
 
     def test_capacity_transport_backoff_survives_restart_but_explicit_limits_pause_all_work(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        target = {**self.target, 'original': raw, 'parent': URL}
+        target = {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}
         for transport in (True, False):
             clock = [0.0]
             state = {'capacity_retry_after' if transport else 'retry_after': archive.after(600)}
@@ -877,7 +1501,7 @@ class ArchiveTests(unittest.TestCase):
 
     def test_pending_recovery_obeys_host_block_and_does_not_resubmit_old_revision(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        target = {**self.target, 'original': raw, 'parent': URL}
+        target = {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}
         for blocked in (True, False):
             targets = {URL: self.target, **({raw: target} if blocked else {})}
             rows = {raw: {**target, 'lookup_required': True},
@@ -901,6 +1525,30 @@ class ArchiveTests(unittest.TestCase):
                 submit.assert_not_called()
                 self.assertEqual(archive.load_records(Path(directory))[raw]['status'], 'queued')
 
+    def test_expired_raw_job_without_exact_oid_is_deferred_once(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        target = {**self.target, 'original': raw, 'parent': URL}
+        row = {**target, **RAW_PROOF, 'job_id': 'expired-job',
+               'submitted_at': archive.after(-3601), 'next_check_at': ''}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            archive.save_records({raw: row}, {raw}, path)
+            with patch.object(archive, 'inventory', return_value={raw: target}), \
+                    patch.object(archive, 'credentials', return_value=('', '')), \
+                    patch.object(archive.Client, 'status') as status, \
+                    patch.object(archive.Client, 'lookup') as lookup, \
+                    patch.object(archive.time, 'sleep') as sleep, \
+                    patch.object(sys, 'argv', ['archive_pocs', '--directory', directory, '--max-seconds', '10']):
+                self.assertEqual(archive.main(), 0)
+                self.assertEqual(archive.main(), 0)
+            saved = archive.load_records(path)[raw]
+        self.assertEqual(saved['status'], 'awaiting-source-oid')
+        self.assertGreaterEqual(saved['next_check_at'], archive.after(7 * 86400 - 5))
+        self.assertEqual(saved['job_id'], 'expired-job')
+        status.assert_not_called()
+        lookup.assert_not_called()
+        sleep.assert_not_called()
+
     def test_status_transport_breaker_keeps_replay_running_but_rate_limits_stop_it(self):
         for reason in ('service-transport-failures', 'http-502', 'invalid-response', 'http-429'):
             transport = reason != 'http-429'
@@ -908,7 +1556,7 @@ class ArchiveTests(unittest.TestCase):
             base = datetime.now(timezone.utc).replace(microsecond=0)
             stamp = lambda seconds=0: (base + timedelta(seconds=clock[0] + seconds)).strftime('%Y-%m-%dT%H:%M:%SZ')
             raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-            targets = {URL: self.target, raw: {**self.target, 'original': raw, 'parent': URL}}
+            targets = {URL: self.target, raw: {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}}
             rows = {URL: {**self.target, 'job_id': 'pending-job', 'submitted_at': stamp(), 'next_check_at': ''},
                     raw: {**targets[raw], 'candidate': snapshot(raw), 'next_check_at': stamp(60)}}
             def process(key, target, state, client, **kwargs):
@@ -929,7 +1577,7 @@ class ArchiveTests(unittest.TestCase):
                         patch.object(archive.time, 'monotonic', side_effect=lambda: clock[0]), \
                         patch.object(archive.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
                         patch.object(sys, 'argv', ['archive_pocs', '--capture', '--directory', directory, '--max-seconds', '120']):
-                    self.assertEqual(archive.main(), 0)
+                    self.assertEqual(archive.main(), int(transport))
                 capacity.assert_not_called()
                 self.assertEqual(visited, [URL, raw] if transport else [URL])
                 control = json.loads((path / 'control.json').read_text())
@@ -937,6 +1585,32 @@ class ArchiveTests(unittest.TestCase):
                 if transport:
                     self.assertNotIn('retry_after', control)
                 self.assertEqual(archive.load_records(path)[URL]['job_id'], 'pending-job')
+
+    def test_capture_status_service_errors_fail_the_batch(self):
+        for reason in ('error:internal-server-error', 'error:celery', 'error:no-browsers-available'):
+            with self.subTest(reason=reason), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory)
+                row = {**self.target, 'job_id': 'pending-job',
+                       'submitted_at': archive.now(), 'next_check_at': ''}
+                archive.save_records({URL: row}, {URL}, path)
+
+                def status(client, job):
+                    client.operation = 'capture-status'
+                    client.succeeded()
+                    return {'status': 'error', 'status_ext': reason}
+
+                with patch.object(archive, 'inventory', return_value={URL: self.target}), \
+                        patch.object(archive, 'credentials', return_value=('dummy', 'dummy')), \
+                        patch.object(archive.Client, 'status', autospec=True, side_effect=status), \
+                        patch.object(archive.Client, 'capacity') as capacity, \
+                        patch.object(sys, 'argv', ['archive_pocs', '--capture', '--directory', directory,
+                                                   '--limit', '1', '--max-seconds', '300']):
+                    self.assertEqual(archive.main(), 1)
+                capacity.assert_not_called()
+                saved = archive.load_records(path)[URL]
+                self.assertEqual(saved['error'], reason)
+                control = json.loads((path / 'control.json').read_text())
+                self.assertGreater(control['capture_retry_after'], archive.now())
 
     def test_pending_work_is_paced_and_cannot_exceed_submission_limit(self):
         clock, submitted, checked = [100.0], [], []
@@ -968,7 +1642,7 @@ class ArchiveTests(unittest.TestCase):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
         fresh, uncertain, expired = URL + '-fresh', URL + '-uncertain', URL + '-expired'
         targets = {key: {**self.target, 'original': key} for key in (fresh, uncertain, expired)}
-        targets[raw] = {**self.target, 'original': raw, 'parent': URL}
+        targets[raw] = {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}
         rows = {raw: {**targets[raw], 'candidate': snapshot(raw)},
                 uncertain: {**targets[uncertain], 'lookup_required': True, 'submissions': {'date': archive.now()[:10], 'count': 1}},
                 expired: {**targets[expired], 'job_id': 'old-job', 'submitted_at': archive.after(-86400)}}
@@ -1003,7 +1677,7 @@ class ArchiveTests(unittest.TestCase):
 
     def test_lookup_verifies_raw_backlog_before_discovering_more_pages(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        targets = {URL: self.target, raw: {**self.target, 'original': raw, 'parent': URL}}
+        targets = {URL: self.target, raw: {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}}
         self.rows[raw] = {**targets[raw], 'candidate': snapshot(raw)}
         with tempfile.TemporaryDirectory() as directory, patch.object(archive, 'verify_snapshot', return_value=True) as verify:
             archive.lookup_pages(targets, self.rows, self.client, Path(directory), 1, 10)
@@ -1023,7 +1697,7 @@ class ArchiveTests(unittest.TestCase):
 
     def test_not_yet_due_candidates_do_not_consume_lookup_batch_slots(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        targets = {URL: self.target, raw: {**self.target, 'original': raw, 'parent': URL}}
+        targets = {URL: self.target, raw: {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}}
         self.rows[raw] = {**targets[raw], 'candidate': snapshot(raw), 'next_check_at': archive.after(600)}
         pending = copy.deepcopy(self.rows[raw])
         self.client.lookup.return_value = snapshot()
@@ -1097,9 +1771,53 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn('page-199', selected[:10])
         self.assertEqual(len(selected), len(targets))
 
+    def test_reviewed_raw_lane_preserves_regular_files_and_pages(self):
+        targets = {f'reviewed-{i}': {**self.target, 'parent': f'reviewed-repo-{i}',
+                                     'reviewed_primary': True} for i in range(40)}
+        targets.update({f'regular-{i}': {**self.target, 'parent': f'regular-repo-{i}'}
+                        for i in range(100)})
+        targets.update({f'page-{i}': {**self.target, 'priority': f'2026-{i:04}'}
+                        for i in range(100)})
+        selected = archive.select_targets(targets, {}, capture=True)
+        first = selected[:40]
+        self.assertEqual(sum(key.startswith('reviewed-') for key in first), 8)
+        self.assertEqual(sum(key.startswith('regular-') for key in first), 24)
+        self.assertEqual(sum(key.startswith('page-') for key in first), 8)
+        self.assertEqual(len(selected), len(targets))
+        self.assertEqual(len(set(selected)), len(selected))
+
+    def test_recent_reviewed_source_reaches_bounded_capture_lookup_and_file_queues(self):
+        targets = {}
+        for i in range(150):
+            parent = f'reviewed-page-{i}'
+            targets[parent] = {'original': parent, 'cves': ['CVE-2024-4577'],
+                               'priority': '2026-01', 'reviewed_primary': True}
+            targets[f'reviewed-file-{i}'] = {'original': f'reviewed-file-{i}',
+                                              'cves': ['CVE-2024-4577'], 'parent': parent,
+                                              'priority': '2026-01', 'reviewed_primary': True}
+        for i in range(300):
+            targets[f'page-{i}'] = {'original': f'page-{i}', 'cves': [CVE], 'priority': '2026-06'}
+            targets[f'file-{i}'] = {'original': f'file-{i}', 'cves': [CVE],
+                                    'parent': f'page-{i}', 'priority': '2026-06'}
+        targets['reviewed-page-149']['priority'] = '2026-12'
+        targets['reviewed-file-149']['priority'] = '2026-12'
+
+        captured = archive.select_targets(targets, {}, capture=True)[:200]
+        looked_up = archive.select_targets({key: target for key, target in targets.items()
+                                            if not target.get('parent')}, {})[:500]
+        files = archive.select_targets({key: target for key, target in targets.items()
+                                        if target.get('parent')}, {})[:150]
+        self.assertIn('reviewed-file-149', captured)
+        self.assertIn('reviewed-page-149', looked_up)
+        self.assertIn('reviewed-file-149', files)
+        self.assertTrue(any(key.startswith('file-') for key in captured[:40]))
+        self.assertTrue(any(key.startswith('page-') for key in captured[:40]))
+        self.assertTrue(any(key.startswith('page-') for key in looked_up[:40]))
+        self.assertTrue(any(key.startswith('file-') for key in files[:40]))
+
     def test_verified_immutable_files_do_not_consume_recapture_slots(self):
         raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
-        target = {**self.target, 'original': raw, 'parent': URL}
+        target = {**self.target, 'original': raw, 'parent': URL, **RAW_PROOF}
         rows = {raw: {**target, 'snapshot': snapshot(raw), 'next_check_at': archive.after(-1)}}
         self.assertEqual(archive.select_targets({raw: target, URL: self.target}, rows, capture=True), [URL])
         self.assertIn(raw, archive.select_targets({raw: target}, rows))
@@ -1111,6 +1829,32 @@ class ArchiveTests(unittest.TestCase):
             'c-poc': {**self.target, 'parent': 'new', 'priority': '2026-10', 'rank': 0},
         }
         self.assertEqual(archive.select_targets(targets, {}, capture=True), ['c-poc', 'b-poc', 'a-readme'])
+
+    def test_fresh_repo_files_are_not_stranded_behind_other_repositories(self):
+        targets = {f'old-{i}': {**self.target, 'parent': f'old-repo-{i}', 'priority': '2026-01'}
+                   for i in range(100)}
+        targets.update({f'fresh-{i}': {**self.target, 'parent': 'fresh-repo',
+                                      'priority': '2026-12', 'rank': i}
+                        for i in range(4)})
+        selected = archive.select_targets(targets, {}, capture=True)
+        self.assertEqual(selected[:5], ['fresh-0', 'old-0', 'fresh-1', 'fresh-2', 'fresh-3'])
+        self.assertEqual(len(selected), len(targets))
+
+    def test_new_files_share_capture_slots_with_stale_recaptures(self):
+        targets = {f'new-{i}': {**self.target, 'parent': f'new-repo-{i}'} for i in range(200)}
+        rows = {}
+        for i in range(8):
+            key = f'stale-{i}'
+            targets[key] = {**self.target, 'parent': 'shared-repo',
+                            'recapture_after': archive.after(86400)}
+            rows[key] = {'snapshot': snapshot(), 'recapture_after': archive.after(-86400),
+                         'next_check_at': archive.after(86400)}
+        selected = archive.select_targets(targets, rows, capture=True)
+        self.assertTrue(all(key.startswith('new-') for key in selected[:3]))
+        self.assertEqual(selected[3], 'stale-0')
+        self.assertEqual(sum(key.startswith('new-') for key in selected[:16]), 12)
+        self.assertEqual(sum(key.startswith('stale-') for key in selected[:16]), 4)
+        self.assertEqual(len(selected), len(targets))
 
     def test_short_cooldown_resumes_within_the_same_batch(self):
         clock, visited = [0.0], []
@@ -1299,6 +2043,69 @@ class ArchiveTests(unittest.TestCase):
         self.client.submit.assert_called_once()
         self.client.lookup.assert_not_called()
 
+    def test_files_only_lookup_cooldown_keeps_slots_for_replay(self):
+        prefix = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/'
+        targets = {prefix + f'file-{i}.py': {'original': prefix + f'file-{i}.py',
+                                            'parent': URL, 'cves': [CVE], 'priority': '', **RAW_PROOF}
+                   for i in range(151)}
+        replay = prefix + 'replay.py'
+        targets[replay] = {'original': replay, 'parent': URL, 'cves': [CVE],
+                           'priority': '', **RAW_PROOF}
+        old = snapshot(replay)
+        old.pop('blob')
+        rows = {replay: {**targets[replay], 'snapshot': old, 'proof_required': BLOB}}
+
+        def verify(snap, *args, **kwargs):
+            snap['blob'] = BLOB
+            return True
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            archive.save_records(rows, {replay}, path)
+            (path / 'lookup-control.json').write_text(json.dumps({'retry_after': archive.after(3600)}))
+            replay_control = path / 'replay-control.json'
+            replay_control.write_text(json.dumps({'retry_after': archive.after(3600)}))
+            with patch.object(archive, 'inventory', return_value=targets), \
+                    patch.object(archive, 'credentials', return_value=('', '')), \
+                    patch.object(archive.Client, 'lookup') as lookup, \
+                    patch.object(archive, 'verify_snapshot', side_effect=verify) as verified, \
+                    patch.object(sys, 'argv', ['archive_pocs', '--files-only', '--directory', directory,
+                                               '--limit', '150', '--max-seconds', '5']), \
+                    patch('sys.stdout', new_callable=io.StringIO) as output:
+                self.assertEqual(archive.main(), 0)
+                self.assertEqual(json.loads(output.getvalue().splitlines()[-1])['processed'], 0)
+                replay_control.unlink()
+                output.seek(0)
+                output.truncate(0)
+                self.assertEqual(archive.main(), 0)
+            self.assertEqual(json.loads(output.getvalue().splitlines()[-1])['processed'], 1)
+            self.assertTrue(archive.valid_snapshot(archive.load_records(path)[replay]))
+            lookup.assert_not_called()
+            verified.assert_called_once()
+
+    def test_files_only_stops_counting_targets_after_lookup_failure(self):
+        prefix = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/'
+        targets = {prefix + f'file-{i}.py': {'original': prefix + f'file-{i}.py',
+                                            'parent': URL, 'cves': [CVE], 'priority': '', **RAW_PROOF}
+                   for i in range(151)}
+
+        def fail_lookup(client, url, timestamp=''):
+            client.operation = 'availability'
+            raise archive.ArchiveError('http-503', cooldown=600)
+
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(archive, 'inventory', return_value=targets), \
+                    patch.object(archive, 'credentials', return_value=('', '')), \
+                    patch.object(archive.Client, 'lookup', autospec=True, side_effect=fail_lookup) as lookup, \
+                    patch.object(sys, 'argv', ['archive_pocs', '--files-only', '--directory', directory,
+                                               '--limit', '150', '--max-seconds', '5']), \
+                    patch('sys.stdout', new_callable=io.StringIO) as output:
+                self.assertEqual(archive.main(), 1)
+            processed = next(json.loads(line)['processed'] for line in output.getvalue().splitlines()
+                             if line.startswith('{"processed"'))
+            self.assertEqual(processed, 1)
+            lookup.assert_called_once()
+
     def test_replay_redirect_to_another_original_is_not_a_snapshot_of_this_poc(self):
         snap = snapshot()
         response = MagicMock()
@@ -1357,10 +2164,51 @@ class ArchiveTests(unittest.TestCase):
                 self.client.replay_retry_after = ''
                 self.client.operation = operation
                 self.client.lookup.side_effect = archive.ArchiveError('service-transport-failures', cooldown=900)
-                archive.lookup_pages({URL: self.target}, {}, self.client, Path(directory), 1, 10)
+                self.assertEqual(archive.lookup_pages({URL: self.target}, {}, self.client, Path(directory), 1, 10), 1)
                 self.assertEqual((Path(directory) / 'lookup-control.json').exists(), operation == 'availability')
                 self.assertFalse((Path(directory) / 'control.json').exists())
                 self.assertEqual((Path(directory) / 'replay-control.json').exists(), operation == 'replay')
+
+    def test_lookup_transport_failure_reports_after_checkpoint_then_recovers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            targets = {URL: self.target}
+            rows = {URL: {**self.target, 'candidate': snapshot(), 'next_check_at': ''}}
+
+            def blocked(key, target, state, client, **kwargs):
+                client.operation = 'replay'
+                raise archive.ArchiveError('service-transport-failures', cooldown=900)
+
+            with patch.object(archive, 'process', side_effect=blocked):
+                self.assertEqual(archive.lookup_pages(targets, rows, archive.Client(), path, 1, 10), 1)
+            saved = archive.load_records(path)[URL]
+            self.assertEqual((saved['status'], saved['error']), ('retry', 'service-transport-failures'))
+            self.assertEqual(json.loads((path / 'replay-control.json').read_text())['reason'],
+                             'service-transport-failures')
+
+            rows[URL]['next_check_at'] = ''
+            (path / 'replay-control.json').write_text(json.dumps({'retry_after': archive.after(-1)}))
+
+            def recovered(key, target, state, client, **kwargs):
+                client.operation = 'replay'
+                client.succeeded()
+                state[key] = {**target, 'status': 'available', 'snapshot': snapshot()}
+
+            with patch.object(archive, 'process', side_effect=recovered):
+                self.assertEqual(archive.lookup_pages(targets, rows, archive.Client(), path, 1, 10), 0)
+            self.assertTrue(archive.valid_snapshot(archive.load_records(path)[URL]))
+            self.assertEqual(archive.lookup_pages({}, {}, archive.Client(), path, 1, 10), 0)
+
+    def test_lookup_503_reports_failure_after_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            client = archive.Client()
+            client.operation = 'availability'
+            with patch.object(client, 'lookup', side_effect=archive.ArchiveError('http-503', cooldown=600)):
+                self.assertEqual(archive.lookup_pages({URL: self.target}, {}, client, path, 1, 10), 1)
+            saved = archive.load_records(path)[URL]
+            self.assertEqual((saved['status'], saved['error']), ('retry', 'http-503'))
+            self.assertEqual(json.loads((path / 'lookup-control.json').read_text())['reason'], 'http-503')
 
     def test_capture_limit_exits_without_waiting_for_an_unrelated_host_cooldown(self):
         blocked = 'https://example.com/poc'
@@ -1415,7 +2263,8 @@ class ArchiveTests(unittest.TestCase):
         base = 'https://raw.githubusercontent.com/owner/poc/'
         poc, library, historical = [base + revision * 40 + '/' + path
                                     for revision, path in [('a', 'poc.py'), ('a', 'lib.py'), ('b', 'old-poc.py')]]
-        rows = {key: {'original': key, 'snapshot': snapshot(key), 'parent': URL} for key in (poc, library, historical)}
+        rows = {key: {'original': key, 'snapshot': snapshot(key), 'parent': URL, 'cves': [CVE]}
+                for key in (poc, library, historical)}
         manifest = {URL: {'complete': True, 'scan_version': SCAN_VERSION, 'revision': 'a' * 40,
                           'files': [{'path': 'poc.py'}]}}
         published = archive.published_snapshots(rows, allowed={URL}, manifests=manifest)
@@ -1431,6 +2280,47 @@ class ArchiveTests(unittest.TestCase):
                            'files': [{'path': 'poc.py', 'oid': 'd' * 40}],
                            'checked_oids': {'lib.py': 'c' * 40, 'poc.py': 'd' * 40}}}
         self.assertEqual(archive.published_snapshots(rows, {URL}, manifests=manifests), {})
+        self.assertEqual(archive.published_snapshots(rows, {URL}, manifests=manifests,
+                                                     raw_oids={archive.identity(raw): BLOB}), {})
+
+    def test_exact_oid_conflicting_with_selected_manifest_file_stays_hidden(self):
+        from archive_sources import SCAN_VERSION
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        row = {'original': raw, 'parent': URL, 'cves': [CVE], 'snapshot': snapshot(raw)}
+        manifests = {URL: {'complete': True, 'scan_version': SCAN_VERSION, 'revision': 'a' * 40,
+                           'files': [{'path': 'poc.py', 'oid': 'd' * 40, 'cves': [CVE]}]}}
+        self.assertEqual(archive.published_snapshots({raw: row}, {URL}, manifests=manifests,
+                                                     raw_oids={archive.identity(raw): BLOB}), {})
+
+    def test_review_integrity_failure_blocks_exact_raw_capture(self):
+        revision, path = 'a' * 40, 'poc.zip'
+        parent = f'{URL}/blob/{revision}/{path}'
+        raw = f'https://raw.githubusercontent.com/owner/poc/{revision}/{path}'
+        row = {'original': raw, 'parent': parent, 'cves': [CVE],
+               'expected_blobs': [BLOB], 'strict_blobs': True, 'snapshot': snapshot(raw)}
+        for reason in archive.REVIEW_INTEGRITY_FAILURES:
+            with self.subTest(reason=reason):
+                manifests = {parent: {'repository': 'owner/poc', 'revision': revision,
+                                      'failed_paths': {path: reason}}}
+                raw_oids = {raw: BLOB}
+                self.assertEqual(archive.source_selection(row, parent, manifests, raw_oids), {})
+                self.assertEqual(archive.published_snapshots(
+                    {raw: row}, {parent}, manifests=manifests, raw_oids=raw_oids), {})
+
+    def test_selected_manifest_oid_rejects_stale_capture_without_raw_oid(self):
+        from archive_sources import SCAN_VERSION
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        row = {'original': raw, 'parent': URL, 'cves': [CVE],
+               'expected_blobs': [BLOB], 'strict_blobs': True, 'snapshot': snapshot(raw)}
+        manifests = {URL: {'complete': True, 'scan_version': SCAN_VERSION, 'revision': 'a' * 40,
+                           'files': [{'path': 'poc.py', 'oid': 'd' * 40, 'cves': [CVE]}]}}
+        self.assertEqual(archive.published_snapshots({raw: row}, {URL}, manifests=manifests,
+                                                     raw_oids={}), {})
+        self.dead.return_value = True
+        with patch.object(archive, 'eligible_ledger', return_value=[{'cve': CVE, 'url': URL}]), \
+                patch.object(archive, 'load_source_manifests', return_value=manifests), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            self.assertFalse(archive.archived_fallbacks({raw: row}).get(CVE))
 
     def test_stats_count_only_publishable_snapshots_without_losing_historical_files(self):
         from archive_sources import SCAN_VERSION
@@ -1439,7 +2329,8 @@ class ArchiveTests(unittest.TestCase):
                                     for revision, path in [('a', 'poc.py'), ('a', 'lib.py'), ('b', 'old-poc.py')]]
         excluded = URL + '-excluded'
         excluded_raw = 'https://raw.githubusercontent.com/owner/poc-excluded/' + 'a' * 40 + '/tool.py'
-        rows = {key: {'original': key, 'snapshot': snapshot(key), 'parent': URL} for key in (poc, library, historical)}
+        rows = {key: {'original': key, 'snapshot': snapshot(key), 'parent': URL, 'cves': [CVE]}
+                for key in (poc, library, historical)}
         rows.update({URL: {**self.target, 'snapshot': snapshot()},
                      excluded: {'original': excluded, 'snapshot': snapshot(excluded)},
                      excluded_raw: {'original': excluded_raw, 'snapshot': snapshot(excluded_raw), 'parent': excluded}})
@@ -1455,6 +2346,9 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(archive.main(), 0)
         stats = json.loads(output.getvalue())
         self.assertEqual((stats['verified_pages'], stats['verified_files']), (1, 2))
+        self.assertEqual({row['original'] for row in archive.published_snapshots(
+            rows, {URL}, manifests=manifests, release_rows=[{'url': URL, 'cve': CVE}])[URL]['files']},
+            {poc, historical})
         self.assertEqual(rows, original)
 
     def test_large_legacy_manifest_waits_for_rescan_before_queuing_files(self):
@@ -1515,6 +2409,279 @@ class ArchiveTests(unittest.TestCase):
         self.assertIsNone(redirect.redirect_request(None, None, 302, '', {}, 'http://127.0.0.1/private'))
         self.assertIsNone(archive.NoRedirect().redirect_request(None, None, 302, '', {}, 'https://archive.org/'))
 
+    def test_short_raw_replay_must_match_its_known_blob(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        snap = snapshot(raw)
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.status = 200
+        response.url = snap['url'].replace(snap['timestamp'] + '/', snap['timestamp'] + 'id_/')
+        response.headers = {'Content-Type': 'text/plain'}
+        response.read.return_value = b'Service unavailable'
+        opener = MagicMock()
+        opener.open.return_value = response
+        good = b'print("poc")\n'
+        digest = archive.hashlib.sha1(b'blob ' + str(len(good)).encode() + b'\0' + good).hexdigest()
+        with patch.object(archive.request, 'build_opener', return_value=opener):
+            self.assertFalse(archive.verify_snapshot(snap, raw, [digest], strict_blobs=True))
+            response.read.return_value = good
+            self.assertTrue(archive.verify_snapshot(snap, raw, [digest], strict_blobs=True))
+        self.assertEqual(snap['blob'], digest)
+
+    def test_raw_target_uses_exact_manifest_blob_not_a_sibling_fingerprint(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        sibling = 'b' * 40
+        exact = 'c' * 40
+        ledger = [{'url': URL, 'cve': CVE, 'head': 'a' * 40, 'sha': 'a' * 40,
+                   'commit_verified': True, 'history_paths': ['small.py'], 'blobs': [sibling]}]
+        manifest = {URL: {'scan_version': 3, 'repository': 'owner/poc', 'revision': 'a' * 40,
+                          'files': [{'path': 'small.py', 'oid': exact, 'cves': [CVE]}]}}
+        with patch.object(archive, 'eligible_ledger', return_value=ledger), \
+                patch.object(archive, 'load_source_manifests', return_value=manifest):
+            target = archive.inventory()[raw]
+        self.assertEqual(target['expected_blobs'], [exact])
+        self.assertTrue(target['strict_blobs'])
+
+    def test_new_history_target_uses_its_introduction_blob(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        ledger = [{'url': URL, 'cve': CVE, 'sha': 'a' * 40, 'commit_verified': True,
+                   'history_paths': ['small.py'], 'history_blobs': {'small.py': BLOB}}]
+        with patch.object(archive, 'eligible_ledger', return_value=ledger), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            target = archive.inventory()[raw]
+        self.assertEqual(archive.exact_blob(target), BLOB)
+
+    def test_legacy_history_target_uses_sharded_raw_oid_proof(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        ledger = [{'url': URL, 'cve': CVE, 'sha': 'a' * 40, 'commit_verified': True,
+                   'history_paths': ['small.py']}]
+        with patch.object(archive, 'eligible_ledger', return_value=ledger), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={raw: BLOB}):
+            target = archive.inventory()[raw]
+        self.assertEqual(archive.exact_blob(target), BLOB)
+
+    def test_exact_raw_oid_supersedes_conflicting_historical_and_manifest_oids(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        stale = 'b' * 40
+        ledger = [{'url': URL, 'cve': CVE, 'sha': 'a' * 40, 'commit_verified': True,
+                   'history_paths': ['small.py'], 'history_blobs': {'small.py': stale}}]
+        manifest = {URL: {'scan_version': 6, 'repository': 'owner/poc', 'revision': 'a' * 40,
+                          'files': [{'path': 'small.py', 'oid': stale, 'cves': [CVE]}]}}
+        with patch.object(archive, 'eligible_ledger', return_value=ledger), \
+                patch.object(archive, 'load_source_manifests', return_value=manifest), \
+                patch.object(archive, 'load_raw_oids', return_value={raw: BLOB}):
+            target = archive.inventory()[raw]
+        self.assertEqual(archive.exact_blob(target), BLOB)
+        self.assertEqual(target['expected_blobs'], [BLOB])
+
+    def test_merged_oid_conflict_blocks_stale_proof_and_reenters_backfill(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        ledger = [{'url': URL, 'cve': CVE, 'sha': 'a' * 40, 'commit_verified': True,
+                   'history_paths': ['small.py'], 'history_blobs': {'small.py': BLOB}}]
+        manifest = {URL: {'scan_version': 6, 'repository': 'owner/poc', 'revision': 'a' * 40,
+                          'files': [{'path': 'small.py', 'oid': BLOB, 'cves': [CVE]}]}}
+        row = {'original': raw, 'parent': URL, 'cves': [CVE], **RAW_PROOF, 'snapshot': snapshot(raw)}
+        with tempfile.TemporaryDirectory() as destination, tempfile.TemporaryDirectory() as incoming:
+            current, other = Path(destination), Path(incoming)
+            archive.save_raw_oid_records({raw: {'oid': BLOB, 'checked_at': archive.now()}}, {raw}, current / 'raw-oids')
+            archive.save_raw_oid_records({raw: {'oid': 'b' * 40, 'checked_at': archive.now()}}, {raw}, other / 'raw-oids')
+            with patch.object(sys, 'argv', ['archive_pocs', '--directory', destination, '--merge-from', incoming]):
+                self.assertEqual(archive.main(), 0)
+            stale = archive.after(-3600)
+            archive.save_raw_oid_records({raw: {'oid': BLOB, 'checked_at': stale, 'recovered_at': stale}},
+                                         {raw}, other / 'raw-oids')
+            with patch.object(sys, 'argv', ['archive_pocs', '--directory', destination, '--merge-from', incoming]):
+                self.assertEqual(archive.main(), 0)
+            raw_oids = archive.load_raw_oids(current / 'raw-oids')
+        self.assertEqual(raw_oids, {raw: None})
+        self.assertEqual(archive.published_snapshots({raw: row}, {URL}, manifests=manifest, raw_oids=raw_oids), {})
+        self.assertEqual(archive.source_selection(row, URL, manifest, raw_oids), {})
+        with patch.object(archive, 'eligible_ledger', return_value=ledger), \
+                patch.object(archive, 'load_source_manifests', return_value=manifest), \
+                patch.object(archive, 'load_raw_oids', return_value=raw_oids):
+            self.assertIsNone(archive.exact_blob(archive.inventory()[raw]))
+            self.assertFalse(archive.archived_fallbacks({raw: row}).get(CVE))
+
+    def test_new_exact_raw_oid_hides_stale_capture_until_matching_bytes_are_verified(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        stale = 'b' * 40
+        old = snapshot(raw, stamp='20261211000000')
+        old['blob'] = stale
+        row = {'original': raw, 'parent': URL, 'cves': [CVE],
+               'expected_blobs': [stale], 'strict_blobs': True, 'snapshot': old}
+        self.assertEqual(archive.published_snapshots({raw: row}, {URL}, manifests={}, raw_oids={raw: BLOB}), {})
+        self.dead.return_value = True
+        with patch.object(archive, 'eligible_ledger', return_value=[{'cve': CVE, 'url': URL}]), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={raw: BLOB}):
+            self.assertFalse(archive.archived_fallbacks({raw: row}).get(CVE))
+            current = snapshot(raw, stamp='20261212000000')
+            row['latest_snapshot'] = current
+            published = archive.published_snapshots({raw: row}, {URL}, manifests={}, raw_oids={raw: BLOB})
+            self.assertEqual(published[raw]['url'], current['url'])
+            self.assertEqual(published[URL]['files'][0]['url'], current['url'])
+            self.assertEqual(archive.archived_fallbacks({raw: row})[CVE], [('poc', current['url'])])
+
+    def test_unproven_raw_capture_stays_hidden_but_legacy_strict_proof_remains_live(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        unproven = snapshot(raw)
+        unproven.pop('blob')
+        row = {'original': raw, 'parent': URL, 'cves': [CVE], 'snapshot': unproven}
+        self.assertEqual(archive.published_snapshots({raw: row}, {URL}, manifests={}, raw_oids={}), {})
+        row.update(RAW_PROOF)
+        self.assertIn(URL, archive.published_snapshots({raw: row}, {URL}, manifests={}, raw_oids={}))
+        row['proof_required'] = BLOB
+        self.assertEqual(archive.published_snapshots({raw: row}, {URL}, manifests={}, raw_oids={}), {})
+
+    def test_newly_inherited_oid_replays_existing_capture_before_publication(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        unproven = snapshot(raw)
+        unproven.pop('blob')
+        rows = {raw: {'original': raw, 'parent': URL, 'cves': [CVE], 'snapshot': unproven}}
+        target = {**rows[raw], **RAW_PROOF, 'priority': archive.now()}
+
+        def verify(snap, *args, **kwargs):
+            snap['blob'] = BLOB
+            return True
+
+        with patch.object(archive, 'verify_snapshot', side_effect=verify):
+            archive.process(raw, target, rows, self.client, capture=False)
+        self.client.submit.assert_not_called()
+        self.assertEqual(rows[raw]['snapshot']['blob'], BLOB)
+        self.assertNotIn('proof_required', rows[raw])
+        self.assertIn(URL, archive.published_snapshots(rows, {URL}, manifests={}, raw_oids={}))
+
+    def test_checkpoint_merge_prefers_capture_specific_blob_proof(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        proven = snapshot(raw)
+        unproven = dict(proven)
+        unproven.pop('blob')
+        winner = {'original': raw, **RAW_PROOF, 'snapshot': unproven, 'proof_required': BLOB}
+        archive.merge_verified_snapshots(winner, {'original': raw, **RAW_PROOF, 'snapshot': proven})
+        self.assertEqual(winner['snapshot']['blob'], BLOB)
+        self.assertNotIn('proof_required', winner)
+
+    def test_checkpoint_merge_retains_middle_capture_with_blob_proof(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        early = snapshot(raw, stamp='20261210120000')
+        proven = snapshot(raw, stamp='20261211120000')
+        late = snapshot(raw, stamp='20261212120000')
+        early.pop('blob')
+        late.pop('blob')
+        winner = {'original': raw, **RAW_PROOF, 'snapshot': early, 'latest_snapshot': proven}
+
+        archive.merge_verified_snapshots(winner, {'original': raw, 'snapshot': late})
+
+        self.assertEqual(winner['snapshot'], proven)
+        self.assertEqual(winner['latest_snapshot'], late)
+        self.assertEqual(archive.best_publishable_snapshot(winner), proven)
+
+    def test_checkpoint_merge_requeues_available_row_without_a_valid_capture(self):
+        winner = {'original': URL, 'status': 'available',
+                  'next_check_at': '2027-01-01T00:00:00Z'}
+        archive.merge_verified_snapshots(winner, {'original': URL})
+        self.assertEqual(winner['status'], 'retry')
+        self.assertEqual(winner['next_check_at'], '')
+        self.assertIn(URL, archive.select_targets({URL: {'original': URL, 'priority': archive.now()}},
+                                                  {URL: winner}))
+
+    def test_merge_does_not_transfer_strict_proof_to_a_later_unstamped_capture(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        proven = snapshot(raw, stamp='20261210120000')
+        legacy = snapshot(raw, stamp='20261211120000')
+        legacy.pop('blob')
+        winner = {'original': raw, **RAW_PROOF, 'snapshot': proven}
+        archive.merge_verified_snapshots(winner, {'original': raw, 'snapshot': legacy})
+        self.assertEqual(winner['proof_required'], BLOB)
+        self.assertEqual(archive.best_publishable_snapshot(winner), proven)
+        self.assertEqual(winner['latest_snapshot'], legacy)
+        archive.merge_verified_snapshots(winner, {'snapshot': {**legacy, 'blob': BLOB}})
+        self.assertNotIn('proof_required', winner)
+        self.assertEqual(archive.best_publishable_snapshot(winner)['url'], legacy['url'])
+
+    def test_failed_legacy_replay_is_not_reused_before_a_fresh_submission(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        legacy = snapshot(raw)
+        legacy.pop('blob')
+        target = {'original': raw, 'parent': URL, 'cves': [CVE], **RAW_PROOF}
+        rows = {raw: {'original': raw, 'parent': URL, 'cves': [CVE], 'snapshot': legacy}}
+        with patch.object(archive, 'verify_snapshot', return_value=False) as verify:
+            archive.process(raw, target, rows, self.client, capture=False)
+            self.assertEqual(rows[raw]['rejected_replay'], {'url': legacy['url'], 'oid': BLOB})
+            self.assertEqual(archive.select_targets({raw: target}, rows, capture=True), [])
+            rows[raw]['next_check_at'] = ''
+            archive.process(raw, target, rows, self.client, capture=True)
+            verify.assert_called_once()
+        self.client.submit.assert_called_once_with(raw, retry=True)
+
+    def test_expired_replay_is_not_reselected_before_a_fresh_submission(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        target = {'original': raw, 'parent': URL, 'cves': [CVE], 'priority': '', **RAW_PROOF}
+        expired = snapshot(raw)
+        expired.pop('blob')
+        row = {**target, 'snapshot': expired, 'proof_required': BLOB,
+               'expired_capture': expired['timestamp'], 'next_check_at': archive.after(3600)}
+        rows = {raw: row}
+        self.assertEqual(archive.select_targets({raw: target}, rows, capture=True), [])
+        with patch.object(archive, 'verify_snapshot') as verify:
+            archive.process(raw, target, rows, self.client, capture=True)
+        verify.assert_not_called()
+        self.client.submit.assert_called_once_with(raw, retry=True)
+
+    def test_slash_aliased_legacy_capture_loads_but_is_not_published_or_counted(self):
+        page = 'https://example.com/blog/post'
+        row = {'original': page, 'snapshot': snapshot(page + '/')}
+        self.assertFalse(archive.equivalent(page, page + '/'))
+        self.assertTrue(archive.equivalent(URL, URL + '/'))
+        self.assertFalse(archive.equivalent(URL + '/blob/main/poc.py', URL + '/blob/main/poc.py/'))
+        with tempfile.TemporaryDirectory() as directory:
+            archive.save_records({page: row}, {page}, Path(directory))
+            loaded = archive.load_records(Path(directory))
+            self.assertEqual(loaded[page], row)
+        self.assertFalse(archive.valid_snapshot(row))
+        self.assertEqual(archive.published_snapshots(loaded, {page}, manifests={}, raw_oids={}), {})
+        target = {'original': page, 'cves': [CVE]}
+        with patch.object(archive, 'load_records', return_value=loaded), \
+                patch.object(archive, 'inventory', return_value={page: target}), \
+                patch.object(archive, 'eligible_ledger', return_value=[{'url': page, 'cve': CVE}]), \
+                patch.object(archive, 'load_source_manifests', return_value={}), \
+                patch.object(archive, 'load_raw_oids', return_value={}), \
+                patch.object(sys, 'argv', ['archive_pocs', '--stats']), \
+                patch('sys.stdout', new_callable=io.StringIO) as output:
+            self.assertEqual(archive.main(), 0)
+        self.assertEqual(json.loads(output.getvalue())['verified_pages'], 0)
+
+    def test_persistent_service_failures_fail_files_only_and_availability_batches(self):
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/small.py'
+        file_target = {'original': raw, 'parent': URL, 'cves': [CVE], **RAW_PROOF}
+        cases = [(['--files-only'], raw, file_target, 'replay', 'replay-control.json',
+                  'service-transport-failures', 900),
+                 (['--files-only'], raw, file_target, 'replay', 'replay-control.json',
+                  'replay-http-503', 600),
+                 (['--capture'], URL, self.target, 'availability', 'lookup-control.json',
+                  'service-transport-failures', 900)]
+        for flags, key, target, operation, control, reason, cooldown in cases:
+            with self.subTest(operation=operation, reason=reason), tempfile.TemporaryDirectory() as directory:
+                row = {**target, 'candidate': snapshot(raw), 'next_check_at': ''} if operation == 'replay' else dict(target)
+                archive.save_records({key: row}, {key}, Path(directory))
+
+                def blocked(key, target, rows, client, **kwargs):
+                    client.operation = operation
+                    raise archive.ArchiveError(reason, cooldown=cooldown)
+
+                with patch.object(archive, 'inventory', return_value={key: target}), \
+                        patch.object(archive, 'credentials', return_value=('dummy', 'dummy')), \
+                        patch.object(archive.Client, 'capacity', return_value=1), \
+                        patch.object(archive, 'process', side_effect=blocked), \
+                        patch.object(sys, 'argv', ['archive_pocs', *flags, '--directory', directory,
+                                                   '--limit', '1', '--max-seconds', '2']):
+                    self.assertEqual(archive.main(), 1)
+                saved = archive.load_records(Path(directory))[key]
+                self.assertEqual(saved['error'], reason)
+                self.assertEqual(json.loads((Path(directory) / control).read_text())['reason'], reason)
+
     def test_gzip_replay_is_decoded_before_content_and_hash_validation(self):
         response = io.BytesIO(gzip.compress(b'<title>Sign in to GitHub</title>'))
         response.headers = {'Content-Encoding': 'gzip'}
@@ -1523,6 +2690,67 @@ class ArchiveTests(unittest.TestCase):
         response.headers = {'Content-Encoding': 'gzip'}
         with self.assertRaisesRegex(archive.ArchiveError, 'too-large'):
             archive.response_bytes(response, 1000)
+
+    def test_reviewed_large_replay_uses_reviewed_bound_and_verifies_full_sha256(self):
+        size = 86_861_809
+        chunk_size = 1024 * 1024
+        chunk = b'x' * chunk_size
+        git_digest = hashlib.sha1(f'blob {size}\0'.encode())
+        reviewed_digest = hashlib.sha256()
+        remaining = size
+        while remaining:
+            part = chunk if remaining >= chunk_size else chunk[:remaining]
+            git_digest.update(part)
+            reviewed_digest.update(part)
+            remaining -= len(part)
+        oid = git_digest.hexdigest()
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.zip'
+        snap = {'url': archive.snapshot_url(raw, '20261213000000'), 'timestamp': '20261213000000'}
+        identity = {'bytes': size, 'git_oid': oid, 'sha256': reviewed_digest.hexdigest(),
+                    'cves': [CVE]}
+        reads = []
+
+        class StreamingResponse:
+            headers = {}
+            status = 200
+
+            def __init__(self):
+                self.remaining = size
+                self.url = snap['url'].replace('/20261213000000/', '/20261213000000id_/')
+
+            def read(self, size=-1):
+                reads.append(size)
+                count = min(size, self.remaining)
+                self.remaining -= count
+                return b'x' * count
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def replay():
+            opener = MagicMock()
+            opener.open.return_value = StreamingResponse()
+            return opener
+
+        with patch.object(archive, 'HASH_CHUNK_BYTES', chunk_size), \
+                patch.object(archive, 'PENDING_INTERVAL', 0), \
+                patch.object(archive, 'reviewed_replay_identity', return_value=identity), \
+                patch.object(archive.request, 'build_opener', return_value=replay()):
+            self.assertTrue(archive.verify_snapshot(snap, raw, [oid], strict_blobs=True))
+        self.assertEqual(snap['blob'], oid)
+        self.assertGreater(len(reads), 80)
+        self.assertEqual(set(reads), {chunk_size})
+
+        wrong = {**identity, 'sha256': '0' * 64}
+        reads.clear()
+        with patch.object(archive, 'HASH_CHUNK_BYTES', chunk_size), \
+                patch.object(archive, 'PENDING_INTERVAL', 0), \
+                patch.object(archive, 'reviewed_replay_identity', return_value=wrong), \
+                patch.object(archive.request, 'build_opener', return_value=replay()):
+            self.assertFalse(archive.verify_snapshot(snap, raw, [oid], strict_blobs=True))
 
     def test_corrupt_compressed_responses_are_target_errors(self):
         for body in (b'not-gzip', gzip.compress(b'poc')[:-8], b'\x1f\x8b\x08\x00' + b'\x00' * 6 + b'\x07'):

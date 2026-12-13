@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-56847-check/286fdc5af20f242e048c6ebdfde6eff9a596e634/node_cve_2026_56847_check.py": {
+      "checked_at": "2026-12-13T04:24:49Z",
+      "oid": "b1cc21912a40711989ab81d1e2f1f9a5505c1a75"
+    },
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-104711-poc/d1e51e027b366d5dc72e90495c10c8b2f7593a56/poc.py": {
+      "checked_at": "2026-12-13T04:25:52Z",
+      "oid": "3458c8375a3ef857bd0760c154ebd68034f1dc3a"
+    },
+    "https://raw.githubusercontent.com/logesh-git001/php2shell/92461687c6794ed7a85551d25b9d04bc08087b02/php2shell.py": {
+      "checked_at": "2026-12-13T04:28:42Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:42Z"
+    },
+    "https://raw.githubusercontent.com/wayang1337/cve-2026-85097/2e28f9b5c61fda2b969f30a8c6fca37a02aeef5e/poc.py": {
+      "checked_at": "2026-12-13T04:31:08Z",
+      "oid": "c5be87e9360fed5669986ddf42dffa5326905598"
+    }
+  },
+  "version": 1
+}

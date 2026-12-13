@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xdev000/hg6145f-poc/2aa8eae0945954d244ea8fd6ee0d5c8d94445741/poc/hg6145f.py": {
+      "checked_at": "2026-12-13T04:23:18Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:18Z"
+    },
+    "https://raw.githubusercontent.com/cyberkiddle/cve-2026-109618/6d9a79085f64411d84587b41b10ec634132aeb4a/exploit.py": {
+      "checked_at": "2026-12-13T04:24:58Z",
+      "oid": "7e9415af2530bd6bb51783b220286ec31b1c2a63"
+    },
+    "https://raw.githubusercontent.com/cyroutewolf/cve-2026-110447-poc/e3ac789f8c9434bbe0658a6376e2cf95bc8081c9/main.go": {
+      "checked_at": "2026-12-13T04:24:59Z",
+      "oid": "15b23513b55b9a4281f4f7946893045c5fab922d"
+    }
+  },
+  "version": 1
+}

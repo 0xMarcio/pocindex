@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/hsyncomtr/php2shell/438892dcac76d194dd56ea2f872415adad2043f5/poc_109618.py": {
+      "checked_at": "2026-12-13T04:27:06Z",
+      "oid": "ae2eda885d1f75a5246c6ddf5cdd815a9f79cc07"
+    },
+    "https://raw.githubusercontent.com/jm00nj/cve-2025-6019-udisks2-xfs-resize-toctou-privilege-escalation/cea4ea15dc771281e71b3fd49e3b95ce02a60e76/bypass.py": {
+      "checked_at": "2026-12-13T04:27:22Z",
+      "oid": "d6d7faff47f614c95680a2fa4ecd5ce1a183e979"
+    },
+    "https://raw.githubusercontent.com/nikopmpm/fsociety-cve-2024-0670-checkmk-lpe/fe57c6b76cf8a281bf00696818f721a7cead9c4b/Fsociety-CVE-2024-0670.cpp": {
+      "checked_at": "2026-12-13T04:29:17Z",
+      "oid": "6855aff2c406a7461fa52b3b940143c07b706949"
+    },
+    "https://raw.githubusercontent.com/nmmorette/nemesiis-check-cve-2026-142-748/e03435ae1e67d1ffa7cbc683dacfb7a2b4322fa3/nemesiis_check.py": {
+      "checked_at": "2026-12-13T06:38:48Z",
+      "oid": "619ac9cff64e1a9b832723a1520b2eb8d66c8a20"
+    },
+    "https://raw.githubusercontent.com/nobleordu/cve-2020-13405-microweber-poc/a91355d51a8fb35555d97381eb18995699e17304/CVE-2020-13405.html": {
+      "checked_at": "2026-12-13T04:29:17Z",
+      "oid": "eefaa1839e5c68d4a779c71fbeee2ee0aae6c515"
+    },
+    "https://raw.githubusercontent.com/tolmohq/php2shell-docs/99fa9d5bcd6f75fe8f2c7a495b0f9acc87d56682/exploit/php2shell_exploit.py": {
+      "checked_at": "2026-12-13T04:30:50Z",
+      "oid": "7e952ee42ee48119d9afc75a3a86eb08333e2b75"
+    },
+    "https://raw.githubusercontent.com/umair9747/cve-2026-37643-tenda-hg21-omcishell-rce/c3a0ba8d3e44e8d4bbb791f0743b1420a15e68b7/poc.sh": {
+      "checked_at": "2026-12-13T04:30:56Z",
+      "oid": "0e3eb1b3011d8a2c4771c8a6d0afe075984d758e"
+    }
+  },
+  "version": 1
+}

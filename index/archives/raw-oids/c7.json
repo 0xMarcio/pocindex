@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-41940/3a62403c2ba4ed3da14a388c64eb77da590c0038/scanner.py": {
+      "checked_at": "2026-12-13T04:27:57Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:58Z"
+    },
+    "https://raw.githubusercontent.com/kishwordulal2005/cve-2026-109618-and-cve-2026-109619-exploit/a3e7861e3800b186e521e0adb4ffd4372429b15a/php2shell.py": {
+      "checked_at": "2026-12-13T04:28:19Z",
+      "oid": "e2ce3c727587eba04ec39354fc3dc0376380f3a0"
+    },
+    "https://raw.githubusercontent.com/stupazz/joomla-cve-2013-1453/e89fc70d019cb5513ba9fb265f28414fb062d47f/poc/01-deserialization-confirm.sh": {
+      "checked_at": "2026-12-13T04:30:26Z",
+      "oid": "3b4a303f18e1a0bca50d7118193acb095553c30e"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-111497-toolkit/5443530561849ba3be9c48033508d286e9541f6d/exploit.py": {
+      "checked_at": "2026-12-13T04:30:31Z",
+      "oid": "03984c5183cccf245e635235f285b7e9bd63f98c"
+    },
+    "https://raw.githubusercontent.com/teycir/lmdeploy-ipc-cve/31cdb1a56d82dffdb4182608d0a5955fa549c7d7/pocs/attack.py": {
+      "checked_at": "2026-12-13T04:30:44Z",
+      "oid": "6a85579f7bd740b2ec19aacba2d632dcaf159b4a"
+    }
+  },
+  "version": 1
+}

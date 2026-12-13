@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-77991/bbdf3dc17af28c0ab2cc77bf6876ade7d4b2e766/CVE-2026-77991-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:40Z",
+      "oid": "c582fb45e5001ddbabdf402fa71227aa0de23160"
+    },
+    "https://raw.githubusercontent.com/al4n4n/cve-2026-118306/a736abd8379574f044cb025023cc505c689875f8/poc.py": {
+      "checked_at": "2026-12-13T04:23:52Z",
+      "oid": "ccbd3777d94ea531c6dd47da59cbeb361885662f"
+    },
+    "https://raw.githubusercontent.com/fahise/cve-2018-16763/7cd789353eed95ce1383f422666deb5533eccc8e/exploit.py": {
+      "checked_at": "2026-12-13T04:25:49Z",
+      "oid": "5fe6365b0bffa236e9c6caf7da2b1d2b451bd148"
+    },
+    "https://raw.githubusercontent.com/gabrielunknown/cve-2026-6460_postgresql_rce/8dca97b079f981dc51264482ec00377b6cb9759e/poc_remote_exploit.py": {
+      "checked_at": "2026-12-13T04:26:01Z",
+      "oid": "d3e2e4f9f9c30234aa9ed10e68f3eb6a57d66692"
+    },
+    "https://raw.githubusercontent.com/google/security-research/28de745666b74ccda84bb4007f3ad53dcef124e4/pocs/linux/kernelctf/CVE-2024-41010_lts_2/exploit/lts-6.6.35/exploit.c": {
+      "checked_at": "2026-12-13T04:26:22Z",
+      "oid": "3a46a00303df35439d0b5a806c0971c053a267c5"
+    },
+    "https://raw.githubusercontent.com/leochen-coremind/spd_flasher/b9cc05df7e0abde24cfa931d7ea2ec557cf419be/spd_protocol.c": {
+      "checked_at": "2026-12-13T04:28:32Z",
+      "oid": "6f690efe5dade8ac440fe1dea149217f2e54ff4b"
+    }
+  },
+  "version": 1
+}

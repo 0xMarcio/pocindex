@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import audit_poc_links as audit
 import build_site
 import link_health as health
+import source_artifacts
 import sync_repo_metadata as metadata
 import update_cves
 
@@ -314,6 +315,57 @@ class LinkHealthTests(unittest.TestCase):
             self.assertEqual(audit.restore_recovered(ledger, {name: repo}, {file, reference}), 0)
         self.assertEqual((self.index/'github.txt').read_text(), f'{cve} - {root}\n')
         self.assertEqual((self.index/'reference_pocs.txt').read_text(), f'{cve} - {reference}\n')
+
+    def test_scoped_source_exclusion_requires_surveyed_head_for_recovery(self):
+        cve, name = 'CVE-2026-1234', 'owner/cve-2026-1234'
+        url = 'https://github.com/' + name
+        path = self.cves / f'2026/{cve}.md'
+        empty = '### POC\n\n#### Github\nNo PoCs found on GitHub currently.\n'
+        registry = self.root / 'reviews.json'
+        registry.write_text(json.dumps({'version': 1, 'reviews': [], 'exclusions': [
+            {'cve': cve, 'repository': name, 'revision': 'a' * 40,
+             'revision_scoped': True, 'reason': 'Pinned source is only a model.'}
+        ]}))
+        row = {'cve': cve, 'url': url, 'gone_reason': 'unavailable', 'repo': 123}
+        base_repo = {'nameWithOwner': name, 'databaseId': 123, 'isPrivate': False,
+                     'visibility': 'PUBLIC', 'stargazerCount': 3,
+                     'pushedAt': '2026-12-08T00:00:00Z',
+                     'root': {'entries': [{'name': 'exploit.py', 'type': 'blob'}]}}
+        with patch.object(source_artifacts, 'REVIEWS', registry), self.recovery_context():
+            for revision, expected in ((None, 0), ('a' * 40, 0), ('b' * 40, 1)):
+                with self.subTest(revision=revision):
+                    path.write_text(empty)
+                    repo = {**base_repo, 'defaultBranchRef': (
+                        {'target': {'oid': revision}} if revision else None)}
+                    recovery = {name: None}
+                    with patch.object(audit, 'http_json', return_value={'data': {'r0': repo}}) as fetch:
+                        _, healthy, _ = audit.survey(update_cves.GitHubClient('test'), [name],
+                                                     recovery=recovery)
+                    self.assertIn('defaultBranchRef { target { oid } }',
+                                  fetch.call_args.kwargs['data']['query'])
+                    health.record(healthy=healthy)
+                    self.assertEqual(audit.restore_recovered({'x': row}, recovery, set()), expected)
+                    self.assertEqual(update_cves.section_links(path.read_text(), '#### Github'),
+                                     [f'{url}/tree/{revision}'] if expected else [])
+
+    def test_scoped_exclusion_does_not_restore_rejected_pinned_file_after_head_moves(self):
+        cve, name = 'CVE-2026-1234', 'owner/cve-2026-1234'
+        url = f'https://github.com/{name}/blob/{"a" * 40}/poc.py'
+        path = self.cves / f'2026/{cve}.md'
+        empty = '### POC\n\n#### Collections\nNo PoCs from collections.\n'
+        path.write_text(empty)
+        registry = self.root / 'reviews.json'
+        registry.write_text(json.dumps({'version': 1, 'reviews': [], 'exclusions': [
+            {'cve': cve, 'repository': name, 'revision': 'a' * 40,
+             'revision_scoped': True, 'reason': 'Pinned source is only a model.'}
+        ]}))
+        repo = {'nameWithOwner': name, 'databaseId': 123, 'isPrivate': False,
+                'visibility': 'PUBLIC', 'defaultBranchRef': {'target': {'oid': 'b' * 40}}}
+        row = {'cve': cve, 'url': url, 'gone_reason': 'unavailable',
+               'repo': 123, 'field': 'collections'}
+        with patch.object(source_artifacts, 'REVIEWS', registry), self.recovery_context():
+            self.assertEqual(audit.restore_recovered({'x': row}, {name: repo}, {url}), 0)
+        self.assertEqual(path.read_text(), empty)
 
     def test_recovery_respects_withdrawal_rejection_and_repository_identity(self):
         cve, name = 'CVE-2026-1234', 'owner/cve-2026-1234'

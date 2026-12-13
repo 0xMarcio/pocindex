@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/crowsec-edtech/cve-2026-87902/b20a3cd12b8d3a7aa971cd6dd9a58ee127393257/exploit_locate_template_rce.py": {
+      "checked_at": "2026-12-13T04:24:56Z",
+      "oid": "2eda9d86ead614bfc70d05b994d921fbeec55843"
+    },
+    "https://raw.githubusercontent.com/eunbyulaakash/cve-2024-25600-for-python-3.8-and-above/01e259f250bbaf2304d48f039420dd49624d765e/exploit.py": {
+      "checked_at": "2026-12-13T04:25:44Z",
+      "oid": "a8d6c82b088aaf64c5d53f729cadfe35e4f18045"
+    },
+    "https://raw.githubusercontent.com/federiconbaez/cortex9-terrapin-strict-kex-model/3c554adc5605348a0eaa14f695afa6d440da2ff9/src/bin/terrapin-model.rs": {
+      "checked_at": "2026-12-13T04:25:51Z",
+      "oid": "e9bbeb4e57bc21197b410f1feda61fa1277b5ed1"
+    },
+    "https://raw.githubusercontent.com/google/security-research/d4849bc8802116ce86fb60dec4f69352783b173b/pocs/linux/kernelctf/CVE-2024-26584_lts_cos/exploit/cos-105-17412.294.10/exploit.c": {
+      "checked_at": "2026-12-13T04:26:43Z",
+      "oid": "a2b6e6ac66bd9d2f1c3fd9d05a729522b0c73d9b"
+    },
+    "https://raw.githubusercontent.com/ousseynoudia4-lgtm/diapile/1c2e785b9bad939331214305a9ec4d3221eecc73/src/agents/post_exploit_agent.rs": {
+      "checked_at": "2026-12-13T04:29:24Z",
+      "oid": "e265fe24edb9b4a17729d8777d5d7f5001cde591"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-24061-poc-exploit/126ad9cdc5f1c36baebc8154f7d7c3fc541077fd/exploit.py": {
+      "checked_at": "2026-12-13T04:30:34Z",
+      "oid": "dc33dc0eb4c6c63e9f7679d8890ce04b6c6aaba8"
+    },
+    "https://raw.githubusercontent.com/testerxma/php2shell/9b30a6f118b3c12fed09ef5afc4cc4cae1d2095c/exploit_enhanced.py": {
+      "checked_at": "2026-12-13T04:30:43Z",
+      "oid": "745d6fd86db787c634ae6a3e4c62734b20cfc934"
+    }
+  },
+  "version": 1
+}

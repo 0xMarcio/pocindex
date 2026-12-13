@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-75650/cdec23e4ddc3c5429f70e1c9de9fc7cfa326200d/CVE-2026-75650-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:38Z",
+      "oid": "c72e6c56340d3bbf17d4ad72ba72feddb2f4276e"
+    },
+    "https://raw.githubusercontent.com/al4n4n/cve-2026-102785/9a397edf3e015963e0ac8a8f16691618c9f844bb/poc.py": {
+      "checked_at": "2026-12-13T04:23:50Z",
+      "oid": "1ec86f5e4fcc463a00da342bd562edb22c407a94"
+    },
+    "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-88774-check/32b56aa0a22354a9ba7ff8843d7458d527a1efa2/netscaler_cve_2026_88774_check.py": {
+      "checked_at": "2026-12-13T04:24:42Z",
+      "oid": "0927c08ffb1a0f5485d4422c35cb26fa5f802418"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-27174/686458819dc199c4b5aa274974e3605805b37588/scanner.py": {
+      "checked_at": "2026-12-13T04:27:41Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:42Z"
+    },
+    "https://raw.githubusercontent.com/obrunolima1910/cve-2026-24061/27cf2128a8364393f587e8de608922b6d3c62689/main.py": {
+      "checked_at": "2026-12-13T04:29:21Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:21Z"
+    },
+    "https://raw.githubusercontent.com/t54r/cve-2026-10795_poc/0f64000851138a88fc7f7affcf5d87370899d3a8/CVE-2026-10795.py": {
+      "checked_at": "2026-12-13T04:30:28Z",
+      "oid": "4ce6a185921510f503ddeea8b95698629df46ca2"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/aymencdm/cve-2026-92424-content-egg-stored-xss-/32da51d12c8976cad1021ab5f73b1afe6377a0a3/README.md": {
+      "checked_at": "2026-12-13T04:24:11Z",
+      "oid": "0f5893dce649c808fc11f32f707144405a2ba85d"
+    },
+    "https://raw.githubusercontent.com/dimasma0305/cve-2026-114509/a904354b9270fa21e9271bde204901c0c6202ee1/scan.py": {
+      "checked_at": "2026-12-13T04:25:22Z",
+      "oid": "053a2489da40dc4482172df0da1f9a539aad20fc"
+    },
+    "https://raw.githubusercontent.com/enessakircolak/cve-2025-7771/5a9a2148581a92d8771827a188f2ead2cfe1809c/src/ThrottleStop.cpp": {
+      "checked_at": "2026-12-13T04:25:37Z",
+      "oid": "aa821c091c786f22502bc9c086d2897c1fe9ef4a"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/php-exploits-cve-2026-109618-cve-2026-109619-cve-2024-4577/15a46103c30cefd8d1e8e9672cd3f1f7879cf20a/CVE-2026-109618/exploit.py": {
+      "checked_at": "2026-12-13T04:26:12Z",
+      "oid": "0486a9a85fbf9eae1701d2c3c841da220074b007"
+    }
+  },
+  "version": 1
+}

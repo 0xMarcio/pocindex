@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xblackash/cve-2026-109618/b472eb5190d45feb3dc1d9bea01e2b7648033adb/EXPLOIT-PHP2Shell.py": {
+      "checked_at": "2026-12-13T04:23:12Z",
+      "oid": "405e8eba4bd5588573c253c3a38b8788fdb0e589"
+    },
+    "https://raw.githubusercontent.com/0xh7ml/cve-2026-142748/198e6b7d0b13153fc53a625a439c1dc6365ac8ea/CVE-2026-142748.py": {
+      "checked_at": "2026-12-13T04:23:19Z",
+      "oid": "ddb3ccabf71c98ac418dfc025c4f12e36725fdb0"
+    },
+    "https://raw.githubusercontent.com/anubhavv106/security-advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-add_event.php-SQLi.md": {
+      "checked_at": "2026-12-13T10:04:49Z",
+      "oid": "9e7d95bb860fa09e360169b7711264b49fb9bb6b"
+    },
+    "https://raw.githubusercontent.com/dreamfast/cve-2026-110912/80381cdc7e5d08dbd46ef661f51a3929bb8a0d7b/arpbleed.py": {
+      "checked_at": "2026-12-13T04:25:30Z",
+      "oid": "3cb9ae88be98c13b863770a8a9e41c96d7668a90"
+    },
+    "https://raw.githubusercontent.com/google/security-research/3ca45bffb4f2451dddead0d5d1c265b2bcb6ea46/pocs/linux/kernelctf/CVE-2024-45016_lts_cos_mitigation/exploit/cos-109-17800.218.76/exploit.c": {
+      "checked_at": "2026-12-13T04:26:25Z",
+      "oid": "8db07dddd4ffe01f845aa6b1d5875f9cd5fb8e32"
+    },
+    "https://raw.githubusercontent.com/ptn1411/skill/cdc105af9afb287924d7e71020b40beb4744c0bc/android-apk-pentester/scripts/generate_hooks.py": {
+      "checked_at": "2026-12-13T04:29:35Z",
+      "oid": "b1d7f2bd998c2812c4d44bb9481739b8b3522922"
+    },
+    "https://raw.githubusercontent.com/yozturk0/cve-2026-125440/356914328fa6a5337cbd204ee13a5ee78adef490/poc.py": {
+      "checked_at": "2026-12-13T04:31:26Z",
+      "oid": "bbac1e7217a3680ee3413dd31ababdbd5243092d"
+    }
+  },
+  "version": 1
+}

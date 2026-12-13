@@ -1,0 +1,34 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/auroramythweaver/iqoo-neo9-ghostlock-pc/f03cbd780c08abad2751fdbcefdee01652e9ea58/scripts/ghostlock_pc.py": {
+      "checked_at": "2026-12-13T04:24:10Z",
+      "oid": "5ce9b5a4c52ffc38c8694d829a7cf828b9a5a84a"
+    },
+    "https://raw.githubusercontent.com/completetech-security/flowise-cve-2026-69254-check/1ec212586866e8c092bacc9931ac753e0e97709d/flowise_cve_2026_69254_check.py": {
+      "checked_at": "2026-12-13T04:24:38Z",
+      "oid": "f2aee37a41ea67954d6d1b5e2b5420b2a006aabc"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2026-110264-gitlab-regex-rce/c2725c557cfd23d75fcaa448b84138bdc4c48364/exploit.py": {
+      "checked_at": "2026-12-13T04:26:08Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:08Z"
+    },
+    "https://raw.githubusercontent.com/mustafasaydam/cve-2026-99288---noisytcp-exploit/ae53e4c1620bd3092f7b639addda7024672d77b7/noisytcp.c": {
+      "checked_at": "2026-12-13T04:29:11Z",
+      "oid": "a1f76c138ad6d76964ec26ff79b53bbbfd223757"
+    },
+    "https://raw.githubusercontent.com/ntru0/cve_2024_38063_homelab/72b9564abad0611f8945de4796309ead9797b9ca/cve-2024-38063.py": {
+      "checked_at": "2026-12-13T04:29:19Z",
+      "oid": "8ddc57f9280cddf4ac4e9e1e72aaee2b8e665c22"
+    },
+    "https://raw.githubusercontent.com/rippsec/cve-2025-49132-php-pear/adcb5d1d53a605577ca67a50f0fca13777aef9e2/poc.py": {
+      "checked_at": "2026-12-13T04:29:52Z",
+      "oid": "ee16d2ee6721712bf695a537ec877ae029251dbd"
+    },
+    "https://raw.githubusercontent.com/xiangmin-li/my-poc-cve/15050ce7955e7428e5e817ec4c7d07baa3a87f63/Fastjson-1.2.24-Deserialization-CVE-2017-18349/poc.py": {
+      "checked_at": "2026-12-13T04:31:15Z",
+      "oid": "568128fe9674fb5f081447287b32ebb67e7935e5"
+    }
+  },
+  "version": 1
+}

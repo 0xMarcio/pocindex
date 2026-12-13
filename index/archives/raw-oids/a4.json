@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/al4n4n/cve-2026-110264/cd3b5cdb2de685957b284b94d66f6912714109a9/poc.py": {
+      "checked_at": "2026-12-13T04:23:50Z",
+      "oid": "7a9ee02b3bce4f86b9bceef913a81dcd8e435192"
+    },
+    "https://raw.githubusercontent.com/bl00dr4yne/cve-2021-41773-lab/24974a52ea66df115ea4cca96d757ca70e2426e4/README.md": {
+      "checked_at": "2026-12-13T07:37:54Z",
+      "oid": "75b7dfc2661df088c4ebcee922661961db22dd18"
+    },
+    "https://raw.githubusercontent.com/dinosn/cve-2026-44578/03a1977cfedf262a49089a1897b68271448d3866/exploit/poc.py": {
+      "checked_at": "2026-12-13T04:25:24Z",
+      "oid": "551a455dd2e478882cde0a97c60769ff1bd3a38f"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2023-39780/93baf3bbc7b2c52277a3040bbff87c0fa0a1990f/mock/mock_asus_rt_ax55.py": {
+      "checked_at": "2026-12-13T04:28:25Z",
+      "oid": "a0310a4cf0228807ab85344676b2adc7006eca48"
+    },
+    "https://raw.githubusercontent.com/santiagovillalobos6900-commits/cve-2025-4609-mojo-poc/b53c981341b76c8ab5a444193ee83b7613ddada4/poc.html": {
+      "checked_at": "2026-12-13T04:30:04Z",
+      "oid": "3b9db3b57e47cb5ab454a8e21008b4506bd3e8b3"
+    },
+    "https://raw.githubusercontent.com/wakedxy/cveforge/a452b27c0de1febe666f52fe71332fbadec4092e/CVE-2026-65206/poc_cve_2026_65206.py": {
+      "checked_at": "2026-12-13T04:31:06Z",
+      "oid": "afe71860c1413f8624248c331cf0b3bbba75dfa2"
+    }
+  },
+  "version": 1
+}

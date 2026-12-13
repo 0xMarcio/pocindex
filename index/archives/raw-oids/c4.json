@@ -1,0 +1,9 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-105483-check/8cda86e9f6ff3b5caf3ef82685234c47e4969a28/node_cve_2026_105483_check.py": {
+      "checked_at": "2026-12-13T04:24:46Z",
+      "oid": "f6a91a689cada9ccd6959bc1bf10fbdfcc42e203"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,43 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/celikfana-lab/anubis-solver/e10e6262fae339b61b75fe98d7f9faf26a76d248/anubis_solver.py": {
+      "checked_at": "2026-12-13T04:24:31Z",
+      "oid": "66373390d2a59b7d6d84b4e3d0dace72e300c055"
+    },
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-58043-check/c81bb1624cd72e88572f4565106f3f45cac27038/node_cve_2026_58043_check.py": {
+      "checked_at": "2026-12-13T04:24:52Z",
+      "oid": "1bee4c8797655f9c2028143aa028a61eedf77139"
+    },
+    "https://raw.githubusercontent.com/d1se0/cve-2026-123158/ef18aa9783c0ab36279f03b3b79f481a66deaf43/exploit.py": {
+      "checked_at": "2026-12-13T04:25:00Z",
+      "oid": "e45da6a3a9744f466b475e9f439fd2f33b9fb63d"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2025-24813-apache-tomcat-rce/5046b54b5972c7c967376ab69212e95d76a5c064/poc.py": {
+      "checked_at": "2026-12-13T04:26:06Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:07Z"
+    },
+    "https://raw.githubusercontent.com/googlesky/cve-2026-100105/e1f2cbcbf2ed7a72ebb6425ef3efa4141f2df25e/poc.py": {
+      "checked_at": "2026-12-13T04:26:47Z",
+      "oid": "af013347773500e0eb51d5a9a0afb224b5795ba8"
+    },
+    "https://raw.githubusercontent.com/ishanoshada/emudhra-ca-compromise-lab/0f59aecc8904cc2739bbaaded639949fb214c1bb/app.py": {
+      "checked_at": "2026-12-13T04:27:18Z",
+      "oid": "6ec8870f11512a9cea0f907cbab9f902b5e64b8a"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-46339/32e2701bef07c6ccab63522171b8ace9dd11960c/scanner.py": {
+      "checked_at": "2026-12-13T04:28:01Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:02Z"
+    },
+    "https://raw.githubusercontent.com/kelnor/cve-2026-3494_verfication/b719e2e6d97f63f4b3768f7509daffc0abeac908/poc/poc.py": {
+      "checked_at": "2026-12-13T04:28:18Z",
+      "oid": "bb6ab6bb4c8e5f9a8f14f5dd8659a181fd4c48c4"
+    },
+    "https://raw.githubusercontent.com/mustafasaydam/cve-2026-105425-poc/90d1add8940911b207239e424ce4fb919ed2413c/cve-2026-105425.py": {
+      "checked_at": "2026-12-13T04:29:10Z",
+      "oid": "63f67d8a482176fc1017431d34621e7e3d7046ca"
+    }
+  },
+  "version": 1
+}

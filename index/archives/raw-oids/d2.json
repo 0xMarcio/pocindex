@@ -1,0 +1,46 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/google/security-research/537dd9e3914632de00821e81fb4484dc802633b9/pocs/linux/kernelctf/CVE-2026-23392_cos/exploit/cos-121-18867.381.45/exploit.cpp": {
+      "checked_at": "2026-12-13T04:26:27Z",
+      "oid": "17a7384f67566ef57bf387ce6dc5deb5b2448ae0"
+    },
+    "https://raw.githubusercontent.com/groppoxx/cve-2023-52076-poc/fc5d29af9290996bfcc02975a8dab474c10d3a90/cve_2023_52076.py": {
+      "checked_at": "2026-12-13T04:26:50Z",
+      "oid": "23f5620cca0992a01a153e00b7ab2f2df79d1536"
+    },
+    "https://raw.githubusercontent.com/hassham1/cve-2026-94545-nextjs-og-poc/48ffb1b361fef7f6d86435232ac347554004dbb7/poc/scan.py": {
+      "checked_at": "2026-12-13T04:27:00Z",
+      "oid": "6c3faab03138411ab6128fccd7c24275ecaed0bf"
+    },
+    "https://raw.githubusercontent.com/hokien200512/smbghost_rce_poc/7a4cb5582ea64e3b5e517824395fb2c10912558f/exploit.py": {
+      "checked_at": "2026-12-13T04:27:04Z",
+      "oid": "cab24261b766d84f4c30d3324e923f26064ff618"
+    },
+    "https://raw.githubusercontent.com/hypnguyen1209/php2shell/66977c8222ddf78762f0fd987eb73ab8816ecdc9/php2shell.py": {
+      "checked_at": "2026-12-13T04:27:09Z",
+      "oid": "846ca84c890fa2a174bdf895485f6a439009e182"
+    },
+    "https://raw.githubusercontent.com/kikiuuw/cve-2025-68921/1c43f7284351b6061bee545da9f35ca1c137e534/CVE-2025-68921/PoC.cpp": {
+      "checked_at": "2026-12-13T04:28:18Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:19Z"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-14914/332f5f26c9d8a280eebdf40f52dd99bf8dffa833/poc.py": {
+      "checked_at": "2026-12-13T04:28:40Z",
+      "oid": "ae81271eb161a0981dd558ef083dcf0b2cb72e61"
+    },
+    "https://raw.githubusercontent.com/lowlevelsec/reflected-xss-bludit-cve-2026-41456/93e7d979ee4dde51244d3955fbff5b177123e8db/main_exploit.py": {
+      "checked_at": "2026-12-13T04:28:45Z",
+      "oid": "9d668f6f91697308c83d6edefbf7297fee7270aa"
+    },
+    "https://raw.githubusercontent.com/moi404/cve-2026-72898-metabase-sqli-poc/b5c3eb4fc528c3fcd15ab8bd3df0055bbca27d1f/cve_2026_72898_poc.py": {
+      "checked_at": "2026-12-13T04:29:04Z",
+      "oid": "84cc1294aad37e66537c90824ff386cb1ebedfd7"
+    },
+    "https://raw.githubusercontent.com/vobando0077/cve-2025-4609-mojo-poc/b53c981341b76c8ab5a444193ee83b7613ddada4/poc.html": {
+      "checked_at": "2026-12-13T04:31:03Z",
+      "oid": "3b9db3b57e47cb5ab454a8e21008b4506bd3e8b3"
+    }
+  },
+  "version": 1
+}

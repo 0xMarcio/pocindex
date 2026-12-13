@@ -1,0 +1,34 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/173808933/cve-2026-43499-419-poc/ba6703520d080458ed437418d69f8c71cb956b31/src/idroot.c": {
+      "checked_at": "2026-12-13T04:23:22Z",
+      "oid": "d0c886e61518ef5908064a55d5171325d8519ff7"
+    },
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-58042-check/dca2eb12b9f04c4fcd74af1330735a0afee7e68b/node_cve_2026_58042_check.py": {
+      "checked_at": "2026-12-13T04:24:51Z",
+      "oid": "bc9d4af2c86b9248b2e65a158f8edf064c32165a"
+    },
+    "https://raw.githubusercontent.com/daniel-wambua/php2shell-poc/f1f2869b3e9116853c3afb7c1a1bbd1ce0d4e958/php2shell_poc.py": {
+      "checked_at": "2026-12-13T04:25:05Z",
+      "oid": "06e63e79baa0df2af760328c008dec5164876fda"
+    },
+    "https://raw.githubusercontent.com/e4zyy/project-cve-2026-75604/1a0eb2e78b496b97626517a7343a4d38c50227ed/NextRCE.py": {
+      "checked_at": "2026-12-13T04:25:34Z",
+      "oid": "f7c104251ed42d430727d0b1c11e05553ad5e682"
+    },
+    "https://raw.githubusercontent.com/google/security-research/ff349c26b39c2d46f3c6388db65496d2f2335ad7/pocs/linux/kernelctf/CVE-2025-38616_lts_cos_mitigation/exploit/cos-113-18244.382.65/exploit.c": {
+      "checked_at": "2026-12-13T04:26:46Z",
+      "oid": "046f896f8a416868aeae601642f0f059f05c0048"
+    },
+    "https://raw.githubusercontent.com/industri4l-h3ll-xpl0it3rs/cve-2026-39987-marimo-rce/dae095d153b813d85d6e40e28e00ae835f06d2f4/CVE-2026-39987.py": {
+      "checked_at": "2026-12-13T04:27:16Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:16Z"
+    },
+    "https://raw.githubusercontent.com/psikoma/php2shell-cve-2026-109618-109619/1ff5c9257f4cd96a7e94260436df36dc43f31139/upstream_poc.py": {
+      "checked_at": "2026-12-13T04:29:34Z",
+      "oid": "045506d785d7f4b373a587ab0ef604d9df67a382"
+    }
+  },
+  "version": 1
+}

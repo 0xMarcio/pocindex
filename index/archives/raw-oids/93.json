@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dexteon/langchain-webresearch-ssrf-cve-2024-3095/d72c0bbc7c359249810a27dec266f71e5e027eef/poc/exploit.py": {
+      "checked_at": "2026-12-13T04:25:18Z",
+      "oid": "7234c01e60f0b5f817c7238012c70664c10f23c0"
+    },
+    "https://raw.githubusercontent.com/esecforte/poc_cve-2026-117017/510869be8739962f63205c62787004371382474a/Exploit/ardrvLPE.cpp": {
+      "checked_at": "2026-12-13T04:25:43Z",
+      "oid": "bcbc0f9e309307dc4541ced2432494e7382ed3a1"
+    },
+    "https://raw.githubusercontent.com/minanagehsalalma/zyxel-social-login-bypass-cve-2026-8508/f8e192dbb10ff0958f2cfcfc99c20a943010f366/poc/verify_social_login.sh": {
+      "checked_at": "2026-12-13T04:29:00Z",
+      "oid": "a16dc5765385629c26abd1db4a7b41706563345a"
+    },
+    "https://raw.githubusercontent.com/quyicheng03-boop/cve-2026-98260-dada-android/b41bfe39a5b8672470175c46810df55c22900c43/src/exploit-dada-98260.c": {
+      "checked_at": "2026-12-13T04:29:37Z",
+      "oid": "3e9e6cbd2a0e29f9ad7cb3c0183a88ef0ca6e783"
+    },
+    "https://raw.githubusercontent.com/sneakynachos/cve-2026-87491-and-cve-2026-85046-the-bagel-fell-off-the-counter/d6225a2268e5784b6bdadc061f82fab2def25ebf/poc.js": {
+      "checked_at": "2026-12-13T04:30:21Z",
+      "oid": "c11a827912c03e343b0f421002b1867aafb6923e"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-129289-poc-exploit/dd6b543445692a577a3a1dcbc80b227c3ef6a2b0/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:30:33Z",
+      "oid": "950d6b888a317b3b52cf3a6e79155a7a7f3c0f83"
+    },
+    "https://raw.githubusercontent.com/wanwuzhishi/ksu-root/062dbac108effbe46d49552fd8723d6f23a1090a/app/src/main/cpp/ptyrun.c": {
+      "checked_at": "2026-12-13T04:31:06Z",
+      "oid": "e5ece9ec6ee9ee02bf468b619aad537ee2e8711a"
+    }
+  },
+  "version": 1
+}

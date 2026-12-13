@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/boreas37/cve-2026-32475-poc/2695ad989c7d69637c022eb262cab97ddc512b31/el_rce_poc.py": {
+      "checked_at": "2026-12-13T04:24:23Z",
+      "oid": "741d273653b07944f8dc659646126437e6c103f6"
+    },
+    "https://raw.githubusercontent.com/firmdura/meta-firmdura-kirkstone/1c6cbfe7466bd60df33b970ad481e6e8e66ba525/meta-firmdura-tests/recipes-connectivity/firmdura-lws-h2-tests/files/firmdura-h2-cve-2026-19773.c": {
+      "checked_at": "2026-12-13T04:25:52Z",
+      "oid": "c6b453caa3af289c25b58f3d5d26f0866a4dec64"
+    },
+    "https://raw.githubusercontent.com/google/security-research/91d2cc0de1769415f9475537b3c6d41ad660dab7/pocs/linux/kernelctf/CVE-2025-40214_lts_cos/exploit/cos-113-18244.521.7/exploit.cc": {
+      "checked_at": "2026-12-13T04:26:36Z",
+      "oid": "b15d58ddb5e82eef836c8b9af5e6ba4e02514885"
+    },
+    "https://raw.githubusercontent.com/pr0fes0r-x/php-cve-2026-115560-cheker-v-1.0/8ed21f826d5a29a89d8c2b366729a766c56d5c14/php-cve-2026-115560-checker.py": {
+      "checked_at": "2026-12-13T04:29:32Z",
+      "oid": "a5be849108f2e84740238b5db58f5ce6287d14e0"
+    },
+    "https://raw.githubusercontent.com/str1keboo/cve-2021-43798/65210652146922ffcd1c59d794eab9550c18f935/cve-2021-43798_poc.py": {
+      "checked_at": "2026-12-13T04:30:25Z",
+      "oid": "513becf3dc16aacc845bf7fe0edf31a2a2a23dad"
+    },
+    "https://raw.githubusercontent.com/vaibhav1466/cve-2026-142698/19ac4e53374cd5da651c81536b4e4ed4a15fff7a/poc_ssrf.py": {
+      "checked_at": "2026-12-13T04:31:01Z",
+      "oid": "faabba46afd8eda1d59b0cc1e521846478ef6d27"
+    },
+    "https://raw.githubusercontent.com/xixingzhebailongma/security-homework/25d9796f9b32a20cd92121147ee8f88cb04a3ada/secure-api/app.py": {
+      "checked_at": "2026-12-13T04:31:16Z",
+      "oid": "d7d52e36806e0626ef2b73b8cc34d049bab64013"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/e4zyy/project-cve-2026-45833/b6ff7becdc304e27f7b17b05afaf4cfe6ce02f27/main.py": {
+      "checked_at": "2026-12-13T04:25:33Z",
+      "oid": "8a664d1132dd570407066b0143f0a6951f760f6a"
+    },
+    "https://raw.githubusercontent.com/mohammad-anon/cve-2020-1938/5ddd05d2d8ac0a002769601ee200b8c6a080dc84/poc.py": {
+      "checked_at": "2026-12-13T04:29:03Z",
+      "oid": "dd1105f38fe489e67eb2a5d7011b8a1fa9032005"
+    },
+    "https://raw.githubusercontent.com/nullaura/php2shell-poc/b8f93512725dae4f99c0ea07b53064ec9da07a75/poc.py": {
+      "checked_at": "2026-12-13T04:29:19Z",
+      "oid": "680925720c219c39c6e6f78d50c028ff7130dc7d"
+    },
+    "https://raw.githubusercontent.com/sn0x-sharma/nemesiis-rce-exploit/fdf311145b70998c5204b25889dbe2b6a0494919/NemesIIS-RCE-exploit/nemesiis.py": {
+      "checked_at": "2026-12-13T04:30:20Z",
+      "oid": "a3ad548b5d01206a64fff346b09cb52cd384b608"
+    }
+  },
+  "version": 1
+}

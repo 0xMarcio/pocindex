@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-68524-poc/7e9e29aebd10e3ded5f4c096b1b083d050afba65/poc.py": {
+      "checked_at": "2026-12-13T04:25:54Z",
+      "oid": "6f213b6199709137304f2efdef7932a706f64724"
+    },
+    "https://raw.githubusercontent.com/watchtowrlabs/watchtowr-vs-citrix-netscaler-cve-2026-88771/16ea2503ee393016123855e67f636880bbc8d9e4/watchTowr-vs-Citrix-Netscaler-CVE-2026-88771.py": {
+      "checked_at": "2026-12-13T04:31:07Z",
+      "oid": "d554931c4d4bb87e85f618afc1bb0600dc1fd03c"
+    }
+  },
+  "version": 1
+}

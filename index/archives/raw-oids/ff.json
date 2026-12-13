@@ -1,0 +1,39 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xdeadbeefnetwork/php-heap-aslr/11c816fbd71dca376c85fc9fb5051ea4383638f4/exploit.py": {
+      "checked_at": "2026-12-13T04:23:17Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:18Z"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/java-exploits/7294a3427f0a6b1d5b749caab377e73cd0240bbe/cve-2026-114938/exploit.py": {
+      "checked_at": "2026-12-13T04:26:11Z",
+      "oid": "c0984cdc947ed5a0ee1a6c75a53cd3d101d03fb2"
+    },
+    "https://raw.githubusercontent.com/google/security-research/01cffb075253073d16429d6796e741d1f54b0b99/pocs/linux/kernelctf/CVE-2023-5197_lts_cos_2/exploit/cos-105-17412.156.30/exploit.c": {
+      "checked_at": "2026-12-13T04:26:18Z",
+      "oid": "df7b78852f9d9fe7f3c6f51a997c3d045e39ab04"
+    },
+    "https://raw.githubusercontent.com/hassham1/cve-2026-87902/e60234a28d6bde75b1216eda8cb18eda7e75b13d/poc/poc_cve_2026_87902.py": {
+      "checked_at": "2026-12-13T04:26:59Z",
+      "oid": "8b7835a92e803bacb2156e9c1a5004dd8f2eb118"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-35273/0148791e566afa9e011474e76c078f650576b026/scanner.py": {
+      "checked_at": "2026-12-13T04:27:52Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:52Z"
+    },
+    "https://raw.githubusercontent.com/lysophavin18/cve-2026-119977/31f1bc2553b6b1cfc665529c0c214e6302834f02/exploit.py": {
+      "checked_at": "2026-12-13T04:28:49Z",
+      "oid": "c493af934be2dbdc91cf4474b717b038e1412152"
+    },
+    "https://raw.githubusercontent.com/rafabd1/cve-2026-75604-poc/3e0f72d14e447956a8685283e247ec8cb51c35cc/poc.py": {
+      "checked_at": "2026-12-13T04:29:43Z",
+      "oid": "c49081ec56847de3608fe954125bebffcf683788"
+    },
+    "https://raw.githubusercontent.com/yingcaipro-cmd/cve-2026-130848/af97b320e8d74f2f3d32bc4cba84ce63242451e3/poc/cve-2026-130848_build_website_import_zip.py": {
+      "checked_at": "2026-12-13T04:31:19Z",
+      "oid": "8fa7deb5e6e898e4e26ade71f992dc01d31a305b"
+    }
+  },
+  "version": 1
+}

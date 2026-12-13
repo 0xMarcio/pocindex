@@ -1,0 +1,43 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-56846-check/4f6905b826866492fe364642b4c7988bb4a11738/node_cve_2026_56846_check.py": {
+      "checked_at": "2026-12-13T04:24:49Z",
+      "oid": "832b6470adf28cc4be0f13b084b53d08c33c04f4"
+    },
+    "https://raw.githubusercontent.com/google/security-research/eef74b8c02fc9fcbd21d23fce4d75d687578f1c7/pocs/linux/kernelctf/CVE-2025-39946_mitigation/exploit/mitigation-v3b-6.1.55/exploit.c": {
+      "checked_at": "2026-12-13T04:26:46Z",
+      "oid": "036d75b70c833b2175c86554dc86be21a2b0874f"
+    },
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-16232/dee5e61202a8ff73b457b11e3a5070520d56f1d1/CVE-2026-16232.py": {
+      "checked_at": "2026-12-13T04:26:55Z",
+      "oid": "f45e212f6ae8a12c0a91da668fd29856a4546d3f"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2025-26399/081256edfa5f4387e988f0f39ad73b65b6121e29/scanner.py": {
+      "checked_at": "2026-12-13T04:27:25Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:25Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-46364/4625dea31249e21c33005dda47326661ad4d312f/scanner.py": {
+      "checked_at": "2026-12-13T04:28:02Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:02Z"
+    },
+    "https://raw.githubusercontent.com/segfo/php2shell-poc/f51d712f0c1ab5753828f10035e4ad6fa517941a/poc/verify_oom_trigger.py": {
+      "checked_at": "2026-12-13T04:30:08Z",
+      "oid": "53fc82103343bf7117fb3c87be2294fd502ff799"
+    },
+    "https://raw.githubusercontent.com/sfewer-r7/cve-2026-16232/2cd659b35e5fb8f3dc6b667996551fcf961a35f3/CVE-2026-16232.py": {
+      "checked_at": "2026-12-13T04:30:11Z",
+      "oid": "f45e212f6ae8a12c0a91da668fd29856a4546d3f"
+    },
+    "https://raw.githubusercontent.com/wjdekq113/php54-spl-uaf-rce-chain/53e38e9af03a1ccae26bdaebd24e893a9c2cf965/poc/build_payload.py": {
+      "checked_at": "2026-12-13T04:31:10Z",
+      "oid": "cedcc9dbae7e5ce4020639989b2779dcdb74cc82"
+    },
+    "https://raw.githubusercontent.com/zr0n/php2shell/70316208bc5f40203d5d216ced25bbe986c34cb0/exploit.py": {
+      "checked_at": "2026-12-13T04:31:32Z",
+      "oid": "bcc027ea4ab9f6edd73e46eed0d3f1fe078b30f2"
+    }
+  },
+  "version": 1
+}

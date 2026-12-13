@@ -1,0 +1,56 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/agrresore/php2shell/26c00513472ef94b3a139875a4942e84b9411cf6/exploit.py": {
+      "checked_at": "2026-12-13T04:23:46Z",
+      "oid": "801d3bed35f608407497a0259f64dc26e51b7b0d"
+    },
+    "https://raw.githubusercontent.com/alinaclark672377250/cve-2025-31131/6ee6f10d1211c91ae405d04571dafef5a2fa5de1/exploit.py": {
+      "checked_at": "2026-12-13T04:23:58Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:59Z"
+    },
+    "https://raw.githubusercontent.com/cushz/cve-2026-118238/6c8ed2b9c89aad1faeaa2dbc7e32716789b93ebc/harness/build_and_run.sh": {
+      "checked_at": "2026-12-13T04:24:57Z",
+      "oid": "b72d36238a9956637aad81ed65d1c74f3a399609"
+    },
+    "https://raw.githubusercontent.com/danarhirany300-ctrl/cve-2026-56190-full-rce-chainn/da459c4fddcf959eb96327d14515ee243a7918d2/exploit/chain_exploit.py": {
+      "checked_at": "2026-12-13T04:25:04Z",
+      "oid": "c737538666d2ddaab05c76b399b329bf0cbd76f2"
+    },
+    "https://raw.githubusercontent.com/diamond975-py/fbi-tor-exploit-cve-2013-1690/2054c3bd0655e96e341699e9b1744ba111cbe3b1/content_1.html": {
+      "checked_at": "2026-12-13T04:25:20Z",
+      "oid": "1e54e6ba640300984a2020d6aa1076c22e07450b"
+    },
+    "https://raw.githubusercontent.com/fj016/cve-2026-69451-poc/77c2b873d4737b20f605bd3300d5d47ff6b67669/fastprox_eop.cpp": {
+      "checked_at": "2026-12-13T04:25:56Z",
+      "oid": "1fe2878f8b9233181f4597ec7c154aba6b67cee5"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2026-68982-airflow-celery-rce/f2ae66e9a52ef06a31887866660df8cd79a6ee48/exploit.py": {
+      "checked_at": "2026-12-13T04:26:08Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:09Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/8f0bc69ef2ad89edae4a8df8ca752e458fc23c3d/pocs/linux/kernelctf/CVE-2024-26924_mitigation/exploit/mitigation-v3-6.1.55/exploit.c": {
+      "checked_at": "2026-12-13T04:26:35Z",
+      "oid": "aa255fa1ed56d7ad3348af21f3ee6502548e7bac"
+    },
+    "https://raw.githubusercontent.com/im0xfay/cve-2026-123007/c641b65cc95f5bf042dc2c5ca20250ba6dc08af7/poc.py": {
+      "checked_at": "2026-12-13T04:27:12Z",
+      "oid": "dd49fcfe4469fb1ba172c834d02f3917731419e6"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-25512/02e165fc71a17eb9519f5c30d076a895e3826da8/scanner.py": {
+      "checked_at": "2026-12-13T04:27:40Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:40Z"
+    },
+    "https://raw.githubusercontent.com/malking-maker/sungon/add6587b8f386a73bd52e7670269fcf3aca8d7fd/README.md": {
+      "checked_at": "2026-12-13T04:28:53Z",
+      "oid": "96e4b68e615aed619c92010de209d143ddc5b584"
+    },
+    "https://raw.githubusercontent.com/skynoxk/copy-fail-cve-2026-31431/d883811ba08f40099add02f2ce97977da5471d8a/copy_fail_exp.py": {
+      "checked_at": "2026-12-13T04:30:19Z",
+      "oid": "f69386d66e2aa1f7e5f2e3b52e9a3792b162f693"
+    }
+  },
+  "version": 1
+}

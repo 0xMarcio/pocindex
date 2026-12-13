@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0x1c1101/cve-2026-109618-poc/f5d6ed6f6951d97175494ddb8487cd3555752a7d/exploit/CVE-2026-109618.py": {
+      "checked_at": "2026-12-13T04:23:11Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:11Z"
+    },
+    "https://raw.githubusercontent.com/abraxas/cve-2026-11387-woocommerce-sms-otp/0b669549b0079680b10c8bec7bf93410894f9fae/CVE-2026-11387-WooCommerce-SMS-OTP-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:33Z",
+      "oid": "86dc743203fbb1a95bfdb7c092564cf67bff3341"
+    },
+    "https://raw.githubusercontent.com/anubhavv106/security-advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-rooms.php-SQLi.md": {
+      "checked_at": "2026-12-13T10:04:50Z",
+      "oid": "84502fde0a8de45beea358a825be6459088961e9"
+    },
+    "https://raw.githubusercontent.com/peter17/exploitdb-json/af342f219d96af4bf3362e420fa56fdde6796990/build_index.py": {
+      "checked_at": "2026-12-13T04:29:31Z",
+      "oid": "443390a869d2a61541dca7846eccbbe5085f4409"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-98232-poc-exploit/21aadab84081c9edcebb6ed2fef1780b3b4b60a0/source/gadget/scsi.c": {
+      "checked_at": "2026-12-13T04:30:42Z",
+      "oid": "34d2b100cb74e35992fcd057ecf57570ea09a523"
+    }
+  },
+  "version": 1
+}

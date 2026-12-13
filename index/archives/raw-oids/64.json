@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0p5cur/cve-2026-24061-poc/8ba4a1f0858e68d62f1537ad367ab51a77efe558/cve-2026-24061-poc.py": {
+      "checked_at": "2026-12-13T04:23:11Z",
+      "oid": "db687936d93c6e3fcaedd3c29f3ebe74c5c04769"
+    },
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-92414-poc/b956eee9014190060bb43076ca093f5bb6270bf9/poc.py": {
+      "checked_at": "2026-12-13T04:25:55Z",
+      "oid": "125d4de3d8d4dbf1f2823c7c734d58fc0689e168"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2026-98432-linux-tcp-uaf/fb805b0e3cb4f02dd8082048ebc8a28f8c6c086a/poc.py": {
+      "checked_at": "2026-12-13T04:26:09Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:09Z"
+    }
+  },
+  "version": 1
+}

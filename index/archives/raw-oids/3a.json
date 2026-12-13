@@ -1,0 +1,40 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/00nx/telegram-account-takeover-poc/dec94ceb07546d5bf0eedab174c248a611027c67/src/bot.js": {
+      "checked_at": "2026-12-13T04:23:09Z",
+      "oid": "1ece93b9c85f1dff974531e7d149d421789fa0ef"
+    },
+    "https://raw.githubusercontent.com/12hrformat/cve-2026-35273-poc/c3c05a70c0ff2209d33ffe9d7dfd667bace755ea/main-poc.py": {
+      "checked_at": "2026-12-13T04:23:22Z",
+      "oid": "85050bc82b49ed6064af90d3088b0328774e3ba9"
+    },
+    "https://raw.githubusercontent.com/githu836/poc-for-cve-2026-63030/ee42425f09d2d42bb1b62b66150b76c73a2fc33c/wp2shell.py": {
+      "checked_at": "2026-12-13T04:26:15Z",
+      "oid": "110bbab4d300e584aec6f18c868391ef8992a1a4"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-33439/fc891df42043d598121f30dd79b22197297f3250/scanner.py": {
+      "checked_at": "2026-12-13T04:27:48Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:49Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-41492/d027dcf8863feb0aa89e43be5dfcf97b048808eb/scanner.py": {
+      "checked_at": "2026-12-13T04:27:57Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:57Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-47668/9cf5744bafd7c37c872b6e11232141ae9f117602/scanner.py": {
+      "checked_at": "2026-12-13T04:28:03Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:03Z"
+    },
+    "https://raw.githubusercontent.com/kaiqui/easy-paypal-donation-cwe862-poc/814ff1bb342502f42388bc3d7d03d229f7739ffc/reproduce.sh": {
+      "checked_at": "2026-12-13T04:28:15Z",
+      "oid": "1f059e9d57cad54d6933a5c63fb955b05469d316"
+    },
+    "https://raw.githubusercontent.com/seguridadentrerios/cve-2026-109618-cve-2026-109619/3ca4ef2b4f3b2d4c858f748044d2d6c0bdd8942f/verificar_poc.sh": {
+      "checked_at": "2026-12-13T04:30:09Z",
+      "oid": "bcfdb38134679c07df411479942be879b1ec637c"
+    }
+  },
+  "version": 1
+}

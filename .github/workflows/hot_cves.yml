@@ -15,7 +15,7 @@ concurrency:
 jobs:
   ScheduledRun:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: '1'
     steps:
@@ -40,10 +40,18 @@ jobs:
       - name: Discover this year's PoCs pushed in the last day
         id: discovery
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 30
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: exec python3 scripts/update_cves.py --lookback-days 1 --years 2 --skip-cvelist
+        run: exec python3 scripts/update_cves.py --lookback-days 1 --years 2 --skip-cvelist --skip-readmes
+
+      - name: Discover old-year PoCs in repository READMEs
+        id: readme_discovery
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: exec python3 scripts/update_cves.py --readme-only --readme-budget-seconds 480
 
       - name: Refresh repository metadata and remove confirmed dead links
         id: repository_metadata
@@ -55,13 +63,13 @@ jobs:
       - name: Rebuild the trending PoC table
         id: trending
         continue-on-error: true
-        timeout-minutes: 18
+        timeout-minutes: 26
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Reserve six minutes for publishing.
-          left=$(( ${JOB_STARTED:?} + 45 * 60 - 6 * 60 - $(date +%s) ))
-          budget=$(( left < 16 * 60 ? left : 16 * 60 ))
+          # Reserve forty minutes for committing and verifying the Pages deployment.
+          left=$(( ${JOB_STARTED:?} + 90 * 60 - 40 * 60 - $(date +%s) ))
+          budget=$(( left < 24 * 60 ? left : 24 * 60 ))
           if [ "$budget" -lt 240 ]; then
             echo "::error title=Trending refresh skipped::Only ${left}s left before the publishing reserve; last hour's tables stay published"
             exit 1
@@ -84,6 +92,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/sync_pocingithub.py --input index/trending.json
+
+      - name: Record the last complete hourly refresh
+        if: steps.pending.outcome == 'success' && steps.discovery.outcome == 'success' && steps.readme_discovery.outcome == 'success' && steps.repository_metadata.outcome == 'success' && steps.trending.outcome == 'success' && steps.ingest.outcome == 'success'
+        run: |
+          python3 - <<'PY'
+          import sys
+          from datetime import datetime, timezone
+
+          sys.path.insert(0, 'scripts')
+          import update_cves
+
+          state = update_cves.load_discovery_state()
+          if not update_cves.readme_coverage_is_contiguous(state):
+              print('::notice title=Complete refresh marker retained::README discovery still has an unscanned gap')
+              raise SystemExit(0)
+          state['refreshed'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+          update_cves.write_discovery_state(state)
+          PY
 
       - name: Record published artifact releases
         run: python3 scripts/releases.py --record
@@ -142,9 +168,9 @@ jobs:
       # GITHUB_TOKEN pushes do not trigger push workflows.
       - name: Rebuild and deploy the site
         if: steps.commit.outputs.pushed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run site.yml --ref main
+        uses: ./.github/actions/deploy-site
+        with:
+          token: ${{ github.token }}
 
       - name: Continue the archive queue
         if: ${{ !cancelled() }}
@@ -153,11 +179,12 @@ jobs:
         run: gh workflow run archive_pocs.yml --ref main
 
       - name: Report incomplete refresh
-        if: steps.pending.outcome == 'failure' || steps.discovery.outcome == 'failure' || steps.repository_metadata.outcome == 'failure' || steps.trending.outcome == 'failure' || steps.ingest.outcome == 'failure'
+        if: steps.pending.outcome == 'failure' || steps.discovery.outcome == 'failure' || steps.readme_discovery.outcome == 'failure' || steps.repository_metadata.outcome == 'failure' || steps.trending.outcome == 'failure' || steps.ingest.outcome == 'failure'
         env:
           OUTCOMES: >-
             pending=${{ steps.pending.outcome }}
             discovery=${{ steps.discovery.outcome }}
+            readme_discovery=${{ steps.readme_discovery.outcome }}
             repository_metadata=${{ steps.repository_metadata.outcome }}
             trending=${{ steps.trending.outcome }}
             ingest=${{ steps.ingest.outcome }}

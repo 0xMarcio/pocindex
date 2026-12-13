@@ -1,0 +1,39 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-105221-gist-tls/35e0ef80e0359388cc37348780aee48235b58a5b/cve-2026-105221-gist-tls-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:33Z",
+      "oid": "fd8830f977d9eac03a00d61fa5dff5de7bf2fabc"
+    },
+    "https://raw.githubusercontent.com/alihzsec/cve-2024-28000/0685d4e2c7578cf6792dde06a23c3aae5fc5dfa0/expl/main.go": {
+      "checked_at": "2026-12-13T04:23:57Z",
+      "oid": "b502cefd6a9ac6de0c0143e90fb41148426c2359"
+    },
+    "https://raw.githubusercontent.com/beardhammer/cve-2026-85884/338725df9bd1cf4e14869a5e3696475315e4e557/Invoke-WhesvcToSystem.ps1": {
+      "checked_at": "2026-12-13T04:24:17Z",
+      "oid": "b185a3dbcfb60d17ec4a5c3e23d0ec6374857302"
+    },
+    "https://raw.githubusercontent.com/cobrastrike62/cve-2026-142748-nemesiis/3d31f2b51415fefbe8a7b616c124838d20e4d274/NemesIIS-CVE-2026-142748.py": {
+      "checked_at": "2026-12-13T04:24:34Z",
+      "oid": "87820e0ba71bc2db880fb2b57318a611339fb37d"
+    },
+    "https://raw.githubusercontent.com/evenomn/cve-2026-126997/8058e2d190612c2369cd0168e4c4ad96e6bf04e5/poc.py": {
+      "checked_at": "2026-12-13T04:25:46Z",
+      "oid": "b06ef2dcc9dcdbd644df6ebafc00bf1c6047a761"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-149307/89c8cbcf51e5a488f9649718434991f73c0d8c57/scanner.py": {
+      "checked_at": "2026-12-13T04:27:29Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:29Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-41428/b76e59dc9e9f8eecb6508aa7e6579c16425ce551/scanner.py": {
+      "checked_at": "2026-12-13T04:27:56Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:56Z"
+    },
+    "https://raw.githubusercontent.com/nullroot-red/cve-2026-23744/cb934151f7251e13b554adb47fc91b7e482bd37b/exploit.py": {
+      "checked_at": "2026-12-13T04:29:20Z",
+      "oid": "51d1f52a74ef4475eaa80cd2390a1d7c6a200d79"
+    }
+  },
+  "version": 1
+}

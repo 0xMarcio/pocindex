@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-19445-sni-uaf/f0ccc9ad4c275f97092a942865c5d3aa05c58e02/cve-2026-19445-sni-uaf-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:35Z",
+      "oid": "1ca811f812594255f9f98c67d80d49a474a1e05f"
+    },
+    "https://raw.githubusercontent.com/carterlasalle/cve-2026-122051/681b9b379dd89fac84d7414fe21192c99f9605fb/br6208.py": {
+      "checked_at": "2026-12-13T04:24:29Z",
+      "oid": "894d40766497ae42de437628d7447e7277c30a70"
+    },
+    "https://raw.githubusercontent.com/debajyoti0-0/cve-2026-64600/3e4fe29d5718933e990aabf1d393540db19d4d82/cve-2026-64600.c": {
+      "checked_at": "2026-12-13T04:25:09Z",
+      "oid": "fd16ef50f9e4579e4c602316903937b753c70c3c"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-6951/f2c000c675d4e6364edd46b89a34cd815a6d8dd5/poc.py": {
+      "checked_at": "2026-12-13T04:25:41Z",
+      "oid": "a9b4518e5e9b708a7610e7e12b68909e2d865635"
+    }
+  },
+  "version": 1
+}

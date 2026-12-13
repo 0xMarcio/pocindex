@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/godylockz/cve-2026-109618-109619/a4f91107f8425a835147e27da06954023066300a/php2shell.py": {
+      "checked_at": "2026-12-13T04:26:16Z",
+      "oid": "52811165a6cb46caee600227150593a51fab5ce2"
+    },
+    "https://raw.githubusercontent.com/iaramsri/nemesiis-cve-2026-142748/e7768a5ae173a495bf2eed193cb5e14a794113fe/NemesIIS-CVE-2026-142748-B777.py": {
+      "checked_at": "2026-12-13T04:27:09Z",
+      "oid": "ccb09da0ded307255084c2a906604ecf5feb33cd"
+    },
+    "https://raw.githubusercontent.com/l0ggg/cve-2026-55040/62634d25c1b1e07315d4f474a87c3d6e1cf842f1/gettoken.py": {
+      "checked_at": "2026-12-13T04:28:30Z",
+      "oid": "06e00eec05593596235c58f358b8de330253aac5"
+    },
+    "https://raw.githubusercontent.com/sia-iotechnology/kittysploit-framework/b4eb88ed70b653505fbacdfb71e6f587ded751f7/lib/exploit/nemesiis_cve_2026_142748.py": {
+      "checked_at": "2026-12-13T06:38:50Z",
+      "oid": "ede5d2da6b55ba95238d3511bf465726411f6547"
+    },
+    "https://raw.githubusercontent.com/themalwareguardian/cve-2026-13043/a2dcc4f1aca0409573a53c1d6bea03121b36b49c/01_HandshakeBypass/HandshakeBypass.c": {
+      "checked_at": "2026-12-13T04:30:47Z",
+      "oid": "38a7d3d8a73fac2d57ff83236be9a38cd812635f"
+    },
+    "https://raw.githubusercontent.com/vm32/php2shell/b9b53e1a258a3b0f877cc814226571ab32ed0302/exploit.py": {
+      "checked_at": "2026-12-13T04:31:02Z",
+      "oid": "ba34826b897297b6dccb3c9b17d89ed84f3f0617"
+    }
+  },
+  "version": 1
+}

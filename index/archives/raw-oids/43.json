@@ -1,0 +1,47 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/alinaclark672377250/cve-2025-24813/9397c81618aebe63fa8de510a38acd253bc7e524/README.md": {
+      "checked_at": "2026-12-13T04:23:58Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:58Z"
+    },
+    "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-88778-check/1cf42c55fc7bf6220e07c2929e44f3d91108d870/netscaler_cve_2026_88778_check.py": {
+      "checked_at": "2026-12-13T04:24:44Z",
+      "oid": "18584b0fc43b5d0d0991a2154d413df7a8623bee"
+    },
+    "https://raw.githubusercontent.com/google/security-research/312be13f5acaf5308d9c2721b75b73005b5d8004/pocs/linux/kernelctf/CVE-2025-37890_lts_cos_mitigation/exploit/cos-109-17800.436.60/exploit.c": {
+      "checked_at": "2026-12-13T04:26:24Z",
+      "oid": "4338dbcf70b025379b09c121def0463d265dd0d1"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-18051/4a299eb3664514906dcc1e459a043836d139a335/scanner.py": {
+      "checked_at": "2026-12-13T04:27:32Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:33Z"
+    },
+    "https://raw.githubusercontent.com/murrez/cve-2026-12793/66bbc69fee28dec6e99b96920a7616714403b5dc/poc.py": {
+      "checked_at": "2026-12-13T04:29:08Z",
+      "oid": "7206b96bdcf2128776db71944cb0d5db11697919"
+    },
+    "https://raw.githubusercontent.com/sabuweis/cve-2026-98260/465e3d3eb30ba85af6ec6d1a1477723588ca98c5/payload/fyl_core.c": {
+      "checked_at": "2026-12-13T04:29:59Z",
+      "oid": "79b85fe053e4271dc0fcafa55ab303f538983bbe"
+    },
+    "https://raw.githubusercontent.com/saiteja-erukude/cve-2026-47117-openmed-rce/d9318fb472f467ee7a8f71e7e1351b1576bea272/foo-privacy-filter-bar/modeling_poc.py": {
+      "checked_at": "2026-12-13T04:30:01Z",
+      "oid": "b1ae18fe160d417b44d5c05d5f7ebaa28685331f"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-105519-poc-exploit/373148754bd5ef9d4c33c8ce266f487794dfa08f/tools/exploit.py": {
+      "checked_at": "2026-12-13T04:30:30Z",
+      "oid": "a55f11e8a87e48e4884b23bf3a345186a944408d"
+    },
+    "https://raw.githubusercontent.com/themalwareguardian/cve-2018-14847/bd67180037189c9e217a8568237486162b8b3743/Exploit/Exploit_CVE_2018_14847.py": {
+      "checked_at": "2026-12-13T04:30:45Z",
+      "oid": "00fb05e3af4045f87fe0ef329ce57a0b1c1b3e2c"
+    },
+    "https://raw.githubusercontent.com/woshigenm/cve-2026-98937/235072b55b9919c81c539151387c0602cdaa5255/src/poc.c": {
+      "checked_at": "2026-12-13T04:31:12Z",
+      "oid": "efff12c6839fe73b3cdd70c2aaa2a1aad4ce4482"
+    }
+  },
+  "version": 1
+}

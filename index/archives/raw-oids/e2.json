@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-86350/b3f95b9e569c3241e22856357e2235423a700070/CVE-2026-86350-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:42Z",
+      "oid": "b561f351ee52561c20fc12405f9cab3a3a66f753"
+    },
+    "https://raw.githubusercontent.com/dream-rainy/cve-2026-98260/9140d4c7920d38e7c4f2e17cc66c01782d9414c5/src/timer.c": {
+      "checked_at": "2026-12-13T04:25:30Z",
+      "oid": "37f4650ec9b2096e6a79a1023d8d9deeb2ea6e32"
+    },
+    "https://raw.githubusercontent.com/google/security-research/cb46128cb18f7060c729e5ac83b1a81d3ec47f2e/pocs/linux/kernelctf/CVE-2024-50264_lts_cos/exploit/cos-109-17800.309.84/exploit.c": {
+      "checked_at": "2026-12-13T04:26:41Z",
+      "oid": "a334f241a35334bcb29f09c496b40381cb730d17"
+    },
+    "https://raw.githubusercontent.com/stevenjoelrs/scesipoc-php2shell/51b74bc2f003f4ab96b6638fcd38d276aa62ab7b/poc/http.py": {
+      "checked_at": "2026-12-13T04:30:25Z",
+      "oid": "726871443cc28acbea9892eb630bb9526cc439a3"
+    },
+    "https://raw.githubusercontent.com/wvverez/cve-2021-42013/42191e17f6dce5ef2b1bf14597e25fc27752817c/exploit.py": {
+      "checked_at": "2026-12-13T04:31:13Z",
+      "oid": "39e00e00bb10cf310c1e6523fb9014670371e72f"
+    }
+  },
+  "version": 1
+}

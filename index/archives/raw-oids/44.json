@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xgh0stri13y/cve-2026-109519/9620ee83798bbcd6531183427c38003f95666fae/POC/exploit.py": {
+      "checked_at": "2026-12-13T04:23:19Z",
+      "oid": "7c8053cce1cdb70789bfbf93726ac7fa3b51e4b1"
+    },
+    "https://raw.githubusercontent.com/ex-cal1bur/cve-2026-109113/42a420df55dc9c3c57955ee929e5786d0c71eee0/cve-2026-109113-poc.sh": {
+      "checked_at": "2026-12-13T04:25:47Z",
+      "oid": "14d2adc95daf04b58e5dfa1da7c9b4b196d6150b"
+    },
+    "https://raw.githubusercontent.com/l4rm4nd/cve-2020-37281/930b7ca8d6a78464be51e4e59219883e276a6ecb/gravitee_jwt_forge.py": {
+      "checked_at": "2026-12-13T04:28:30Z",
+      "oid": "36a430c028e4f5d6e1e5fa090977fe192cbb6064"
+    },
+    "https://raw.githubusercontent.com/prot0tw/keycloak_cve-2026-18963_poc/46775e624c5bdf7151d0411a17f663ab967c0abd/cve_2026_18963_poc.py": {
+      "checked_at": "2026-12-13T04:29:34Z",
+      "oid": "a1d18f73463de51e92c361a9678130835c0a4151"
+    }
+  },
+  "version": 1
+}

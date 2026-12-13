@@ -1,0 +1,48 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-85706/faf0d7a52e6cfdfb84f8a0423b1ef59d9aaebd6a/seed.sh": {
+      "checked_at": "2026-12-13T04:25:41Z",
+      "oid": "b28dcb9ecdf502ec82f558126306d68aee985d49"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2025-1974-ingress-nginx-rce/192632c673d6d5c7e6bcb478e3368888737f87ca/poc.py": {
+      "checked_at": "2026-12-13T04:26:06Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:06Z"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/dotnet-http2shell-cve-2026-111497/459c22803726edac71e540cae7df0e362551a04f/exploit.py": {
+      "checked_at": "2026-12-13T04:26:09Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:10Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/9fa55fc016653a9d008c10ec9645a05b4d4c9439/pocs/linux/kernelctf/CVE-2026-23231_cos/exploit/cos-113-18244.521.88/exploit.c": {
+      "checked_at": "2026-12-13T04:26:38Z",
+      "oid": "e6fe7bb36dc948d02b29044ae7b95d584b3287b1"
+    },
+    "https://raw.githubusercontent.com/googlesky/cve-2026-123039/216bd9f6169cebc33192296c05322369152f3ea6/poc/poc.py": {
+      "checked_at": "2026-12-13T04:26:49Z",
+      "oid": "304b941f56290849833f826e010f7573e362505f"
+    },
+    "https://raw.githubusercontent.com/im0xfay/cve-2026-118423/ca37b59090558b2ebe53c3a80c4a7ce5ebfa5edc/poc.py": {
+      "checked_at": "2026-12-13T04:27:12Z",
+      "oid": "d5085ee3021f1813e3d315579c5bc8fd10897b60"
+    },
+    "https://raw.githubusercontent.com/im0xfay/cve-2026-124990/c109ba31f06290ed37a995d6ba4201ada3bb4751/poc.py": {
+      "checked_at": "2026-12-13T04:27:13Z",
+      "oid": "fcfe48e7f1a439b7bad66e2949d572fa18ef0c7a"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-9103/77324384d51593eb27943ee70e07b54eb6d9ebce/scanner.py": {
+      "checked_at": "2026-12-13T04:28:07Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:08Z"
+    },
+    "https://raw.githubusercontent.com/mushr00w/cve-2026-116512/9f88401c95105154abd97bef2f529e1b17a32fe9/CVE-2026-116512.py": {
+      "checked_at": "2026-12-13T04:29:10Z",
+      "oid": "ca8114ce40016c69a3b783453e68f5101fb88392"
+    },
+    "https://raw.githubusercontent.com/redline1736/cve-2025-65616/4e24e6e309698f96ede6a52906fdd6256b440d9e/src/POC.html": {
+      "checked_at": "2026-12-13T04:29:46Z",
+      "oid": "7b1f3e2967df982f3509bd3a7dd61a53dedbbf1e"
+    }
+  },
+  "version": 1
+}

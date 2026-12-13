@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-58039-check/228558b9d1727130e39958591917378fa505f376/node_cve_2026_58039_check.py": {
+      "checked_at": "2026-12-13T04:24:50Z",
+      "oid": "7e46910dd9a698d58c162e9603a3d3f01cac3c92"
+    },
+    "https://raw.githubusercontent.com/groppoxx/cve-2024-36104-poc/8007848e67f524fc38866386306a8400e8606dc2/cve_2024_36104.py": {
+      "checked_at": "2026-12-13T04:26:50Z",
+      "oid": "0b1ab39ccd6f59ffe39cf8c82d5dbbb87a1684df"
+    }
+  },
+  "version": 1
+}

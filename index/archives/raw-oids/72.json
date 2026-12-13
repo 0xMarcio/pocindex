@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abc00012345/cve-2026-74580/88c7ae2a87b8792ab1f9985ca4231a4a5c987ac1/poc.c": {
+      "checked_at": "2026-12-13T04:23:32Z",
+      "oid": "9f60ed59fe85e422aa2a3281265fbd9d2e16a289"
+    },
+    "https://raw.githubusercontent.com/completetech-security/sonicwall-sma1000-cve-2026-102256-check/cde9e96bd99380d418c239ffea4507634d8d6924/sonicwall_sma1000_cve_2026_102256_check.py": {
+      "checked_at": "2026-12-13T04:24:53Z",
+      "oid": "965c259d241d4ef0ac62d2806c3b9c88f2ae5781"
+    },
+    "https://raw.githubusercontent.com/douglasmun/douglas-guidebook/a74bd9d75262390623bfe2af44b2ea4dcdfd08f9/Sality_Deep_Dive_and_the_Anatomy_of_a_Peer_to_Peer_Takedown_20260902.html": {
+      "checked_at": "2026-12-13T04:25:28Z",
+      "oid": "fe5d0bd8c1296854ef2e4c7e864ddc440496036a"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/dotnet-exploits/0aaa50254eff7940f7484c2552f88ac5b1e025ca/cve-2026-111497/exploit.py": {
+      "checked_at": "2026-12-13T04:26:09Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:09Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/df0a91d96c1099b07cfc844a337711771a884cba/pocs/linux/kernelctf/CVE-2023-4623_mitigation/exploit/mitigation-6.1/exploit.c": {
+      "checked_at": "2026-12-13T04:26:44Z",
+      "oid": "c980c1408d5f1244433c5ef2a8cb92f3f1e8a93b"
+    },
+    "https://raw.githubusercontent.com/malicious-artifacts/playwright-sandbox-research/6ccc6947ea1eb03109fcde773c2f50fd0f95d67b/poc/attacker-page.html": {
+      "checked_at": "2026-12-13T04:28:53Z",
+      "oid": "bbd1a25a1c88ed24c7dd1295641eaf2b979e6e60"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/lypd0/mouseserver-exploit/088cde38464c083ffe0777aba3c6a12a041a4b68/exploit.py": {
+      "checked_at": "2026-12-13T04:28:49Z",
+      "oid": "d30619d064b0cc4acea4b4b257fa70f09644e933"
+    },
+    "https://raw.githubusercontent.com/rahulreddykarne/cve-2026-127222-sglang/1081482dc79d7c235b36001f28728f9a692b7f7b/poc_sglang_missing_auth.py": {
+      "checked_at": "2026-12-13T04:29:43Z",
+      "oid": "ea0d3f4a3796f3bbf8f5aef3c9a082000d057a86"
+    },
+    "https://raw.githubusercontent.com/simayang01/cve-2026-98260-vivo-x-fold6-poc/11bdca738cdc351a80d30804454e13cd5a03ab3c/poc_prim.c": {
+      "checked_at": "2026-12-13T04:30:17Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:17Z"
+    },
+    "https://raw.githubusercontent.com/zeetee1235/cve-2026-126497/bdb3c1b0f44f64ccd5e641a2be4bf1d6b984d9ca/preload_vtable.c": {
+      "checked_at": "2026-12-13T04:31:29Z",
+      "oid": "e72853d6f86390f31bb5ad97b918d317cfd3a491"
+    }
+  },
+  "version": 1
+}

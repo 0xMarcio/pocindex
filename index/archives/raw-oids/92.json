@@ -1,0 +1,54 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-105481-check/7ea76f836df85545677f9e1b40b44cfb1f6245fe/node_cve_2026_105481_check.py": {
+      "checked_at": "2026-12-13T04:24:45Z",
+      "oid": "48b9473f2a06ea85e68666662755436b46abddd4"
+    },
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-58040-check/9d5fffc36b80a26c7ce98fe13ef4ffc2d010c25b/node_cve_2026_58040_check.py": {
+      "checked_at": "2026-12-13T04:24:51Z",
+      "oid": "ee948199ef6dee9ff2832bdb236651c708e36c43"
+    },
+    "https://raw.githubusercontent.com/deadcoder-404/issbommber/84e58cf96055ce864ba818b7bbe9c4c7ae635080/poc.py": {
+      "checked_at": "2026-12-13T04:25:08Z",
+      "oid": "34c079cd0c16907930a7444c56ef9c54bd3e7949"
+    },
+    "https://raw.githubusercontent.com/dexteon/cve-2020-9715-poc/5a73a96a3f2dbc49b50917e7ed340b8ec6aaf99b/poc.py": {
+      "checked_at": "2026-12-13T04:25:16Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:16Z"
+    },
+    "https://raw.githubusercontent.com/hyderpwn/cve-aisoc/686fdec051bc05318276fe4d94b21ac5aec9b4ba/CVE-2026-103056.py": {
+      "checked_at": "2026-12-13T04:27:08Z",
+      "oid": "f7004f09ffcea6fb652267b05e8c82ad6133d3e1"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-27971/66358425d75b727809a9227d55e05609bcdee9ad/scanner.py": {
+      "checked_at": "2026-12-13T04:27:43Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:43Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-29014/a7f24e08b8ed14c245e2ea799c65c31df6e9f1d9/scanner.py": {
+      "checked_at": "2026-12-13T04:27:44Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:44Z"
+    },
+    "https://raw.githubusercontent.com/k52-ai/cve-2026-83627/50938783aec54097fd317fe9bfc9ab97ed03e330/CVE-2026-83627.py": {
+      "checked_at": "2026-12-13T04:28:14Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:14Z"
+    },
+    "https://raw.githubusercontent.com/lowlevelsec/avm-fritz-box-cve-2024-54767-exploit/f13df244d247687a701b48b726f3e33ef8634533/xml_request.py": {
+      "checked_at": "2026-12-13T04:28:45Z",
+      "oid": "851343b211777a0f7852c0ee6983e45147d86ed9"
+    },
+    "https://raw.githubusercontent.com/repobor/ghostlock-cve-2026-43499-4.19-thyme/25902c7ac6a572ef8506edbafece22e017240b32/exploit/gl12.c": {
+      "checked_at": "2026-12-13T04:29:49Z",
+      "oid": "221f824f7a2b9da3fa5577679d7934a6fed58b28"
+    },
+    "https://raw.githubusercontent.com/setuju/cve-2026-109618-research/619d19e6beffa00504d8a29825ee7bbe1836a120/check_prerequisites.py": {
+      "checked_at": "2026-12-13T04:30:10Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:10Z"
+    }
+  },
+  "version": 1
+}

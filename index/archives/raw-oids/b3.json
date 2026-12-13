@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/aimansam/php2shell-poc/e29c2113d11cf7b28af398be3ce4131b004f5d82/CVE-2026-109618-109619-poc.py": {
+      "checked_at": "2026-12-13T04:23:48Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:48Z"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/fortinet-exploits-cve-2026-39808-106173-107656/4d153cfa723795ac02d0e3940583ffd750dc0c0d/CVE-2026-39808/exploit.py": {
+      "checked_at": "2026-12-13T04:26:10Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:10Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/c570685861453f7335567c041f71ec3bd8066b5d/pocs/linux/kernelctf/CVE-2025-38502_lts/exploit/lts-6.6.95/exploit.c": {
+      "checked_at": "2026-12-13T04:26:40Z",
+      "oid": "c74b2b6cd07304bbc934c54eeb693f19a32879fd"
+    },
+    "https://raw.githubusercontent.com/google/security-research/ed0a7a74ada09b3dc20327ba8caa9403c5113d1c/pocs/linux/kernelctf/CVE-2025-38617_mitigation_cos/exploit/cos-109-17800.519.41/exploit.c": {
+      "checked_at": "2026-12-13T04:26:45Z",
+      "oid": "d08c9d8b4bd1b5067aae881664b51a940c0b09ed"
+    },
+    "https://raw.githubusercontent.com/r0yfire/php2shell/87fb75b79a1ee85b5d68d909caef45483dd07dfa/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:29:40Z",
+      "oid": "98391eb556e134ccb26afad6181a8f717e0f2a28"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-53921-poc-exploit/2a9f627df3a0c7fce407a9c6ec843734d0542d04/exploit.py": {
+      "checked_at": "2026-12-13T04:30:35Z",
+      "oid": "a7f5541b58363711c8d1f6385cd410cd7407f9e3"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,51 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xblackash/cve-2025-55182/00e9c82b29f7d1d73e9bde6bd265d184efe073fd/react2shell_poc.py": {
+      "checked_at": "2026-12-13T04:23:11Z",
+      "oid": "b5dee45f1ab801386030285b096d191fff64afd6"
+    },
+    "https://raw.githubusercontent.com/0xcyp1337/cve-2026-57811/0bdb1abed4f09ac244a68a0190ce00badb8acc4f/CVE-2026-57811.py": {
+      "checked_at": "2026-12-13T04:23:17Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:17Z"
+    },
+    "https://raw.githubusercontent.com/abraxas/cve-2026-96512/90c702380883b42619827f16c92aa908a0bb0e74/CVE-2026-96512-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:43Z",
+      "oid": "0974873eb3b78496339962be16ad54b7cfcc17e6"
+    },
+    "https://raw.githubusercontent.com/al4n4n/cve-2026-125350/c2c206fb1e8b7e64d8a519be11cc9de30e8a02ee/poc.py": {
+      "checked_at": "2026-12-13T04:23:52Z",
+      "oid": "114a26faa9a896749e1612a76e37d3b44d3b2855"
+    },
+    "https://raw.githubusercontent.com/google/security-research/8eb24530011d8eb2aa87daedd748bee55f2da5a2/pocs/linux/kernelctf/CVE-2025-37752_cos/exploit/cos-105-17412.535.78/exploit.c": {
+      "checked_at": "2026-12-13T04:26:35Z",
+      "oid": "479cc599814167e0d7d6a8cc5153bb2469d5f6b4"
+    },
+    "https://raw.githubusercontent.com/ionsec/iis2bleed-detector/d4a459c4b24adf77a38bc20b074e144829192359/internal/probe/probe.go": {
+      "checked_at": "2026-12-13T06:38:47Z",
+      "oid": "5ff8b65dbaa6ecc34743310ee3033c971c71f28f"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-18937/449c9c17d8da217a23bd1d728eaf76fb70fcd65d/scanner.py": {
+      "checked_at": "2026-12-13T04:27:34Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:34Z"
+    },
+    "https://raw.githubusercontent.com/k3ystr0k3r/cve-2022-22965/9dedcd2ad3e8e22504e1277edd2ddb58795db0ee/exploit.py": {
+      "checked_at": "2026-12-13T04:28:12Z",
+      "oid": "53dc8b94b15d452f96bcc6d37c7d235ededcd241"
+    },
+    "https://raw.githubusercontent.com/masriyan/cve-2026-137827/90e868a3454524e825ecb1bb2337f4d1c45bc4a4/CVE-2026-137827.py": {
+      "checked_at": "2026-12-13T04:28:55Z",
+      "oid": "3b750595b72eb8436cfc050afe7f570e52213926"
+    },
+    "https://raw.githubusercontent.com/osamaassolimany-ui/timerroot/c15112ad55e6425be549d5959acd8c7e40d05344/app/src/main/java/com/kpgc/timerroot/UserService.java": {
+      "checked_at": "2026-12-13T04:29:24Z",
+      "oid": "237540dabdd691f319cc782d2f4988178c55af89"
+    },
+    "https://raw.githubusercontent.com/tenderacer-lgtm/cve-2026-14900-poc/49312819de51f0e7d9c7a4403dd645ccde7c2142/poc.py": {
+      "checked_at": "2026-12-13T04:30:42Z",
+      "oid": "8cc55580143ad7576b1172fb154b894807d8c35f"
+    }
+  },
+  "version": 1
+}

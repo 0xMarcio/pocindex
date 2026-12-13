@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/anubhavv106/security-advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Login-Registration-System-login_registration_system.sql-Sensitive-Database-Disclosure.md": {
+      "checked_at": "2026-12-13T10:04:50Z",
+      "oid": "b3a8da3eb568096a0cc0f6663f9ab9ebf0a90113"
+    },
+    "https://raw.githubusercontent.com/davidoberst/cve-2025-50579-cors-misconfiguration-exploit/59f1382cef2be1e6910919c70f66a17e01b8e0ab/CVE-2025-50579.py": {
+      "checked_at": "2026-12-13T04:25:06Z",
+      "oid": "fbe82358a256181b4053ce89407f24404f8e0abc"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/erlang-exploits/52f6f29a144d6df958db8881254ba93e1fa4e912/cve-2025-32433/exploit.py": {
+      "checked_at": "2026-12-13T04:26:10Z",
+      "oid": "b135ec492ba48e9b8dda106dfd023b76f8d50cee"
+    },
+    "https://raw.githubusercontent.com/google/security-research/98f9608cc69bb9abb90c5f7cdaf7bc907c70dc7d/pocs/linux/kernelctf/CVE-2025-38248_cos/exploit/cos-121-18867.294.25/exploit.cpp": {
+      "checked_at": "2026-12-13T04:26:37Z",
+      "oid": "356454691caa95939345b8c710c01e6015484e42"
+    },
+    "https://raw.githubusercontent.com/hycqaq/logitech-g-cloud-ghostlock-cve-2026-43499/dfbed28fa682cbee999203ac72ebed6cfb6c6f89/exploit/sd720g_exploit.c": {
+      "checked_at": "2026-12-13T04:27:07Z",
+      "oid": "6272d30026b0ebe7a7524366ec589ce56ea1bed1"
+    },
+    "https://raw.githubusercontent.com/intcost/cve-2017-7921-hikvision-poc/82302cd8374163de09380c14049ce9c9da3ee16d/hik_poc.py": {
+      "checked_at": "2026-12-13T04:27:16Z",
+      "oid": "70be3a75cb6c15eb5310c63d6f2696ef3814bb63"
+    }
+  },
+  "version": 1
+}

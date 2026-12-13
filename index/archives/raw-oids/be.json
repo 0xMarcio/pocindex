@@ -1,0 +1,47 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/basesixtythree/b63-poc-cve-2026-142748/34593e2973d3b40e6573117c050fe07550aec8d5/exploit/nemesiis_opt.py": {
+      "checked_at": "2026-12-13T04:24:16Z",
+      "oid": "d8f81ef40a200c607ed4b0817d5210d5f38d7336"
+    },
+    "https://raw.githubusercontent.com/caveeroo/iis2bleed/c4d32f67d4978bc3b064d5b9f67a84e593946241/iis2bleed.py": {
+      "checked_at": "2026-12-13T04:24:30Z",
+      "oid": "c70da09b81b43488c865bc6e448362e5de09061f"
+    },
+    "https://raw.githubusercontent.com/ethantech-offical/cve-2026-105482-reproduce/4a2c534874ae56035c4fd9283c03e6cae2e964f1/cve_2026_105482.py": {
+      "checked_at": "2026-12-13T04:25:44Z",
+      "oid": "aee933df6dc9ef9606a666206971637b8a9dc7ca"
+    },
+    "https://raw.githubusercontent.com/fuad00/cve-2025-69413-poc/85a1d67d8abe9202b8680bd80b85951599785634/exploit.py": {
+      "checked_at": "2026-12-13T04:25:59Z",
+      "oid": "f27f49cd3cd6a7d7c500c18e70d7dd913311ed84"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-28409/9c49e8e21ffe7b77f578175db2416be70defd29c/scanner.py": {
+      "checked_at": "2026-12-13T04:27:43Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:43Z"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2025-0890/5263119fb71c4d0005e5c1794180e5534c0bb513/poc/poc.py": {
+      "checked_at": "2026-12-13T04:28:28Z",
+      "oid": "a86d780bd546a01553adaa5fcc6c4f57ba626927"
+    },
+    "https://raw.githubusercontent.com/kyros0324/cve2026/438892dcac76d194dd56ea2f872415adad2043f5/poc_109618.py": {
+      "checked_at": "2026-12-13T04:28:29Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:30Z"
+    },
+    "https://raw.githubusercontent.com/shxve/ohclock/631b1e9d51b8f728b152096e22bf25af7d5f6614/exploit.c": {
+      "checked_at": "2026-12-13T04:30:16Z",
+      "oid": "3166b1fda6b7959db5fc92f7256394021dd4e5e5"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-121529-toolkit/232265f46164d35bb3d24c28a7fd3b945baa5dc1/exploit.py": {
+      "checked_at": "2026-12-13T04:30:31Z",
+      "oid": "67d43f88778fa10d8ff7cf6227f97a51766815b6"
+    },
+    "https://raw.githubusercontent.com/yonliud/cve-2026-76904/6ed44b2125cd83dda867e490b810b3508dd50301/exploit.py": {
+      "checked_at": "2026-12-13T04:31:23Z",
+      "oid": "39e9153f1aa6ca5aa5f0fadabbd8e41122b1e5f6"
+    }
+  },
+  "version": 1
+}

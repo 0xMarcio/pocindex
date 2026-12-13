@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-78159/615ced20e7fb67faa01fd98a28cf4f7aa46b09c3/CVE-2026-78159-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:40Z",
+      "oid": "1a3865da6ddf3cdc1e27f1610d1c1cc26ce95c20"
+    },
+    "https://raw.githubusercontent.com/abraxas/cve-2026-79752/9a42687997e295049ed51775b3decbe8b422d0f1/CVE-2026-79752-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:41Z",
+      "oid": "2ef69c02dcb381da1e481c0dd8312dcad83c358b"
+    },
+    "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-88772-check/4307853efd405a6e08e947e1fd9eed338e22fcd2/netscaler_check.py": {
+      "checked_at": "2026-12-13T04:24:41Z",
+      "oid": "cc4f1cf2101a74b65e1a7d4cddd7c9eb9342cb72"
+    }
+  },
+  "version": 1
+}

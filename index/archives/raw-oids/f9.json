@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xredash/cve-2026-43786/4f818b0a5ebe259217b5e780b5c1abc2274dc2f8/CVE-2026-43786.c": {
+      "checked_at": "2026-12-13T04:23:20Z",
+      "oid": "f36cce51bdb03b1f4859c4e231835c1a83b9c2f8"
+    },
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-58041-check/e25b7cf9b81ebd86154bd8496166f0059ce27ff0/node_cve_2026_58041_check.py": {
+      "checked_at": "2026-12-13T04:24:51Z",
+      "oid": "9cca00f317356a2a352b31b486c10e0b3ee65df8"
+    },
+    "https://raw.githubusercontent.com/faceless0x7/cve-2026-125757/a7d4e0d7ccecf0fdccfe36a504752f3b1a77faea/CVE-2026-125757.py": {
+      "checked_at": "2026-12-13T04:25:49Z",
+      "oid": "abb33eb623a8bf7fffaff2a866cf288cfe787d21"
+    },
+    "https://raw.githubusercontent.com/google/security-research/29aa29abb2896133b90fe9e2b1363cb335f9fcd2/pocs/linux/kernelctf/CVE-2023-3610_cos/exploit/cos-105-17412.101.42/exploit.c": {
+      "checked_at": "2026-12-13T04:26:23Z",
+      "oid": "f092f4b4c50431468158e3da650ff67162e09320"
+    },
+    "https://raw.githubusercontent.com/hoodoer/vsockdrop-adapted-cve-2026-53365/8b4d7b6e4047d7b8fb8ced156aa6d7de8bdf62b4/exploit.c": {
+      "checked_at": "2026-12-13T04:27:05Z",
+      "oid": "0f46cd5deb778a5db4c9df7fc37cbbf5d631098e"
+    },
+    "https://raw.githubusercontent.com/m01000xd/cve-2024-30090/684170a614996eaa5386a5f3d3f1324f630ca2b1/Child/winhelpers.cpp": {
+      "checked_at": "2026-12-13T04:28:49Z",
+      "oid": "b9ec172a9ae1bad4efa636501931bbdde1f17658"
+    }
+  },
+  "version": 1
+}

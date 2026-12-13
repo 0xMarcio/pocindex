@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dnobori/dn_eolpatch_261210_buag84_nemesiis_guard_win2008_to_win2025/dd665dd869ba46cc90f5f29c3b44834f021e351d/patch/src/NemesIISGuard/GuardModule.cs": {
+      "checked_at": "2026-12-13T04:25:27Z",
+      "oid": "d21bc30063558a5a00ca17637b9366da7a04886c"
+    },
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-66738-poc/6078a6a32a9122f376565de02171e69ed168a5a0/poc.py": {
+      "checked_at": "2026-12-13T04:25:53Z",
+      "oid": "49e78933e8c1a2b0e0138fc06a12ab58d1ddc9a3"
+    },
+    "https://raw.githubusercontent.com/garethmsheldon/fortinet-fortiweb-fabric-connector-cve-2025-25257-detection/a7aba65c7607208366afc16878ef31f7d1ed8fd4/src/poc.py": {
+      "checked_at": "2026-12-13T04:26:03Z",
+      "oid": "449105295a5dd12e7e85ef1d83a2dab14290ad55"
+    },
+    "https://raw.githubusercontent.com/rekhanshrajput/cve-2026-142748-iis/c86195c3fcf60c8e9d364158a0d37c71d94cb07f/nemes.py": {
+      "checked_at": "2026-12-13T04:29:47Z",
+      "oid": "225f066f6930a6b793e2eb5d256c05c67a58ddc9"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/nanabingies/cve-2025-38618/7ccbee194d858671264eea607ceab53571a5005a/repro.c": {
+      "checked_at": "2026-12-13T04:29:13Z",
+      "oid": "8ef7c587289728248f599e200c99b414d8e207d1"
+    },
+    "https://raw.githubusercontent.com/rmhowe425/poc-cve-2026-19286/a15709d896c6b882b009412e190bd8e813a7c8d8/poc.py": {
+      "checked_at": "2026-12-13T04:29:53Z",
+      "oid": "e707dc7905d0f7bce0268bb8ce170eddda92bfca"
+    },
+    "https://raw.githubusercontent.com/toyplan/cve-2025-24813/432d6d13c23001b4cb91569a9320dcc6e34525e9/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:30:51Z",
+      "oid": "f23bd1e1e1c1825514bcd2e74962c56269232e84"
+    }
+  },
+  "version": 1
+}

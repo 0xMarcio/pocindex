@@ -1,0 +1,23 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-5718/64be42cc7f2d768eb802414db921a9c362effe98/scanner.py": {
+      "checked_at": "2026-12-13T04:28:04Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:04Z"
+    },
+    "https://raw.githubusercontent.com/owais2003/iishell-cve-2026-142748/43ae94dacb61fb07ab50f226b2e945e73079c997/iishell.py": {
+      "checked_at": "2026-12-13T04:29:26Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:26Z"
+    },
+    "https://raw.githubusercontent.com/sol0-dev/php2shell/b0b046dd46a5a956a24c7210ec2f9cd1fc0ad1f3/poc.py": {
+      "checked_at": "2026-12-13T04:30:22Z",
+      "oid": "358960af9890bb8b912eb4aaa7bd5bbbdb31a991"
+    },
+    "https://raw.githubusercontent.com/spydomain/cve-2021-22555-poc/7d188a9adf8912d8c8d883d4724f6aff6c12d829/exploit.c": {
+      "checked_at": "2026-12-13T04:30:24Z",
+      "oid": "991df2cc19f8a65e0538ccfae664df300f07cf52"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/acheong08/cve-2026-65400/d11b392c97797722d416317d676732fc4ace5896/exploit.py": {
+      "checked_at": "2026-12-13T04:23:44Z",
+      "oid": "d4b5a35bf79f32d539878f71b9c5d51294f8df9e"
+    },
+    "https://raw.githubusercontent.com/afterexam/vuln-repro/39f167d2c25d6f0f013b57c4e3802b4b36e3461a/cve-2026-77631-sqlite-mcp/lab/sqlite_poc.py": {
+      "checked_at": "2026-12-13T04:23:46Z",
+      "oid": "8b8b77e14aebf3afb74d8c432935aba1e3541ecd"
+    },
+    "https://raw.githubusercontent.com/google/security-research/ce04c3f7c36a32df4bb0064a2537d3cbc41dc2db/pocs/linux/kernelctf/CVE-2025-38350_cos/exploit/cos-109-17800.519.18/exploit.c": {
+      "checked_at": "2026-12-13T04:26:41Z",
+      "oid": "dba896b6e3e409c354cde95d1595366230521b01"
+    },
+    "https://raw.githubusercontent.com/simsekberk/cve-2026-142748-nemesiis-scanner/0dd7b72c8f7cc94590463d88aed50caf75bee5ba/nemesiis_pwn.py": {
+      "checked_at": "2026-12-13T04:30:18Z",
+      "oid": "8ea8559cbbb56dbb33578a20333a72f2f6b2d53b"
+    }
+  },
+  "version": 1
+}

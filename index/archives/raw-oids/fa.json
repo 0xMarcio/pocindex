@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xcyp1337/cve-2026-81780/c78861aaef0d68b136e48ebef71fe4c40212a542/CVE-2026-81780.py": {
+      "checked_at": "2026-12-13T04:23:17Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:17Z"
+    },
+    "https://raw.githubusercontent.com/anekazek/cve-2026-47627/8ddd39fb1b173ba35891a44644e00863d7f68845/scripts/generate_model.py": {
+      "checked_at": "2026-12-13T04:24:02Z",
+      "oid": "97fb9187f0e82c460c01fc91503755daad2477a8"
+    },
+    "https://raw.githubusercontent.com/capivara-research/cve-2026-116000/2f34314d6cc9aa9f46ed4d354ca7bebbd97da894/poc/reproduce.py": {
+      "checked_at": "2026-12-13T04:24:27Z",
+      "oid": "9d747221280878b71dc9f652b2a42f66a3fb3c5d"
+    },
+    "https://raw.githubusercontent.com/code-zm/plex2shell/53468936949841fe668c29fd63667e26b2dabfa4/payload_windows.c": {
+      "checked_at": "2026-12-13T04:24:36Z",
+      "oid": "b938247e6e311e2e47adf3245bc43158d213de3e"
+    },
+    "https://raw.githubusercontent.com/s-b-repo/cve_2026_84411_poc-/084154b10e957f03cdfcd29a003d38a150aa1147/cve_2026_84411_poc.py": {
+      "checked_at": "2026-12-13T04:29:58Z",
+      "oid": "e4ffec38223e9300209012b0f9a0b80b7d64fdbb"
+    }
+  },
+  "version": 1
+}

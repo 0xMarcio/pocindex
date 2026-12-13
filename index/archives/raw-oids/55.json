@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/oxstussz-eng/kerberos-cve-2026-27912/18814f81c5d9d17dfb70d710924eb6274e86c96e/resetnightmare.py": {
+      "checked_at": "2026-12-13T04:29:26Z",
+      "oid": "7a112b9bc0aa3d73277d8e886d7509b4e32a7f6a"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-60206-poc-exploit/3bade4fe8d8bfdb3404e644cbe8ceb00f5703008/exploit.py": {
+      "checked_at": "2026-12-13T04:30:37Z",
+      "oid": "3c38d6faf9fdfae71db0a413077b89d5b4584438"
+    },
+    "https://raw.githubusercontent.com/youimark/cve-2026-98260-vivo-x100s-temproot/b69282fd37af945ecf28304a97b349c6a1012ed3/src/timer_x100s.c": {
+      "checked_at": "2026-12-13T04:31:25Z",
+      "oid": "202c43006712a7f851f7c0f53c381ec5969b97a4"
+    }
+  },
+  "version": 1
+}

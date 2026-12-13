@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/antid00t/cve-2026-78006-cve-2026-78159/060ff7bee5c2ed1d07fc6cb8d2525dab612c8257/tec.py": {
+      "checked_at": "2026-12-13T04:24:04Z",
+      "oid": "c52f33a9de7c64de2901433cd129722ade3095fc"
+    },
+    "https://raw.githubusercontent.com/google/security-research/73c6d6c0b93c38a2de56f53bf853968434a8164e/pocs/linux/kernelctf/CVE-2025-21971_lts_cos_mitigation/exploit/cos-109-17800.436.33/exploit.c": {
+      "checked_at": "2026-12-13T04:26:30Z",
+      "oid": "76ad735e1466904ea1b64b7edbd0b2a743c2893a"
+    },
+    "https://raw.githubusercontent.com/gumerzzzindo/php2shell-cve-2026-109618-109619/43d725a9f40fc99b0673cab1b5c853efad328ef2/poc/lab5.php": {
+      "checked_at": "2026-12-13T04:26:51Z",
+      "oid": "2cff246a451e81d486ae22e019dac3c102fe1019"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-4883/0cb9a1d589196869ed9d66b69ee03b3c3fcd3d97/scanner.py": {
+      "checked_at": "2026-12-13T04:28:03Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:03Z"
+    },
+    "https://raw.githubusercontent.com/oflavioc/nemesiis-cve-2026-142748/e93e5d5f1313294c2fb4cd292b33bfcedbfa7fba/poc/nemesiis-rce.ps1": {
+      "checked_at": "2026-12-13T04:29:21Z",
+      "oid": "8eb416e77f9f064f4cefcaf76c4554f4c19810d8"
+    }
+  },
+  "version": 1
+}

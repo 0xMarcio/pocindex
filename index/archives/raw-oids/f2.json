@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xcyberstan/cve-2026-31694-poc/e58e777f8381d8b42e46701a886c7a04ec7a0f67/exploit.c": {
+      "checked_at": "2026-12-13T04:23:15Z",
+      "oid": "6792c52f19dc8de01990bce796110e5d2d7d71f3"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-33017/64cd5415f1c4b251d85d465948ed05d8fc62a2c9/exploit.py": {
+      "checked_at": "2026-12-13T04:25:40Z",
+      "oid": "684a27649867b5c15189e3095cd6770b7debf5c9"
+    },
+    "https://raw.githubusercontent.com/hyderpwn/cve-pipeshub/6062a0b25c81d9023373d87203ae1845ec318e96/CVE-2026-119712.py": {
+      "checked_at": "2026-12-13T04:27:08Z",
+      "oid": "392aca41e941e7d80315d11bd4caa80f55859790"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-15409/75bc1ec55a154f9763b0ac6a2424815b25c56b1e/scanner.py": {
+      "checked_at": "2026-12-13T04:27:30Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:30Z"
+    },
+    "https://raw.githubusercontent.com/k52-ai/cve-2018-7600/90f6493de118a883291eaedc2664f9b1b26c6130/drupal.py": {
+      "checked_at": "2026-12-13T04:28:13Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:13Z"
+    },
+    "https://raw.githubusercontent.com/proxy0x/cve-2026-111497/92b1d1dcdff8234813a41b67472e230c8b1d87f6/attacker/poc.py": {
+      "checked_at": "2026-12-13T04:29:34Z",
+      "oid": "c065d6112f6b4b07aa50dee622bc51fee709fedc"
+    },
+    "https://raw.githubusercontent.com/saina15/cve-2020-14343-lab/43be078bd1c791711931e736a6b99608a713e253/exploit/reproduce.py": {
+      "checked_at": "2026-12-13T04:30:00Z",
+      "oid": "9dfb7d4ef3e90bab1d7346bafeca069895dcbf3b"
+    }
+  },
+  "version": 1
+}

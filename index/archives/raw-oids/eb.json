@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/joshuavanderpoll/cve-2026-133347/1f233d40243cc06dcc0e1608df09e4fdb653ba37/CVE-2026-133347.min.py": {
+      "checked_at": "2026-12-13T04:28:09Z",
+      "oid": "8fc03aeddc5e93269e83f731cfb6b9af3a8be90e"
+    },
+    "https://raw.githubusercontent.com/kuwoo/php2shell-lab/c38d7a3ff0255b50d3268acc653a08b0b3661374/poc.py": {
+      "checked_at": "2026-12-13T04:28:29Z",
+      "oid": "1980a1074e67c57b144704fd8aed9d3adc075f41"
+    },
+    "https://raw.githubusercontent.com/lordx404/php2shell-exploit/de41c43f06d87a2631ff4213805ced0fc49f149f/php2shell.py": {
+      "checked_at": "2026-12-13T04:28:43Z",
+      "oid": "c2bcc7dcb3dc1c1ae3634fdbdd6e62852650f882"
+    },
+    "https://raw.githubusercontent.com/nanoturtle1145/cve-2026-98260-uaf/85788dd9f78f952dd3b8488bff39f2a5206ec3d0/trigger.c": {
+      "checked_at": "2026-12-13T04:29:13Z",
+      "oid": "c97f7dc8b505c30ef0ff44af05969e198681f0b3"
+    }
+  },
+  "version": 1
+}

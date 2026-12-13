@@ -1,0 +1,34 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/aheybati/cve-2026-27980/9300f55262001896738e9f5155806bc9b68fff53/poc.py": {
+      "checked_at": "2026-12-13T04:23:46Z",
+      "oid": "7919fa593129d3b1305eb49ff2da8845946663d0"
+    },
+    "https://raw.githubusercontent.com/m3ph1569/cve-2026-39987-poc/b97b38d1dfd1a893aa26ee025fb6556f266455a7/CVE-2026-39987.py": {
+      "checked_at": "2026-12-13T04:28:50Z",
+      "oid": "7213cc9c779e8d921b9263f2c843daec330b967c"
+    },
+    "https://raw.githubusercontent.com/markutell/cve-2023-33107-so51a/4cdc5c13e896fa4e032934d43fa686f53f78f25c/src/keymaster_device_state.c": {
+      "checked_at": "2026-12-13T04:28:55Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:55Z"
+    },
+    "https://raw.githubusercontent.com/mr-ochobot/hikvision-cctv-poc/d2b0766fbfd94ec602f8a9075bad9a65d941a6c3/hikvision.py": {
+      "checked_at": "2026-12-13T04:29:06Z",
+      "oid": "179e06eb97ee0bec69372da6db1466ea857275c0"
+    },
+    "https://raw.githubusercontent.com/petermalone/cve-2026-84543/c00d2e9108e40b744ed52d8865d731c6a9533db3/poc/smb1_unix_whoami_poc.py": {
+      "checked_at": "2026-12-13T04:29:31Z",
+      "oid": "28e34254c50df13ec1ff11e7f0bf61877a951c98"
+    },
+    "https://raw.githubusercontent.com/saim28826/cve-2025-14847-poc/515d828d5bb368fb5ed83969e096776f5a1509a8/CVE-2025-14847.py": {
+      "checked_at": "2026-12-13T04:30:00Z",
+      "oid": "98d95d3a8927a4428e1581ddfc4f44c212d95cd1"
+    },
+    "https://raw.githubusercontent.com/yutori-natsu/cve-2023-6931-pipa/3e5051739df212841081db23958157aebe2215a0/exploit.c": {
+      "checked_at": "2026-12-13T04:31:27Z",
+      "oid": "b929e336900382738c3b17b58a18df35e6a73efc"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,39 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/al4n4n/cve-2026-25253-research/fd8b5a1e1538b0ec3515276577c9159d3e9ae0d6/exploit.html": {
+      "checked_at": "2026-12-13T04:23:52Z",
+      "oid": "d6c79b031a4283d65a423651ee0158d8fd3c3e5d"
+    },
+    "https://raw.githubusercontent.com/axedos/cve-2026-67401/d39bd8bb4c407989dc698c5061263ca8a2f6f8fe/poc.py": {
+      "checked_at": "2026-12-13T04:24:11Z",
+      "oid": "33e3e3ed25db5f567e2065d4e8cc274fde1dbaf3"
+    },
+    "https://raw.githubusercontent.com/bhideki/nemesiis-cve-2026-142748/1100bbaf110222faab9835f7d7d5726090a615a4/nemesiis.py": {
+      "checked_at": "2026-12-13T04:24:19Z",
+      "oid": "e5a743fd562f7a9e28188c3bc005a99fd7be5e8a"
+    },
+    "https://raw.githubusercontent.com/davidoberst/cve-2026-102334-exploit/7346d52bff81dc0e222e56a63e73ca6ac2640d68/CVE-2026-102334.py": {
+      "checked_at": "2026-12-13T04:25:07Z",
+      "oid": "0034fb13cda7263471f957501dc2174c73577522"
+    },
+    "https://raw.githubusercontent.com/dexteon/cve-2023-21608-poc/312d437f85959258b3b99a43f6ed9e75a902359c/poc.py": {
+      "checked_at": "2026-12-13T04:25:17Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:25:17Z"
+    },
+    "https://raw.githubusercontent.com/dinosn/cve-2026-21606/3bddaf8b654690886394d7a5c4a2362fdc44e0a4/poc.py": {
+      "checked_at": "2026-12-13T04:25:23Z",
+      "oid": "41db2c30233828643ecc3bf3863ea1918f2b7638"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cloudflare-exploits-cve-2026-14440-cve-2026-3125-cve-2025-0651/6497e3476a8f47b24b1fd8eeefe774b72cdfb242/CVE-2026-14440/exploit.py": {
+      "checked_at": "2026-12-13T04:26:06Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:06Z"
+    },
+    "https://raw.githubusercontent.com/sfewer-r7/cve-2026-123007/96ed510e0154b98ed70045944b3256b26e01d00a/simple-trigger-poc.py": {
+      "checked_at": "2026-12-13T04:30:10Z",
+      "oid": "638df9ebc2a0fdd5b86a676c7c216cab59f6cd45"
+    }
+  },
+  "version": 1
+}

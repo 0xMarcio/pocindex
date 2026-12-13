@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-56850-check/711e876eb1d4f26adf03a494cafdfc7302ec36c6/node_cve_2026_56850_check.py": {
+      "checked_at": "2026-12-13T04:24:50Z",
+      "oid": "f20c46ed6ee217a272e70d077fb666ae279ccfe9"
+    },
+    "https://raw.githubusercontent.com/google/security-research/6f268656a483ba0af53f785164dc30d9643c2d8a/pocs/linux/kernelctf/CVE-2025-38678_cos/exploit/cos-121-18867.90.97/exploit.c": {
+      "checked_at": "2026-12-13T04:26:30Z",
+      "oid": "032c549f4662aeb029b1c33156e5c6b8ab05c345"
+    },
+    "https://raw.githubusercontent.com/infat0x/cve-2026-24061/a1fd3e3fa89a884a2ac6d5560106e7e889e50150/exploit.c": {
+      "checked_at": "2026-12-13T04:27:16Z",
+      "oid": "234999e7a020538e77dbac00c4cee71ca5b2cca3"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-21875/6934354358d4d1919e43309bb56dccb088f63583/scanner.py": {
+      "checked_at": "2026-12-13T04:27:37Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:38Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-42208/81b451076a8524740fa9621aef25afb02e26518d/scanner.py": {
+      "checked_at": "2026-12-13T04:27:58Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:58Z"
+    },
+    "https://raw.githubusercontent.com/r3vpwnx/cve-2025-55182/e271c87f07dc1ea0df979b54435df80a8cb3522e/react2shell-poc.py": {
+      "checked_at": "2026-12-13T04:29:41Z",
+      "oid": "f45476a1b4dd6e6dae71c867e9aeefe4cb036b20"
+    }
+  },
+  "version": 1
+}

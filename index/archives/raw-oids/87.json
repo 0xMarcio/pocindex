@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-81648/a27e3ce00095a03d2996b882a7ca611e309244f7/CVE-2026-81648-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:41Z",
+      "oid": "9ddc874107a2d3e12dcf8a665709216ffadf3b7c"
+    },
+    "https://raw.githubusercontent.com/devrodt2/cve-2026-28609-matroska-pcm-oob/7c48a3f9d4c8485eee7bfd4a0187d2f9b41f91d5/exploit/generator.py": {
+      "checked_at": "2026-12-13T04:25:15Z",
+      "oid": "fb1d983058f0ba4b838bb1f0a4010f9872163146"
+    },
+    "https://raw.githubusercontent.com/im0xfay/cve-2026-68982/4c50af431660c7d7ee5ade2d4deb0ad94cb90fdd/poc.py": {
+      "checked_at": "2026-12-13T04:27:13Z",
+      "oid": "814b3d2a32a0a2af04a22804a447c262881e61c9"
+    },
+    "https://raw.githubusercontent.com/shahid-xt/cve-2026-132745-vtiger-crm-blind-sqli/d37fe1b8837c5265a98400b67e562988397ad4b3/poc.py": {
+      "checked_at": "2026-12-13T04:30:12Z",
+      "oid": "7185dad80e86e416011d341eaa68238c1b1cab6e"
+    },
+    "https://raw.githubusercontent.com/simonefilosofi/cve_34359/879b973af2a94e1e8febdf900e587c993030cc9b/reproduction/apply_patch.py": {
+      "checked_at": "2026-12-13T04:30:17Z",
+      "oid": "c07c4f9748b1b03b3ae5513f654e768bd074c689"
+    }
+  },
+  "version": 1
+}

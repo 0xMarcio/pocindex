@@ -1,0 +1,43 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/alequinterok/cve-2026-111497/6c546942e2e8a6ef9b1a7212195824fa7fb2ad0f/CVE-2026-111497.py": {
+      "checked_at": "2026-12-13T04:23:55Z",
+      "oid": "82d2164a4e6e3af0b93b2686880e0cc1187a43d4"
+    },
+    "https://raw.githubusercontent.com/dexteon/probllama-ollama-rce-cve-2024-37032/b33d0fbe84436a7a59af554a5c8e2aa1af5a3bb6/poc/exploit.py": {
+      "checked_at": "2026-12-13T04:25:19Z",
+      "oid": "69fbc5ec1c3edf2129642c6c8750df4f5cd46818"
+    },
+    "https://raw.githubusercontent.com/diamorphine666/cve-2023-43364/65f27e0802a3214c1f568525f2d4586cee860912/CVE-2023-43364.py": {
+      "checked_at": "2026-12-13T04:25:20Z",
+      "oid": "479d5b3ffce0225a9b1e7d873240229a2d592299"
+    },
+    "https://raw.githubusercontent.com/getdrive/wso2_cve-2026-5430_lab/4e0055a50c3a8df0820806de5546f42a8c76c98e/wso_api_exploit.py": {
+      "checked_at": "2026-12-13T04:26:04Z",
+      "oid": "3f462cf7b714a397659624f93df6b253a8d8d269"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-1830/e50cf3e0300b3339a741e54a821fa3be5e780beb/scanner.py": {
+      "checked_at": "2026-12-13T04:27:33Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:33Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-6433/06ed8df8ae7f93a6cf0a406ed97565fb10271e69/scanner.py": {
+      "checked_at": "2026-12-13T04:28:05Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:05Z"
+    },
+    "https://raw.githubusercontent.com/k2nguts/akaunting-3.3.0-stored-xss/d815ff1236a82e68efa121890ef4a4e87df0c908/poc.py": {
+      "checked_at": "2026-12-13T04:28:12Z",
+      "oid": "c3e7909590a05d27fe404ff1133ce9156732fa0a"
+    },
+    "https://raw.githubusercontent.com/rootagi/cve-2026-98432/b4ba82824d8c17762ba8b41359ac5f0a52c73e66/exploit.c": {
+      "checked_at": "2026-12-13T04:29:55Z",
+      "oid": "80c330d41a7a2c08ed885c6528915618385e171e"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-21589-poc-exploit/1b6c0d2b0e130f65be13b738cab04865c69b6884/exploit.py": {
+      "checked_at": "2026-12-13T04:30:34Z",
+      "oid": "52a919deb7927ac2cb724e0d0dcc313dc2b88ef3"
+    }
+  },
+  "version": 1
+}

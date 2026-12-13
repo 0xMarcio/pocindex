@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/briskets/cve-2026-126187-poc/98fee8d0b04bc99e111e897db6f101db2391e9c5/poc.py": {
+      "checked_at": "2026-12-13T04:24:24Z",
+      "oid": "ec911012c25861c66d678eb9d984a548eaa2a6e1"
+    },
+    "https://raw.githubusercontent.com/cppghoul/cve-2025-34071/f37d66bc6031f6c6f041fdb18d78ccc4c24f2484/PoC.py": {
+      "checked_at": "2026-12-13T04:24:55Z",
+      "oid": "44f5acbeda7554ccac392746ac5276dc50c97095"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-34234/a58cb60965a617a05cc15e73100b894c41635529/scanner.py": {
+      "checked_at": "2026-12-13T04:27:50Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:50Z"
+    },
+    "https://raw.githubusercontent.com/sm1ee/cve-2026-91737/ee56dda167c47dc9d88e9733d63312cd8f00e294/serve/quick/poc.html": {
+      "checked_at": "2026-12-13T04:30:19Z",
+      "oid": "75acdcbd5574500f8382da73154aed53ed3a35e4"
+    }
+  },
+  "version": 1
+}

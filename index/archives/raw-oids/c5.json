@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/banshikadash/vuln-prioritization-model/058963c747276cf7e13adb50561be07244a890c5/check_exploit_dates.py": {
+      "checked_at": "2026-12-13T04:24:15Z",
+      "oid": "0571a94c0ff260b94b3ab0948d2665ebd2b2a1b1"
+    },
+    "https://raw.githubusercontent.com/hazartaspinar/nemesiis-cve-2026-142748-poc/8799e5fcd2cec463663b03896022aef8093c07e7/NemesIIS-CVE-2026-142748-PoC.py": {
+      "checked_at": "2026-12-13T04:27:01Z",
+      "oid": "d2a81d8c1f7f2fe7ad0d6401068c5ce0c66a1ca3"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-46442/da386e8377f20b6e9c488bb9d700d4be91548ae5/scanner.py": {
+      "checked_at": "2026-12-13T04:28:02Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:02Z"
+    },
+    "https://raw.githubusercontent.com/nostraxiten/php2shell/d5f481f2a2d1a923db4efe11af2419f1fc45f8e9/PHP2shell.py": {
+      "checked_at": "2026-12-13T04:29:18Z",
+      "oid": "d4b20fb05e851be1cc599bc56be9b03557d03231"
+    },
+    "https://raw.githubusercontent.com/sanjith1236/cve-2026-8206-kirki-exploit-analysis/05444389318a21c9e91895af3695e9306132194e/proof-of-concept/payload": {
+      "checked_at": "2026-12-13T04:30:04Z",
+      "oid": "6a69b29a1fcb1dfd120d4ff97c908e6b7124e61b"
+    },
+    "https://raw.githubusercontent.com/themursalin/cve-2026-109618/a41a13ca1a5bfba7a0d00940ecfc3abc1c307a5c/cve-2026-109618.py": {
+      "checked_at": "2026-12-13T04:30:47Z",
+      "oid": "08b58c2ea07f1dae0c9f07b1d44650575e942ad2"
+    }
+  },
+  "version": 1
+}

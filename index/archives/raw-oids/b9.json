@@ -1,0 +1,28 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2026-48356-magento-file-upload-rce/90800d430bf4f4d76b286a372f7c8b5c48517734/poc.py": {
+      "checked_at": "2026-12-13T04:26:08Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:08Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-20963/19dfca2466ca90c6838b084a9d9bd42b85863d34/scanner.py": {
+      "checked_at": "2026-12-13T04:27:36Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:37Z"
+    },
+    "https://raw.githubusercontent.com/lightspeedc/20261022-research-php-cve/ab5e8c2fa5a1eef8a1c64cbea2b6c724b4946d58/index.html": {
+      "checked_at": "2026-12-13T04:28:34Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:34Z"
+    },
+    "https://raw.githubusercontent.com/rnw29/cve-2024-21626-runc-lab/d33f0f7f8fe95bd6f54784d8db1cfd049a175a70/container/attack2-auto.sh": {
+      "checked_at": "2026-12-13T04:29:54Z",
+      "oid": "1def1a21cc1bb3e03d4de291d417470b8b9578fd"
+    },
+    "https://raw.githubusercontent.com/robalb/criu-exploit/2c6d57a5b3441329ec2a096b65af14dd5737fdf4/criu_sim.c": {
+      "checked_at": "2026-12-13T04:29:54Z",
+      "oid": "9fd8854c2d7c42c86f14c904cb8733c726de566a"
+    }
+  },
+  "version": 1
+}

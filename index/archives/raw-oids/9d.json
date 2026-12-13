@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/google/security-research/3364b980145de45474d95b9531df0707c9f4e98f/pocs/linux/kernelctf/CVE-2024-26800_cos/exploit/cos-109-17800.147.60/exploit.c": {
+      "checked_at": "2026-12-13T04:26:24Z",
+      "oid": "7682041b8d46ca98ac7c3e2ae67330c36ea72e06"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-13001/c7b77108fb79fd749f3cf031d2570e8d4874412e/scanner.py": {
+      "checked_at": "2026-12-13T04:27:26Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:26Z"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-129039/27ed5a8458aa7deba6b9c856331fa61016ca7938/poc.py": {
+      "checked_at": "2026-12-13T04:28:39Z",
+      "oid": "4fd27a34f8c4fc5f502ff5563963477200b58b5f"
+    },
+    "https://raw.githubusercontent.com/masriyan/php2shell/1f7db84d490a36f26dd06bc102ee1e8b847626ff/php2shell.py": {
+      "checked_at": "2026-12-13T04:28:57Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:57Z"
+    },
+    "https://raw.githubusercontent.com/pedrompmartins/wordpress_exploit/256c431a7c6d8509f8b7aa807d30b2856dd30ffd/exploit.py": {
+      "checked_at": "2026-12-13T04:29:30Z",
+      "oid": "05f021ce79e12c822d579fcf2c5e8ea92a77e8e8"
+    }
+  },
+  "version": 1
+}

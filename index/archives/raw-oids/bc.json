@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/achrafzaryouh/cve-2026-43786/4f818b0a5ebe259217b5e780b5c1abc2274dc2f8/CVE-2026-43786.c": {
+      "checked_at": "2026-12-13T04:23:44Z",
+      "oid": "f36cce51bdb03b1f4859c4e231835c1a83b9c2f8"
+    },
+    "https://raw.githubusercontent.com/completetech-security/sonicwall-sma1000-cve-2026-102255-check/a08970e28e479176c13594dfa019466b5d4a39cf/sonicwall_sma1000_cve_2026_102255_check.py": {
+      "checked_at": "2026-12-13T04:24:53Z",
+      "oid": "5483b076750e48ae057f1a2acc2cb6702e37bc10"
+    },
+    "https://raw.githubusercontent.com/garethmsheldon/fortinet-fortiweb-fabric-connector-cve-2025-25257-detection/b02b1cc43825330de70f893b7e302e0e9cb08286/poc.py": {
+      "checked_at": "2026-12-13T04:26:03Z",
+      "oid": "449105295a5dd12e7e85ef1d83a2dab14290ad55"
+    },
+    "https://raw.githubusercontent.com/google/security-research/746453d91cb8cdc5d85e33ed046f8f599f8e479d/pocs/linux/kernelctf/CVE-2023-52433_mitigation/exploit/mitigation-v3-6.1.55/exploit.c": {
+      "checked_at": "2026-12-13T04:26:31Z",
+      "oid": "c08d8009091f29adb580997645193823ead22766"
+    },
+    "https://raw.githubusercontent.com/semperis-community/resetnightmare/52edab7e1eb6955cfad7633236411377351d2190/ResetNightmare.ps1": {
+      "checked_at": "2026-12-13T04:30:09Z",
+      "oid": "0cd1d4959bbd59aab6465efb0471e700c4266269"
+    }
+  },
+  "version": 1
+}

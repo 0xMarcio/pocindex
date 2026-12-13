@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ashrafzaryouh/cve-2026-125396/15c06cdaef12ab0c9c20663aef7721d3374b4b3e/upload2shell_check.py": {
+      "checked_at": "2026-12-13T04:24:07Z",
+      "oid": "54e25a21a184cdf88e6d294e5b12a0c2a43fa21a"
+    },
+    "https://raw.githubusercontent.com/chayewuu/prague-cve-2026-64560-os4.0/7364bc614798e4bdeb9fa1b0dc1770d35ff6a40a/src/exploit-prague.c": {
+      "checked_at": "2026-12-13T04:24:33Z",
+      "oid": "2a1aae1c84499ae2fbe3b1c06cb28eab596ff48c"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-40281/7c1994da48c784c35751f772915dc962e5fb692d/scanner.py": {
+      "checked_at": "2026-12-13T04:27:54Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:55Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-45695/b674ccef13111b7967be39adbc0151fbf9f502b1/scanner.py": {
+      "checked_at": "2026-12-13T04:28:01Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:01Z"
+    },
+    "https://raw.githubusercontent.com/rayanalmulhim/cve-2026-105134-lab/be0b4585191b87abe860138f4ac4040771878466/patched_app.py": {
+      "checked_at": "2026-12-13T04:29:45Z",
+      "oid": "24a24332d130366b334a9ad937ddd250a4349e8f"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-134815-poc-exploit/cd5d6ca600416e325ea772a286f6ade92b028d23/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:30:33Z",
+      "oid": "e3e8d06b11525d1f37f8693d63f6508a4f95e013"
+    },
+    "https://raw.githubusercontent.com/yora1928/papercut-cve-2026-81578-82078/133bbf59cf3c04d6b9f1bd2631f59a02ca551924/papercut.py": {
+      "checked_at": "2026-12-13T04:31:24Z",
+      "oid": "85401f0b2b4f2e7938d99b1162982b578c804707"
+    }
+  },
+  "version": 1
+}

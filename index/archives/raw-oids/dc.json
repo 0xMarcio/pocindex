@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/686f6c61/poc-aiowpm-cve-2026-19949/ad906b9c0e08a9bf6b12bcf84a65d6d826a0a7e4/cli/poc.py": {
+      "checked_at": "2026-12-13T04:23:30Z",
+      "oid": "cdedc9293343bf6eef817ec4eb5d49833e86b289"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-22778/d928f1f057e293b26ae9513345846aabb38642bc/scanner.py": {
+      "checked_at": "2026-12-13T04:27:39Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:39Z"
+    },
+    "https://raw.githubusercontent.com/neohob/odinroot/da384034f3d49565da69410525641a5d10c1eb53/odinx.c": {
+      "checked_at": "2026-12-13T04:29:15Z",
+      "oid": "08a766a4bd1aa9a4a47a67cb9b2b4d0909acbfe1"
+    },
+    "https://raw.githubusercontent.com/umair-aziz025/php2shell/ab9e2d47c00acd677de46052bba1a1a0b9d23475/php2shell_unified.py": {
+      "checked_at": "2026-12-13T04:30:55Z",
+      "oid": "96fec8d65f7aece02f805d968c5ebbff2b0f2ef7"
+    }
+  },
+  "version": 1
+}

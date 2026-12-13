@@ -1,0 +1,37 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-106071-check/f3dab7317144bafa2c77ca98d264424d06f41f57/node_cve_2026_106071_check.py": {
+      "checked_at": "2026-12-13T04:24:47Z",
+      "oid": "0e3a260378cf5c4050efd18cce3892b80ad706ab"
+    },
+    "https://raw.githubusercontent.com/cosminb24/php2shell-poc/a6a7a666b835ce6112ac44d9a4b9ed1a3a2062d2/exploit.py": {
+      "checked_at": "2026-12-13T04:24:55Z",
+      "oid": "3ad3e9ff4ee87b5b7f52701b10de56ec231a0649"
+    },
+    "https://raw.githubusercontent.com/d1se0/php2shell_lab/650c6191fb0724f8e6d39e89b4ab3c81b0f26efa/p2s.sh": {
+      "checked_at": "2026-12-13T04:25:00Z",
+      "oid": "b02d63f1ab342f6d958049af0de8cc23b496df87"
+    },
+    "https://raw.githubusercontent.com/dll00p/cve-2017-5941/ba344f8b5b5c4a551df89a47104d9e2df482d00f/exp_cve_2017_5941.py": {
+      "checked_at": "2026-12-13T04:25:27Z",
+      "oid": "ff80724db77af4fa8a12ce764c48041d1fc301e2"
+    },
+    "https://raw.githubusercontent.com/joakimbulow/cve-2026-59795/ae9c88b472ebc8e2a836e244b9895aeafb8e4ada/poc/alert_only.py": {
+      "checked_at": "2026-12-13T04:27:23Z",
+      "oid": "b3d72277e6d22585d7e08aa39844acff946be986"
+    },
+    "https://raw.githubusercontent.com/nxploited/cve-2026-124450/2b7bfb9b5b505528081d424bd1fa8fbe96c633b6/CVE-2026-124450.py": {
+      "checked_at": "2026-12-13T04:29:20Z",
+      "oid": "276eaefd2efbda42f4ffd1ec6904a0c68a9a203a"
+    },
+    "https://raw.githubusercontent.com/sustilliano/cve-2026-93328-gate/6261e87d5cb02863b1a7a32560c55d9274bd0157/src/tools.rs": {
+      "checked_at": "2026-12-13T04:30:27Z",
+      "oid": "f1631d901b3466d1b8266d25142ef1075967afca"
+    },
+    "https://raw.githubusercontent.com/tusharpandey13/ghostlock-somalia/ce3bf4b204cb35daccc25e26254d7bb48e7f7f05/scripts/root_exec.py": {
+      "checked_at": "2026-12-13T04:30:53Z",
+      "oid": "670ed008c976e749c814d43dbfe96fdfde37b86a"
+    }
+  },
+  "version": 1
+}

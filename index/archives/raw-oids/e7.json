@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/antid00t/cve-2026-102785/56cb4b77a1716e99ee8905a45b63d3086e091f1e/yootheme.py": {
+      "checked_at": "2026-12-13T04:24:04Z",
+      "oid": "35fea166423720b3138e27e2457ca48f693434cf"
+    },
+    "https://raw.githubusercontent.com/federiconbaez/cortex9-rust-zip-size-hint-overflow-model/c8000629ded7c9cf8ff657c59b3cc37465336898/src/bin/zip-model.rs": {
+      "checked_at": "2026-12-13T04:25:51Z",
+      "oid": "3227c699f3e0fe2435ddf5d2624c1a4b142c3447"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-129289/a5d7211bde9ab831774a58d7cb87f35e2a9a7e84/poc.py": {
+      "checked_at": "2026-12-13T04:28:39Z",
+      "oid": "fe345aa5520fbe454644436082aee1af2226820d"
+    },
+    "https://raw.githubusercontent.com/mda1r/cve-2026-147536/cd9b0fdb6aed5aba2de9d68e78b9dbd97c1cc88e/poc.sh": {
+      "checked_at": "2026-12-13T04:28:58Z",
+      "oid": "7c6dfb46b1215f211718fc6eeff97fd756558f79"
+    }
+  },
+  "version": 1
+}

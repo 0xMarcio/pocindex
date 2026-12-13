@@ -1,0 +1,14 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-62735/0027d1ce4c7779970ab1dc18b5f8897bbd56b438/poc/poc.cpp": {
+      "checked_at": "2026-12-13T04:26:55Z",
+      "oid": "a7b645d4b9e418bb5a9eb290082a300b38489560"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-27175/48e2934bd29bf949365dbaa245c3aefa367c5b34/scanner.py": {
+      "checked_at": "2026-12-13T04:27:42Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:42Z"
+    }
+  },
+  "version": 1
+}

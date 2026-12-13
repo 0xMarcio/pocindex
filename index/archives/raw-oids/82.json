@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-16232/259bf86ebfc98d2765abdcd7aadbf8c16b687b29/scanner.py": {
+      "checked_at": "2026-12-13T04:27:31Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:32Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-44262/e17b7e5ba8e98cecf2c6cc86c27b4c0624396fca/scanner.py": {
+      "checked_at": "2026-12-13T04:28:00Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:00Z"
+    },
+    "https://raw.githubusercontent.com/jstjep00/cve-2024-45490-libexpat-poc/13e6f3d34dc638f39b9a7a35e5853f7ebe5071a3/exploit.py": {
+      "checked_at": "2026-12-13T04:28:11Z",
+      "oid": "77363fcecd3761d7a7b39eec202c463ec678696b"
+    },
+    "https://raw.githubusercontent.com/learner330/fastjson-cve-2026-16723/2acd736c70262d6dad2612f7671999f27d39debb/attacker/Gen.java": {
+      "checked_at": "2026-12-13T04:28:31Z",
+      "oid": "d2251274e365bc3d57e34b0445e41a8d97abcbcb"
+    },
+    "https://raw.githubusercontent.com/lunacysoft/cve-2026-39987-poc-marimo/5420bb804b33bf1dde0213b40911ef6791a44849/CVE-2026-39987-POC-Marimo.py": {
+      "checked_at": "2026-12-13T04:28:46Z",
+      "oid": "3befdb6f43008775394ce7fbe736b7b635a6ef07"
+    }
+  },
+  "version": 1
+}

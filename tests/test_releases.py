@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, unquote, urlsplit
 from unittest.mock import Mock, patch
 
@@ -20,6 +21,60 @@ URL = "https://github.com/researcher/CVE-2026-12345"
 
 
 class ReleaseLedgerTests(unittest.TestCase):
+    def test_current_homepage_only_link_survives_corpus_reconciliation(self):
+        import build_site
+        ledger = releases.Ledger()
+        releases.record(ledger, CVE, URL, observed_at=NOW)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            trending = root / "trending.json"
+            trending.write_text(json.dumps([{"cve": CVE, "url": URL}]))
+            pairs = releases.homepage_publication_pairs(ledger, trending)
+            with patch("link_health.unavailable", return_value=False):
+                reconciled = releases.reconcile(ledger, pairs, observed_at=NOW)
+            self.assertNotIn("gone", reconciled[releases.key(CVE, URL)])
+            releases.save_ledger(reconciled, root / "releases")
+            with patch.object(build_site, "INDEX", root), \
+                    patch.object(build_site, "TRENDING_INPUT", trending), \
+                    patch.object(build_site, "load_source_exclusions", return_value=set()), \
+                    patch.object(build_site, "scoped_source_excluded", return_value=False), \
+                    patch.object(build_site.link_health, "unavailable", return_value=False):
+                published = build_site.build_trending([])
+            self.assertEqual([row["url"] for row in published], [URL])
+
+    def test_removed_corpus_link_is_withdrawn_despite_stale_homepage_row(self):
+        import build_site
+        ledger = releases.Ledger()
+        row = releases.record(ledger, CVE, URL, observed_at=NOW)
+        row["field"] = "poc"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            trending = root / "trending.json"
+            trending.write_text(json.dumps([{"cve": CVE, "url": URL}]))
+            pairs = releases.homepage_publication_pairs(ledger, trending)
+            with patch("link_health.unavailable", return_value=False):
+                reconciled = releases.reconcile(ledger, pairs, observed_at=NOW)
+            removed = reconciled[releases.key(CVE, URL)]
+            self.assertEqual((removed["gone"], removed["gone_reason"]), (NOW, "withdrawn"))
+            releases.save_ledger(reconciled, root / "releases")
+            with patch.object(build_site, "INDEX", root), \
+                    patch.object(build_site, "TRENDING_INPUT", trending), \
+                    patch.object(build_site, "load_source_exclusions", return_value=set()), \
+                    patch.object(build_site, "scoped_source_excluded", return_value=False), \
+                    patch.object(build_site.link_health, "unavailable", return_value=False):
+                self.assertEqual(build_site.build_trending([]), [])
+
+    def test_malformed_homepage_publication_identity_is_rejected(self):
+        ledger = releases.Ledger()
+        with tempfile.TemporaryDirectory() as directory:
+            trending = Path(directory) / "trending.json"
+            for row in ({"cve": "not-a-cve", "url": URL},
+                        {"cve": CVE, "url": "not-a-url"}):
+                with self.subTest(row=row):
+                    trending.write_text(json.dumps([row]))
+                    with self.assertRaisesRegex(ValueError, "Invalid trending publication row"):
+                        releases.homepage_publication_pairs(ledger, trending)
+
     def test_record_keeps_reference_section_and_approval_for_older_cves(self):
         import build_site
         cve, url = "CVE-2020-12345", "https://example.org/report"
@@ -59,18 +114,164 @@ class ReleaseLedgerTests(unittest.TestCase):
 
     def test_placeholder_first_real_artifact_and_later_update(self):
         ledger = {}
-        evidence = {"created": "2025-01-01T00:00:00Z", "commit": "2026-10-06T10:00:00Z",
+        evidence = {"repo": 12, "created": "2025-01-01T00:00:00Z", "commit": "2026-10-06T10:00:00Z",
                     "commit_verified": True, "sha": "a" * 40, "pushed_at": "2026-10-06T11:00:00Z",
-                    "history_paths": ["old.py"], "head": "a" * 40}
+                    "history_paths": ["old.py"], "history_blobs": {"old.py": "c" * 40}, "head": "a" * 40}
         row = releases.record(ledger, CVE, URL, evidence, observed_at=NOW)
         self.assertEqual((row["released"], row["basis"]), (evidence["commit"], "commit"))
         row = releases.record(ledger, CVE, URL, {**evidence, "commit": "2026-10-07T11:00:00Z",
                                                "pushed_at": NOW, "sha": "b" * 40,
-                                               "history_paths": ["new.py"], "head": "b" * 40}, observed_at=NOW)
+                                               "history_paths": ["new.py"], "history_blobs": {"new.py": "d" * 40},
+                                               "head": "b" * 40}, observed_at=NOW)
         self.assertEqual(row["released"], evidence["commit"])
         self.assertEqual(row["sha"], "a" * 40)
         self.assertEqual(row["history_paths"], ["old.py"])
+        self.assertEqual(row["history_blobs"], {"old.py": "c" * 40})
         self.assertEqual(row["head"], "b" * 40)
+
+    def test_recreated_repository_replaces_same_method_release_and_artifact(self):
+        ledger = releases.Ledger()
+        old = {"repo": 12, "created": "2026-10-01T00:00:00Z", "pushed_at": "2026-10-02T01:00:00Z",
+               "commit": "2026-10-02T00:00:00Z", "sha": "a" * 40, "commit_verified": True,
+               "history_version": releases.HISTORY_VERSION, "paths": ["old.py"],
+               "rev": "a" * 64, "blobs": ["b" * 40], "history_paths": ["old.py"],
+               "history_blobs": {"old.py": "b" * 40}}
+        first = releases.record(ledger, CVE, URL, old, observed_at=NOW)
+        seen = first["seen"]
+        new = {"repo": 13, "created": "2026-10-06T12:00:00Z", "pushed_at": "2026-10-06T13:00:00Z",
+               "commit": "2026-10-05T00:00:00Z", "sha": "c" * 40, "commit_verified": True,
+               "history_version": releases.HISTORY_VERSION, "paths": ["new.py"],
+               "rev": "c" * 64, "blobs": ["d" * 40], "history_paths": ["new.py"],
+               "history_blobs": {"new.py": "d" * 40}}
+        row = releases.record(ledger, CVE, URL, new, observed_at=NOW)
+        self.assertEqual((row["repo"], row["released"], row["basis"], row["seen"]),
+                         (13, new["created"], "created", seen))
+        for field in ("commit", "sha", "paths", "rev", "blobs", "history_paths", "history_blobs"):
+            self.assertEqual(row[field], new[field])
+        self.assertNotIn("pending", row)
+
+    def test_recreated_repository_failure_discards_old_provenance_without_new_release(self):
+        ledger = releases.Ledger()
+        old = {"repo": 12, "created": "2026-10-01T00:00:00Z", "pushed_at": "2026-10-02T01:00:00Z",
+               "commit": "2026-10-02T00:00:00Z", "sha": "a" * 40, "commit_verified": True,
+               "history_version": releases.HISTORY_VERSION, "paths": ["old.py"],
+               "rev": "a" * 64, "blobs": ["b" * 40], "history_paths": ["old.py"],
+               "history_blobs": {"old.py": "b" * 40}}
+        first = releases.record(ledger, CVE, URL, old, observed_at=NOW)
+        seen = first["seen"]
+        unknown = releases.record(ledger, CVE, URL, {"error": "timeout", "repo": None}, observed_at=NOW)
+        self.assertEqual((unknown["released"], unknown["blobs"]), (old["commit"], old["blobs"]))
+        row = releases.record(ledger, CVE, URL, {"repo": 13, "created": "2026-10-06T12:00:00Z",
+                              "head": "c" * 40, "error": "timeout"}, observed_at=NOW)
+        self.assertEqual((row["repo"], row["created"], row["head"], row["seen"]),
+                         (13, "2026-10-06T12:00:00Z", "c" * 40, seen))
+        self.assertEqual((row["released"], row["basis"], row["pending"]), (None, "pending", True))
+        self.assertFalse(any(field in row for field in releases.HISTORY_FIELDS))
+        self.assertEqual(releases.landed(ledger, now=NOW), [])
+        row = releases.record(ledger, CVE, URL, observed_at=NOW)
+        self.assertEqual((row["released"], row["basis"]), (None, "pending"))
+
+    def test_recreated_repository_can_be_published_after_original_first_seen(self):
+        ledger = releases.Ledger()
+        original_seen = "2026-10-02T00:00:00Z"
+        releases.record(ledger, CVE, URL,
+                        {"repo": 12, "created": "2026-10-01T00:00:00Z",
+                         "pushed_at": original_seen}, observed_at=original_seen)
+        directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        releases.save_ledger(ledger, directory)
+        replacement = {"repo": 13, "created": "2026-10-06T12:00:00Z",
+                       "pushed_at": "2026-10-06T13:00:00Z",
+                       "commit": "2026-10-05T00:00:00Z", "sha": "c" * 40,
+                       "commit_verified": True, "history_version": releases.HISTORY_VERSION,
+                       "history_paths": ["exploit.py"], "history_blobs": {"exploit.py": "d" * 40}}
+        row = releases.record(ledger, CVE, URL, replacement, observed_at=NOW)
+        self.assertEqual((row["released"], row["basis"]), (replacement["created"], "created"))
+        self.assertEqual((row["seen"], row["repo_seen"]), (original_seen, NOW))
+        releases.resolve_copies(ledger, now=NOW)
+        self.assertEqual(ledger[releases.key(CVE, URL)]["released"], replacement["created"])
+        self.assertEqual(releases.record(ledger, CVE, URL, observed_at=NOW)["seen"], original_seen)
+        releases.save_ledger(ledger, directory)
+        self.assertEqual(releases.load_ledger(directory)[releases.key(CVE, URL)]["repo_seen"], NOW)
+
+    def test_v4_history_evidence_requires_a_blob_map_for_every_history_path(self):
+        identity = releases.key(CVE, URL)
+        valid = {"cve": CVE, "url": URL, "basis": "commit", "released": NOW,
+                 "commit": NOW, "sha": "a" * 40, "commit_verified": True,
+                 "history_version": releases.HISTORY_VERSION, "history_paths": ["exploit.py"],
+                 "history_blobs": {"exploit.py": "b" * 40}}
+        invalid = [
+            {**valid, "history_blobs": ["b" * 40]},
+            {**valid, "history_blobs": {"other.py": "b" * 40}},
+            {**valid, "history_blobs": {"exploit.py": "not-a-blob"}},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            shard = Path(directory) / "2026.json"
+            for row in invalid:
+                shard.write_text(json.dumps({"version": 1, "entries": {identity: row}}))
+                with self.assertRaisesRegex(ValueError, "Invalid release entry"):
+                    releases.load_ledger(Path(directory))
+            shard.write_text(json.dumps({"version": 1, "entries": {identity: valid}}))
+            self.assertEqual(releases.load_ledger(Path(directory))[identity]["history_blobs"],
+                             valid["history_blobs"])
+
+    def test_transient_history_failure_does_not_cool_an_undated_row(self):
+        ledger = releases.Ledger()
+        releases.record(ledger, CVE, URL, {"head": "a" * 40, "checked": NOW,
+                                         "error": "first attempt failed"}, observed_at=NOW)
+        row = releases.record(ledger, CVE, URL,
+                              {"head": "a" * 40, "checked": NOW,
+                               "error": "GitHub timed out", "transient": True}, observed_at=NOW)
+        self.assertEqual((row["released"], row["basis"]), (None, "pending"))
+        self.assertNotIn("checked", row)
+
+    def test_exact_pinned_file_corrects_same_version_sibling_date(self):
+        url = URL + "/blob/" + "a" * 40 + "/exploit.py"
+        ledger = releases.Ledger()
+        original = {"repo": 12, "created": "2026-10-01T00:00:00Z",
+                    "pushed_at": "2026-10-02T00:00:00Z",
+                    "source": "2026-10-02T00:00:00Z", "paths": ["other.py"],
+                    "commit": "2026-10-01T12:00:00Z", "sha": "b" * 40,
+                    "commit_verified": True, "history_version": releases.HISTORY_VERSION,
+                    "history_paths": ["other.py"]}
+        old = releases.record(ledger, CVE, url, original, observed_at=NOW)
+        seen = old["seen"]
+        exact = {"repo": 12, "artifact_path": "exploit.py", "paths": ["exploit.py"],
+                 "pushed_at": "2026-10-06T11:00:00Z",
+                 "commit": "2026-10-06T10:00:00Z", "sha": "c" * 40,
+                 "commit_verified": True, "history_version": releases.HISTORY_VERSION,
+                 "history_paths": ["exploit.py"]}
+        row = releases.record(ledger, CVE, url, exact, observed_at=NOW)
+        self.assertEqual((row["released"], row["basis"]), (exact["commit"], "commit"))
+        self.assertEqual((row["paths"], row["history_paths"], row["seen"]),
+                         (["exploit.py"], ["exploit.py"], seen))
+        self.assertNotIn("source", row)
+
+    def test_exact_pinned_file_with_unavailable_history_drops_sibling_date(self):
+        url = URL + "/blob/" + "a" * 40 + "/exploit.py"
+        ledger = releases.Ledger()
+        old = releases.record(ledger, CVE, url,
+                              {"repo": 12, "created": "2026-10-01T00:00:00Z",
+                               "source": "2026-10-02T00:00:00Z", "paths": ["other.py"],
+                               "history_version": releases.HISTORY_VERSION}, observed_at=NOW)
+        row = releases.record(ledger, CVE, url,
+                              {"repo": 12, "artifact_path": "exploit.py",
+                               "error": "GitHub history unavailable", "transient": True,
+                               "checked": NOW}, observed_at=NOW)
+        self.assertEqual((row["released"], row["basis"], row["seen"]),
+                         (None, "pending", old["seen"]))
+        self.assertNotIn("paths", row)
+        self.assertNotIn("checked", row)
+
+    def test_exact_pinned_file_preserves_prior_source_date_without_path_provenance_on_error(self):
+        url = URL + "/blob/" + "a" * 40 + "/exploit.py"
+        ledger = releases.Ledger()
+        old = releases.record(ledger, CVE, url,
+                              {"source": "2026-10-02T00:00:00Z"}, observed_at=NOW)
+        row = releases.record(ledger, CVE, url,
+                              {"artifact_path": "exploit.py", "error": "GitHub timed out",
+                               "transient": True, "checked": NOW}, observed_at=NOW)
+        self.assertEqual((row["released"], row["basis"], row["seen"]),
+                         (old["released"], "source", old["seen"]))
 
     def test_new_history_method_corrects_later_date_and_identity_without_reobserving(self):
         for imported in (False, True):
@@ -83,10 +284,11 @@ class ReleaseLedgerTests(unittest.TestCase):
                 provenance = first.get("seen"), first.get("imported")
                 corrected = {**old, "commit": "2026-10-06T10:00:00Z", "sha": "c" * 40,
                              "history_version": releases.HISTORY_VERSION, "paths": [f"{CVE}.py"],
-                             "rev": "d" * 64, "blobs": ["e" * 40]}
+                             "rev": "d" * 64, "blobs": ["e" * 40],
+                             "history_paths": [f"{CVE}.py"], "history_blobs": {f"{CVE}.py": "f" * 40}}
                 row = releases.record(ledger, CVE, URL, corrected, observed_at=NOW)
                 self.assertEqual(row["released"], corrected["commit"])
-                for field in ("commit", "sha", "paths", "rev", "blobs", "history_version"):
+                for field in ("commit", "sha", "paths", "rev", "blobs", "history_paths", "history_blobs", "history_version"):
                     self.assertEqual(row[field], corrected[field])
                 self.assertEqual((row.get("seen"), row.get("imported")), provenance)
                 # A routine update under the same method is still not a release.
@@ -184,11 +386,13 @@ class ReleaseLedgerTests(unittest.TestCase):
         ledger = releases.Ledger()
         proof = {"created": "2026-10-01T00:00:00Z", "pushed_at": "2026-10-01T01:00:00Z",
                  "commit": "2026-10-03T00:00:00Z", "sha": "a" * 40, "commit_verified": True,
+                 "history_paths": ["exploit.py"], "history_blobs": {"exploit.py": "b" * 40},
                  "history_version": releases.HISTORY_VERSION}
         releases.record(ledger, CVE, URL, proof, observed_at="2026-10-01T02:00:00Z")
         row = releases.record(ledger, CVE, URL, {**proof, "pushed_at": "2026-10-05T00:00:00Z"}, observed_at=NOW)
         self.assertEqual((row["released"], row["basis"]), (proof["created"], "created"))
-        self.assertFalse(any(field in row for field in ("commit", "sha", "commit_verified", "history_version")))
+        self.assertFalse(any(field in row for field in ("commit", "sha", "commit_verified", "history_paths",
+                                                        "history_blobs", "history_version")))
         # Encountering another bad clock must not forget the first rejected SHA.
         releases.record(ledger, CVE, URL, {**proof, "sha": "b" * 40, "commit": "2030-01-01T00:00:00Z"}, observed_at=NOW)
         row = releases.record(ledger, CVE, URL, {**proof, "pushed_at": NOW}, observed_at=NOW)
@@ -294,6 +498,11 @@ class ReleaseLedgerTests(unittest.TestCase):
                                                "commit": "2023-01-01T00:00:00Z", "commit_verified": True}, now=NOW),
                          ("2026-10-06T00:00:00Z", "created"))
 
+    def test_creation_after_imported_push_is_the_public_release_bound(self):
+        evidence = {"created": "2026-10-06T12:00:00Z", "pushed_at": "2026-10-05T00:00:00Z",
+                    "commit": "2026-10-04T00:00:00Z", "commit_verified": True, "seen": NOW}
+        self.assertEqual(releases.date_release(evidence, now=NOW), (evidence["created"], "created"))
+
     def test_directory_history_requires_verified_qualifying_artifact(self):
         evidence = {"created": "2020-01-01T00:00:00Z", "commit": "2026-10-06T00:00:00Z"}
         self.assertEqual(releases.date_release(evidence, now=NOW), (evidence["created"], "created"))
@@ -337,6 +546,25 @@ class ReleaseLedgerTests(unittest.TestCase):
             row = releases.record(ledger, CVE, URL + f"/tree/main/{CVE}_{target}",
                                   {"repo": 12, "rev": target}, observed_at=NOW)
             self.assertNotIn("copy", row)
+
+    def test_withdrawn_rename_supplies_date_but_current_url_is_landed(self):
+        cve = "CVE-2026-98260"
+        old = "https://github.com/chipupelasmolokom9-ops/wyssetemp"
+        current = "https://github.com/chipupelasmolokom9-ops/honor-temp-root"
+        first_release = "2026-12-13T11:01:28Z"
+        observed = "2026-12-13T20:00:00Z"
+        ledger = releases.Ledger()
+        releases.record(ledger, cve, old, {"repo": 1494921616, "created": first_release}, observed_at=observed)
+        releases.record(ledger, cve, current,
+                        {"repo": 1494921616, "created": "2026-12-13T11:15:00Z"}, observed_at=observed)
+        with patch("link_health.unavailable", return_value=False):
+            ledger = releases.reconcile(ledger, [(cve, current)], observed_at=observed)
+        old_row, current_row = ledger[releases.key(cve, old)], ledger[releases.key(cve, current)]
+        self.assertEqual(old_row["gone_reason"], "withdrawn")
+        self.assertEqual(old_row["copy"], releases.key(cve, current))
+        self.assertNotIn("copy", current_row)
+        self.assertEqual((current_row["released"], current_row["basis"]), (first_release, "created"))
+        self.assertEqual([row["url"] for row in releases.landed(ledger, now=observed)], [current])
 
     def test_trivial_blob_matches_do_not_label_foreign_repositories_as_copies(self):
         entries = [{"name": "exploit.py", "oid": "b" * 40, "size": 20}]
@@ -480,7 +708,7 @@ class PinnedHistoryTests(unittest.TestCase):
         self.repo = {"full_name": self.repository, "id": 12, "revision": self.revision,
                      "created_at": "2020-01-01T00:00:00Z", "pushed_at": NOW}
         self.sources = {self.stub_sha: {"exploit.py": b"# Proof of concept will be published here shortly.\n"},
-                        self.real_sha: {"exploit.py": b"import requests\ndef exploit():\n    requests.post('http://target/path', data={'payload': 'x'*4096})\n"}}
+                        self.real_sha: {"exploit.py": b"# CVE-2026-12345\nimport requests\ndef exploit():\n    requests.post('http://target/path', data={'payload': 'x'*4096})\n"}}
         self.sources[self.revision] = self.sources[self.real_sha]
         self.details = {self.real_sha: {"files": [{"filename": "exploit.py", "status": "added"}], "parents": []}}
         self.histories = {"exploit.py": [
@@ -516,9 +744,53 @@ class PinnedHistoryTests(unittest.TestCase):
             return self.details[path.rsplit("/", 1)[1]]
         raise AssertionError(url)
 
-    def evidence(self, paths=None):
+    def evidence(self, paths=None, *, artifact_path=None, prior=None):
         return releases.current_repository_evidence(self.repo, paths or ["exploit.py"], {}, cve=CVE,
-                    cache_dir=self.directory, observed_at=NOW, history=self.history)
+                    cache_dir=self.directory, observed_at=NOW, history=self.history,
+                    artifact_path=artifact_path, prior=prior)
+
+    def test_rewritten_history_keeps_an_older_identical_verified_artifact(self):
+        older_sha = "d" * 40
+        older_date = "2026-09-09T01:45:40Z"
+        self.sources[self.real_sha]["exploit.py"] += b"p" * (
+            238 - len(self.sources[self.real_sha]["exploit.py"]))
+        source = self.sources[self.real_sha]["exploit.py"]
+        self.assertEqual(len(source), 238)
+        oid = hashlib.sha1(f"blob {len(source)}\0".encode() + source).hexdigest()
+        self.sources[older_sha] = {"exploit.py": source}
+        self.details[older_sha] = {"sha": older_sha, "commit": {"committer": {"date": older_date}}}
+        prior = {"cve": CVE, "url": URL, "repo": self.repo["id"],
+                 "created": self.repo["created_at"], "paths": ["exploit.py"],
+                 "blobs": [oid], "commit": older_date, "sha": older_sha,
+                 "commit_verified": True, "history_version": releases.HISTORY_VERSION - 1,
+                 "released": older_date, "basis": "commit"}
+        evidence = self.evidence(prior=prior)
+        self.assertTrue(evidence.get("prior_verified"))
+        self.assertNotIn("blobs", evidence)
+        self.assertEqual((evidence["commit"], evidence["sha"]), (older_date, older_sha))
+        ledger = {releases.key(CVE, URL): prior}
+        row = releases.record(ledger, CVE, URL, evidence, observed_at=NOW)
+        self.assertEqual((row["released"], row["sha"], row["history_version"]),
+                         (older_date, older_sha, releases.HISTORY_VERSION))
+        self.assertEqual(row["history_blobs"], {"exploit.py": oid})
+
+    def test_rewritten_history_corrects_a_different_old_artifact(self):
+        older_sha = "d" * 40
+        older_date = "2026-09-09T01:45:40Z"
+        self.sources[self.real_sha]["exploit.py"] += b"\n# " + b"p" * 256
+        self.sources[older_sha] = {"exploit.py": b"import requests\nrequests.post('http://target/old', data={'payload': 'y'*4096})\n"}
+        self.details[older_sha] = {"sha": older_sha, "commit": {"committer": {"date": older_date}}}
+        source = self.sources[self.real_sha]["exploit.py"]
+        oid = hashlib.sha1(f"blob {len(source)}\0".encode() + source).hexdigest()
+        prior = {"cve": CVE, "url": URL, "repo": self.repo["id"],
+                 "created": self.repo["created_at"], "paths": ["exploit.py"],
+                 "blobs": [oid], "commit": older_date, "sha": older_sha,
+                 "commit_verified": True, "history_version": releases.HISTORY_VERSION - 1,
+                 "released": older_date, "basis": "commit"}
+        evidence = self.evidence(prior=prior)
+        self.assertNotIn("prior_verified", evidence)
+        row = releases.record({releases.key(CVE, URL): prior}, CVE, URL, evidence, observed_at=NOW)
+        self.assertEqual(row["released"], "2026-10-06T10:00:00Z")
 
     def test_filename_placeholder_does_not_date_first_actual_code(self):
         result = self.evidence()
@@ -526,9 +798,93 @@ class PinnedHistoryTests(unittest.TestCase):
         self.assertEqual(result["commit"], "2026-10-06T10:00:00Z")
         self.assertEqual(result["sha"], self.real_sha)
         self.assertTrue(result["commit_verified"])
+        body = self.sources[self.real_sha]["exploit.py"]
+        oid = hashlib.sha1(f"blob {len(body)}\0".encode() + body).hexdigest()
+        self.assertEqual(result["history_blobs"], {"exploit.py": oid})
         count = len(self.calls)
         self.assertEqual(self.evidence(), result)
         self.assertEqual(len(self.calls), count)
+
+    def test_reviewed_large_blob_is_dated_by_exact_tree_identity_without_downloading_it(self):
+        path = "poc.zip"
+        size = 86_861_809
+        oid = "0b3fc90d01c48c5faff0b3cdff1997e963785c84"
+        self.histories = {path: [
+            {"sha": self.real_sha, "commit": {"committer": {"date": "2026-10-06T10:00:00Z"}}},
+            {"sha": self.stub_sha, "commit": {"committer": {"date": "2020-01-01T00:00:00Z"}}},
+        ]}
+        self.details = {self.real_sha: {"files": [{"filename": path, "status": "added"}], "parents": []}}
+        def metadata_only(url, **kwargs):
+            self.calls.append(url)
+            parsed = urlsplit(url)
+            request_path = unquote(parsed.path).split(self.repository, 1)[1]
+            if "/git/trees/" in request_path:
+                revision = request_path.split("/git/trees/", 1)[1].split(":", 1)[0]
+                return {"tree": [{"path": path, "sha": oid if revision != self.stub_sha else "d" * 40,
+                                   "size": size, "type": "blob", "mode": "100644"}],
+                        "truncated": False}
+            if request_path == "/commits":
+                return self.histories[path]
+            if request_path.startswith("/commits/"):
+                return self.details[request_path.rsplit("/", 1)[1]]
+            raise AssertionError(url)
+
+        self.history = releases.GitHubHistory({}, fetch=metadata_only)
+        self.history.reviews = [{"cve": CVE, "repository": self.repository, "path": path,
+                                 "revision": self.revision,
+                                 "sha256": "13a82d57f4b955efb002b2df3308091267b94e3a39d7b8938217fe1ee76031f3",
+                                 "bytes": size, "git_oid": oid}]
+        result = self.evidence([path], artifact_path=path)
+        self.assertNotIn("error", result)
+        self.assertEqual((result["commit"], result["paths"], result["history_blobs"]),
+                         ("2026-10-06T10:00:00Z", [path], {path: oid}))
+        self.assertFalse(any("/git/blobs/" in url for url in self.calls))
+
+    def test_history_cache_is_scoped_to_repository_id(self):
+        self.evidence()
+        self.assertEqual(len(list(self.directory.glob("*.json"))), 1)
+        self.repo["id"] = 13
+        self.assertEqual(self.evidence()["repo"], 13)
+        self.assertEqual(len(list(self.directory.glob("*.json"))), 2)
+
+    def test_reviewed_file_does_not_inherit_older_sibling_source_date(self):
+        earlier = "d" * 40
+        source = b"import requests\nrequests.post('http://target/other', data={'payload': 'x' * 40})\n"
+        self.sources[earlier] = {"older.py": source}
+        self.sources[self.revision]["older.py"] = source
+        self.histories["older.py"] = [
+            {"sha": earlier, "commit": {"committer": {"date": "2025-01-01T00:00:00Z"}}}]
+        self.details[earlier] = {"files": [{"filename": "older.py", "status": "added"}], "parents": []}
+        result = self.evidence(["older.py", "exploit.py"], artifact_path="exploit.py")
+        self.assertEqual((result["commit"], result["paths"]),
+                         ("2026-10-06T10:00:00Z", ["exploit.py"]))
+        self.assertNotIn("older.py", result["history_blobs"])
+        self.assertFalse(any("path=older.py" in url for url in self.calls))
+
+    def test_reviewed_file_requires_selected_exact_path(self):
+        result = self.evidence(["older.py"], artifact_path="exploit.py")
+        self.assertIn("error", result)
+        self.assertEqual(self.calls, [])
+
+    def test_history_transport_error_is_structured_for_retry(self):
+        with patch.object(self.history, "qualifying", side_effect=TimeoutError("history timed out")):
+            result = self.evidence(artifact_path="exploit.py")
+        self.assertEqual(result.get("error"), "history timed out")
+        self.assertIs(result.get("transient"), True)
+        rate = HTTPError("https://api.github.com", 429, "rate limited", {}, None)
+        retry = HTTPError("https://api.github.com", 403, "limited", {"Retry-After": "60"}, None)
+        forbidden = HTTPError("https://api.github.com", 403, "forbidden", {}, None)
+        missing = HTTPError("https://api.github.com", 404, "missing", {}, None)
+        try:
+            self.assertTrue(releases.transient_history_error(rate))
+            self.assertTrue(releases.transient_history_error(retry))
+            self.assertFalse(releases.transient_history_error(forbidden))
+            self.assertFalse(releases.transient_history_error(missing))
+        finally:
+            rate.close()
+            retry.close()
+            forbidden.close()
+            missing.close()
 
     def test_history_method_version_invalidates_cached_evidence(self):
         first = self.evidence()
@@ -570,6 +926,26 @@ class PinnedHistoryTests(unittest.TestCase):
                      b"# Placeholder for CVE-2026-12345 exploit\ndef exploit():\n    client.configure()\n"):
             self.assertFalse(releases.qualifying_content(self.repository, CVE, "exploit.py", body, []))
 
+    def test_generic_status_log_does_not_backdate_cve_source(self):
+        path = "report.py"
+        old = b"import logging\nlog = open('status.log', 'w')\nlog.write('ready')\nlog.close()\n"
+        current = b"# CVE-2026-12345\nimport requests\nrequests.post('http://target/path', data={'payload': 'x' * 4096})\n"
+        self.sources = {self.stub_sha: {path: old}, self.real_sha: {path: current},
+                        self.revision: {path: current}}
+        self.histories = {path: [
+            {"sha": self.real_sha, "commit": {"committer": {"date": "2026-10-06T10:00:00Z"}}},
+            {"sha": self.stub_sha, "commit": {"committer": {"date": "2020-01-01T00:00:00Z"}}},
+        ]}
+        self.details = {self.real_sha: {"files": [{"filename": path, "status": "modified"}],
+                                       "parents": [{"sha": self.stub_sha}]}}
+
+        result = self.evidence([path], artifact_path=path)
+
+        self.assertEqual((result["commit"], result["sha"]), ("2026-10-06T10:00:00Z", self.real_sha))
+        self.assertTrue(releases.qualifying_content(self.repository, CVE, path, old, []))
+        self.assertFalse(releases.qualifying_content(
+            self.repository, CVE, path, old, [], require_attribution=True))
+
     def test_current_trigger_is_dated_instead_of_an_older_network_helper(self):
         helper = b"import requests\ndef login():\n    return requests.post('https://example.com/login', data={})\n"
         for revision in self.sources:
@@ -604,6 +980,8 @@ class PinnedHistoryTests(unittest.TestCase):
         review = {"cve": CVE, "repository": self.repository, "path": path,
                   "sha256": hashlib.sha256(body).hexdigest()}
         self.assertTrue(releases.qualifying_content(self.repository, CVE, path, body, [review]))
+        self.assertTrue(releases.qualifying_content(
+            self.repository, CVE, path, body, [review], require_attribution=True))
         self.assertFalse(releases.qualifying_content(self.repository, CVE, path, body + b"\n", [review]))
 
     def test_readme_reproducer_is_verified_at_its_first_actual_payload(self):
@@ -624,6 +1002,45 @@ class PinnedHistoryTests(unittest.TestCase):
                 self.assertFalse(releases.qualifying_content(self.repository, CVE, path,
                                  b"# CVE-2026-12345\nA PoC will be released here soon.", []))
 
+    def test_single_quoted_positional_curl_host_is_not_a_reproducer(self):
+        broken = b"curl -v 'http://$1:80/cgi-bin/.%2e/.%2e/etc/passwd' -d 'echo; id'\n"
+        working = b'curl -v "http://$1:80/cgi-bin/.%2e/.%2e/etc/passwd" -d "echo; id"\n'
+        self.assertFalse(releases.qualifying_content(self.repository, CVE, "CVE-2026-12345.sh", broken, []))
+        self.assertFalse(releases.qualifying_content(self.repository, CVE, "CVE-2026-12345.sh",
+                                                    b"#!/bin/sh\nset -e\n" + broken, []))
+        self.assertTrue(releases.qualifying_content(self.repository, CVE, "CVE-2026-12345.sh", working, []))
+        self.assertTrue(releases.qualifying_content(self.repository, CVE, "CVE-2026-12345.sh",
+                                                   broken + working, []))
+
+    def test_generic_shared_file_does_not_date_an_unmentioned_cve(self):
+        old = b"# CVE-2022-0847\nimport requests\nrequests.post('http://target/trigger', data={'payload': 'x' * 40})\n"
+        new = old + b"\n# CVE-2024-4577\nrequests.post('http://target/php-cgi', data={'code': 'x' * 40})\n"
+        self.assertFalse(releases.qualifying_content(self.repository, 'CVE-2024-4577', 'multi_exploit.py', old, []))
+        self.assertTrue(releases.qualifying_content(self.repository, 'CVE-2024-4577', 'multi_exploit.py', new, []))
+
+    def test_target_filename_does_not_override_foreign_content_attribution(self):
+        cve, foreign = "CVE-2024-1234", "CVE-2023-9999"
+        path = f"{cve}.py"
+        old = (f"# Exploit for {foreign}\nimport requests\n"
+               "requests.post('http://target/old', data={'payload': 'x' * 40})\n").encode()
+        new = old + (f"# Exploit for {cve}\n"
+                     "requests.post('http://target/new', data={'payload': 'y' * 40})\n").encode()
+        self.assertFalse(releases.qualifying_content(self.repository, cve, path, old, []))
+        self.assertTrue(releases.qualifying_content(self.repository, cve, path, new, []))
+        self.sources = {self.stub_sha: {path: old}, self.real_sha: {path: new},
+                        self.revision: {path: new}}
+        self.histories = {path: [
+            {"sha": self.real_sha, "commit": {"committer": {"date": "2024-02-02T00:00:00Z"}}},
+            {"sha": self.stub_sha, "commit": {"committer": {"date": "2023-01-01T00:00:00Z"}}},
+        ]}
+        self.details = {self.real_sha: {
+            "files": [{"filename": path, "status": "modified"}], "parents": [{"sha": self.stub_sha}]}}
+        result = releases.current_repository_evidence(
+            self.repo, [path], {}, cve=cve, cache_dir=self.directory,
+            observed_at=NOW, history=self.history)
+        self.assertEqual((result["commit"], result["sha"]),
+                         ("2024-02-02T00:00:00Z", self.real_sha))
+
     def test_explicit_file_rename_follows_original_history(self):
         old_sha = "d" * 40
         self.sources[old_sha] = {"old.py": self.sources[self.real_sha]["exploit.py"]}
@@ -632,12 +1049,16 @@ class PinnedHistoryTests(unittest.TestCase):
         self.histories["old.py"] = [{"sha": old_sha, "commit": {"committer": {"date": "2021-02-03T00:00:00Z"}}}]
         self.details[self.real_sha] = {"files": [{"filename": "exploit.py", "status": "renamed", "previous_filename": "old.py"}], "parents": [{"sha": self.stub_sha}]}
         self.details[old_sha] = {"files": [{"filename": "old.py", "status": "added"}], "parents": []}
-        self.assertEqual(self.evidence()["commit"], "2021-02-03T00:00:00Z")
+        result = self.evidence()
+        self.assertEqual(result["commit"], "2021-02-03T00:00:00Z")
+        body = self.sources[old_sha]["old.py"]
+        oid = hashlib.sha1(f"blob {len(body)}\0".encode() + body).hexdigest()
+        self.assertEqual(result["history_blobs"], {"old.py": oid})
 
     def test_rename_from_foreign_cve_path_dates_first_qualifying_current_path(self):
         cve = "CVE-2025-71384"
         target, foreign = cve + "-PoC.py", "CVE-2026-71384-PoC.py"
-        body = self.sources[self.real_sha]["exploit.py"]
+        body = b"import requests\nrequests.post('http://target/path', data={'payload': 'x' * 4096})\n"
         self.sources = {self.revision: {target: body}, self.real_sha: {target: body}, self.stub_sha: {foreign: body}}
         self.histories = {
             target: [{"sha": self.real_sha, "commit": {"committer": {"date": "2026-07-02T12:29:05Z"}}}],
@@ -659,10 +1080,10 @@ class PinnedHistoryTests(unittest.TestCase):
                                        "parents": [{"sha": self.stub_sha}]}
         qualify = self.history.qualifying
 
-        def inspect(repository, revision, paths, cve):
+        def inspect(repository, revision, paths, cve, **kwargs):
             if revision == self.stub_sha:
                 raise TimeoutError("rename parent unavailable")
-            return qualify(repository, revision, paths, cve)
+            return qualify(repository, revision, paths, cve, **kwargs)
 
         with patch.object(self.history, "qualifying", side_effect=inspect):
             result = self.evidence()
@@ -691,13 +1112,20 @@ class PinnedHistoryTests(unittest.TestCase):
         result = releases.current_repository_evidence(self.repo, ["exploit.py"], {}, cve=CVE,
                     cache_dir=self.directory, observed_at=NOW, history=self.history, max_requests=1)
         self.assertIn("budget exhausted", result["error"])
+        self.assertTrue(result["deferred"])
+        self.assertNotIn("transient", result)
+        self.assertEqual(result["checked"], NOW)
         self.assertEqual(len(self.calls), 1)
         self.assertEqual(list(self.directory.glob("*.json")), [])
+
+    def test_local_budget_deferral_is_distinct_from_a_transport_timeout(self):
+        self.assertFalse(releases.transient_history_error(releases.HistoryDeferred("bounded")))
+        self.assertTrue(releases.transient_history_error(TimeoutError("transport timed out")))
 
     def test_expired_time_budget_makes_no_network_request(self):
         self.history.begin(budget_seconds=1)
         with patch.object(releases.time, "monotonic", return_value=self.history.budget.deadline + 1):
-            with self.assertRaises(TimeoutError):
+            with self.assertRaises(releases.HistoryDeferred):
                 self.history.get("/repos/example/repo")
         self.assertEqual(self.calls, [])
 

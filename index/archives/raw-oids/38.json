@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/google/security-research/eec2e575c80761eaef089a842eaef2841e2ebc7c/pocs/linux/kernelctf/CVE-2025-38500_lts_cos_mitigation/exploit/cos-109-17800.519.40/exploit.c": {
+      "checked_at": "2026-12-13T04:26:46Z",
+      "oid": "dc655299706b579836a9ffac5be64d057ba64e2e"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-123007/81e36df6c5381fc5e40e29aa0da6702f2467b895/poc.py": {
+      "checked_at": "2026-12-13T04:28:37Z",
+      "oid": "c52db9e1551dc6eba7df56893386264e0d9d0778"
+    },
+    "https://raw.githubusercontent.com/ta0ing/emn_nemesiis/10ff78d09a94b637f8e27fda86c72b72dc6e3629/poc.go": {
+      "checked_at": "2026-12-13T04:30:29Z",
+      "oid": "39619bd0906de1a01ca6864224e599d839eaada5"
+    }
+  },
+  "version": 1
+}

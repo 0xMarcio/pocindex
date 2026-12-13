@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/eunho87/nanojpeg-sof-overflow/496333f6a033d15e0c40d8a5d329f7b667962071/pocs/gen_poc.py": {
+      "checked_at": "2026-12-13T04:25:45Z",
+      "oid": "c1cb31a801b4dccd6f68f89034a0100da932862a"
+    },
+    "https://raw.githubusercontent.com/garatc/bitunlocker/2c5f7d35e57a37d58f46a72e07201b55ce59ce19/scripts/patch_sdi.py": {
+      "checked_at": "2026-12-13T04:26:02Z",
+      "oid": "0c3ce35d625763f7eeed660c1e7653ecd6cda508"
+    },
+    "https://raw.githubusercontent.com/google/security-research/6dbdf119917ee84f1a8d1082b1607a26ab3e9dd3/pocs/linux/kernelctf/CVE-2024-36978_cos/exploit/cos-109-17800.218.44/exploit.c": {
+      "checked_at": "2026-12-13T04:26:30Z",
+      "oid": "6af181411c76c1b41b49f4ffcea82a283f20c302"
+    },
+    "https://raw.githubusercontent.com/hakaioffsec/cve-2026-12191/e8263024fd7e36c7f0c7d7390b354a5848708ca3/generate_payloads.py": {
+      "checked_at": "2026-12-13T04:26:58Z",
+      "oid": "09a6c112e6b21fc855c1bbd4d8a4480195c26659"
+    },
+    "https://raw.githubusercontent.com/swiru95/nemesiis-scan/b64769ddd6ce28f2102488e343d6e17fbe634280/nemesiis_verify.py": {
+      "checked_at": "2026-12-13T06:38:50Z",
+      "oid": "1e0aa31d07f674496ba62f247797fb82fbe79c5a"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-6875-poc-exploit/93050e6e029d9bedec659d0bb3949f3fe8a2c7ae/exploit.py": {
+      "checked_at": "2026-12-13T04:30:39Z",
+      "oid": "5ed35a04989435416565dcb0c82378c3efbef86d"
+    },
+    "https://raw.githubusercontent.com/zjns/cve-2026-98260/ad1f4e7f0e38c9e7f8185a404094b9a62c0009f7/timer/timer.c": {
+      "checked_at": "2026-12-13T04:31:32Z",
+      "oid": "67506c5b09d90d92b0aedb9c8005688bedf34de9"
+    }
+  },
+  "version": 1
+}

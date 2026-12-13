@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-19553-wrap-bio/a4eca43aee4d57936354027d1c26af53cc9aae87/cve-2026-19553-wrap-bio-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:35Z",
+      "oid": "411625c030e3ee82e1d498f2170f7ee5c1b67481"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-147577/a50dd083da6dae7efede3bc2aeda29a6ea8b8ccd/scanner.py": {
+      "checked_at": "2026-12-13T04:27:27Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:28Z"
+    },
+    "https://raw.githubusercontent.com/kranti08/cve-2021-3156-baron-samedit/996fdce11a52356e8b1e16dcca79d8b78dfb75e5/CVE-2021-3156_Source_Code/exploit_launcher.c": {
+      "checked_at": "2026-12-13T04:28:22Z",
+      "oid": "474d8ba6a9b0a66fc6e8e20563fd389ca294637a"
+    },
+    "https://raw.githubusercontent.com/s1ko/poc-cve-2026-111497/309963228c3f632995340f3b8beb8400b55a0c82/check_python.py": {
+      "checked_at": "2026-12-13T04:29:59Z",
+      "oid": "d7f9d22aa0e382d11fe5625be118cc1818bcd2bc"
+    },
+    "https://raw.githubusercontent.com/xqi1337/poc-cve-2026-0073/0955c97cad69eb33850716ed0edc08d4f163d2c1/poc-cve-2026-0073.py": {
+      "checked_at": "2026-12-13T04:31:17Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:31:17Z"
+    }
+  },
+  "version": 1
+}

@@ -74,6 +74,22 @@ class RepositorySurveyTests(unittest.TestCase):
     def test_complete_bare_repository_is_removed(self) -> None:
         self.assertEqual(self.survey({"data": {"r0": self.repo()}}), ({"owner/poc"}, {}))
 
+    def test_lowercase_readme_is_requested_and_keeps_public_repository(self) -> None:
+        for filename, field in (("readme.md", "readmeLower"), ("Readme.md", "readmeTitle")):
+            with self.subTest(filename=filename):
+                repo = self.repo(filename)
+                repo[field] = {"text": "# CVE PoC\n" + "Reproduction steps and payload details.\n" * 40}
+
+                def response(_url, *, data, **_kwargs):
+                    self.assertIn(f'{field}: object(expression: "HEAD:{filename}")', data["query"])
+                    return {"data": {"r0": repo}}
+
+                with patch.object(audit_poc_links, "http_json", side_effect=response):
+                    self.assertEqual(
+                        audit_poc_links.survey(GitHubClient("test-token"), ["owner/poc"]),
+                        (set(), {"owner/poc": [10, "2026-10-06"]}, set()),
+                    )
+
     def test_partial_failure_keeps_other_repository_metadata(self) -> None:
         self.assertEqual(self.survey({
             "data": {"r0": self.repo(), "r1": self.repo("exploit.py")},
@@ -102,6 +118,44 @@ class ReferenceAuditTests(unittest.TestCase):
             ) as fetch:
                 self.assertEqual(audit_poc_links.dead_references([url], workers=1, timeout=1), {url})
                 self.assertEqual([call.args[0].get_method() for call in fetch.call_args_list], ["GET"])
+
+
+class RecoveredLinkTests(unittest.TestCase):
+    def test_corrected_scoped_repository_root_is_restored_at_its_current_revision(self) -> None:
+        cve, name = "CVE-2026-1234", "owner/poc"
+        url, rejected, current = f"https://github.com/{name}", "a" * 40, "b" * 40
+        ledger = {"row": {"cve": cve, "url": url, "repo": 12, "field": "poc",
+                          "section": "#### Github", "gone": "2026-10-01T00:00:00Z",
+                          "gone_reason": "unavailable"}}
+        repo = {"databaseId": 12, "createdAt": "2020-01-01T00:00:00Z",
+                "isPrivate": False, "visibility": "PUBLIC",
+                "defaultBranchRef": {"target": {"oid": current}}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cves = root / "cves"
+            path = cves / "2026" / f"{cve}.md"
+            path.parent.mkdir(parents=True)
+            path.write_text("### POC\n\n#### Github\nNo PoCs found on GitHub currently.\n")
+            inventory = root / "github.txt"
+            rule = {"cve": cve, "repository": name, "revision": rejected,
+                    "revision_scoped": True, "reason": "Old revision has no exploit."}
+            with patch.object(audit_poc_links, "CVES", cves), \
+                    patch.object(audit_poc_links, "GITHUB_LIST", inventory), \
+                    patch.object(audit_poc_links, "load_blacklist", return_value=[]), \
+                    patch.object(link_health, "unavailable", return_value=False), \
+                    patch("source_artifacts.exclusion_rows", return_value=[rule]), \
+                    patch("build_site.load_metadata", return_value={}), \
+                    patch("build_site.load_reference_exclusions", return_value=set()), \
+                    patch("build_site.load_source_exclusions", return_value=set()), \
+                    patch("build_site.load_managed_references", return_value=set()), \
+                    patch("build_site.load_verified_references", return_value=set()), \
+                    patch("update_cves.load_record_state", return_value={}), \
+                    patch("update_cves.qualifying_repo_cves", return_value={cve}):
+                self.assertEqual(audit_poc_links.restore_recovered(
+                    ledger, {name: repo}, set()), 1)
+            pinned = f"{url}/tree/{current}"
+            self.assertEqual(audit_poc_links.section_links(path.read_text(), "#### Github"), [pinned])
+            self.assertEqual(inventory.read_text(), f"{cve} - {pinned}\n")
 
 
 class KevRefreshTests(unittest.TestCase):

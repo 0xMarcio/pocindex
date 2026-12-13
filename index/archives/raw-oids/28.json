@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/aduli198/cve-2026-106173/5105327273e6999dcae587f0bb9d2f3846e00d28/cve_2026_106173.py": {
+      "checked_at": "2026-12-13T04:23:45Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:45Z"
+    },
+    "https://raw.githubusercontent.com/j0xh-sec/cve-2026-112325/dbfa9bfca64ceaef27bb2d4007f8480a52a8fadb/poc/poc_dnssd_nullderef.cpp": {
+      "checked_at": "2026-12-13T04:27:19Z",
+      "oid": "02487d1cb4ae5f55ad0cd188fc7ead830d2f52f5"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-23696/da007b699f6133becdffd9cd8ca927948e146350/scanner.py": {
+      "checked_at": "2026-12-13T04:27:39Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:39Z"
+    },
+    "https://raw.githubusercontent.com/m3aculpa/cve-2026-104715/24dba51f59e4a35baaab0e697bc9e73a8d857450/poc.sh": {
+      "checked_at": "2026-12-13T04:28:50Z",
+      "oid": "8851cf0d0ea11759a43ac4403773caa8913caea6"
+    },
+    "https://raw.githubusercontent.com/skvlent/cve-2026-112611/c4bc71896ee7dd2c3ab8c4a6f52f9c327a1b086e/poc/gen_cmm_arbitrary_write.py": {
+      "checked_at": "2026-12-13T04:30:19Z",
+      "oid": "a443543000262b7d42797c48384282a336d8a6c8"
+    }
+  },
+  "version": 1
+}

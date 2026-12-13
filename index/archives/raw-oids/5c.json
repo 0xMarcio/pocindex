@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ahmedeaygoren/nemesiis-rce-poc/f7c0be7e44b79fcf7fd3f28c9f4d85fb67cd7497/exploit.py": {
+      "checked_at": "2026-12-13T06:38:45Z",
+      "oid": "63f3a59cee49e1845591776d97aed3aafef763f4"
+    },
+    "https://raw.githubusercontent.com/franklinf25/cve-2026-15176/ab3ed91fa1d72ce2b04324545179e9aeaca4d315/poc/crash.py": {
+      "checked_at": "2026-12-13T04:25:57Z",
+      "oid": "e8af8ef33d76be231878d6eebb003ee6724bc45c"
+    },
+    "https://raw.githubusercontent.com/google/security-research/83e8e8f4c9c6379af87df9a6a419bc24f7f1d742/pocs/linux/kernelctf/CVE-2026-23274_cos/exploit/cos-113-18244.582.2/exploit.c": {
+      "checked_at": "2026-12-13T04:26:33Z",
+      "oid": "99f59bb9f23a9b72fde3e000fbcf3fbf1984b908"
+    },
+    "https://raw.githubusercontent.com/hann1bl3l3ct3r/nemesiis/d8feb34940da3aa8f701a98c17be8e38ec062c5c/universal_poc.py": {
+      "checked_at": "2026-12-13T04:26:58Z",
+      "oid": "871fd3d0d9142f6ce20a762ded3f9b71abb5d67b"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-130648/e376910bb8e387f83df7094a8f0eb61371d4ab8f/poc.py": {
+      "checked_at": "2026-12-13T04:28:39Z",
+      "oid": "837553ae84d9ab35cf1039c13d4bc96dc76b31c3"
+    },
+    "https://raw.githubusercontent.com/truekas/ls-poc/a53d21b184fcd42b9638ea0fafce90c7340b3f72/oauth-poc.js": {
+      "checked_at": "2026-12-13T04:30:51Z",
+      "oid": "5105ad23dc669b8a027a637b8df4aac95461009c"
+    }
+  },
+  "version": 1
+}

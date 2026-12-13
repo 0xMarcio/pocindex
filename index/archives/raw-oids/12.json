@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/aledus10/php2shell-lab/1effc6aa855094a1a9d38050115b92097bd614df/CVE-2026-109619/index.php": {
+      "checked_at": "2026-12-13T04:23:54Z",
+      "oid": "cda7a00f52e774a493ec47f9d0c77a3b46070389"
+    },
+    "https://raw.githubusercontent.com/fromabuv/cve-2026-9586_poc_exploit/d2d1fa7ad8ff2e286e0c1ae26e1e458e572039e1/CVE-2026-9586-POC.py": {
+      "checked_at": "2026-12-13T04:25:59Z",
+      "oid": "319675e9e7e4cb52963dfa0edc8560d5bb3a380d"
+    },
+    "https://raw.githubusercontent.com/wh02m1/cve-2026-78306/0e27106f3fc5a6e9d70519a829953c0a889d7761/ble_console.py": {
+      "checked_at": "2026-12-13T04:31:09Z",
+      "oid": "15d83e9243f8cdff8c040671f9d47e04582b393a"
+    }
+  },
+  "version": 1
+}

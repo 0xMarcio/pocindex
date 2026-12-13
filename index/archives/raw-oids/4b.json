@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4b3r4m4-607d/cve-2026-63030-poc/6b45c02ef56729980cb55527d390d9e62d2a4341/exploit.py": {
+      "checked_at": "2026-12-13T04:23:26Z",
+      "oid": "16258d7ad65fec2bce4cdc5b3d79388953a69985"
+    },
+    "https://raw.githubusercontent.com/devianntsec/cve-2021-4034/004c5991d33001d00cc13f74aff2f4126877aea5/exploit/pwnkit.py": {
+      "checked_at": "2026-12-13T04:25:11Z",
+      "oid": "591360f62ae045de1f31061c06b19b515043940c"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-1581/eaa64431a03a76a2e5ec9cda6b450ea3f671fe6b/scanner.py": {
+      "checked_at": "2026-12-13T04:27:31Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:31Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-27604/10cb21552611a03bab0b21aaff3cfaecdafa718f/scanner.py": {
+      "checked_at": "2026-12-13T04:27:42Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:43Z"
+    },
+    "https://raw.githubusercontent.com/kn9annihilator/php2shell-rce-chain/ef1bfdefce1571b75b78c669c65cf071b5b4056a/exploit/php2shell_poc.py": {
+      "checked_at": "2026-12-13T04:28:20Z",
+      "oid": "75ad669e19d5e8a8224e6404d9ac378266fcd265"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-75521/33923d04f873964f7cdc79b6bd37098be523dd56/poc.py": {
+      "checked_at": "2026-12-13T04:28:41Z",
+      "oid": "6bf38af90b237faa505305e4fa7d134536d3a540"
+    },
+    "https://raw.githubusercontent.com/sneakynachos/cve-2026-2796-escape-wasm-by-using-wasm/53a03724645185634bdaf4deb88b5db1c84a9321/poc/poc-crash.js": {
+      "checked_at": "2026-12-13T04:30:20Z",
+      "oid": "e3145ca91a875f5a7f8f6b403842fe688ea45120"
+    }
+  },
+  "version": 1
+}

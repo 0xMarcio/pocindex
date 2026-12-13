@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/eunbyulaakash/cve-2024-25600-for-python-3.8/01e259f250bbaf2304d48f039420dd49624d765e/exploit.py": {
+      "checked_at": "2026-12-13T04:25:45Z",
+      "oid": "a8d6c82b088aaf64c5d53f729cadfe35e4f18045"
+    },
+    "https://raw.githubusercontent.com/exript/cve-2019-9193-exploit/ea55de9a6b462184f49d90dc1ef79d1f956e78f3/psql-cmd.py": {
+      "checked_at": "2026-12-13T04:25:48Z",
+      "oid": "48fcdde5f8c9b6173a7501b05322ed0c560ec833"
+    },
+    "https://raw.githubusercontent.com/hassham1/cve-2026-12227-visualcomposer-lfi-poc/c869b92d23b862f9229a04091b1b8711ff0276d2/poc/poc_cve_2026_12227.py": {
+      "checked_at": "2026-12-13T04:26:59Z",
+      "oid": "d895ea0d713d1da1c2a8603348165538fdaee42a"
+    },
+    "https://raw.githubusercontent.com/m7arm4n/cve-2017-7921/588120679afa5cfc3e92fa125a648d57da03a6a6/CVE-2017-7921.py": {
+      "checked_at": "2026-12-13T04:28:51Z",
+      "oid": "00f38654251f6f011885596d6da0a3dcce5871f3"
+    },
+    "https://raw.githubusercontent.com/saretawa/cve-2015-9357-poc/fb242e163c9475c98d4d15c6748c26d5915c2795/CVE-2015-9357-poc.py": {
+      "checked_at": "2026-12-13T04:30:06Z",
+      "oid": "519595b8509948161c0f88793d648f191b458cb6"
+    },
+    "https://raw.githubusercontent.com/wluc45/wluc45-cve-2022-36532/309c950bb9a5916da0f7da23ee482383a492cb14/cve-2022-36532-rce.py": {
+      "checked_at": "2026-12-13T04:31:11Z",
+      "oid": "2631dd27a836d5323ff5c07b96d82547962878e7"
+    }
+  },
+  "version": 1
+}

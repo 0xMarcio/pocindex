@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/devianntsec/cve-2024-30051/20b4e1281e2998a9ab0b15f5b333b5e935919592/exploit/exploit_src/main.cpp": {
+      "checked_at": "2026-12-13T04:25:12Z",
+      "oid": "dce9b648f92dc9a8aff191fb4979ba79b74b075b"
+    },
+    "https://raw.githubusercontent.com/ghxstsec/php2shell-poc/c37525a6baa7e87ac01910561662d2b34251c01f/php2shell.py": {
+      "checked_at": "2026-12-13T04:26:14Z",
+      "oid": "042b96c5b88446884a3c9f8cecca6e7f8e929adc"
+    },
+    "https://raw.githubusercontent.com/google/security-research/d6af6af130ec9da029d9d8378176b20010918c9d/pocs/linux/kernelctf/CVE-2025-39946_lts_cos/exploit/cos-113-18244.448.39/exploit.c": {
+      "checked_at": "2026-12-13T04:26:43Z",
+      "oid": "b477652c6447c6706211b2e70580dd4e9ca5e75b"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2025-2747/247874fd12808ae2bcfc39df09dce13bb8111dce/scanner.py": {
+      "checked_at": "2026-12-13T04:27:26Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:26Z"
+    }
+  },
+  "version": 1
+}

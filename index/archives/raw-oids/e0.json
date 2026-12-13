@@ -1,0 +1,41 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xcyp1337/cve-2026-19598-/9a3a16b103ff6f2a212c1f4bc6e7f63a892e16ac/CVE-2026-19598.py": {
+      "checked_at": "2026-12-13T04:23:17Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:17Z"
+    },
+    "https://raw.githubusercontent.com/c5z54/cve-2026-62911-poc/3a5e55c654b82a33929bfd64e9aed9ef5d38d5dc/poc.py": {
+      "checked_at": "2026-12-13T04:24:25Z",
+      "oid": "3a441494fa00850d96e4b3bb8eba671d7b020764"
+    },
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-56848-check/b4055fbe6ca0b3d6291ab91cc859498747908be0/node_cve_2026_56848_check.py": {
+      "checked_at": "2026-12-13T04:24:49Z",
+      "oid": "74f50685d768bf265214d2cc17b717cbc50e8b98"
+    },
+    "https://raw.githubusercontent.com/guanyu-zhou/work1-api/0ff3c904fbc614d016994847d5319b99637c8ac0/app.py": {
+      "checked_at": "2026-12-13T04:26:50Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:51Z"
+    },
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-67279/73eda7339159ac0b79679ddd1088d8cedc110eec/CVE-2026-86060.py": {
+      "checked_at": "2026-12-13T04:26:57Z",
+      "oid": "d382d2ad5f4790b5ada2824e7aecf62b85c95aaa"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-3891/cda4343c1d83f2cef4dce13dd4d7217bd19ecaf9/scanner.py": {
+      "checked_at": "2026-12-13T04:27:53Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:53Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-6279/8f751970feff7136fc9265c8f91f316d753078c6/scanner.py": {
+      "checked_at": "2026-12-13T04:28:04Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:05Z"
+    },
+    "https://raw.githubusercontent.com/q99266/nemesiis-poc/57a6de8642fd8832d62e159bc849f0e479603087/nemesiis-aabyss-exploit.py": {
+      "checked_at": "2026-12-13T04:29:36Z",
+      "oid": "711203e63906aab30cb5a6c1e5d1ae0c1f7c5c42"
+    }
+  },
+  "version": 1
+}

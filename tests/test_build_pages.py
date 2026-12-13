@@ -364,6 +364,13 @@ class RepositoryMetadataTests(unittest.TestCase):
                 self.assertIn(f'href="{url}"', row)
                 self.assertIn("Repo stars 123★ · pushed 2026-10-06", row)
 
+    def test_pinned_file_links_show_distinct_filenames(self) -> None:
+        revision = "a6f10a8397f0460c8b8cadab7676b0b433fae9d9"
+        base = f"https://github.com/ananyadwivedi1010/INE_Assignment/blob/{revision}/scripts/"
+        row = build_pages.link_rows([base + "validate_cgi_handling.py", base + "validate_traversal.py"], {})
+        self.assertIn(">INE_Assignment/scripts/validate_cgi_handling.py</a>", row)
+        self.assertIn(">INE_Assignment/scripts/validate_traversal.py</a>", row)
+
     def test_links_without_repository_metadata_are_still_rendered(self) -> None:
         url = "https://example.com/advisory"
         row = build_pages.link_rows([url], {})
@@ -424,6 +431,7 @@ class WaybackTests(unittest.TestCase):
             {"url": snapshot},
             {"url": f"https://web.archive.org/web/{stamp}/javascript:alert(1)", "timestamp": stamp},
             {"url": f"https://web.archive.org/web/{stamp}/https://example.com/poc", "timestamp": stamp},
+            {"url": f"https://web.archive.org/web/{stamp}/https://github.com/owner/other", "timestamp": stamp},
             {"url": f'{snapshot}"><script>alert(1)</script>', "timestamp": stamp},
             {"url": f"{snapshot} onmouseover=alert(1)", "timestamp": stamp},
             snapshot, None, [snapshot, stamp],
@@ -434,9 +442,30 @@ class WaybackTests(unittest.TestCase):
                 self.assertNotIn("is-snapshot", link)
                 self.assertNotIn("<script", link)
                 self.assertNotIn("onmouseover", link)
-        # The Wayback Machine may record the scheme, www. or default port differently.
-        canonical = {"url": f"https://web.archive.org/web/{stamp}/http://www.github.com:80/owner/poc", "timestamp": stamp}
+        # Scheme and www. do not change the page; an explicit port does.
+        canonical = {"url": f"https://web.archive.org/web/{stamp}/http://www.github.com/owner/poc", "timestamp": stamp}
         self.assertIn('class="wayback is-snapshot"', build_pages.archive_link(url, "owner/poc", {url: canonical}))
+        changed_port = {"url": f"https://web.archive.org/web/{stamp}/http://www.github.com:80/owner/poc", "timestamp": stamp}
+        self.assertIn('class="wayback is-lookup"', build_pages.archive_link(url, "owner/poc", {url: changed_port}))
+        ported = "http://github.com:80/owner/poc"
+        same_port = {"url": f"https://web.archive.org/web/{stamp}/http://github.com:80/owner/poc/", "timestamp": stamp}
+        self.assertIn('class="wayback is-snapshot"', build_pages.archive_link(ported, "owner/poc", {ported: same_port}))
+        canonical = {"url": f"https://web.archive.org/web/{stamp}/https://github.com/OWNER/POC/", "timestamp": stamp}
+        self.assertIn('class="wayback is-snapshot"', build_pages.archive_link(url, "owner/poc", {url: canonical}))
+        for original, changed in (
+            ("https://example.com/blog/post", "https://example.com/blog/post/"),
+            ("https://github.com/owner/poc/blob/main/README.md", "https://github.com/owner/poc/blob/main/README.md/"),
+            (raw_file("poc.py"), raw_file("poc.py/")),
+        ):
+            record = {"url": f"https://web.archive.org/web/{stamp}/{changed}", "timestamp": stamp}
+            self.assertIn('class="wayback is-lookup"', build_pages.archive_link(original, "poc", {original: record}))
+        raw = raw_file("poc.py")
+        canonical = {"url": f"https://web.archive.org/web/{stamp}/{raw.replace('/owner/poc/', '/OWNER/POC/')}",
+                     "timestamp": stamp}
+        self.assertIn('class="wayback is-snapshot"', build_pages.archive_link(raw, "poc", {raw: canonical}))
+        anchored = f"{url}#proof"
+        self.assertIn('class="wayback is-snapshot"',
+                      build_pages.archive_link(anchored, "owner/poc", {anchored: {"url": snapshot, "timestamp": stamp}}))
 
     def test_archive_links_escape_urls_and_labels(self) -> None:
         url = "https://example.com/exploit?id=1&name='x'"
@@ -525,6 +554,14 @@ class WaybackTests(unittest.TestCase):
         self.assertEqual(markup.count('class="wayback '), 3)
         self.assertEqual(markup.count("<details "), 3)
         self.assertNotRegex(markup, r"/web/\*/https://(?:web\.archive\.org|raw\.githubusercontent\.com|hackerone\.com/reports/123456\.json)")
+
+    def test_bad_page_capture_keeps_its_valid_saved_file(self) -> None:
+        saved = saved_file(raw_file("poc.py"))
+        wrong = f"https://web.archive.org/web/{self.STAMP}/https://github.com/owner/other"
+        entry = {"cve": "CVE-2026-1234", "desc": "Widget flaw", "poc": [self.URL]}
+        markup = self.render(entry, {self.URL: {"url": wrong, "timestamp": self.STAMP, "files": [saved]}})
+        self.assertIn('class="wayback is-lookup"', markup)
+        self.assertIn(f'href="{saved["url"]}"', markup)
 
     def test_saved_files_must_be_captures_of_the_linked_pages_own_files(self) -> None:
         good = saved_file(raw_file("poc.py"))

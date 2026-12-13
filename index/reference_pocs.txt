@@ -11949,7 +11949,6 @@ CVE-2016-20033 - https://www.exploit-db.com/exploits/40132
 CVE-2016-20034 - https://www.exploit-db.com/exploits/40133
 CVE-2016-20035 - https://www.exploit-db.com/exploits/40134
 CVE-2016-20036 - https://www.exploit-db.com/exploits/40135
-CVE-2016-20037 - https://www.exploit-db.com/exploits/39285
 CVE-2016-20038 - https://www.exploit-db.com/exploits/39406
 CVE-2016-20039 - https://www.exploit-db.com/exploits/39673
 CVE-2016-2004 - https://www.exploit-db.com/exploits/39858/
@@ -28180,7 +28179,6 @@ CVE-2025-5030 - https://github.com/Ackites/KillWxapkg/issues/85#issue-3052039180
 CVE-2025-5031 - https://github.com/Ackites/KillWxapkg/issues/86#issue-3053628148
 CVE-2025-5033 - https://gitee.com/xiaobingby/TeaCMS/issues/IBYRPK
 CVE-2025-5034 - https://wpscan.com/vulnerability/ebd9aa9f-3da9-4457-922f-975bef6e33f8/
-CVE-2025-50343 - https://github.com/zakkanijia/POC/blob/main/matio/CVE-2025-50343/matio.md
 CVE-2025-5035 - https://wpscan.com/vulnerability/5dca30af-4624-4a71-93be-00fa8dc00c97/
 CVE-2025-50363 - https://github.com/Adar5h16/My-CVE/blob/main/CVE-2025-50363-Exploit.md
 CVE-2025-50455 - https://github.com/threatlance-org/security-advisories/blob/main/CVE-2025-50455/poc.py
@@ -31124,16 +31122,16 @@ CVE-2026-14751 - https://github.com/mjperpinosa/stumasy/issues/7
 CVE-2026-14752 - https://github.com/mjperpinosa/stumasy/issues/8
 CVE-2026-14753 - https://github.com/mjperpinosa/stumasy/issues/9
 CVE-2026-14754 - https://medium.com/@avdzav10/sql-injection-in-hotel-and-tourism-reservation-system-php-1-0-admin-add-room-php-25149909c16a
-CVE-2026-14755 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/refs/heads/main/Hotel-Tourism-Reservation-add_event.php-SQLi.md
-CVE-2026-14756 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/refs/heads/main/Hotel-Tourism-Reservation-add_tour.php-SQLi.md
+CVE-2026-14755 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-add_event.php-SQLi.md
+CVE-2026-14756 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-add_tour.php-SQLi.md
 CVE-2026-14757 - https://github.com/radareorg/radare2/issues/26041
 CVE-2026-14758 - https://github.com/radareorg/radare2/issues/26042
 CVE-2026-14759 - https://github.com/radareorg/radare2/issues/26043
 CVE-2026-14760 - https://github.com/radareorg/radare2/issues/26044
 CVE-2026-14761 - https://github.com/radareorg/radare2/issues/26045
-CVE-2026-14762 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/refs/heads/main/Hotel-Tourism-Reservation-rooms.php-SQLi.md
-CVE-2026-14763 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/refs/heads/main/Hotel-Tourism-Reservation-tour_reserves.php-SQLi.md
-CVE-2026-14764 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/refs/heads/main/Hotel-Tourism-Reservation-add_event.php_SQLi.md
+CVE-2026-14762 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-rooms.php-SQLi.md
+CVE-2026-14763 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-tour_reserves.php-SQLi.md
+CVE-2026-14764 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Hotel-Tourism-Reservation-add_event.php_SQLi.md
 CVE-2026-14766 - https://gist.github.com/menelausx/29aef0a0ab6f289c0f45b379f6d759d7
 CVE-2026-14767 - https://gist.github.com/menelausx/2222914494e28e7d70f9a35af8fae824
 CVE-2026-14768 - https://github.com/6Justdododo6/CVE/issues/27
@@ -34524,7 +34522,7 @@ CVE-2026-76789 - https://wpscan.com/vulnerability/f9f5485c-6231-492c-b214-8da87a
 CVE-2026-7679 - https://github.com/9str0IL/CVE/issues/1
 CVE-2026-76793 - https://wpscan.com/vulnerability/0414ef2b-0d97-41c7-9146-f31ace8b66b2/
 CVE-2026-76795 - https://github.com/AeternaLabsHQ/pullmd/issues/41
-CVE-2026-76799 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/refs/heads/main/Login-Registration-System-login_registration_system.sql-Sensitive-Database-Disclosure.md
+CVE-2026-76799 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Login-Registration-System-login_registration_system.sql-Sensitive-Database-Disclosure.md
 CVE-2026-7680 - https://github.com/natanmorette-thoropass/thoropass-vuln-research-program/tree/main/2026/Path%20Traversal%20via%20Dataset%20Folder%20Parameter
 CVE-2026-76800 - https://uvxbywu62qm.feishu.cn/wiki/TKqDwJGYaiBVXpk3EtFcdjRDnsg?from=from_copylink
 CVE-2026-7681 - https://github.com/natanmorette-thoropass/thoropass-vuln-research-program/tree/main/2026/Unauthenticated%20Dataset%20Modification%20via%20Missing%20Authentication
@@ -34547,7 +34545,7 @@ CVE-2026-76987 - https://github.com/liftoff-sr/CIPster/issues/47
 CVE-2026-76988 - https://github.com/liftoff-sr/CIPster/issues/45
 CVE-2026-76989 - https://github.com/liftoff-sr/CIPster/issues/46
 CVE-2026-7699 - https://github.com/xpp3901/CVE_APPLY/tree/main/V-M001_MaxKey_Filters_SQL_Injection
-CVE-2026-76990 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/refs/heads/main/Simple-Inventory-System-delete.php-SQLi.md
+CVE-2026-76990 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Simple-Inventory-System-delete.php-SQLi.md
 CVE-2026-76991 - https://github.com/ltranquility/vuln_submit/issues/23
 CVE-2026-76995 - https://github.com/hubdk01/cve/issues/1
 CVE-2026-76996 - https://github.com/hubdk01/cve/issues/2
@@ -34727,7 +34725,7 @@ CVE-2026-79706 - https://wpscan.com/vulnerability/c7086680-71ee-4520-9c21-d510b2
 CVE-2026-79792 - https://github.com/zackees/transcribe-anything/issues/137
 CVE-2026-79793 - https://github.com/zzzxc643/CVE1/blob/main/online-shopping-system/vul7.md
 CVE-2026-79804 - https://github.com/niaoniaollll/cve/issues/2
-CVE-2026-79845 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/refs/heads/main/Simple-Inventory-System-edit.php-SQLi.md
+CVE-2026-79845 - https://raw.githubusercontent.com/anubhavv106/Security-Advisories/e27efaf568add330f2dcc783d28b8890e2d2f643/Simple-Inventory-System-edit.php-SQLi.md
 CVE-2026-79911 - https://github.com/dxz0069/WAVLINK-WN530H4-Command-Injection-in-set_add_routing/blob/main/TOTOLINK_N600R_cstecgi_strcpy_sprintf_Multi_Function_Stack_Overflow.md
 CVE-2026-79912 - https://github.com/dxz0069/WAVLINK-WN530H4-Command-Injection-in-set_add_routing/blob/main/TOTOLINK_N600R_cstecgi_Time_WiFi_Service_popen_Command_Injection.md
 CVE-2026-79995 - https://wpscan.com/vulnerability/551423b4-5c0c-48cc-9ba0-1f5637eea446/
@@ -36628,7 +36626,6 @@ CVE-2026-89303 - https://wpscan.com/vulnerability/dbe62e96-6493-4385-92a2-6281c5
 CVE-2026-89411 - https://wpscan.com/vulnerability/240a0440-7892-4c03-b282-2fdb6f086bb6/
 CVE-2026-92996 - https://wpscan.com/vulnerability/c97c7466-ea48-47d0-b562-c26127be3bcc/
 CVE-2026-93000 - https://wpscan.com/vulnerability/a6f90424-46df-4f44-9491-76c75b5ab5eb/
-CVE-2017-20051 - http://seclists.org/fulldisclosure/2017/Mar/8
 CVE-2026-100903 - https://github.com/4ybrick/CVE-2026-100903
 CVE-2026-101016 - https://xuyongzhe-vt.github.io/share/opendmarc-bad-tag-drops-policy.html
 CVE-2026-101017 - https://xuyongzhe-vt.github.io/share/opendmarc-subdomain-walk-abort.html
@@ -36800,7 +36797,6 @@ CVE-2026-92412 - https://wpscan.com/vulnerability/90713b84-9c19-46fe-a4ef-89cb9f
 CVE-2026-96173 - https://wpscan.com/vulnerability/fcaa1526-0cf4-4356-9cf8-bc2dc3ed33b8/
 CVE-2026-96200 - https://wpscan.com/vulnerability/c3ccbe90-6942-46d6-b79b-f3223121eec6/
 CVE-2026-96255 - https://wpscan.com/vulnerability/726daec6-5e18-4ee1-9b97-3931f7f81c3c/
-CVE-2024-58388 - https://pierrekim.github.io/blog/2024-06-27-sharp-mfp-17-vulnerabilities.html#pre-auth-lfi
 CVE-2026-103113 - https://github.com/OS4ED/openSIS-Classic/issues/473
 CVE-2026-103686 - https://github.com/rhukster/dom-sanitizer/security/advisories/GHSA-mrpv-6x26-mf6c
 CVE-2026-103687 - https://github.com/rhukster/dom-sanitizer/security/advisories/GHSA-cjfg-j8jp-5xvc
@@ -37584,7 +37580,6 @@ CVE-2026-111217 - https://github.com/abraxas/pfsense-carp-vhid
 CVE-2026-111218 - https://github.com/abraxas/pfsense-limiter-number
 CVE-2026-111219 - https://github.com/abraxas/pfsense-pppoe-secret-bang
 CVE-2026-111220 - https://github.com/abraxas/pfsense-pppoe-cron
-CVE-2026-111221 - https://github.com/abraxas/pfsense-l2tp-radius-mpd
 CVE-2026-111222 - https://github.com/abraxas/pfsense-timezone-phpini
 CVE-2026-111223 - https://github.com/abraxas/pfsense-ipsec-login-banner
 CVE-2026-111224 - https://github.com/abraxas/pfsense-ovpn-connect-eval
@@ -37592,9 +37587,7 @@ CVE-2026-111225 - https://github.com/abraxas/pfsense-ovpn-learn-cn
 CVE-2026-111226 - https://github.com/abraxas/pfsense-sshguard-crlf
 CVE-2026-111227 - https://github.com/abraxas/pfsense-unbound-acl-crlf
 CVE-2026-111228 - https://github.com/abraxas/pfsense-unbound-sock-timeout
-CVE-2026-111229 - https://github.com/abraxas/pfsense-cp-ha-pfctl
 CVE-2026-111230 - https://github.com/abraxas/pfsense-dyndns-file
-CVE-2026-111231 - https://github.com/abraxas/pfsense-config-readonly-restore
 CVE-2026-111232 - https://github.com/abraxas/pfsense-separator-color-xss
 CVE-2026-111234 - https://github.com/abraxas/pfsense-rss-file-redirect
 CVE-2026-111281 - https://rahulr.in/reversing-a-cheap-ip-camera-to-root/

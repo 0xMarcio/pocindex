@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/01xjb/cve-2026-10520-poc/411a86a47d4d48bc4c9be9dc354b7716a902beab/exploit.py": {
+      "checked_at": "2026-12-13T04:23:10Z",
+      "oid": "c054b879ea3a6c540d68918c66f19a932c83e6e2"
+    },
+    "https://raw.githubusercontent.com/0xram-bit/cve-2025-55182/d655af8bde839ca8eb1dc87c71b27c637ed55837/cve-2025-55182.py": {
+      "checked_at": "2026-12-13T04:23:20Z",
+      "oid": "4616ab227893c6ae8751f0d997a742108c282341"
+    },
+    "https://raw.githubusercontent.com/3sc0133/cve-2025-55182-react2shell/0bfcbf537536217d62742b4ce00f124794cc186d/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:23:25Z",
+      "oid": "25b3b90ec04cca776eb18ec8d994f518a7b97dc7"
+    },
+    "https://raw.githubusercontent.com/hackfutsecroot/cve-2026-80428/c34fa081e7545e17224225d7b9169e296eb0134a/poc.py": {
+      "checked_at": "2026-12-13T04:26:54Z",
+      "oid": "60f5c3d19c47cfcbc52c79f286514248a9841c95"
+    },
+    "https://raw.githubusercontent.com/kaiqui/cve-2026-123158-lab/2daa48f1fead3093e174ab15e79d00e6ac6c0657/exploit/sshole.py": {
+      "checked_at": "2026-12-13T04:28:15Z",
+      "oid": "fd7cf60396646d0bfe6acf7285cc785e334af59f"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-120539/1019ab9450b8338ab02d17426066256db8c6824c/poc.py": {
+      "checked_at": "2026-12-13T04:28:36Z",
+      "oid": "d3101554d34ba418ba59e60a89a637ac930e539d"
+    },
+    "https://raw.githubusercontent.com/testerxma/cve-2021-31166-poc/639387e43436ce92196575a475d625bacf2192a1/cve_2021_31166_check.py": {
+      "checked_at": "2026-12-13T04:30:43Z",
+      "oid": "8d906323a1881c04266f68b21d187819adc855e1"
+    }
+  },
+  "version": 1
+}

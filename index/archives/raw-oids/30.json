@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/murrez/cve-2026-92229/2cac74a3b4ba83d941fbf1d6aff9384ceba57992/poc.py": {
+      "checked_at": "2026-12-13T04:29:09Z",
+      "oid": "fe16bbb8c9bb43ac991d3134f9e7c9462fe1b6ca"
+    },
+    "https://raw.githubusercontent.com/xushihushuo-art/cve-2019-2215-skyworth/5a4ff0b63146bc0bff2d11b34c7f42ee43e5653d/src/poc-sky.c": {
+      "checked_at": "2026-12-13T04:31:17Z",
+      "oid": "b8c7d9e9e290ea5c227fa535f37e5e341c0c2b3f"
+    }
+  },
+  "version": 1
+}

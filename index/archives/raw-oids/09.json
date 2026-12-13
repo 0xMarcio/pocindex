@@ -1,0 +1,14 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/imbas007/cve-2026-42533/4b357084a73ce894476698da08934e885175a5b4/exploit/exploit.py": {
+      "checked_at": "2026-12-13T04:27:14Z",
+      "oid": "3b9901535e64c1231c6c01c82ac536a518d921e4"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-33017/51b2445055a09873805b6d1b2fcccfaf82076763/scanner.py": {
+      "checked_at": "2026-12-13T04:27:47Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:47Z"
+    }
+  },
+  "version": 1
+}

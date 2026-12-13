@@ -1,0 +1,38 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4nuxd/php2shell/871ff93a7c5968b7983098aac23ba777483cb9bd/php2shell.py": {
+      "checked_at": "2026-12-13T04:23:29Z",
+      "oid": "42933d4c8eb3b6f128ee6bf3860f69adc7d4f746"
+    },
+    "https://raw.githubusercontent.com/b4zinga/raphael/140c766ddcf453d4c97d3df2142a7de94c72e71f/plugins/iis_cve_2026_142748.py": {
+      "checked_at": "2026-12-13T06:38:45Z",
+      "oid": "895b4018a6b5afc3f458a932c7a1e37996258db4"
+    },
+    "https://raw.githubusercontent.com/google/security-research/395aa64131e7e0e1afb0be80b78659c1746ab628/pocs/linux/kernelctf/CVE-2024-26643_lts_cos_mitigation/exploit/cos-105-17412.294.29/exploit.c": {
+      "checked_at": "2026-12-13T04:26:25Z",
+      "oid": "1044069e6dcd5ac823d64ff66c9c649449899cd3"
+    },
+    "https://raw.githubusercontent.com/google/security-research/570fc79afaf4a5c02272c502bc8fee4f2a73731f/pocs/linux/kernelctf/CVE-2024-50164_lts/exploit/lts-6.6.45/exploit.c": {
+      "checked_at": "2026-12-13T04:26:28Z",
+      "oid": "73ab5f3a559f049b9329cd09b7ba3c984cea0eda"
+    },
+    "https://raw.githubusercontent.com/j0wii/cve-2026-97798_lpe_windows/01059b40caf59eccd839f3a274e7ba91bb813769/src/CVE-2026-97798.cpp": {
+      "checked_at": "2026-12-13T04:27:19Z",
+      "oid": "e44d2ff67b42925c4da89699dfd6bfe6bd89a94d"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-34910/1ea95a247fb405c02752863f7eef3d1393ea79e0/scanner.py": {
+      "checked_at": "2026-12-13T04:27:51Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:52Z"
+    },
+    "https://raw.githubusercontent.com/justmumu/cve-2025-67898/88d94d455ba643e323d20a087ad8e09803f63c20/exploit.py": {
+      "checked_at": "2026-12-13T04:28:11Z",
+      "oid": "083ecc69b4bd4c58e7167c150155933806f712d6"
+    },
+    "https://raw.githubusercontent.com/wa6n3r/cve-2026-76466/93b99a039731b34bcc5eda56e38cacff3359cd2a/cve_2026_76466/cli.py": {
+      "checked_at": "2026-12-13T04:31:06Z",
+      "oid": "0fb43be64bee4f43fc7da6ea884b7b7e67d70542"
+    }
+  },
+  "version": 1
+}

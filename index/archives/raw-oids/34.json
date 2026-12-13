@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xgh057r3c0n/php2shell/b5d3d50a6ae30b9bb2d203fdcf699ba3b43aad75/php2shell.py": {
+      "checked_at": "2026-12-13T04:23:18Z",
+      "oid": "d9e4f515fa91aa11446f9d97712a35409bc71fcc"
+    },
+    "https://raw.githubusercontent.com/delvin-45/php2shell-cve-2026-109618-cve-2026-109619-poc/4e4fdc4f172f3ed1e2f4cb8a7ab9a70b791bec89/scripts/php2shell_poc.py": {
+      "checked_at": "2026-12-13T04:25:11Z",
+      "oid": "50f81733f7ec9638a241745e8d07f7fcfa505494"
+    },
+    "https://raw.githubusercontent.com/google/security-research/c1f7d893af666f6a26b38f4f029afffa4a3357c7/pocs/linux/kernelctf/CVE-2024-26583_cos/exploit/cos-105-17412.226.68/exploit.c": {
+      "checked_at": "2026-12-13T04:26:40Z",
+      "oid": "67263b1dd71940e9e67c40b6ff39572abc566d84"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-14483/78335fd33c705730e931b3aed6b15b73b0d1ea40/scanner.py": {
+      "checked_at": "2026-12-13T04:27:27Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:27Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-21858/a4000ffd0fd776a349a70a79fa03acc8f8a7778f/scanner.py": {
+      "checked_at": "2026-12-13T04:27:37Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:37Z"
+    },
+    "https://raw.githubusercontent.com/madebyrokit/cve-2026-40976-poc/29ea3125747aae6feed6df9e538adac76adf9b1e/poc.py": {
+      "checked_at": "2026-12-13T04:28:52Z",
+      "oid": "11e397eb57d746796f89085917a12197fa0ab9ae"
+    }
+  },
+  "version": 1
+}

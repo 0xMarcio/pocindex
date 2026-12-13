@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/araizcorp/cve-2026-88235-daedalus-cbs/b5381a310a7a9cab58b7cf63cb75c7c5b146029f/src/daedalus.c": {
+      "checked_at": "2026-12-13T04:53:16Z",
+      "oid": "5e9dce76c59fb3c2fe0810f961be06ae266b2f3f"
+    },
+    "https://raw.githubusercontent.com/completetech-security/ivanti-connect-secure-cve-2026-104935-check/ebebbc08e09a11eb2fdbdc4090c7c9d9a5cc11a9/ivanti_connect_secure_cve_2026_104935_check.py": {
+      "checked_at": "2026-12-13T04:24:39Z",
+      "oid": "ab20c70d671623f0d393f081b40e7fa6e428dd54"
+    },
+    "https://raw.githubusercontent.com/hnytgl/cve-2026-41089/0e0fce50a635b07e3ae00914997fb552867bbd98/CVE-2026-41089-exp.py": {
+      "checked_at": "2026-12-13T04:27:04Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:04Z"
+    },
+    "https://raw.githubusercontent.com/imbas007/cve-2026-67401/5b7fb1f927f0be4223f58f57783210901702d864/poc_full_chain.py": {
+      "checked_at": "2026-12-13T04:27:14Z",
+      "oid": "8409bd503ad1c15a3094d6f0d6378b5b9afa4427"
+    }
+  },
+  "version": 1
+}

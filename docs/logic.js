@@ -195,12 +195,13 @@ function linkTarget(url) {
 
 /** The capture archives.json confirms for this exact link: a valid snapshot,
  *  stamped as recorded, of a page on the link's own host. */
-function confirmedSnapshot(url) {
+function confirmedSnapshot(url, cve) {
   const record = archives[url];
+  if (cve && Array.isArray(record?.cves) && !record.cves.includes(cve)) return null;
   const capture = record && typeof record === 'object' ? waybackCapture(record.url) : null;
   if (!capture || capture.stamp !== record.timestamp) return null;
-  const host = linkHost(url);
-  return host && linkHost(capture.original) === host ? capture : null;
+  const identity = snapshotPageIdentity(url);
+  return identity && snapshotPageIdentity(capture.original) === identity ? capture : null;
 }
 
 function captureDate(stamp) {
@@ -218,7 +219,7 @@ function archivedName(label, capture) {
  *  that claims nothing. A snapshot is one captured page, not a copy of the
  *  whole source. A link that is itself a snapshot is stamped instead, and any
  *  other link into the archive gets nothing. */
-function archiveLink(url, label) {
+function archiveLink(url, label, cve) {
   const capture = waybackCapture(url);
   if (capture) {
     return `<span class="wayback is-archived" title="Wayback Machine page snapshot captured ${captureDate(capture.stamp)}, ` +
@@ -226,7 +227,7 @@ function archiveLink(url, label) {
   }
   const host = linkHost(url);
   if (!host || /(?:^|\.)archive\.org$/.test(host)) return '';
-  const snapshot = confirmedSnapshot(url);
+  const snapshot = confirmedSnapshot(url, cve);
   if (snapshot) {
     const date = captureDate(snapshot.stamp);
     return `<a class="wayback is-snapshot" href="${escapeHTML(snapshot.url)}" target="_blank" rel="nofollow noopener" ` +
@@ -260,6 +261,27 @@ function linkIdentity(url) {
   return host ? host + linkPath(target) : target;
 }
 
+/** A captured page's identity. Only a GitHub repository root may vary its
+ *  trailing slash; other paths and explicit ports identify different pages. */
+function snapshotPageIdentity(url) {
+  const target = linkTarget(url);
+  const authority = /^https?:\/\/([^/?#@\x00-\x20\x7f\\]*)(?=[/?#]|$)/.exec(String(target || ''));
+  if (!authority || !authority[1]) return '';
+  const rawHost = authority[1].toLowerCase();
+  const host = rawHost.replace(/^www\./, '');
+  const tail = linkPath(target).split('#', 1)[0];
+  const queryAt = tail.indexOf('?');
+  let path = queryAt < 0 ? tail : tail.slice(0, queryAt);
+  const query = queryAt < 0 ? '' : tail.slice(queryAt);
+  if (rawHost === 'github.com' || rawHost === 'www.github.com' || rawHost === 'raw.githubusercontent.com') {
+    const parts = path.split('/');
+    for (const index of [1, 2]) if (parts[index]) parts[index] = parts[index].toLowerCase();
+    path = parts.join('/');
+  }
+  if (/^github\.com(?::(?:80|443))?$/.test(host) && /^\/[^/]+\/[^/]+\/$/.test(path)) path = path.slice(0, -1);
+  return host + path + query;
+}
+
 /** The file a saved original is, when it belongs to the page at parent. */
 function sourceFile(parent, original) {
   const pinned = RAW_FILE.exec(parent);
@@ -286,11 +308,12 @@ function sourceFile(parent, original) {
 /** The saved files archives.json confirms for this exact link: valid
  *  captures, stamped as recorded, of files that belong to it. One capture per
  *  file, the latest, in a stable order. */
-function savedFiles(url) {
+function savedFiles(url, cve) {
   const record = archives[url];
   const files = record && typeof record === 'object' && Array.isArray(record.files) ? record.files : [];
   const found = new Map();
   for (const file of files) {
+    if (cve && Array.isArray(file?.cves) && !file.cves.includes(cve)) continue;
     const capture = file && typeof file === 'object' ? waybackCapture(file.url) : null;
     const original = capture && typeof file.original === 'string' ? file.original : '';
     if (!original || capture.stamp !== file.timestamp || linkHost(original) !== linkHost(capture.original) ||
@@ -307,8 +330,8 @@ function savedFiles(url) {
  *  gets an archive control of its own. A snapshot in place of a lost original
  *  discloses that original's files; a file listed in a row of its own is not
  *  repeated. */
-function sourceFiles(url, label, listed = new Set()) {
-  const files = savedFiles(linkTarget(url)).filter(file => !listed.has(linkIdentity(file.original)));
+function sourceFiles(url, label, listed = new Set(), cve) {
+  const files = savedFiles(linkTarget(url), cve).filter(file => !listed.has(linkIdentity(file.original)));
   if (!files.length) return '';
   const count = `${files.length} file${files.length === 1 ? '' : 's'}`;
   const title = files[0].commit
@@ -1074,6 +1097,10 @@ function artifactPath(url) {
   return root && path.startsWith(root) && path.length > root.length ? path.slice(root.length) : path;
 }
 
+function isPinnedArtifact(url) {
+  return /^https?:\/\/(?:www\.)?github\.com\/[^/?#]+\/[^/?#]+\/(?:blob|tree)\/[0-9a-f]{40}(?:[0-9a-f]{24})?\/[^?#]+/i.test(linkTarget(url));
+}
+
 function repositoryCells(url) {
   const parsed = repoFromUrl(url);
   const name = parsed ? (parsed.owner + '/' + parsed.repo).toLowerCase() : '';
@@ -1091,7 +1118,7 @@ function repositoryCells(url) {
     `<span class="poc-age" title="Repository last push${meta && meta[1] ? ': ' + escapeHTML(meta[1]) + ' UTC' : ' unavailable'}">${escapeHTML(age)}</span>`;
 }
 
-function pocRow(url, artifact = false, listed = new Set()) {
+function pocRow(url, artifact = false, listed = new Set(), cve) {
   // A snapshot published in place of a lost original is named, tagged and
   // measured as that original, and its link opens the snapshot.
   const capture = waybackCapture(url);
@@ -1099,8 +1126,8 @@ function pocRow(url, artifact = false, listed = new Set()) {
   const href = escapeHTML(url);
   const row = (name, label) => {
     // Saved files share the Wayback control's cell, so the columns hold.
-    const files = sourceFiles(url, label, listed);
-    const archive = files ? `<div class="poc-archive">${archiveLink(url, label)}${files}</div>` : archiveLink(url, label);
+    const files = sourceFiles(url, label, listed, cve);
+    const archive = files ? `<div class="poc-archive">${archiveLink(url, label, cve)}${files}</div>` : archiveLink(url, label, cve);
     return '<div class="poc-row"><span class="poc-name">' + name + '</span>' + archive + repositoryCells(target) + '</div>';
   };
   const curated = CURATED.find(source => target.includes(source.match));
@@ -1124,9 +1151,11 @@ function pocRow(url, artifact = false, listed = new Set()) {
     return row(`<span class="poc-tag is-${escapeHTML(source.tag.toLowerCase())}" title="${escapeHTML(source.hint)}">${escapeHTML(source.tag)}</span>` +
       `<a href="${href}"${archivedName(path, capture)} target="_blank" rel="noopener">${escapeHTML(path)}</a>`, path);
   }
+  const pinnedPath = isPinnedArtifact(target) ? artifactPath(target) : '';
+  const label = pinnedPath ? `${parsed.repo}/${pinnedPath}` : parsed.repo;
   return row(`${escapeHTML(parsed.owner)}<span class="poc-sep"> / </span>` +
-    `<a href="${href}"${archivedName(parsed.repo, capture)} target="_blank" rel="nofollow noopener">${escapeHTML(parsed.repo)}</a>`,
-    `${parsed.owner}/${parsed.repo}`);
+    `<a href="${href}"${archivedName(label, capture)} target="_blank" rel="nofollow noopener">${escapeHTML(label)}</a>`,
+    `${parsed.owner}/${label}`);
 }
 
 /** Published links are already scoped to the CVE. Rank their repositories by
@@ -1191,9 +1220,12 @@ function uniqueSourceLinks(urls, curated = []) {
   const seen = new Set();
   const artifacts = new Set(curated);
   const sources = new Set(curated.map(url => normalizedLink(url)));
+  const pinnedRepos = new Set(urls.filter(isPinnedArtifact).map(url => normalizedLink(url)));
   return urls.filter(url => {
-    if (!artifacts.has(url) && sources.has(normalizedLink(url))) return false;
-    const key = normalizedLink(url, artifacts.has(url));
+    const pinned = isPinnedArtifact(url);
+    if (!artifacts.has(url) && !pinned &&
+        (sources.has(normalizedLink(url)) || pinnedRepos.has(normalizedLink(url)))) return false;
+    const key = normalizedLink(url, artifacts.has(url) || pinned);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -1280,7 +1312,7 @@ function resultRow(entry) {
     <p class="result-desc${open ? ' is-open' : ''}">${escapeHTML(entry.desc || '')}</p>
     <button type="button" class="expander" data-toggle-desc="${escapeHTML(id)}">${open ? '↑ collapse' : '↓ full description'}</button>
     <div class="poc-list">
-      ${visible.map(url => pocRow(url, artifacts.has(url), listed)).join('')}
+      ${visible.map(url => pocRow(url, artifacts.has(url), listed, id)).join('')}
       ${moreButton}
     </div>
     ${advisoryHtml}
@@ -1372,7 +1404,7 @@ function trendRow(item, landed, listed = new Set()) {
     trendAge(landed ? item.released : item.pushed) +
     `<div class="trend-name-cell">${flagged}<a class="trend-name" href="${escapeHTML(item.url)}" target="_blank" rel="nofollow noopener"` +
     `${archivedName(label, waybackCapture(url))}>${escapeHTML(name)}</a>` +
-    `<div class="trend-sub">${detail}${archiveLink(url, label)}${sourceFiles(url, label, listed)}</div></div>` +
+    `<div class="trend-sub">${detail}${archiveLink(url, label, item.cve)}${sourceFiles(url, label, listed, item.cve)}</div></div>` +
     `<span class="trend-desc">${escapeHTML(item.desc || 'Description unavailable')}</span></div>`;
 }
 
@@ -1682,13 +1714,123 @@ function enrichmentUnavailable(kind, error) {
 // Snapshot links are display-only enrichment. They land whenever they arrive,
 // never hold up the index or reorder a result, and a failed or malformed
 // download keeps the snapshots already shown.
+let archiveLoadedEpoch = -1;
+let archivePendingEpoch = -1;
+function checkedArchiveRow(url, row) {
+  if (!linkHost(url) || !row || typeof row !== 'object' || Array.isArray(row)) return null;
+  const hasPage = 'url' in row || 'timestamp' in row;
+  const cvesValid = !('cves' in row) ||
+    (Array.isArray(row.cves) && row.cves.every(cve => typeof cve === 'string'));
+  let pageValid = false;
+  if (hasPage) {
+    const capture = waybackCapture(row.url);
+    const identity = snapshotPageIdentity(url);
+    pageValid = !!capture && capture.stamp === row.timestamp && !!identity &&
+      snapshotPageIdentity(capture.original) === identity && cvesValid;
+  }
+  const filesPresent = 'files' in row;
+  const files = Array.isArray(row.files)
+    ? row.files.filter(file => {
+      const capture = waybackCapture(file?.url);
+      const original = typeof file?.original === 'string' ? file.original : '';
+      return !!capture && capture.stamp === file.timestamp &&
+        linkHost(original) === linkHost(capture.original) &&
+        linkPath(original) === linkPath(capture.original) && !!sourceFile(linkTarget(url), original) &&
+        (!('cves' in file) || (Array.isArray(file.cves) && file.cves.every(cve => typeof cve === 'string')));
+    }) : [];
+  if (!pageValid && !files.length) return null;
+  const complete = (!hasPage || pageValid) && cvesValid &&
+    (!filesPresent || (Array.isArray(row.files) && files.length === row.files.length));
+  if (complete) return { row, complete };
+  const kept = { ...row };
+  if (!pageValid) {
+    delete kept.url;
+    delete kept.timestamp;
+    delete kept.cves;
+  }
+  if (filesPresent) {
+    if (Array.isArray(row.files)) kept.files = files;
+    else delete kept.files;
+  }
+  return { row: kept, complete };
+}
+
+function sameArchiveCves(left, right) {
+  const leftHas = Object.prototype.hasOwnProperty.call(left, 'cves');
+  const rightHas = Object.prototype.hasOwnProperty.call(right, 'cves');
+  if (leftHas !== rightHas) return false;
+  if (!leftHas) return true;
+  if (!Array.isArray(left.cves) || !Array.isArray(right.cves) ||
+      !left.cves.every(cve => typeof cve === 'string') ||
+      !right.cves.every(cve => typeof cve === 'string')) return false;
+  const leftCves = new Set(left.cves);
+  const rightCves = new Set(right.cves);
+  return leftCves.size === rightCves.size && [...leftCves].every(cve => rightCves.has(cve));
+}
+
+function archiveFileScope(file) {
+  return JSON.stringify([file.original, 'cves' in file ? [...new Set(file.cves)].sort() : null]);
+}
+
+function checkedArchivePayload(data, previous) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const rows = {};
+  let complete = true;
+  for (const [url, row] of Object.entries(data)) {
+    if (!linkHost(url)) return null;
+    const checked = checkedArchiveRow(url, row);
+    if (checked?.complete) rows[url] = checked.row;
+    else {
+      const prior = checkedArchiveRow(url, previous[url])?.row;
+      if (prior) {
+        const replacement = row && typeof row === 'object' && !Array.isArray(row) ? row : {};
+        const kept = { ...(checked?.row || {}) };
+        const filesOnlyReplacement = 'files' in replacement &&
+          !('url' in replacement) && !('timestamp' in replacement);
+        const pageScopeUnchanged = !filesOnlyReplacement &&
+          (!('cves' in replacement) || sameArchiveCves(replacement, prior));
+        if (!kept.url && prior.url && pageScopeUnchanged) {
+          kept.url = prior.url;
+          kept.timestamp = prior.timestamp;
+          if ('cves' in prior) kept.cves = prior.cves;
+        }
+        const validFiles = kept.files || [];
+        const validScopes = new Set(validFiles.map(archiveFileScope));
+        const priorFiles = !('files' in replacement) ? (pageScopeUnchanged ? prior.files || [] : [])
+          : Array.isArray(replacement.files) ? (prior.files || []).filter(file => replacement.files.some(next =>
+            next && next.original === file.original && sameArchiveCves(next, file)) &&
+            !validScopes.has(archiveFileScope(file))) : [];
+        if (validFiles.length || priorFiles.length) {
+          const files = new Map();
+          for (const file of [...validFiles, ...priorFiles]) {
+            const scope = archiveFileScope(file);
+            const existing = files.get(scope);
+            if (!existing || file.timestamp > existing.timestamp) files.set(scope, file);
+          }
+          kept.files = [...files.values()];
+        }
+        if (checkedArchiveRow(url, kept)?.row) rows[url] = kept;
+        complete = false;  // Retry a rejected replacement without reviving removed CVE scope.
+      } else if (checked?.row) {
+        rows[url] = checked.row;
+        complete = false;
+      }
+    }
+  }
+  return { rows, complete };
+}
 function landArchives(request, epoch) {
-  request.then(data => {
-    if (dataEpoch !== epoch || !data || typeof data !== 'object' || Array.isArray(data)) return;
-    archives = data;
+  archivePendingEpoch = epoch;
+  return request.then(data => {
+    if (dataEpoch !== epoch) return;
+    const checked = checkedArchivePayload(data, archives);
+    if (!checked) throw new Error('Malformed archive index');
+    archives = checked.rows;
+    archiveLoadedEpoch = checked.complete ? epoch : -1;
     if (state.query.length < MIN_QUERY && !hasActiveFilters()) renderTrending();
     else if (state.ready) renderResults(null);
-  }).catch(err => console.warn(`Archive snapshots unavailable: ${err.message}`));
+  }).catch(err => console.warn(`Archive snapshots unavailable: ${err.message}`))
+    .finally(() => { if (archivePendingEpoch === epoch) archivePendingEpoch = -1; });
 }
 
 /** Snapshots and saved files the build confirmed for the rows it published.
@@ -1699,17 +1841,24 @@ function publishedSnapshots() {
   const record = url => found.get(url) || found.set(url, {}).get(url);
   for (const link of el.trendRows.querySelectorAll('.trend-row a.wayback.is-snapshot, .trend-row details.sources a')) {
     const capture = waybackCapture(link.getAttribute('href'));
+    const row = capture && link.closest('.trend-row');
+    const cve = /^\/(CVE-\d{4}-\d{4,})$/.exec(row?.querySelector('.trend-detail')?.getAttribute('href') || '')?.[1];
+    if (!cve) continue;
     const sources = capture && link.closest('details.sources');
     if (sources) {
       // A saved file, filed under the original its row discloses it for.
       const parent = sources.getAttribute('data-sources');
       const saved = parent ? record(linkTarget(parent)) : null;
-      if (saved) (saved.files || (saved.files = [])).push({ original: capture.original, url: capture.url, timestamp: capture.stamp });
+      if (saved) (saved.files || (saved.files = [])).push({ original: capture.original, url: capture.url,
+        timestamp: capture.stamp, cves: [cve] });
       continue;
     }
-    const row = capture && link.closest('.trend-row');
     const name = row && row.querySelector('.trend-name');
-    if (name) Object.assign(record(name.getAttribute('href')), { url: capture.url, timestamp: capture.stamp });
+    if (name) {
+      const saved = record(name.getAttribute('href'));
+      if (!saved.timestamp || saved.timestamp <= capture.stamp) Object.assign(saved, { url: capture.url, timestamp: capture.stamp });
+      saved.cves = [...new Set([...(saved.cves || []), cve])];
+    }
   }
   return Object.fromEntries(found);
 }
@@ -1718,14 +1867,16 @@ async function loadHomepageFeed(query = '') {
   const feed = await loadJSON(`/trending_poc.json${query}`, { cache: 'no-store' });
   if (!Array.isArray(feed?.landed) || !Array.isArray(feed.items) ||
       !Number.isInteger(feed.with_pocs) || !Number.isInteger(feed.total_cves) ||
-      typeof feed.generated !== 'string' || Number.isNaN(Date.parse(feed.generated))) {
+      typeof feed.generated !== 'string' || Number.isNaN(Date.parse(feed.generated)) ||
+      (feed.refreshed !== undefined &&
+        (typeof feed.refreshed !== 'string' || Number.isNaN(Date.parse(feed.refreshed))))) {
     throw new Error('Incomplete homepage feed');
   }
   return feed;
 }
 
 function paintRefreshTime(meta) {
-  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(meta.generated)) / 60000));
+  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(meta.refreshed || meta.generated)) / 60000));
   el.refreshed.textContent = minutes < 60
     ? `index refreshed ${minutes} minute${minutes === 1 ? '' : 's'} ago`
     : `index refreshed ${Math.round(minutes / 60)} hour${Math.round(minutes / 60) === 1 ? '' : 's'} ago`;
@@ -1744,6 +1895,9 @@ async function refreshData(force = false) {
     const feed = await loadHomepageFeed(`?refresh=${lastDataCheck}`);
     if (feed.generated === indexMeta?.generated && state.ready && !enrichmentNotices.size) {
       paintRefreshTime(feed);
+      if (archiveLoadedEpoch !== dataEpoch && archivePendingEpoch !== dataEpoch) {
+        landArchives(loadJSON(`/archives.json?v=${encodeURIComponent(feed.generated)}`, { cache: 'no-store' }), dataEpoch);
+      }
       return false;
     }
     const names = ['CVE_list', 'repo_meta', 'cvss', 'advisories', 'nuclei', 'kev', 'epss'];

@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0o176/cve-2024-5932_poc/487cb30198b402a4c31b7f8df8c08ac89d0eb132/CVE-2024-5932-PoC.py": {
+      "checked_at": "2026-12-13T04:23:10Z",
+      "oid": "b0319cbe3a66bceb4fa99cd5878b1578efe7fded"
+    },
+    "https://raw.githubusercontent.com/google/security-research/4a3a573cc2d96053692564c6bd7a1861736f1802/pocs/linux/kernelctf/CVE-2025-40019_lts_cos_mitigation/exploit/cos-121-18867.199.56/exploit.c": {
+      "checked_at": "2026-12-13T04:26:26Z",
+      "oid": "f4602973ce7b36bc0c775ace205d7768d40c3f78"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-33340/b2937eacdb896f353d4107ea5e352be348d54645/scanner.py": {
+      "checked_at": "2026-12-13T04:27:48Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:48Z"
+    },
+    "https://raw.githubusercontent.com/m0zartt/cve-2024-6782-calibre-analysis/6581c9817c5b32f405cb51afb02d844517b29fec/calibre.py": {
+      "checked_at": "2026-12-13T04:28:50Z",
+      "oid": "69e72b6b3fce3654fdb639ad701e2faaff613f8c"
+    },
+    "https://raw.githubusercontent.com/puropwn1337/php2shell/23b8561f03710b3fe7b4a77affc94965828930b1/poc.py": {
+      "checked_at": "2026-12-13T04:29:36Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:29:36Z"
+    },
+    "https://raw.githubusercontent.com/ushst/cve-2026-54121-adcs-chase-nxc/70a292aa9426b4ebb2222468a69e560c6ede3c8a/_certighost/certighost.py": {
+      "checked_at": "2026-12-13T04:30:59Z",
+      "oid": "b86a095a2894d9c0d1a41704d4fa7ccba0d5c9de"
+    },
+    "https://raw.githubusercontent.com/zer0breach/cve-2026-130847/7aaa35ea4c186de53c767bcae27e00eaafb8ce75/poc/cve-2026-130847_users_api_reset_admin_password.py": {
+      "checked_at": "2026-12-13T04:31:29Z",
+      "oid": "96902122bb60c08cd5d3fc9e9afeb5b72771a410"
+    }
+  },
+  "version": 1
+}

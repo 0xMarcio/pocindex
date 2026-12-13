@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/devblocks42/cve-2019-13358/14f4824350fdcf9ccded834dd3dae836a1baa8e0/CVE-2019-13358.py": {
+      "checked_at": "2026-12-13T07:37:54Z",
+      "oid": "b5e314db0b9b9b2021a8390c875347303dfabb76"
+    },
+    "https://raw.githubusercontent.com/freemanhack/cve-2025-5548/6ad37d149603ee70c76becf25d26c9a52b3298ab/exploitation/Scripts/01Python3Connection.py": {
+      "checked_at": "2026-12-13T04:25:58Z",
+      "oid": "84bc07db98b757792a5ad90c3a226585a49881c3"
+    },
+    "https://raw.githubusercontent.com/sungue1/cve-2025-29927/62823aab80baf9e1cb821b2ebf5b94fdc7b3ff0d/exploit/poc.py": {
+      "checked_at": "2026-12-13T04:30:27Z",
+      "oid": "b70fe8c23c6356e9d1447cfa1394384afc5fcb4d"
+    }
+  },
+  "version": 1
+}

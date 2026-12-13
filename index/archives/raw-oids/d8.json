@@ -1,0 +1,9 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/alexb616/cve-2024-6648-rce/c42509dc28c6b11592d95e0a5fb618f881fca700/CVE-2024-6648-rce.py": {
+      "checked_at": "2026-12-13T04:23:56Z",
+      "oid": "82d615cf08962ee683ecce1b7e1740b86160c14c"
+    }
+  },
+  "version": 1
+}

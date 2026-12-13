@@ -1,0 +1,47 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xblackash/cve-2026-101767/60b796c7285df726cb28a1e99a05f41ceed3623b/README.md": {
+      "checked_at": "2026-12-13T04:23:12Z",
+      "oid": "d8beb447ca63ddd0195fe35543632accc6b02be1"
+    },
+    "https://raw.githubusercontent.com/abraxas/cve-2026-19952/c42842eb07d5467c58482a14d48aacaa764a4b93/CVE-2026-19952-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:36Z",
+      "oid": "9ede71f569e79446056b25a3d1fba13c1f171207"
+    },
+    "https://raw.githubusercontent.com/andrea-bruno/srepeater-mac/aedfcab7742d1e933bbad95a04c153ef4ae51ab9/srepeater_mac.py": {
+      "checked_at": "2026-12-13T04:24:01Z",
+      "oid": "0d37f3710efdaa35a1a1a8affb8aced5eacbaad9"
+    },
+    "https://raw.githubusercontent.com/camsshaft/selinux-permissive-only-cve-2025-21479/280cf3aaa769d11936b7eb55d49dc12c972cc2f0/extract-kallsyms.c": {
+      "checked_at": "2026-12-13T04:24:25Z",
+      "oid": "9c0954518560c40b5c23fba7ef3af5b678ffc76c"
+    },
+    "https://raw.githubusercontent.com/candisexterior171/cve-2026-57827/1721983e4570215e98bd51d261d5438088c24dec/cve_2026_57827.py": {
+      "checked_at": "2026-12-13T04:24:26Z",
+      "oid": "49567ae04fe9bfef860d7d09563237797eab1c03"
+    },
+    "https://raw.githubusercontent.com/ibonok/cve-2026-145705-poc/58f94bacc851a1481a38563e6401129e89dcc55a/exp-infoleak-iis2bleed.py": {
+      "checked_at": "2026-12-13T04:27:10Z",
+      "oid": "a4364c9b6f9921cd9c458c22e6faad326aac347f"
+    },
+    "https://raw.githubusercontent.com/itsmebrille/cve-2026-105519-poc/d703d450312a15fbeb5fd3b94d0d2501dfa6baa9/poc.py": {
+      "checked_at": "2026-12-13T04:27:18Z",
+      "error": "github-http-403",
+      "next_check_at": "2026-12-14T04:27:18Z"
+    },
+    "https://raw.githubusercontent.com/j4ck3lsyn-gen2/cve-2026-63030-wp2r00t/0d7554df3d6792625cb2f050864f3835f0bbbe5a/poc.py": {
+      "checked_at": "2026-12-13T04:27:19Z",
+      "oid": "ece5e048d39e8998d8151f9f9d8f505fce8da6cd"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-33309/c136389f5d86bc51e596ba6610f156f6574d3fe3/scanner.py": {
+      "checked_at": "2026-12-13T04:27:48Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:48Z"
+    },
+    "https://raw.githubusercontent.com/tkgbussr/pmx110-6.18.21-exploit/f1c33c8f4bf8ec947e1bddf71d682b472d5f530b/tools/bind_ko_symbols.py": {
+      "checked_at": "2026-12-13T04:30:50Z",
+      "oid": "6b2cf4ec8d732906ac51067ca0a2dd9e6ac032ce"
+    }
+  },
+  "version": 1
+}

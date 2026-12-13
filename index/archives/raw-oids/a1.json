@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/al4n4n/cve-2026-115560/666b0b150c3e8fcbf4a2719be919bf8c40e7dc07/poc.py": {
+      "checked_at": "2026-12-13T04:23:51Z",
+      "oid": "35b3ecde16bafc5b2bb992d0a1095181e5b37dd1"
+    },
+    "https://raw.githubusercontent.com/asvorg/cve-2026-59970-poc/3487573bb6665de7da4f58cb9d191f6c477f2072/callback.py": {
+      "checked_at": "2026-12-13T04:24:10Z",
+      "oid": "f9c0374b3976bc8473d127dacd7b099988902698"
+    },
+    "https://raw.githubusercontent.com/eh-amish/cve-2026-64638-xss-to-shell-poc/072c0d68e52a2b0dc61ce149c7bfe15a8a3db765/xss2shell_poc.py": {
+      "checked_at": "2026-12-13T04:25:35Z",
+      "oid": "0815a12b32809ef46830205da19dfb283f20a745"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-3844/54d2f5903ced546185fda4dba703855e963737b0/scanner.py": {
+      "checked_at": "2026-12-13T04:27:53Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:53Z"
+    }
+  },
+  "version": 1
+}

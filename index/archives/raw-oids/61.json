@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/an-lle/php2shell/61f14a466a9bc387804f775798f07410fe2ef086/poc/verify_oom_trigger.py": {
+      "checked_at": "2026-12-13T04:24:01Z",
+      "oid": "53fc82103343bf7117fb3c87be2294fd502ff799"
+    },
+    "https://raw.githubusercontent.com/googlesky/cve-2026-124079/30faa826314dde616d7a33e78d9ac6dc730096c7/poc/poc.py": {
+      "checked_at": "2026-12-13T04:26:49Z",
+      "oid": "7e0a36206cd627f70f7647dd609e313e1d310909"
+    },
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-66066/c5d10ac0318c09bb2397e802efbccc935e402dfc/kr2s.py": {
+      "checked_at": "2026-12-13T04:26:57Z",
+      "oid": "46b883696a150f977ba6196c419e2cace8a8b059"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-149308/1fa504c8b112b5efba2ff6705a4a4b5431b1e92b/scanner.py": {
+      "checked_at": "2026-12-13T04:27:29Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:29Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-28517/6a0d2f90c97ba0f131e0a5fa4c609dd5862fb7f6/scanner.py": {
+      "checked_at": "2026-12-13T04:27:44Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:44Z"
+    }
+  },
+  "version": 1
+}

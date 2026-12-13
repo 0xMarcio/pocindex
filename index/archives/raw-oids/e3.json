@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/cpwjdgh/cve-2025-3248-ctf-lab/9c2a383f8cf251c33e466e7a1ec2c91d932e2a81/chall/app/templates/index.html": {
+      "checked_at": "2026-12-13T04:24:56Z",
+      "oid": "40a3fecf26bca2090076fef19c475184246f73d2"
+    },
+    "https://raw.githubusercontent.com/google/security-research/60645667a06547fb6e36f204ef7a0c379ecb70d0/pocs/linux/kernelctf/CVE-2025-37797_lts_cos_mitigation/exploit/cos-109-17800.436.64/exploit.c": {
+      "checked_at": "2026-12-13T04:26:29Z",
+      "oid": "ab8e93678ab99968590370075f5a8305053b8abb"
+    },
+    "https://raw.githubusercontent.com/hackspeak/cve-2026-82592/7696685015e42fa1cb4b033441c326aba879eb53/README.md": {
+      "checked_at": "2026-12-13T04:26:57Z",
+      "oid": "4003eb504de6133bf4bfee41125c6075cd5ec241"
+    },
+    "https://raw.githubusercontent.com/is4yev/cve-2026-57829/843b5b7907b397dfd793141914d59b91254f4610/helix_ultimate_xss_poc.py": {
+      "checked_at": "2026-12-13T04:27:17Z",
+      "oid": "979de7b8f022331f2c3166d33afcb8127069c3ac"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-39808/54316892c99dff79033aa00d41ea1c94a3cb544e/scanner.py": {
+      "checked_at": "2026-12-13T04:27:54Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:54Z"
+    },
+    "https://raw.githubusercontent.com/jonbondani/cve-2025-5548/f37b52b3a32034380337ddd84a32a32e7b86d401/exploits/01Python3Connection.py": {
+      "checked_at": "2026-12-13T04:28:09Z",
+      "oid": "f83c7d1b49512cba5fbbcf03bf7fd95b2dc45df0"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2014-9583/48843daed570002860629c9627ed48ba0e65cca9/poc/poc.py": {
+      "checked_at": "2026-12-13T04:28:22Z",
+      "oid": "414706ad6690343f7dbc641acc3281a09c17e606"
+    },
+    "https://raw.githubusercontent.com/shivendrant/ehax-log4shell-openhouse/4f502afa5a11c3d6b3592f7ba6b113fd729b9f3c/payload/WallpaperPayload.java": {
+      "checked_at": "2026-12-13T04:30:14Z",
+      "oid": "5fcc7a92d62910cfb5bb8d5a6ddeb19e07022121"
+    },
+    "https://raw.githubusercontent.com/unlimit0118/cve-2026-109619-php2shell-poc/d3a88d905f552c948fa55e83d59c0dbfa2f95cd1/exploit.py": {
+      "checked_at": "2026-12-13T04:30:58Z",
+      "oid": "cfa9b97d61454fd2a84fe90004183e1ce74a9a98"
+    }
+  },
+  "version": 1
+}

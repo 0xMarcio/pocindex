@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/1234567yang/mcp-chrome-oneclick-rce/65c10e76260ff105fd40cccea147157f8b4964b2/poc.js": {
+      "checked_at": "2026-12-13T04:23:21Z",
+      "oid": "a7efd5808db24d4f0026b81bfbeb3b9d82435b83"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/tomcatpartialput-cve-2025-24813/d0e8c5fd90d75b29d449b3d40644c5cf3da2c09d/exploit.py": {
+      "checked_at": "2026-12-13T04:26:13Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:13Z"
+    },
+    "https://raw.githubusercontent.com/lxdwnpiper/cve-2026-132165-drupal/49f9afb0a04d2beb1c6c960ccc0fca497e8beb06/cve-2026-132165.py": {
+      "checked_at": "2026-12-13T04:28:48Z",
+      "oid": "8da1a8656de33e414fa85fd4f6c7f01dba02870f"
+    },
+    "https://raw.githubusercontent.com/renmizo/msf_nemesiis/e137924ae4d114a9255139e1f52e88909ad9c998/nemesiis_aspnet_winsxs.rb": {
+      "checked_at": "2026-12-13T04:29:48Z",
+      "oid": "02fcf5b69002c8375ddd27f0487eb8c91502dfb3"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-61511-poc-exploit/2253c5121e5c124f2fd32c51016324d6b835af08/exploit.py": {
+      "checked_at": "2026-12-13T04:30:38Z",
+      "oid": "a70e609bb19aad66a2c58badeb6938b1b4474bb9"
+    }
+  },
+  "version": 1
+}

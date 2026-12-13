@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/digiprosec/microtrick/d4c74f2f9f84733bb9ed7432329f1e0bc394e6c4/poc_mikrotrick.py": {
+      "checked_at": "2026-12-13T04:25:21Z",
+      "oid": "7acd673b988abca36a74442132ca01a5752e2690"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-41327/8f9e4f99af11d0051372a8e7453630a232e263a3/scanner.py": {
+      "checked_at": "2026-12-13T04:27:56Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:56Z"
+    },
+    "https://raw.githubusercontent.com/kjry8sb/php2shell-wordpress-rce-fullchain/63fcf3d44fceec756208abdec800905af70eb892/exploit.py": {
+      "checked_at": "2026-12-13T04:28:20Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:20Z"
+    },
+    "https://raw.githubusercontent.com/ll1a4x/sshhole-lab/68d5225e88ea6e536f9b3e07115b54c68c76d67e/exploit.sh": {
+      "checked_at": "2026-12-13T04:28:35Z",
+      "oid": "16cf5262fdb38dbf331bc71739a4e4f419106276"
+    },
+    "https://raw.githubusercontent.com/xuehuolll/php2shell-cve-2026-109618-109619/857043dee5053718eaecabfcfa75ee630b8e8260/lab/trigger.py": {
+      "checked_at": "2026-12-13T04:31:17Z",
+      "oid": "e49a39b1dfb4ca571e34e5fa8a34a79d5ade5c98"
+    }
+  },
+  "version": 1
+}

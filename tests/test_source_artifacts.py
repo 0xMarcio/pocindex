@@ -87,6 +87,180 @@ class ArtifactGateTests(unittest.TestCase):
         repo["isFork"] = True
         self.assertEqual(update_cves.qualifying_repo_cves(repo, 2024, []), set())
 
+    def test_companion_only_review_is_verified_but_not_published_as_a_poc(self):
+        companion_path = "lib/helper.py"
+        companion_source = b"def run():\n    return 'supporting harness code'\n"
+        anchor = review()
+        companion = {**review(path=companion_path, source=companion_source),
+                     "id": "companion-fixture", "companion_only": True}
+        self.write_reviews([anchor, companion])
+        repo = repository()
+        fetch = self.fetcher({"expl/main.go": SOURCE, companion_path: companion_source})
+        repo["_source_artifacts"] = self.inspect(
+            repo, fetch)
+        self.assertTrue(json.loads(self.candidates.read_text())["repositories"][repo["nameWithOwner"].lower()]["scan_complete"])
+        self.assertFalse(any("/git/trees/" in call.args[0] for call in fetch.call_args_list))
+        self.assertEqual(artifacts.approved_artifact_links(repo, CVE),
+                         [f"https://github.com/researcher/CVE-2024-28000/blob/{REVISION}/expl/main.go"])
+        self.assertEqual(artifacts.approved_cves_for_artifact(
+            repo["nameWithOwner"], companion_path, companion_source,
+            reviews=[anchor, companion]), set())
+
+    def test_exact_reviewed_binary_companion_is_verified_without_publication(self):
+        companion_path = "fixtures/crafted.heic"
+        companion_source = b"\x00\x00\x00\x08ftypheic"
+        anchor = review()
+        companion = {**review(path=companion_path, source=companion_source),
+                     "id": "binary-fixture", "companion_only": True}
+        self.write_reviews([anchor, companion])
+        repo = repository()
+        repo["_source_artifacts"] = self.inspect(
+            repo, self.fetcher({"expl/main.go": SOURCE, companion_path: companion_source}))
+        saved = json.loads(self.candidates.read_text())["repositories"][repo["nameWithOwner"].lower()]
+        self.assertTrue(saved["scan_complete"])
+        self.assertEqual({row["path"] for row in saved["artifacts"]}, {"expl/main.go", companion_path})
+        self.assertEqual(artifacts.approved_artifact_links(repo, CVE),
+                         [f"https://github.com/researcher/CVE-2024-28000/blob/{REVISION}/expl/main.go"])
+
+    def test_new_binary_review_rechecks_a_cached_skipped_path(self):
+        path = "expl/main.go"
+        source = b"package main\x00reviewed binary proof"
+        self.write_reviews([])
+        repo = repository()
+        fetch = self.fetcher({path: source})
+        self.assertEqual(self.inspect(repo, fetch), ())
+        first = json.loads(self.candidates.read_text())["repositories"][repo["nameWithOwner"].lower()]
+        self.assertIn(path, first["skipped_paths"])
+
+        self.write_reviews([review(path=path, source=source)])
+        fetch = self.fetcher({path: source})
+        evidence = self.inspect(repo, fetch)
+        self.assertEqual({item.cve for item in evidence}, {CVE})
+        self.assertTrue(any("/contents/" in call.args[0] for call in fetch.call_args_list))
+        saved = json.loads(self.candidates.read_text())["repositories"][repo["nameWithOwner"].lower()]
+        self.assertNotIn(path, saved["skipped_paths"])
+
+    def test_exact_reviewed_binary_primary_is_published_but_changed_bytes_are_pending(self):
+        path = "poc.zip"
+        source = b"PK\x03\x04\x00reviewed exploit archive"
+        self.write_reviews([review(path=path, source=source)])
+        repo = repository()
+        repo["_source_artifacts"] = self.inspect(repo, self.fetcher({path: source}))
+        self.assertEqual(artifacts.approved_artifact_links(repo, CVE),
+                         [f"https://github.com/researcher/CVE-2024-28000/blob/{REVISION}/{path}"])
+        changed = repository(revision=NEXT_REVISION)
+        changed["_source_artifacts"] = self.inspect(changed, self.fetcher({path: source + b"!"}))
+        self.assertEqual(artifacts.approved_artifact_links(changed, CVE), [])
+        row = json.loads(self.candidates.read_text())["repositories"][repo["nameWithOwner"].lower()]
+        self.assertEqual(row["status"], "needs_review")
+        self.assertNotIn(path, {item["path"] for item in row["artifacts"]})
+
+    def test_exact_reviewed_large_binary_uses_git_identity_without_downloading_bytes(self):
+        path = "poc.zip"
+        source = b"PK\x03\x04\x00reviewed exploit archive"
+        oid = hashlib.sha1(f"blob {len(source)}\0".encode() + source).hexdigest()
+        self.write_reviews([{**review(path=path, source=source), "bytes": len(source), "git_oid": oid}])
+        with patch.object(artifacts, "MAX_BYTES", 10):
+            repo = repository()
+            fetch = self.fetcher({path: source})
+            repo["_source_artifacts"] = self.inspect(repo, fetch)
+            self.assertEqual(artifacts.approved_artifact_links(repo, CVE),
+                             [f"https://github.com/researcher/CVE-2024-28000/blob/{REVISION}/{path}"])
+            self.assertFalse(any("/git/blobs/" in call.args[0] for call in fetch.call_args_list))
+            changed = repository(revision=NEXT_REVISION)
+            changed["_source_artifacts"] = self.inspect(changed, self.fetcher({path: source[:-1] + b"!"}))
+            self.assertEqual(artifacts.approved_artifact_links(changed, CVE), [])
+        row = json.loads(self.candidates.read_text())["repositories"][repo["nameWithOwner"].lower()]
+        self.assertEqual(row["status"], "needs_review")
+        self.assertEqual(row["artifacts"], [])
+
+    def test_reviewed_blob_identity_is_exact_and_size_bounded(self):
+        path = "poc.zip"
+        source = b"PK\x03\x04\x00reviewed exploit archive"
+        oid = hashlib.sha1(f"blob {len(source)}\0".encode() + source).hexdigest()
+        row = {**review(path=path, source=source), "bytes": len(source), "git_oid": oid}
+        identity = artifacts.reviewed_blob_identity(
+            row["repository"], path, revision=REVISION, cves={CVE}, oid=oid,
+            size=len(source), reviews=[row])
+        self.assertEqual(identity, {"sha256": row["sha256"], "bytes": len(source),
+                                    "git_oid": oid, "cves": [CVE]})
+        self.assertIsNone(artifacts.reviewed_blob_identity(
+            row["repository"], path, revision=NEXT_REVISION, reviews=[row]))
+        self.write_reviews([{**row, "bytes": artifacts.MAX_REVIEWED_BYTES + 1}])
+        with self.assertRaisesRegex(ValueError, "Incomplete source artifact review"):
+            artifacts.load_reviews(self.reviews)
+
+    def test_missing_or_changed_companion_does_not_skip_tree_inspection(self):
+        companion_path = "lib/helper.py"
+        companion_source = b"def run():\n    return 'reviewed supporting harness code'\n"
+        self.write_reviews([review(), {**review(path=companion_path, source=companion_source),
+                                      "id": "companion-fixture", "companion_only": True}])
+        for observed in (None, b"def run():\n    return 'different supporting harness code'\n"):
+            with self.subTest(observed=observed):
+                files = {"expl/main.go": SOURCE}
+                if observed is not None:
+                    files[companion_path] = observed
+                fetch = self.fetcher(files)
+                self.inspect(repository(), fetch, persist=False)
+                self.assertTrue(any("/git/trees/" in call.args[0] for call in fetch.call_args_list))
+
+    def test_scoped_exclusion_blocks_reviewed_artifact_at_old_revision(self):
+        self.reviews.write_text(json.dumps({"version": 1, "reviews": [review()], "exclusions": [
+            {"cve": CVE, "repository": "researcher/CVE-2024-28000", "revision": REVISION,
+             "revision_scoped": True, "reason": "Pinned source was rejected"}
+        ]}))
+        repo = repository(revision=NEXT_REVISION)
+        repo["_source_artifacts"] = (artifacts.ArtifactEvidence(
+            CVE, repo["nameWithOwner"], "expl/main.go", REVISION,
+            hashlib.sha256(SOURCE).hexdigest(), "review-fixture"),)
+        with patch.object(artifacts, "REVIEWS", self.reviews):
+            self.assertEqual(artifacts.reviewed_artifacts(repo), ())
+            self.assertEqual(artifacts.approved_artifact_links(repo, CVE), [])
+        self.assertEqual(artifacts.pinned_revision(
+            f"https://github.com/researcher/CVE-2024-28000/blob/{REVISION}/expl/main.go"), REVISION)
+        self.assertEqual(artifacts.pinned_revision(
+            f"https://raw.githubusercontent.com/researcher/CVE-2024-28000/{REVISION}/expl/main.go"), REVISION)
+        self.assertEqual(artifacts.pinned_revision(
+            f"https://github.com/researcher/CVE-2024-28000/tree/{REVISION}"), REVISION)
+        self.assertIsNone(artifacts.pinned_revision("https://github.com/researcher/CVE-2024-28000/blob/main/expl/main.go"))
+
+    def test_scoped_exclusion_accepts_sha256_root_tree_revision(self):
+        revision = "e" * 64
+        self.reviews.write_text(json.dumps({"version": 1, "reviews": [], "exclusions": [
+            {"cve": CVE, "repository": "researcher/CVE-2024-28000", "revision": revision,
+             "revision_scoped": True, "reason": "Pinned source was rejected"}
+        ]}))
+        url = f"https://github.com/researcher/CVE-2024-28000/tree/{revision}"
+        with patch.object(artifacts, "REVIEWS", self.reviews):
+            self.assertEqual(artifacts.pinned_revision(url), revision)
+            self.assertTrue(artifacts.excluded_link_cve(CVE, url))
+
+    def test_oscp_dirtypipe_exclusion_preserves_other_cve_and_revision(self):
+        revision = "fc43c422e9e0cfba4699e466515667c74ec38f6a"
+        excluded = artifacts.excluded_cves("0xsyr0/OSCP", revision)
+        self.assertIn("CVE-2022-0847", excluded)
+        self.assertNotIn("CVE-2022-22963", excluded)
+        self.assertNotIn("CVE-2022-0847", artifacts.excluded_cves("0xsyr0/OSCP", NEXT_REVISION))
+        self.assertNotIn("CVE-2022-0847", artifacts.excluded_cves("0xsyr0/OSCP"))
+
+    def test_fankh_fortios_exclusion_preserves_other_cve_and_revision(self):
+        revision = "935c6ed7e41914c8eb507730ab973daa7799eba5"
+        excluded = artifacts.excluded_cves("fankh/vulnerability-poc", revision)
+        self.assertIn("CVE-2024-21762", excluded)
+        self.assertNotIn("CVE-2026-148743", excluded)
+        self.assertNotIn("CVE-2024-21762", artifacts.excluded_cves("fankh/vulnerability-poc", NEXT_REVISION))
+        self.assertNotIn("CVE-2024-21762", artifacts.excluded_cves("fankh/vulnerability-poc"))
+
+    def test_kylekk76_grafana_helper_exclusion_preserves_real_pocs_and_new_revisions(self):
+        name = "kylekk76/oscp-lab-poc-patches"
+        revision = "1aa778fd03a2792f3d239c733199a969ef9c1ab3"
+        excluded = artifacts.excluded_cves(name, revision)
+        self.assertIn("CVE-2021-43798", excluded)
+        self.assertNotIn("CVE-2021-22911", excluded)
+        self.assertNotIn("CVE-2023-34152", excluded)
+        self.assertNotIn("CVE-2021-43798", artifacts.excluded_cves(name, NEXT_REVISION))
+        self.assertNotIn("CVE-2021-43798", artifacts.excluded_cves(name))
+
     def test_discovery_returns_pinned_artifact_links(self):
         repo = repository()
         repo["url"] = "https://github.com/" + repo["nameWithOwner"]
@@ -140,11 +314,37 @@ class ArtifactGateTests(unittest.TestCase):
         path = root / "2026" / (cve + ".md")
         path.parent.mkdir(parents=True)
         path.write_text("#### Reference\nNo PoCs from references.\n\n#### Github\n- " + good + "\n")
-        with patch.object(update_cves, "CVES", root):
+        with patch.object(update_cves, "CVES", root), \
+                patch.object(update_cves, "GITHUB_LIST", root / "github.txt"), \
+                patch.object(update_cves, "REFERENCE_LIST", root / "references.txt"), \
+                patch.object(update_cves, "VERIFIED_REFERENCE_LIST", root / "reference_pocs.txt"):
             _, github, references = update_cves.sync_markdown({}, {cve: [good, bad]}, {cve: [bad]}, dry_run=False)
         self.assertEqual(github[cve], [good])
         self.assertEqual(references[cve], [])
         self.assertNotIn(bad, path.read_text())
+
+    def test_scoped_root_exclusion_stays_out_of_ingestion_until_revision_changes(self):
+        name = "researcher/CVE-2024-28000"
+        url = f"https://github.com/{name}"
+        exclusion = {"cve": CVE, "repository": name, "revision": REVISION,
+                     "revision_scoped": True, "reason": "Unfinished source at this revision"}
+        self.reviews.write_text(json.dumps({"version": 1, "reviews": [],
+                                            "exclusions": [exclusion]}))
+        candidate = {"version": 1, "repositories": {name.lower(): {
+            "cves": [CVE], "revision": REVISION}}}
+        self.candidates.write_text(json.dumps(candidate))
+        root = Path(self.temp.name) / "cves"
+        with patch.object(artifacts, "REVIEWS", self.reviews), \
+                patch.object(artifacts, "CANDIDATES", self.candidates), \
+                patch.object(update_cves, "CVES", root):
+            _, links, _ = update_cves.sync_markdown({}, {CVE: [url]}, {}, dry_run=False)
+            self.assertEqual(links[CVE], [])
+            candidate["repositories"][name.lower()]["revision"] = NEXT_REVISION
+            self.candidates.write_text(json.dumps(candidate))
+            _, links, _ = update_cves.sync_markdown({}, {CVE: [url]}, {}, dry_run=False)
+            self.assertEqual(links[CVE], [url])
+            self.assertTrue(artifacts.excluded_link_cve(
+                CVE, f"{url}/tree/{REVISION}"))
 
     def test_remote_json_cannot_assert_review(self):
         repo = repository()
@@ -341,6 +541,17 @@ class ArtifactGateTests(unittest.TestCase):
                                                     backfill=False, cve_filter=set())
             self.assertEqual(artifacts.pending_reviewed_names(), [])
         self.assertEqual(result[CVE], [f"https://github.com/{name}/blob/{REVISION}/expl/main.go"])
+
+    def test_orphan_companion_does_not_perpetually_requeue_completed_repository(self):
+        orphan_cve = "CVE-2024-53704"
+        orphan = {**review(orphan_cve, path="lib/orphan.py", source=SOURCE + b"orphan"),
+                  "id": "orphan-companion", "companion_only": True}
+        self.write_reviews([review(), orphan])
+        repo = repository()
+        self.inspect(repo, self.fetcher({"expl/main.go": SOURCE}))
+        with patch.object(artifacts, "REVIEWS", self.reviews), \
+                patch.object(artifacts, "CANDIDATES", self.candidates):
+            self.assertEqual(artifacts.pending_reviewed_names(), [])
 
     def test_single_cve_caller_preserves_other_pending_reviews(self):
         second = "CVE-2024-29000"

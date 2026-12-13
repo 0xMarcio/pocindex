@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, as_completed, wait
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -37,9 +37,15 @@ DATES_FILE = INDEX / "cve_dates.json"
 RECORD_STATE_FILE = INDEX / "cve_record_state.json"
 DISCOVERY_STATE_FILE = INDEX / "github_discovery_state.json"
 DISCOVERY_WINDOW_DAYS = 7
+README_BACKLOG_HOURS = 3
+README_OVERLAP = timedelta(hours=2)
+README_CURRENT_CANDIDATE_LIMIT = 1200
+README_BACKLOG_CANDIDATE_LIMIT = 900
+PUSHED_NAME_CANDIDATE_LIMIT = 64
+DESCRIPTION_CANDIDATE_LIMIT = 32
 RECORD_RETRY_INTERVAL = timedelta(minutes=30)
 RECORD_STATUS_RE = re.compile(r"^<!-- CVE record: ([A-Z]+) -->\r?$", re.MULTILINE)
-PENDING_DESCRIPTION = "Public proof-of-concept links are available. Official CVE details are pending."
+PENDING_DESCRIPTION = "Official CVE details are pending."
 
 GITHUB_GRAPHQL_URL = "https://api.github.com/graphql"
 CVE_API_URL = "https://cveawg.mitre.org/api/cve/{cve_id}"
@@ -61,6 +67,29 @@ POC_RE = re.compile(
     r"|эксплойт|익스플로잇",
     re.IGNORECASE,
 )
+MIXED_PURPOSE_POC_RE = re.compile(
+    r"\bdetect(?:ion|ing)?\b\s*(?:[&+/]|\band\b)\s*(?:"
+    r"pocs?|proof[ _-]*of[ _-]*concept|repro(?:ducer|duction|duce)?|"
+    r"exploits?\b(?!\s+(?:attempts?|detection|monitoring|prevention|signatures?|traffic))|"
+    r"exploitation\b(?!\s+(?:attempts?|detection|monitoring|prevention|signatures?|traffic)))",
+    re.IGNORECASE,
+)
+NON_ACTIONABLE_POC_RE = re.compile(
+    r"\b(?:no|not|without|never)\b(?:\W+\w+){0,3}\W+"
+    r"(?:pocs?|proof[ _-]*of[ _-]*concept|repro(?:ducer|duction|duce)?|exploits?|exploitation|payloads?)\b|"
+    r"\b(?:block(?:s|ed|ing)?|detect(?:s|ed|ing|ion)?|hunt(?:s|ed|ing)?|monitor(?:s|ed|ing)?|"
+    r"prevent(?:s|ed|ing|ion)?|protect(?:s|ed|ing|ion)?|verif(?:y|ies|ied|ying|ication))\b"
+    r"(?:\W+\w+){0,3}\W+(?:exploits?|exploitation|payloads?)\b|"
+    r"\b(?:exploits?|exploitation|payloads?)\b\s+(?:attempts?|detection|detectors?|hunting|"
+    r"indicators?|monitoring|prevention|scanners?|signatures?|traffic)\b|"
+    r"\bpocs?\b\s+(?:detection|detectors?|hunting|index|lookup|monitoring|rules?|triage)\b",
+    re.IGNORECASE,
+)
+POC_ABSENCE_RE = re.compile(
+    r"\b(?:no|not|without|never)\b(?:\W+\w+){0,3}\W+"
+    r"(?:pocs?|proof[ _-]*of[ _-]*concept|repro(?:ducer|duction|duce)?|exploits?|exploitation|payloads?)\b",
+    re.IGNORECASE,
+)
 CODE_FILE_RE = re.compile(
     r"\.(?:c|cc|cpp|cs|go|java|js|mjs|nse|php|pl|ps1|py|rb|rs|sh|ts)$",
     re.IGNORECASE,
@@ -74,7 +103,7 @@ NON_POC_RE = re.compile(
     r"monitor(?:ing)?|notes?|oscp|papers?|patch(?:es|ed|ing)?|pentest|portfolio|prediction|"
     r"pre[ _-]*checks?|prevent(?:s|ed|ing|ion|ive)?|profile|protect(?:s|ed|ing|ion|ive)|"
     r"remediat(?:e|ion)|reports?|"
-    r"resources?|rules?|scan(?:s|ner|ning)?|shield|signature|suggester|templates?|toolkit|"
+    r"resources?|rules?|scan(?:s|ner|ning)?|self[ _-]*assess(?:ment)?|shield|signature|suggester|templates?|toolkit|"
     r"training|triage|tutorial|validat(?:e|ion|or)|verif(?:y|ier|ication)|walkthrough|wazuh|"
     r"workarounds?|fix(?:es|ed|ing)?|"
     r"write[ _-]*ups?)\b|searchpoc|watchdog)",
@@ -327,6 +356,21 @@ COMMAND_RE = re.compile(
     r"\b(?:curl|wget|python3?|php|perl|ruby|nc|ncat|bash|msfconsole|nuclei|sqlmap|"
     r"GET /|POST /|PUT /)\b|https?://[^\s)]*\?"
 )
+RUNNER_RE = re.compile(
+    r"^\s*(?:[$>]\s*)?(?:(?:python3?|py|php|perl|ruby|node|bash|sh|pwsh|powershell)\s+|"
+    r"(?:go\s+run|cargo\s+run)\s+|(?:\./|\.\\))",
+    re.IGNORECASE,
+)
+ACTIVE_RUN_RE = re.compile(
+    r"(?:^|\s)--(?:cmd|command|exec(?:ute)?|reverse[ _-]*shell|shell)(?:\s|=|$)|"
+    r"\b(?:exec|reverse[ _-]*shell)\b",
+    re.IGNORECASE,
+)
+LOCAL_DIAGNOSTIC_RE = re.compile(
+    r"\b(?:os\.(?:system|popen)|subprocess\.(?:run|call|check_output|Popen))\s*\(\s*"
+    r"(?:\[\s*)?['\"](?:id|whoami|uname(?:\s+-a)?)['\"]",
+    re.IGNORECASE,
+)
 
 
 def repo_is_bare(repo: dict[str, Any], readme: str) -> bool:
@@ -415,9 +459,43 @@ def readme_has_poc_context(readme: str, cve_id: str, full_name: str = "", *, mas
             continue
         start = max(0, match.start() - 350)
         end = min(len(readme), match.end() + 350)
-        if POC_RE.search(readme[start:end]):
+        context = POC_ABSENCE_RE.sub("", readme[start:end])
+        if POC_RE.search(context):
             return True
     return False
+
+
+def readme_disclaims_exploit(readme: str, cve_id: str) -> bool:
+    if re.search(r"\bsimulation only\b.{0,80}\b(?:bundled|local)\s+mock\s+server\b",
+                 readme[:600], re.I | re.S):
+        return True
+    year, number = cve_id.split("-")[1:]
+    separator = r"[-_\s\u2010-\u2015]"
+    denial = re.compile(
+        rf"\b(?:does|do)\s+not\s+exploit\s+CVE{separator}+{year}{separator}+{number}\b",
+        re.IGNORECASE,
+    )
+    for match in denial.finditer(readme):
+        context = readme[max(0, match.start() - 240):match.end() + 240]
+        if re.search(r"\b(?:dummy|harmless|non[- ]exploit|simulat(?:e|ed|ion))\b", context, re.I):
+            return True
+    return False
+
+
+def readme_root_run_lines(repo: dict[str, Any], readme: str) -> list[str]:
+    code_names = [name for name in root_entry_names(repo) if CODE_FILE_RE.search(name)]
+    if not code_names:
+        return []
+    result: list[str] = []
+    for block in README_CODE_RE.finditer(readme):
+        code = block.group("code") or block.group("html") or ""
+        for line in code.splitlines():
+            if not RUNNER_RE.search(line):
+                continue
+            if any(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", line, re.IGNORECASE)
+                   for name in code_names):
+                result.append(line)
+    return result
 
 
 def readme_has_poc_snippet(readme: str, cve_id: str, full_name: str) -> bool:
@@ -431,10 +509,189 @@ def readme_has_poc_snippet(readme: str, cve_id: str, full_name: str) -> bool:
             r"(?:GET|POST|PUT|PATCH|DELETE)\s+/\S*\s+HTTP/|curl\b[^\n]*(?:--data\b|\s-d\s|\s-X\s))", code,
         ):
             continue
+        local_calls = {
+            name.lower() for name in re.findall(
+                r"(?m)^\s*(?:def|function)\s+(\w+)\s*\(", code,
+            )
+        }
+        lines = [line.strip() for line in code.splitlines()]
+        actions = []
+        for line in lines:
+            if not line or line.startswith(("#", "//")):
+                continue
+            if re.match(r"^(?:from\s+\S+\s+import\b|import\b|class\s+\w+\b|pass\b)", line):
+                continue
+            if re.match(r"^def\s+\w+\s*\(", line):
+                line = line.partition(":")[2].strip()
+            elif re.match(r"^function\s+\w+\s*\(", line):
+                line = line.partition("{")[2].strip(" }; ")
+            if not line:
+                continue
+            if re.match(r"^(?:(?:const|let|var)\s+)?\w+\s*=\s*[^()]+;?$", line):
+                continue
+            if re.match(r"^(?:int|void|char|long|unsigned|bool|size_t)\s+\w+\s*\([^)]*\)\s*[;{]?\s*$", line):
+                continue
+            if line in {"{", "}", ";", "<?php", "</script>", "pass"}:
+                continue
+            # Raising a placeholder exception does not execute a vulnerability
+            # trigger. Calls nested in print/log are filtered independently.
+            if re.match(r"^raise\b", line, re.I) or LOCAL_DIAGNOSTIC_RE.search(line):
+                continue
+            if re.search(r"^(?:(?:GET|POST|PUT|PATCH|DELETE)\s+/\S*\s+HTTP/|curl\b[^\n]*(?:--data\b|\s-d\s|\s-X\s))", line):
+                actions.append(line)
+                continue
+            calls = re.findall(r"(?<!\w)((?:\w+\.)*\w+)\s*\(", line)
+            empty_calls = {
+                call.lower() for call in re.findall(
+                    r"(?<!\w)((?:\w+\.)*\w+)\s*\(\s*\)", line,
+                )
+            }
+            if any(
+                call.lower() not in {"print", "log", "main", "json.dumps", "json.loads", "math.sqrt"} | local_calls
+                and not call.lower().endswith(("error", "exception"))
+                and call.lower() not in empty_calls
+                and (re.search(
+                    r"(?:^|\.)(?:post|put|patch|delete|request|urlopen|send|sendall|"
+                    r"connect|connect_ex|sendto|recvfrom|"
+                    r"exec|execute|exploit|system|popen|decompress|unserialize|eval|alert|"
+                    r"strcpy|strcat|memcpy|add_media_files|write)\Z|"
+                    r"^(?:requests|httpx|urllib3|session|client)\.get\Z|"
+                    r"^subprocess\.(?:run|call|check_call|check_output)\Z|"
+                    r"^(?:yaml|pickle)\.loads?\Z",
+                    call, re.I,
+                ) or (
+                    re.fullmatch(r"(?:parse|vulnerable)", call, re.I)
+                    and re.search(r"\b(?:crafted|malicious|payload)\b", line, re.I)
+                ))
+                for call in calls
+            ):
+                actions.append(line)
+        if not actions:
+            continue
         context = context_text[max(0, block.start() - 350):block.end() + 350]
         if readme_has_poc_context(context, cve_id, full_name, masked=True):
             return True
     return False
+
+
+def description_candidate_plausible(repo: dict[str, Any], cve_id: str) -> bool:
+    """Keep source-shaped generic repos for review, not bare CVE mentions."""
+    name = str(repo.get("nameWithOwner") or "")
+    if cve_id in source_artifacts.reviewed_cves(name):
+        return True
+    year, number = cve_id.split("-")[1:]
+    exact = re.compile(rf"\bCVE[-_ ]{re.escape(year)}[-_ ]{re.escape(number)}\b", re.I)
+    entries = ((repo.get("root") or {}).get("entries") or [])
+    if any(exact.search(str(entry.get("name") or ""))
+           and not NON_POC_RE.search(normalise_identity(str(entry.get("name") or "")))
+           and (entry.get("type") == "tree" or CODE_FILE_RE.search(str(entry.get("name") or "")))
+           for entry in entries):
+        return True
+    readme = readme_text(repo)
+    for block in README_CODE_RE.finditer(readme):
+        code = block.group("code") or block.group("html") or ""
+        context = readme[max(0, block.start() - 500):block.end() + 200]
+        if (cve_id in extract_cves(context) and POC_RE.search(context)
+                and (re.search(r"(?m)^\s*(?:GET|POST|PUT|PATCH|DELETE)\s+/\S*\s+HTTP/", code)
+                     or re.search(r"\bcurl\b[^\n]*(?:--data\b|\s-d\s|\s-X\s+(?:POST|PUT))", code)
+                     or re.search(r"\brequests\.post\s*\(|\.sendall\s*\(", code)
+                     or ("SITE CPFR " in code and "SITE CPTO " in code)
+                     or ("splice(" in code and "write(" in code))):
+            return True
+    if not any(entry.get("type") == "tree" and str(entry.get("name") or "").lower()
+               in {"src", "source", "examples", "exploit", "exploits", "poc", "payloads"}
+               for entry in entries):
+        return False
+    for block in README_CODE_RE.finditer(readme):
+        code = block.group("code") or block.group("html") or ""
+        context = readme[max(0, block.start() - 500):block.end() + 200]
+        if (cve_id in extract_cves(context)
+                and re.search(r"\bexploit\b", code, re.I)
+                and re.search(r"https?://\S+", code)
+                and re.search(r"--(?:mode\s+(?:exec|shell)|cmd|command|exec|shell)\b", code, re.I)):
+            return True
+    return False
+
+
+README_SOURCE_PATH_RE = re.compile(
+    r"(?<![\w./])(?:[\w.-]+/)+[\w.-]+\.(?:c|cc|cpp|cs|go|java|js|mjs|nse|php|pl|ps1|py|rb|rs|sh|ts)\b",
+    re.IGNORECASE,
+)
+
+
+def readme_source_path_cves(repo: dict[str, Any]) -> set[str]:
+    """CVE IDs in source paths the README points to inside this repository."""
+    roots = {str(entry.get("name") or "") for entry in ((repo.get("root") or {}).get("entries") or [])
+             if entry.get("type") == "tree"}
+    return {
+        cve for match in README_SOURCE_PATH_RE.finditer(readme_text(repo))
+        for path in [match.group()]
+        if path.split("/", 1)[0] in roots and source_artifacts.valid_path(path)
+        for cve in extract_cves(normalise_identity(path))
+    }
+
+
+def readme_nested_source_cves(repo: dict[str, Any], headers: dict[str, str]) -> set[str]:
+    """Check CVE-named root directories with one pinned recursive tree lookup."""
+    name = str(repo.get("nameWithOwner") or "")
+    directories = {
+        str(entry.get("name")): extract_cves(normalise_identity(str(entry.get("name"))))
+        for entry in ((repo.get("root") or {}).get("entries") or [])
+        if entry.get("type") == "tree" and extract_cves(normalise_identity(str(entry.get("name") or "")))
+    }
+    if not directories:
+        return set()
+    revision = source_artifacts.repository_revision(repo)
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        commit = http_json(f"https://api.github.com/repos/{quote(name, safe='/')}/commits/HEAD",
+                           headers=headers)
+        revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
+        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+            raise RuntimeError(f"GitHub repository HEAD is unavailable for {name}")
+        repo["revision"] = revision
+    payload = http_json(f"https://api.github.com/repos/{quote(name, safe='/')}/git/trees/{revision}?recursive=1",
+                        headers=headers)
+    if (not isinstance(payload, dict) or payload.get("truncated") is not False
+            or not isinstance(payload.get("tree"), list)):
+        raise RuntimeError(f"GitHub recursive tree is incomplete for {name}")
+    return {
+        cve for entry in payload["tree"] if isinstance(entry, dict)
+        for path in [str(entry.get("path") or "")]
+        if entry.get("type") == "blob" and CODE_FILE_RE.search(path)
+        for cve in directories.get(path.split("/", 1)[0], set())
+    }
+
+
+def readme_old_cve_candidates(repo: dict[str, Any], newest_old_year: int) -> set[str]:
+    """Limit a broad README search to old IDs with local PoC-shaped evidence."""
+    readme = readme_text(repo)
+    name = str(repo.get("nameWithOwner") or "")
+    ids = {cve for cve in extract_cves(readme) if int(cve.split("-")[1]) <= newest_old_year}
+    if not ids:
+        return set()
+    metadata_only_dirs = set(repo.get("_readme_cve_dirs", set())) - set(repo.get("_readme_nested_source_cves", set()))
+    reviewed = source_artifacts.reviewed_cves(name)
+    has_inline_code = bool(README_CODE_RE.search(readme))
+    ids = {cve for cve in ids if cve not in metadata_only_dirs
+           or cve in reviewed or has_inline_code and readme_has_poc_snippet(readme, cve, name)}
+    source_paths = readme_source_path_cves(repo)
+    root_ids = extract_cves(normalise_identity(" ".join(root_entry_names(repo))))
+    if len(ids) > 5:
+        # Collections can mention thousands of CVEs. Only inspect IDs with
+        # an exact local source path, root artifact, or PoC code block.
+        snippets = {
+            cve for block in README_CODE_RE.finditer(readme)
+            for context in [readme[max(0, block.start() - 350):block.end() + 350]]
+            if POC_RE.search(context)
+            for cve in extract_cves(context)
+        }
+        ids &= source_paths | root_ids | snippets | source_artifacts.reviewed_cves(name)
+    return {cve for cve in ids if (
+        cve in source_paths and readme_has_poc_context(readme, cve, name)
+        or description_candidate_plausible(repo, cve)
+        or readme_has_poc_context(readme, cve, name)
+        and (root_has_cve_artifact(repo, cve) or readme_has_poc_snippet(readme, cve, name))
+    )}
 
 
 def repository_is_nonpublic(repo: dict[str, Any]) -> bool:
@@ -486,18 +743,52 @@ def qualifying_repo_cves(
     identity_cves = name_cves | description_cves | topic_cves
     identity_text = normalise_identity(f"{repo_name} {description}")
     identity_has_poc = bool(POC_RE.search(identity_text))
+    identity_has_explicit_poc = (
+        not NON_ACTIONABLE_POC_RE.search(identity_text)
+        and any(match.group().lower() not in {"exploitation", "payload"}
+                for match in POC_RE.finditer(identity_text))
+    )
     metadata_has_poc = identity_has_poc or bool(POC_RE.search(topics))
-    identity_is_non_poc = bool(NON_POC_RE.search(identity_text))
     has_code = root_has_code(repo)
-    contextual_words = {match.group().lower() for match in NON_POC_RE.finditer(identity_text)}
+    # A help or version command proves only that the utility has a CLI, not
+    # that the repository runs a CVE-specific reproduction.
+    run_lines = [line for line in readme_root_run_lines(repo, readme)
+                 if not re.search(r"(?:^|\s)(?:--help|--version)(?:\s|$)", line, re.I)]
+    code_names = [name for name in root_entry_names(repo) if CODE_FILE_RE.search(name)]
+    code_name_re = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, code_names)) + r")(?!\w)", re.I)
+    active_run = any(ACTIVE_RUN_RE.search(code_name_re.sub("", line)) for line in run_lines)
+    # ASP.NET Framework names the affected product. Ignore that soft label only
+    # when a CVE-named repository invokes its own root code with an active mode.
+    purpose_text = (re.sub(r"\b(?:asp\s*\.\s*)?net\s+framework\b", "dotnet", identity_text, flags=re.I)
+                    if name_cves and active_run else identity_text)
+    identity_is_non_poc = bool(
+        NON_POC_RE.search(purpose_text) or NON_ACTIONABLE_POC_RE.search(identity_text)
+    )
+    contextual_words = {match.group().lower() for match in NON_POC_RE.finditer(purpose_text)}
     explicit_code = [name for name in root_entry_names(repo) if CODE_FILE_RE.search(name)]
     poc_containers = [str(entry.get("name") or "") for entry in ((repo.get("root") or {}).get("entries") or [])
                       if entry.get("type") == "tree" or str(entry.get("name") or "").lower().endswith(".html")]
     has_poc_container = any(
         POC_RE.search(normalise_identity(name))
         and not NON_POC_RE.search(normalise_identity(name)) for name in poc_containers)
-    explicit_poc = bool(name_cves and (has_code or has_poc_container) and any(
-        match.group().lower() != "exploitation" for match in POC_RE.finditer(identity_text)))
+    explicit_poc_cves = (
+        set(name_cves)
+        if name_cves and (has_code or has_poc_container) and identity_has_explicit_poc
+        and ("toolkit" not in contextual_words or run_lines
+             or any(root_has_poc_artifact(repo, cve) for cve in name_cves))
+        else set()
+    )
+    # These words occur in real PoC descriptions too. Override them only when
+    # the README invokes code that is present in the repository root.
+    soft_context_only = bool(contextual_words) and contextual_words <= {"framework", "patched", "toolkit"}
+    mixed_purpose = bool(MIXED_PURPOSE_POC_RE.search(identity_text))
+    if has_code and run_lines and (soft_context_only or mixed_purpose or active_run):
+        for cve_id in identity_cves:
+            readme_context = readme_has_poc_context(readme, cve_id, full_name)
+            if soft_context_only and (identity_has_explicit_poc or readme_context):
+                explicit_poc_cves.add(cve_id)
+            elif (mixed_purpose or active_run) and readme_context:
+                explicit_poc_cves.add(cve_id)
     artifact_context = {
         cve for cve in identity_cves | readme_cves
         if (contextual_words <= {"analysis", "lab", "hunting", "triage"}
@@ -509,9 +800,8 @@ def qualifying_repo_cves(
              or contextual_words <= {"triage"} and cve in name_cves)
         and readme_has_poc_context(readme, cve, full_name)
     }
-    if identity_is_non_poc and not explicit_poc and not artifact_context:
+    if identity_is_non_poc and not explicit_poc_cves and not artifact_context:
         return reviewed
-    contextual_only = identity_is_non_poc and not explicit_poc
     if len(extract_cves(readme)) > 5 and not all_identity_cves:
         # A multi-year catalogue is still a collection when it mentions only
         # one CVE from the requested year. Keep only explicit root code files;
@@ -525,7 +815,8 @@ def qualifying_repo_cves(
         has_content = bool(readme.strip()) or has_artifact or has_code
         if (
             (not identity_is_non_poc or has_artifact or has_code)
-            and (metadata_has_poc or has_context or has_artifact)
+            and (metadata_has_poc or has_context or has_artifact
+                 or (not identity_is_non_poc and active_run))
             and has_content
         ):
             accepted.add(cve_id)
@@ -535,7 +826,8 @@ def qualifying_repo_cves(
         if all_name_cves and cve_id not in all_name_cves and not has_cve_artifact:
             continue
         if (
-            (not identity_is_non_poc or cve_id in name_cves or cve_id in artifact_context)
+            (not identity_is_non_poc or cve_id in name_cves or cve_id in artifact_context
+             or cve_id in explicit_poc_cves)
             and (metadata_has_poc or has_context)
             and (has_context or has_cve_artifact or has_code)
         ):
@@ -555,9 +847,10 @@ def qualifying_repo_cves(
                  or (identity_has_poc and cve_id in identity_cves))
         ):
             accepted.add(cve_id)
-    if contextual_only:
-        accepted &= artifact_context | reviewed
-    return accepted - source_artifacts.excluded_cves(full_name)
+    if identity_is_non_poc:
+        accepted &= explicit_poc_cves | artifact_context | reviewed
+    accepted = {cve for cve in accepted if cve in reviewed or not readme_disclaims_exploit(readme, cve)}
+    return accepted - source_artifacts.excluded_cves(full_name, source_artifacts.repository_revision(repo))
 
 
 def http_json(
@@ -623,13 +916,16 @@ def github_repository_data(payload: dict[str, Any], aliases: Collection[str]) ->
 
 
 class IncompleteSearch(RuntimeError):
-    def __init__(self, message: str, count: int = 0, *, rest_names: set[str] | None = None) -> None:
+    def __init__(self, message: str, count: int = 0) -> None:
         super().__init__(message)
         self.count = count
-        self.rest_names = rest_names
 
 
 class GitHubRateLimitError(RuntimeError):
+    pass
+
+
+class ReadmeBudgetExhausted(RuntimeError):
     pass
 
 
@@ -722,11 +1018,12 @@ class GitHubClient:
     def fetch_readmes(
         self,
         full_names: list[str],
-    ) -> tuple[set[str], dict[str, str], dict[str, list[dict[str, str]]]]:
+    ) -> tuple[set[str], dict[str, str], dict[str, list[dict[str, str]]], dict[str, str | None]]:
         if self.stopped:
             raise GitHubRateLimitError("GitHub requests stopped for this run")
         fields = """
           isPrivate visibility
+          defaultBranchRef { target { oid } }
         """ + README_FIELDS + """
           root: object(expression: \"HEAD:\") {
             ... on Tree { entries { name type } }
@@ -745,7 +1042,7 @@ class GitHubClient:
             )
             names.append(full_name)
         if not aliases:
-            return set(), {}, {}
+            return set(), {}, {}, {}
         query_text = "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"
         try:
             payload = http_json(GITHUB_GRAPHQL_URL, headers=self.headers, data={"query": query_text})
@@ -756,12 +1053,18 @@ class GitHubClient:
             raise
         result: dict[str, str] = {}
         roots: dict[str, list[dict[str, str]]] = {}
+        revisions: dict[str, str | None] = {}
         existing: set[str] = set()
         for index, full_name in enumerate(names):
             repo = data.get(f"repo{index}")
             if repo is None or repository_is_nonpublic(repo):
                 continue
             existing.add(full_name)
+            branch = repo.get("defaultBranchRef")
+            revision = str(((branch or {}).get("target") or {}).get("oid") or "")
+            if branch is not None and not re.fullmatch(r"[0-9a-f]{40}", revision):
+                raise RuntimeError(f"GitHub repository HEAD is unavailable for {full_name}")
+            revisions[full_name] = revision or None
             text = readme_text(repo)
             if text:
                 result[full_name] = text
@@ -771,7 +1074,7 @@ class GitHubClient:
                 for entry in entries
                 if entry.get("name")
             ]
-        return existing, result, roots
+        return existing, result, roots, revisions
 
 
 def split_date_range(start: date, end: date) -> tuple[tuple[date, date], tuple[date, date]]:
@@ -780,10 +1083,39 @@ def split_date_range(start: date, end: date) -> tuple[tuple[date, date], tuple[d
 
 
 def build_search_query(search_terms: str, qualifier: str, start: date, end: date) -> str:
+    def endpoint(value: date) -> str:
+        if isinstance(value, datetime):
+            return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return value.isoformat()
+
     return (
         f"{search_terms} is:public fork:false "
-        f"{qualifier}:{start.isoformat()}..{end.isoformat()}"
+        f"{qualifier}:{endpoint(start)}..{endpoint(end)}"
     )
+
+
+def pushed_in_recent_window(value: str, end: datetime) -> bool:
+    try:
+        stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise RuntimeError(f"Invalid GitHub pushed timestamp: {value}") from exc
+    if stamp.tzinfo is None or stamp.utcoffset() is None:
+        raise RuntimeError(f"Invalid GitHub pushed timestamp: {value}")
+    return stamp.astimezone(timezone.utc) >= end - timedelta(days=1)
+
+
+def filter_recent_repository_progress(keys: Collection[str], floor: datetime) -> set[str]:
+    """Keep successful revisions while their pushes remain in a search overlap."""
+    result = set()
+    for key in keys:
+        stamp = key.rsplit("|", 1)[-1]
+        try:
+            pushed_at = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if pushed_at.tzinfo is not None and pushed_at.astimezone(timezone.utc) >= floor:
+            result.add(key)
+    return result
 
 
 def search_range(
@@ -798,7 +1130,7 @@ def search_range(
         return
     except IncompleteSearch as exc:
         if isinstance(start, datetime):
-            if exc.count <= 1000 or (end - start).total_seconds() < 3600:
+            if exc.count <= 1000 or (end - start).total_seconds() < 60:
                 raise
         elif start == end:
             if exc.count <= 1000:
@@ -830,7 +1162,6 @@ def search_range_pages(
     end: date,
 ) -> Iterator[dict[str, Any]]:
     query_text = build_search_query(search_terms, qualifier, start, end)
-    started_rest = query_text in client.rest_queries
     first_page = client.search_page(query_text)
     count = int(first_page.get("repositoryCount") or 0)
 
@@ -839,13 +1170,15 @@ def search_range_pages(
 
     print(f"GitHub {qualifier} {start}..{end}: {count} repositories")
     page = first_page
+    started_rest = query_text in client.rest_queries
     received: set[str] = set()
+    rows: list[dict[str, Any]] = []
     cursors: set[str] = set()
     while True:
         for repo in page.get("nodes") or []:
             if repo:
                 received.add(str(repo.get("nameWithOwner") or "").lower())
-                yield repo
+                rows.append(repo)
         page_info = page.get("pageInfo") or {}
         if not page_info.get("hasNextPage"):
             break
@@ -854,42 +1187,76 @@ def search_range_pages(
             raise RuntimeError("GitHub search returned an invalid pagination cursor")
         cursors.add(cursor)
         page = client.search_page(query_text, cursor)
-        if int(page.get("repositoryCount") or 0) > 1000:
-            raise IncompleteSearch(f"GitHub search grew beyond 1000 repositories for {query_text}", page["repositoryCount"])
+        if not started_rest and query_text in client.rest_queries:
+            # A mid-page GraphQL failure restarts at REST page one. Verify that
+            # result on its own; GraphQL nodes cannot fill missing REST rows.
+            yield from search_range_pages(client, search_terms, qualifier, start, end)
+            return
+        page_count = int(page.get("repositoryCount") or 0)
+        if page_count != count:
+            if query_text not in client.rest_queries:
+                print(f"GitHub GraphQL search count changed from {count} to {page_count}; retrying complete query through REST")
+                client.rest_queries.add(query_text)
+                yield from search_range_pages(client, search_terms, qualifier, start, end)
+                return
+            raise IncompleteSearch(f"GitHub search count changed from {count} to {page_count} for {query_text}",
+                                   max(count, page_count))
     if len(received) < count:
         if query_text not in client.rest_queries:
             print(f"GitHub GraphQL returned only {len(received)} of {count}; retrying complete query through REST")
             client.rest_queries.add(query_text)
-            try:
-                yield from search_range_pages(client, search_terms, qualifier, start, end)
-            except IncompleteSearch as exc:
-                if (type(start) is date and start == end
-                        and exc.count == count and exc.rest_names == received):
-                    print(f"::warning::GitHub search count differs from both complete APIs for {query_text}: "
-                          f"reported {count}, returned {len(received)}")
-                    return
-                raise
+            yield from search_range_pages(client, search_terms, qualifier, start, end)
             return
-        raise IncompleteSearch(f"GitHub search returned only {len(received)} of {count} repositories", count,
-                               rest_names=received if started_rest else None)
+        raise IncompleteSearch(f"GitHub search returned only {len(received)} of {count} repositories", count)
+    yield from rows
+
+
+def search_readme_window(client: GitHubClient, start: datetime, end: datetime,
+                         deadline: float | None = None) -> Iterator[dict[str, Any]]:
+    """Use small, complete snapshots so a busy hour cannot drift across pages."""
+    terms = "CVE- in:readme"
+
+    def scan(low: datetime, high: datetime) -> Iterator[dict[str, Any]]:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise ReadmeBudgetExhausted("README discovery time budget reached")
+        try:
+            yield from search_range(client, terms, "pushed", low, high)
+        except IncompleteSearch:
+            if (high - low).total_seconds() < 60:
+                raise
+            midpoint = low + timedelta(seconds=int((high - low).total_seconds()) // 2)
+            yield from scan(low, midpoint)
+            yield from scan(midpoint + timedelta(seconds=1), high)
+
+    cursor = start.replace(microsecond=0)
+    limit = end.replace(microsecond=0)
+    while cursor <= limit:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise ReadmeBudgetExhausted("README discovery time budget reached")
+        slice_end = min(limit, cursor + timedelta(minutes=10, seconds=-1))
+        yield from scan(cursor, slice_end)
+        cursor = slice_end + timedelta(seconds=1)
 
 
 def search_without_range(client: GitHubClient, search_terms: str) -> Iterator[dict[str, Any]]:
     query_text = f"{search_terms} is:public fork:false"
-    cursor: str | None = None
+    page = client.search_page(query_text)
+    started_rest = query_text in client.rest_queries
+    count = int(page.get("repositoryCount") or 0)
+    if count > 1000:
+        yield from search_range(client, search_terms, "created", date(2008, 1, 1), datetime.now(timezone.utc).date())
+        return
     cursors: set[str] = set()
-    count = 0
     received: set[str] = set()
+    rows: list[dict[str, Any]] = []
     while True:
-        page = client.search_page(query_text, cursor)
-        count = max(count, int(page.get("repositoryCount") or 0))
-        if count > 1000:
-            yield from search_range(client, search_terms, "created", date(2008, 1, 1), datetime.now(timezone.utc).date())
-            return
+        page_count = int(page.get("repositoryCount") or 0)
+        if page_count != count:
+            raise RuntimeError(f"GitHub search count changed from {count} to {page_count} for {query_text}")
         for repo in page.get("nodes") or []:
             if repo:
                 received.add(str(repo.get("nameWithOwner") or "").lower())
-                yield repo
+                rows.append(repo)
         page_info = page.get("pageInfo") or {}
         if not page_info.get("hasNextPage"):
             break
@@ -897,6 +1264,12 @@ def search_without_range(client: GitHubClient, search_terms: str) -> Iterator[di
         if not cursor or cursor in cursors:
             raise RuntimeError("GitHub search returned an invalid pagination cursor")
         cursors.add(cursor)
+        page = client.search_page(query_text, cursor)
+        if not started_rest and query_text in client.rest_queries:
+            # A mid-page GraphQL failure restarts at REST page one. Verify that
+            # result on its own; GraphQL nodes cannot fill missing REST rows.
+            yield from search_without_range(client, search_terms)
+            return
     if len(received) < count:
         if query_text not in client.rest_queries:
             print(f"GitHub GraphQL returned only {len(received)} of {count}; retrying complete query through REST")
@@ -904,6 +1277,7 @@ def search_without_range(client: GitHubClient, search_terms: str) -> Iterator[di
             yield from search_without_range(client, search_terms)
             return
         raise RuntimeError(f"GitHub search returned only {len(received)} of {count} repositories")
+    yield from rows
 
 
 def discovery_search_terms(identifier: str) -> list[str]:
@@ -930,13 +1304,81 @@ def discover_github_pocs(
     completed_years: set[int] | None = None,
     searched_ends: dict[int, date] | None = None,
     rotating_year: int | None = None,
+    include_created: bool = False,
+    created_window_end: datetime | None = None,
+    created_checkpoint: str | None = None,
+    completed_created: list[datetime] | None = None,
+    include_pushed_names: bool = False,
+    pushed_window_end: datetime | None = None,
+    pushed_checkpoint: str | None = None,
+    pushed_processed: set[str] | None = None,
+    completed_pushed: list[datetime] | None = None,
+    include_descriptions: bool = False,
+    description_window_end: datetime | None = None,
+    description_checkpoint: str | None = None,
+    description_processed: set[str] | None = None,
+    description_pending: dict[tuple[str, str], dict[str, str]] | None = None,
+    completed_description: list[datetime] | None = None,
+    include_readmes: bool = False,
+    readme_window_end: datetime | None = None,
+    readme_checkpoint: str | None = None,
+    readme_processed: set[str] | None = None,
+    readme_budget_seconds: int | None = None,
+    completed_readme: list[datetime] | None = None,
+    completed_readme_current: list[datetime] | None = None,
 ) -> dict[str, list[str]]:
     client = GitHubClient(token)
     blacklist = load_blacklist()
     discovered: dict[str, list[str]] = defaultdict(list)
+    scoped_exclusions: dict[str, set[str]] = defaultdict(set)
+    for row in source_artifacts.exclusion_rows():
+        if row.get("revision_scoped"):
+            scoped_exclusions[row["repository"].lower()].add(row["cve"])
     repositories: dict[str, dict[str, Any]] = {}
+    created_repo_cves: dict[str, set[str]] = defaultdict(set)
+    pushed_repo_cves: dict[str, set[str]] = defaultdict(set)
+    description_repo_cves: dict[str, set[str]] = defaultdict(set)
+    description_repo_keys: dict[str, set[str]] = defaultdict(set)
+    readme_repo_cves: dict[str, set[str]] = defaultdict(set)
+    readme_repo_windows: dict[str, set[int]] = defaultdict(set)
+    readme_repo_keys: dict[str, str] = {}
+    readme_priority_order: dict[str, int] = {}
+    readme_backlog_ends: list[datetime] = []
+    readme_failed_windows: set[int] = set()
+    readme_scan_end: datetime | None = None
+    readme_current_index: int | None = None
+    searched_repo_years: dict[str, set[int]] = defaultdict(set)
     target_years = list(years)
     failed_years: set[int] = set()
+    created_failed = False
+    created_scan_end: datetime | None = None
+    pushed_scan_end: datetime | None = None
+    pushed_failed = False
+    pushed_capped = False
+    pushed_repo_keys: dict[str, set[str]] = defaultdict(set)
+    pushed_success_keys: set[str] = set()
+    description_scan_end: datetime | None = None
+    description_failed = False
+    description_capped = False
+    description_success_keys: set[str] = set()
+    description_pending_rows = description_pending if description_pending is not None else {}
+    pending_readme_counts: dict[str, int] = defaultdict(int)
+    pending_readme_replayed: dict[str, str] = {}
+    for pair, row in description_pending_rows.items():
+        _, name = pair
+        pending_readme_counts[name] += 1
+        pending_readme_replayed[name] = max(pending_readme_replayed.get(name, ""),
+                                            str(row.get("last_replayed_at") or ""))
+    pending_readme_names = set(pending_readme_counts)
+    processed_readme_names = {key.rsplit("|", 1)[0] for key in (readme_processed or set())}
+    pending_readme_priority = sorted(pending_readme_counts,
+                                     key=lambda name: (pending_readme_replayed[name],
+                                                       name in processed_readme_names,
+                                                       -pending_readme_counts[name], name))[:16]
+    readme_only = include_readmes and not (
+        target_years or include_created or include_pushed_names or include_descriptions or cve_filter)
+    readme_deadline = (time.monotonic() + readme_budget_seconds
+                       if readme_only and readme_budget_seconds is not None else None)
     if cve_filter:
         target_years = sorted({int(cve_id.split("-")[1]) for cve_id in cve_filter})
 
@@ -945,17 +1387,53 @@ def discover_github_pocs(
         if full_name and not repository_is_nonpublic(repo) and not is_blacklisted_repo(full_name, blacklist):
             repositories[full_name] = repo
 
-    def collect(repo: dict[str, Any], year: int) -> None:
+    def collect(repo: dict[str, Any], year: int, allowed_cves: set[str] | None = None) -> set[str]:
         url = str(repo.get("url") or "").rstrip("/")
         if not url.startswith("https://github.com/"):
-            return
-        for cve_id in qualifying_repo_cves(repo, year, blacklist):
+            return set()
+        cves = qualifying_repo_cves(repo, year, blacklist)
+        if allowed_cves is not None:
+            cves &= allowed_cves
+        name = str(repo.get("nameWithOwner") or "").lower()
+        scoped = scoped_exclusions.get(name, set())
+        if cves and not source_artifacts.repository_revision(repo):
+            if cves & scoped:
+                commit = http_json(f"https://api.github.com/repos/{quote(name, safe='/')}/commits/HEAD",
+                                   headers=client.headers)
+                revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
+                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                    raise RuntimeError(f"GitHub repository HEAD is unavailable for {name}")
+                repo["revision"] = revision
+                cves = qualifying_repo_cves(repo, year, blacklist)
+                if allowed_cves is not None:
+                    cves &= allowed_cves
+        if name in description_repo_cves:
+            cves = {cve for cve in cves if (
+                source_artifacts.approved_artifact_links(repo, cve)
+                or (root_has_cve_artifact(repo, cve)
+                    and readme_has_poc_snippet(readme_text(repo), cve, name))
+            )}
+        if name in readme_repo_cves:
+            # A broad README hit is not source evidence. A generic sibling
+            # exploit directory can describe an unrelated CVE report.
+            cves = {cve for cve in cves if cve not in readme_repo_cves[name] or (
+                source_artifacts.approved_artifact_links(repo, cve)
+                or root_has_cve_artifact(repo, cve)
+                or readme_has_poc_snippet(readme_text(repo), cve, name)
+            )}
+        for cve_id in cves:
             if cve_filter and cve_id not in cve_filter:
                 continue
-            links = source_artifacts.approved_artifact_links(repo, cve_id) or [url]
+            links = source_artifacts.approved_artifact_links(repo, cve_id)
+            if not links:
+                # The root URL has no revision. Pin a rediscovered scoped pair
+                # so an older candidate cache cannot hide its new HEAD.
+                revision = source_artifacts.repository_revision(repo)
+                links = [f"{url}/tree/{revision}" if cve_id in scoped and revision else url]
             for link in links:
                 if link not in discovered[cve_id]:
                     discovered[cve_id].append(link)
+        return cves
 
     if cve_filter:
         for cve_id in sorted(cve_filter):
@@ -974,11 +1452,11 @@ def discover_github_pocs(
         end = window_end or datetime.now(timezone.utc).date()
         for year in target_years:
             if backfill:
-                qualifier = "created"
+                qualifiers = ("created",)
                 start = date(2008, 1, 1)
                 year_end = end
             else:
-                qualifier = "pushed"
+                qualifiers = ("pushed", "created") if include_created else ("pushed",)
                 previous = (checkpoints or {}).get(str(year))
                 anchor = min(end, date.fromisoformat(previous)) if previous else end
                 start = anchor - timedelta(days=max(1, lookback_days))
@@ -991,114 +1469,575 @@ def discover_github_pocs(
                 recent_start = max(year_end + timedelta(days=1),
                                    end - timedelta(days=max(1, lookback_days)))
                 windows.append((recent_start, end))
-            for scan_start, scan_end in windows:
-                print(f"GitHub CVE-{year}: {qualifier} {scan_start}..{scan_end}", flush=True)
+            for qualifier in qualifiers:
+                for scan_start, scan_end in windows:
+                    print(f"GitHub CVE-{year}: {qualifier} {scan_start}..{scan_end}", flush=True)
             for terms in discovery_search_terms(f"CVE-{year}"):
-                for index, (scan_start, scan_end) in enumerate(windows):
-                    try:
-                        for repo in search_range(client, terms, qualifier, scan_start, scan_end):
+                for qualifier in qualifiers:
+                    for index, (scan_start, scan_end) in enumerate(windows):
+                        try:
+                            for repo in search_range(client, terms, qualifier, scan_start, scan_end):
+                                remember(repo)
+                                searched_repo_years[str(repo.get("nameWithOwner") or "").lower()].add(year)
+                        except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+                            if failures is None:
+                                raise
+                            failures.append(f"GitHub {terms} {qualifier} {scan_start}..{scan_end}: {exc}")
+                            if github_request_blocked(exc):
+                                return discovered
+                            if index == 0:
+                                failed_years.add(year)
+
+        if include_created and not backfill:
+            created_end = created_window_end or datetime.combine(end, datetime.max.time(), tzinfo=timezone.utc)
+            created_end = created_end.astimezone(timezone.utc)
+            previous = datetime.fromisoformat(created_checkpoint) if created_checkpoint else created_end
+            anchor = min(created_end, previous)
+            created_scan_end = min(created_end, anchor + timedelta(days=1))
+            windows = [(anchor - timedelta(days=1), created_scan_end)]
+            if created_scan_end < created_end:
+                windows.append((max(created_scan_end, created_end - timedelta(days=1)), created_end))
+            for scan_start, scan_end in windows:
+                try:
+                    for repo in search_range(client, "CVE- in:name", "created", scan_start, scan_end):
+                        name = str(repo.get("nameWithOwner") or "")
+                        cves = extract_cves(normalise_identity(name.rsplit("/", 1)[-1]))
+                        if cves:
                             remember(repo)
-                    except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
-                        if failures is None:
-                            raise
-                        failures.append(f"GitHub {terms} {scan_start}..{scan_end}: {exc}")
+                            created_repo_cves[name.lower()].update(cves)
+                except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+                    if failures is None:
+                        raise
+                    failures.append(f"GitHub CVE-named created {scan_start}..{scan_end}: {exc}")
+                    if github_request_blocked(exc):
+                        return discovered
+                    created_failed = True
+
+        if include_pushed_names and not backfill:
+            pushed_end = (pushed_window_end or datetime.combine(end, datetime.max.time(),
+                          tzinfo=timezone.utc)).astimezone(timezone.utc)
+            previous = datetime.fromisoformat(pushed_checkpoint) if pushed_checkpoint else pushed_end
+            anchor = min(pushed_end, previous)
+            pushed_scan_end = min(pushed_end, anchor + timedelta(days=1))
+            windows = [(anchor - timedelta(days=1), pushed_scan_end)]
+            if pushed_scan_end < pushed_end:
+                windows.append((max(pushed_scan_end, pushed_end - timedelta(days=1)), pushed_end))
+            candidates: dict[str, tuple[dict[str, Any], set[str], str]] = {}
+            recent_keys: set[str] = set()
+            for scan_start, scan_end in windows:
+                try:
+                    for repo in search_range(client, "CVE- in:name", "pushed", scan_start, scan_end):
+                        name = str(repo.get("nameWithOwner") or "")
+                        cves = {cve for cve in extract_cves(normalise_identity(name.rsplit("/", 1)[-1]))
+                                if int(cve.split("-")[1]) <= pushed_end.year - 2
+                                and int(cve.split("-")[1]) not in target_years}
+                        if not cves or repository_is_nonpublic(repo) or is_blacklisted_repo(name, blacklist):
+                            continue
+                        pushed_at = str(repo.get("pushedAt") or "")
+                        if not pushed_at:
+                            raise RuntimeError(f"GitHub pushed timestamp is unavailable for {name}")
+                        key = f"{name.lower()}|{pushed_at}"
+                        candidates[key] = (repo, cves, name.lower())
+                        if pushed_in_recent_window(pushed_at, pushed_end):
+                            recent_keys.add(key)
+                except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+                    if failures is None:
+                        raise
+                    failures.append(f"GitHub CVE-named pushed {scan_start}..{scan_end}: {exc}")
+                    if github_request_blocked(exc):
+                        return discovered
+                    pushed_failed = True
+            remaining = sorted(set(candidates) - (pushed_processed or set()),
+                               key=lambda key: (key.rsplit("|", 1)[-1], key))
+            pushed_capped = len(remaining) > PUSHED_NAME_CANDIDATE_LIMIT
+            selected = remaining[:PUSHED_NAME_CANDIDATE_LIMIT]
+            if pushed_capped and recent_keys:
+                recent = [key for key in remaining if key in recent_keys]
+                backlog = [key for key in remaining if key not in recent_keys]
+                selected = backlog[:PUSHED_NAME_CANDIDATE_LIMIT // 2] + recent[:PUSHED_NAME_CANDIDATE_LIMIT // 2]
+                selected_set = set(selected)
+                for key in remaining:
+                    if len(selected) == PUSHED_NAME_CANDIDATE_LIMIT:
+                        break
+                    if key not in selected_set:
+                        selected.append(key)
+            for key in selected:
+                repo, cves, name = candidates[key]
+                remember(repo)
+                pushed_repo_cves[name].update(cves)
+                pushed_repo_keys[name].add(key)
+
+        if include_descriptions and not backfill:
+            description_end = (description_window_end or datetime.combine(end, datetime.max.time(),
+                               tzinfo=timezone.utc)).astimezone(timezone.utc)
+            previous = datetime.fromisoformat(description_checkpoint) if description_checkpoint else description_end
+            anchor = min(description_end, previous)
+            description_scan_end = min(description_end, anchor + timedelta(days=1))
+            windows = [(anchor - timedelta(days=1), description_scan_end)]
+            if description_scan_end < description_end:
+                windows.append((max(description_scan_end, description_end - timedelta(days=1)), description_end))
+            candidates: dict[str, tuple[dict[str, Any], set[str], str]] = {}
+            recent_keys: set[str] = set()
+            for scan_start, scan_end in windows:
+                try:
+                    for repo in search_range(client, "CVE- in:description", "pushed", scan_start, scan_end):
+                        name = str(repo.get("nameWithOwner") or "")
+                        basename = normalise_identity(name.rsplit("/", 1)[-1])
+                        name_cves = extract_cves(basename)
+                        cves = {cve for cve in extract_cves(str(repo.get("description") or ""))
+                                if int(cve.split("-")[1]) <= description_end.year - 2
+                                and int(cve.split("-")[1]) not in target_years and cve not in name_cves}
+                        if not cves or repo.get("isFork") or repository_is_nonpublic(repo) \
+                                or is_blacklisted_repo(name, blacklist):
+                            continue
+                        pushed_at = str(repo.get("pushedAt") or "")
+                        if not pushed_at:
+                            raise RuntimeError(f"GitHub pushed timestamp is unavailable for {name}")
+                        key = f"{name.lower()}|{pushed_at}"
+                        candidates[key] = (repo, cves, name.lower())
+                        if pushed_in_recent_window(pushed_at, description_end):
+                            recent_keys.add(key)
+                except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+                    if failures is None:
+                        raise
+                    failures.append(f"GitHub CVE description pushed {scan_start}..{scan_end}: {exc}")
+                    if github_request_blocked(exc):
+                        return discovered
+                    description_failed = True
+            remaining = sorted(set(candidates) - (description_processed or set()),
+                               key=lambda key: (key.rsplit("|", 1)[-1], key))
+            description_capped = len(remaining) > DESCRIPTION_CANDIDATE_LIMIT
+            selected = remaining[:DESCRIPTION_CANDIDATE_LIMIT]
+            if description_capped and recent_keys:
+                recent = [key for key in remaining if key in recent_keys]
+                backlog = [key for key in remaining if key not in recent_keys]
+                selected = backlog[:DESCRIPTION_CANDIDATE_LIMIT // 2] + recent[:DESCRIPTION_CANDIDATE_LIMIT // 2]
+                selected_set = set(selected)
+                for key in remaining:
+                    if len(selected) == DESCRIPTION_CANDIDATE_LIMIT:
+                        break
+                    if key not in selected_set:
+                        selected.append(key)
+            for key in selected:
+                repo, cves, name = candidates[key]
+                remember(repo)
+                description_repo_cves[name].update(cves)
+                description_repo_keys[name].add(key)
+
+        if include_readmes and not backfill:
+            readme_end = (readme_window_end or datetime.combine(end, datetime.max.time(),
+                          tzinfo=timezone.utc)).astimezone(timezone.utc)
+            readme_scan_end = readme_end
+            previous = (datetime.fromisoformat(readme_checkpoint).astimezone(timezone.utc)
+                        if readme_checkpoint else readme_end - timedelta(days=1))
+            anchor = min(readme_end, previous)
+            windows: list[tuple[datetime, datetime, int]] = []
+            backlog_buckets: list[tuple[datetime, datetime, int]] = []
+            current_start = readme_end - timedelta(hours=1) - README_OVERLAP
+            current_covered: set[int] = set()
+            for index in range(README_BACKLOG_HOURS):
+                if anchor >= readme_end:
+                    break
+                bucket_end = min(readme_end, anchor + timedelta(hours=1))
+                backlog_buckets.append((anchor, bucket_end, index))
+                readme_backlog_ends.append(bucket_end)
+                if bucket_end > current_start:
+                    current_covered.add(index)
+                older_end = min(bucket_end, current_start) - timedelta(seconds=1)
+                if anchor <= older_end:
+                    windows.append((anchor, older_end, index))
+                anchor = bucket_end
+            # The recent window repeats for indexing delay. Older buckets are
+            # already aged and need one disjoint scan each. The current scan
+            # also completes any backlog portion it covers.
+            readme_current_index = -1
+            windows.insert(0, (current_start, readme_end, readme_current_index))
+            for position, (scan_start, scan_end, index) in enumerate(windows):
+                if readme_deadline is not None and time.monotonic() >= readme_deadline:
+                    readme_failed_windows.update(row[2] for row in windows[position:])
+                    if position == 0:
+                        readme_failed_windows.update(current_covered)
+                    break
+                try:
+                    for repo in search_readme_window(client, scan_start, scan_end, readme_deadline):
+                        if readme_deadline is not None and time.monotonic() >= readme_deadline:
+                            raise ReadmeBudgetExhausted("README discovery time budget reached")
+                        name = str(repo.get("nameWithOwner") or "")
+                        if not name or repository_is_nonpublic(repo) or is_blacklisted_repo(name, blacklist):
+                            continue
+                        lower_name = name.lower()
+                        readme_repo_windows[lower_name].add(index)
+                        if index == readme_current_index and current_covered:
+                            pushed_at = str(repo.get("pushedAt") or "")
+                            if not pushed_at:
+                                raise RuntimeError(f"GitHub pushed timestamp is unavailable for {name}")
+                            try:
+                                pushed = datetime.fromisoformat(pushed_at.replace("Z", "+00:00"))
+                            except ValueError as exc:
+                                raise RuntimeError(f"Invalid GitHub pushed timestamp for {name}") from exc
+                            if pushed.tzinfo is None:
+                                raise RuntimeError(f"GitHub pushed timestamp has no timezone for {name}")
+                            pushed = pushed.astimezone(timezone.utc)
+                            readme_repo_windows[lower_name].update(
+                                bucket_index for bucket_start, bucket_end, bucket_index in backlog_buckets
+                                if bucket_index in current_covered and bucket_start <= pushed < bucket_end)
+                        key = f"{lower_name}|{repo.get('pushedAt') or ''}"
+                        if key >= readme_repo_keys.get(lower_name, ""):
+                            readme_repo_keys[lower_name] = key
+                            if not readme_only or key not in (readme_processed or set()) \
+                                    or lower_name in pending_readme_names:
+                                remember(repo)
+                except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+                    if failures is None:
+                        raise
+                    failures.append(f"GitHub old-year README pushed {scan_start}..{scan_end}: {exc}")
+                    readme_failed_windows.add(index)
+                    if index == readme_current_index:
+                        readme_failed_windows.update(current_covered)
+                    if github_request_blocked(exc) or isinstance(exc, ReadmeBudgetExhausted):
                         if github_request_blocked(exc):
-                            return discovered
-                        if index == 0:
-                            failed_years.add(year)
+                            client.stopped = True
+                        readme_failed_windows.update(row[2] for row in windows[position + 1:])
+                        break
+            if readme_only:
+                unprocessed = [name for name, key in readme_repo_keys.items()
+                               if key not in (readme_processed or set()) or name in pending_readme_names]
+                current_names = sorted(
+                    (name for name in unprocessed if readme_current_index in readme_repo_windows[name]),
+                    key=lambda name: (readme_repo_keys[name].rsplit("|", 1)[-1], name), reverse=True)
+                backlog_names = sorted(set(unprocessed) - set(current_names))
+                selected_order = (current_names[:README_CURRENT_CANDIDATE_LIMIT]
+                                  + backlog_names[:README_BACKLOG_CANDIDATE_LIMIT])
+                selected = set(selected_order)
+                readme_priority_order = {name: index for index, name in enumerate(selected_order)}
+                for name in pending_readme_priority:
+                    if name in selected:
+                        readme_priority_order[name] = -1
+                for name in set(unprocessed) - selected:
+                    readme_failed_windows.update(readme_repo_windows[name])
+                repositories = {name: repo for name, repo in repositories.items()
+                                if name.lower() in selected}
+                print(f"README candidates: current {len(current_names)} "
+                      f"({min(len(current_names), README_CURRENT_CANDIDATE_LIMIT)} selected), "
+                      f"backlog {len(backlog_names)} "
+                      f"({min(len(backlog_names), README_BACKLOG_CANDIDATE_LIMIT)} selected)")
 
     # Deferred reviewed work survives the moving search window. Refresh its HEAD
     # before resuming so a stale candidate cache cannot approve changed bytes.
+    replay_all_years = include_created and not backfill and not cve_filter
     pending_cves = {row["cve"] for row in source_artifacts.load_reviews()
-                    if int(row["cve"].split("-")[1]) in target_years
+                    if (replay_all_years or int(row["cve"].split("-")[1]) in target_years)
                     and (not cve_filter or row["cve"] in cve_filter)}
     pending_names = source_artifacts.pending_reviewed_names(cves=pending_cves, blacklist=blacklist)
+    if readme_only and description_pending_rows:
+        replayed_at = (readme_scan_end or datetime.now(timezone.utc)).isoformat()
+        for (_, name), row in description_pending_rows.items():
+            if name in pending_readme_priority:
+                row["last_replayed_at"] = replayed_at
+        pending_names.extend(name for name in pending_readme_priority if name not in pending_names)
+    pending_repo_cves = {name.lower(): source_artifacts.reviewed_cves(name) & pending_cves
+                         for name in pending_names}
     missing = [name for name in pending_names if name.lower() not in {n.lower() for n in repositories}
-               and any(int(c.split("-")[1]) in target_years and (not cve_filter or c in cve_filter)
-                       for c in source_artifacts.reviewed_cves(name))
+               and (pending_repo_cves[name.lower()] or readme_only and name in pending_readme_names)
                and not is_blacklisted_repo(name, blacklist)]
     if missing:
         aliases = []
         for index, full_name in enumerate(missing):
             owner, name = full_name.split("/", 1)
             aliases.append(f"repo{index}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) "
-                           "{ nameWithOwner url description isFork isPrivate visibility defaultBranchRef { target { oid } } }")
+                           "{ nameWithOwner url description isFork isPrivate visibility pushedAt defaultBranchRef { target { oid } } }")
         try:
             payload = http_json(GITHUB_GRAPHQL_URL, headers=client.headers,
                                 data={"query": "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"})
             replay = github_repository_data(payload, {f"repo{index}" for index in range(len(missing))})
             for index in range(len(missing)):
                 if replay.get(f"repo{index}") is not None:
-                    remember(replay[f"repo{index}"])
-            if artifact_cache_write:
+                    repo = replay[f"repo{index}"]
+                    remember(repo)
+                    if readme_only and missing[index].lower() in pending_readme_names:
+                        name = str(repo.get("nameWithOwner") or "").lower()
+                        readme_repo_windows[name].add(-2)
+                        readme_repo_keys[name] = f"{name}|{repo.get('pushedAt') or ''}"
+                        readme_priority_order[name] = -1
+            if artifact_cache_write and not readme_only:
                 source_artifacts.mark_pending_checked(missing)
         except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
             if failures is None:
                 raise
             failures.append(f"Reviewed repository refresh: {exc}")
             if github_request_blocked(exc):
-                return discovered
-            failed_years.update(target_years)
+                client.stopped = True
+            failed_years.update(int(cve.split("-")[1]) for name in missing
+                                for cve in pending_repo_cves[name.lower()]
+                                if int(cve.split("-")[1]) in target_years)
 
-    names = sorted(repositories)
+    names = (sorted(repositories, key=lambda name: readme_priority_order.get(name.lower(), 10**9))
+             if readme_only else sorted(repositories))
     batches = [names[offset : offset + 10] for offset in range(0, len(names), 10)]
     completed = 0
     existing_names: set[str] = set()
     unavailable_names: set[str] = set()
     with ThreadPoolExecutor(max_workers=4) as executor:
-        futures = {executor.submit(client.fetch_readmes, batch): batch for batch in batches}
-        for future in as_completed(futures):
-            batch = futures[future]
-            try:
-                existing, readmes, roots = future.result()
-            except Exception as exc:
-                if failures is not None:
-                    failures.append(f"README batch starting with {batch[0]}: {exc}")
-                    if github_request_blocked(exc):
-                        for pending in futures:
-                            pending.cancel()
-                        return discovered
-                    failed_years.update(target_years)
-                    unavailable_names.update(batch)
-                    continue
-                for pending in futures:
-                    pending.cancel()
-                raise RuntimeError(f"README batch starting with {batch[0]} failed: {exc}") from exc
-            existing_names.update(existing)
-            for full_name, text in readmes.items():
-                repositories[full_name]["readmeMd"] = {"text": text}
-            for full_name, entries in roots.items():
-                repositories[full_name]["root"] = {"entries": entries}
-            completed += len(batch)
-            if completed % 500 < len(batch):
-                print(f"Fetched README data for {completed} of {len(names)} repositories")
+        futures = {}
+        next_batch = 0
+
+        def submit_batches() -> None:
+            nonlocal next_batch
+            while next_batch < len(batches) and len(futures) < 4 and not client.stopped:
+                # A GraphQL request can retry three times. Leave time to save
+                # accepted links and checkpoints before the workflow deadline.
+                if readme_deadline is not None and time.monotonic() >= readme_deadline - 150:
+                    break
+                batch = batches[next_batch]
+                futures[executor.submit(client.fetch_readmes, batch)] = batch
+                next_batch += 1
+
+        submit_batches()
+        while futures:
+            done, _ = wait(tuple(futures), return_when=FIRST_COMPLETED)
+            for future in done:
+                batch = futures.pop(future)
+                try:
+                    hydration = future.result()
+                    existing, readmes, roots = hydration[:3]
+                    revisions = hydration[3] if len(hydration) > 3 else {}
+                except Exception as exc:
+                    if failures is not None:
+                        failures.append(f"README batch starting with {batch[0]}: {exc}")
+                        if github_request_blocked(exc):
+                            client.stopped = True
+                            for pending in futures:
+                                pending.cancel()
+                        failed_years.update(year for name in batch
+                                            for year in searched_repo_years.get(name.lower(), set())
+                                            if year in target_years)
+                        failed_years.update(int(cve.split("-")[1]) for name in batch
+                                            for cve in pending_repo_cves.get(name.lower(), set())
+                                            if int(cve.split("-")[1]) in target_years)
+                        unavailable_names.update(batch)
+                        if any(name.lower() in created_repo_cves for name in batch):
+                            created_failed = True
+                        if any(name.lower() in pushed_repo_cves for name in batch):
+                            pushed_failed = True
+                        if any(name.lower() in description_repo_cves for name in batch):
+                            description_failed = True
+                        readme_failed_windows.update(index for name in batch
+                                                     for index in readme_repo_windows.get(name.lower(), set()))
+                        continue
+                    for pending in futures:
+                        pending.cancel()
+                    raise RuntimeError(f"README batch starting with {batch[0]} failed: {exc}") from exc
+                existing_names.update(existing)
+                for full_name, text in readmes.items():
+                    repositories[full_name]["readmeMd"] = {"text": text}
+                for full_name, entries in roots.items():
+                    repositories[full_name]["root"] = {"entries": entries}
+                for full_name, revision in revisions.items():
+                    repositories[full_name]["defaultBranchRef"] = (
+                        {"target": {"oid": revision}} if revision else None)
+                completed += len(batch)
+                if completed % 500 < len(batch):
+                    print(f"Fetched README data for {completed} of {len(names)} repositories")
+            submit_batches()
+        for batch in batches[next_batch:]:
+            unavailable_names.update(batch)
+            failed_years.update(year for name in batch
+                                for year in searched_repo_years.get(name.lower(), set())
+                                if year in target_years)
+            failed_years.update(int(cve.split("-")[1]) for name in batch
+                                for cve in pending_repo_cves.get(name.lower(), set())
+                                if int(cve.split("-")[1]) in target_years)
+            if any(name.lower() in created_repo_cves for name in batch):
+                created_failed = True
+            if any(name.lower() in pushed_repo_cves for name in batch):
+                pushed_failed = True
+            if any(name.lower() in description_repo_cves for name in batch):
+                description_failed = True
+            readme_failed_windows.update(index for name in batch
+                                         for index in readme_repo_windows.get(name.lower(), set()))
+        if next_batch < len(batches):
+            print(f"README hydration deferred {sum(map(len, batches[next_batch:]))} repositories")
 
     removed = set(repositories) - existing_names - unavailable_names
     for full_name in removed | unavailable_names:
         del repositories[full_name]
     if removed:
         print(f"Discarded {len(removed)} repositories removed during discovery")
+        if any(name.lower() in description_repo_cves for name in removed):
+            description_failed = True
 
     pending_order = {name: index for index, name in enumerate(pending_names)}
-    for repo in sorted(repositories.values(), key=lambda r: pending_order.get(str(r.get("nameWithOwner", "")).lower(), len(pending_order))):
-        wanted = {c for c in (source_artifacts.identity_cves(str(repo.get("nameWithOwner") or ""))
-                            | source_artifacts.reviewed_cves(str(repo.get("nameWithOwner") or "")))
-                  if int(c.split("-")[1]) in target_years and (not cve_filter or c in cve_filter)}
+    for repo in sorted(repositories.values(), key=lambda r: (
+            readme_priority_order.get(str(r.get("nameWithOwner", "")).lower(), 10**9)
+            if readme_only else pending_order.get(str(r.get("nameWithOwner", "")).lower(), len(pending_order)))):
+        repo_name = str(repo.get("nameWithOwner") or "").lower()
+        if client.stopped:
+            failed_years.update(searched_repo_years.get(repo_name, set()) & set(target_years))
+            created_failed = created_failed or repo_name in created_repo_cves
+            pushed_failed = pushed_failed or repo_name in pushed_repo_cves
+            description_failed = description_failed or repo_name in description_repo_cves
+            readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
+            continue
+        if readme_deadline is not None and time.monotonic() >= readme_deadline - 60:
+            readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
+            continue
         try:
+            if repo_name in readme_repo_windows:
+                old_readme_cves = {cve for cve in extract_cves(readme_text(repo))
+                                   if int(cve.split("-")[1]) <= end.year - 2}
+                root_cve_dirs = {
+                    cve for entry in ((repo.get("root") or {}).get("entries") or [])
+                    if entry.get("type") == "tree"
+                    for cve in extract_cves(normalise_identity(str(entry.get("name") or "")))
+                    if cve in old_readme_cves
+                }
+                repo["_readme_cve_dirs"] = root_cve_dirs
+                repo["_readme_nested_source_cves"] = (
+                    readme_nested_source_cves(repo, client.headers) if root_cve_dirs else set())
+                readme_repo_cves[repo_name] = readme_old_cve_candidates(repo, end.year - 2)
+                for pair in list(description_pending_rows):
+                    if pair[1] == repo_name and pair[0] in root_cve_dirs \
+                            and pair[0] not in readme_repo_cves[repo_name]:
+                        description_pending_rows.pop(pair)
+            extra_cves = (created_repo_cves.get(repo_name, set()) | pushed_repo_cves.get(repo_name, set())
+                          | description_repo_cves.get(repo_name, set()) | readme_repo_cves.get(repo_name, set())
+                          | pending_repo_cves.get(repo_name, set()))
+            repo_years = sorted(set(target_years) | {int(cve.split("-")[1]) for cve in extra_cves})
+            wanted = {c for c in (source_artifacts.identity_cves(str(repo.get("nameWithOwner") or ""))
+                                | source_artifacts.reviewed_cves(str(repo.get("nameWithOwner") or "")))
+                      if int(c.split("-")[1]) in repo_years and (not cve_filter or c in cve_filter)}
+            if repo_name in description_repo_cves:
+                wanted &= description_repo_cves[repo_name]
+            if repo_name in description_repo_cves and not source_artifacts.repository_revision(repo):
+                commit = http_json(f"https://api.github.com/repos/{quote(repo_name, safe='/')}/commits/HEAD",
+                                   headers=client.headers)
+                revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
+                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                    raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
+                repo["defaultBranchRef"] = {"target": {"oid": revision}}
             attach_source_artifacts(repo, client.headers, blacklist, cves=wanted, persist=artifact_cache_write)
+            collected: set[str] = set()
+            for year in repo_years:
+                collected.update(collect(repo, year, extra_cves if year not in target_years else None))
+            if repo_name in description_repo_cves:
+                revision = source_artifacts.repository_revision(repo)
+                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                    raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
+                excluded = source_artifacts.excluded_cves(repo_name, revision)
+                for cve in excluded:
+                    description_pending_rows.pop((cve, repo_name), None)
+                unresolved = description_repo_cves[repo_name] - collected - excluded
+                new_rows = {(cve, repo_name) for cve in unresolved
+                            if description_candidate_plausible(repo, cve)}
+                for cve in collected:
+                    description_pending_rows.pop((cve, repo_name), None)
+                for cve, name in sorted(new_rows):
+                    description_pending_rows[(cve, name)] = {
+                        "cve": cve, "repository": str(repo.get("nameWithOwner")), "revision": revision,
+                    }
+                description_success_keys.update(description_repo_keys[repo_name])
+            if readme_repo_cves.get(repo_name):
+                revision = source_artifacts.repository_revision(repo)
+                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                    commit = http_json(f"https://api.github.com/repos/{quote(repo_name, safe='/')}/commits/HEAD",
+                                       headers=client.headers)
+                    revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
+                    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                        raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
+                    repo["revision"] = revision
+                excluded = source_artifacts.excluded_cves(repo_name, revision)
+                for cve in collected | excluded:
+                    description_pending_rows.pop((cve, repo_name), None)
+                unresolved = readme_repo_cves[repo_name] - collected - excluded
+                source_paths = readme_source_path_cves(repo)
+                new_rows = {(cve, repo_name) for cve in unresolved
+                            if cve in source_paths or description_candidate_plausible(repo, cve)}
+                for cve, name in sorted(new_rows):
+                    description_pending_rows[(cve, name)] = {
+                        "cve": cve, "repository": str(repo.get("nameWithOwner")), "revision": revision,
+                    }
+            if readme_only and readme_processed is not None:
+                readme_processed.add(readme_repo_keys[repo_name])
+            if repo_name in pushed_repo_cves:
+                pushed_success_keys.update(pushed_repo_keys[repo_name])
         except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
             if failures is None:
                 raise
-            failures.append(f"Source artifacts for {repo.get('nameWithOwner')}: {exc}")
+            failures.append(f"Repository evidence for {repo.get('nameWithOwner')}: {exc}")
             if github_request_blocked(exc):
-                return discovered
-            failed_years.update(target_years)
+                client.stopped = True
+            failed_years.update(searched_repo_years.get(repo_name, set()) & set(target_years))
+            failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(repo_name, set())
+                                if int(cve.split("-")[1]) in target_years)
+            if repo_name in created_repo_cves:
+                created_failed = True
+            if repo_name in pushed_repo_cves:
+                pushed_failed = True
+            if repo_name in description_repo_cves:
+                description_failed = True
+            readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
             continue
-        for year in target_years:
-            collect(repo, year)
+    if created_repo_cves and artifact_cache_write:
+        present_created = {name.lower() for name in repositories if name.lower() in created_repo_cves}
+        reviewed = {cve for name in present_created for cve in source_artifacts.reviewed_cves(name)}
+        if reviewed:
+            pending = source_artifacts.pending_reviewed_names(
+                limit=len(source_artifacts.load_reviews()), cves=reviewed, blacklist=blacklist)
+            if any(name.lower() in present_created for name in pending):
+                created_failed = True
+    if pushed_repo_cves and artifact_cache_write:
+        present_pushed = {name.lower() for name in repositories if name.lower() in pushed_repo_cves}
+        reviewed = {cve for name in present_pushed for cve in source_artifacts.reviewed_cves(name)}
+        if reviewed:
+            pending = source_artifacts.pending_reviewed_names(
+                limit=len(source_artifacts.load_reviews()), cves=reviewed, blacklist=blacklist)
+            deferred = {name.lower() for name in pending} & present_pushed
+            if deferred:
+                pushed_failed = True
+                for name in deferred:
+                    pushed_success_keys.difference_update(pushed_repo_keys[name])
+    if description_repo_cves and artifact_cache_write:
+        present_description = {name.lower() for name in repositories if name.lower() in description_repo_cves}
+        reviewed = {cve for name in present_description for cve in source_artifacts.reviewed_cves(name)}
+        if reviewed:
+            pending = source_artifacts.pending_reviewed_names(
+                limit=len(source_artifacts.load_reviews()), cves=reviewed, blacklist=blacklist)
+            deferred = {name.lower() for name in pending} & present_description
+            if deferred:
+                description_failed = True
+                for name in deferred:
+                    description_success_keys.difference_update(description_repo_keys[name])
+    # Reviewed source scans have a durable replay queue of their own. A
+    # deferred review must not keep an otherwise inspected README hour frozen.
     if completed_years is not None:
         completed_years.update(set(target_years) - failed_years)
+    if completed_created is not None and created_scan_end is not None and not created_failed:
+        completed_created.append(created_scan_end)
+    if pushed_processed is not None:
+        pushed_processed.update(pushed_success_keys)
+    if pushed_scan_end is not None and not pushed_failed and not pushed_capped:
+        if completed_pushed is not None:
+            completed_pushed.append(pushed_scan_end)
+    if description_processed is not None:
+        description_processed.update(description_success_keys)
+    if description_scan_end is not None and not description_failed and not description_capped:
+        if completed_description is not None:
+            completed_description.append(description_scan_end)
+    if completed_readme is not None:
+        for index, bucket_end in enumerate(readme_backlog_ends):
+            if index in readme_failed_windows:
+                break
+            completed_readme.append(bucket_end)
+    if (completed_readme_current is not None and readme_scan_end is not None
+            and readme_current_index is not None and readme_current_index not in readme_failed_windows):
+        completed_readme_current.append(readme_scan_end)
     return discovered
+
+
+def discover_github_descriptions(token: str, **kwargs: Any) -> dict[str, list[str]]:
+    """Run the bounded description lane after the primary discovery result is safe."""
+    return discover_github_pocs(token, years=[], backfill=False, cve_filter=set(),
+                                include_descriptions=True, **kwargs)
 
 
 
@@ -1709,10 +2648,15 @@ def ensure_cve_entries(
         raise ValueError(f"CVE List directory does not exist: {cvelist_dir}")
 
     now = datetime.now(timezone.utc)
+    try:
+        stored_dates = json.loads(DATES_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        stored_dates = {}
     needed = {
         cve_id for cve_id in wanted
         if cve_id in state or not (CVES / cve_id.split("-")[1] / f"{cve_id}.md").exists()
         or markdown_record_status((CVES / cve_id.split("-")[1] / f"{cve_id}.md").read_text(encoding="utf-8")) != "PUBLISHED"
+        or not (stored_dates.get(cve_id) or [""])[0]
     }
     due = needed if cvelist_dir is not None else {
         cve_id for cve_id in needed if retry_record(state.get(cve_id, {}), now)
@@ -2020,7 +2964,13 @@ def sync_markdown(
     accepted_github: dict[str, list[str]] = {}
     accepted_references: dict[str, list[str]] = {}
     record_states = load_record_state()
-    cve_ids = sorted(set(github) | set(references))
+    candidate_rows = source_artifacts._load_candidates(source_artifacts.CANDIDATES)["repositories"]
+    rejected_cves: set[str] = set()
+    rejected_records = {cve_id for cve_id, record in records.items()
+                        if str((record.get("cveMetadata") or {}).get("state") or "").upper() == "REJECTED"}
+    rejected_records.update(cve_id for cve_id, row in record_states.items()
+                            if str(row.get("status") or "").upper() == "REJECTED")
+    cve_ids = sorted(set(github) | set(references) | rejected_records)
 
     for cve_id in cve_ids:
         if not is_valid_cve(cve_id):
@@ -2029,18 +2979,23 @@ def sync_markdown(
         year = cve_id.split("-")[1]
         path = CVES / year / f"{cve_id}.md"
         github_links = [url for url in stable_unique(github.get(cve_id, []))
-                        if cve_id not in source_artifacts.excluded_cves(github_repo_from_url(url))]
+                        if not source_artifacts.excluded_link_cve(cve_id, url, candidates=candidate_rows)]
         reference_links = [url for url in stable_unique(references.get(cve_id, []))
-                           if cve_id not in source_artifacts.excluded_cves(github_repo_from_url(url))]
+                           if not source_artifacts.excluded_link_cve(cve_id, url, candidates=candidate_rows)]
         record = records.get(cve_id)
 
         status = str((record or {}).get("cveMetadata", {}).get("state")
                      or record_states.get(cve_id, {}).get("status") or "UNAVAILABLE").upper()
         if status in {"REJECTED", "ABSENT"}:
             mark_rejected(path, dry_run=dry_run, status=status)
+            if status == "REJECTED":
+                rejected_cves.add(cve_id)
             stats.skipped.append(f"{cve_id}: CVE is {status.lower()}")
             continue
-        if path.exists() and markdown_record_status(path.read_text(encoding="utf-8")) in {"REJECTED", "ABSENT"}:
+        existing_status = markdown_record_status(path.read_text(encoding="utf-8")) if path.exists() else ""
+        if existing_status in {"REJECTED", "ABSENT"}:
+            if existing_status == "REJECTED":
+                rejected_cves.add(cve_id)
             stats.skipped.append(f"{cve_id}: CVE is rejected or unallocated")
             continue
 
@@ -2068,18 +3023,42 @@ def sync_markdown(
         accepted_github[cve_id] = github_links
         accepted_references[cve_id] = reference_links
 
+    prune_rejected_inventory(rejected_cves, dry_run=dry_run)
     return stats, accepted_github, accepted_references
+
+
+def prune_rejected_inventory(cves: set[str], *, dry_run: bool) -> None:
+    """Remove rejected CVE rows once per inventory file, preserving other CVEs."""
+    if not cves or dry_run:
+        return
+    for path in (GITHUB_LIST, REFERENCE_LIST, VERIFIED_REFERENCE_LIST):
+        if not path.exists():
+            continue
+        original = path.read_text(encoding="utf-8")
+        kept = [line for line in original.splitlines() if line.partition(" - ")[0] not in cves]
+        updated = "\n".join(kept) + ("\n" if kept and original.endswith("\n") else "")
+        if updated != original:
+            path.write_text(updated, encoding="utf-8")
+
+
+def inventory_line_key(path: Path, line: str) -> str:
+    cve_id, separator, url = line.partition(" - ")
+    return f"{cve_id} - {poc_link_key(url)}" if path == GITHUB_LIST and separator else line
 
 
 def append_inventory(path: Path, mappings: dict[str, list[str]], *, dry_run: bool) -> int:
     import link_health
-    existing = set(path.read_text(encoding="utf-8").splitlines()) if path.exists() else set()
-    additions = sorted(
-        f"{cve_id} - {url}"
-        for cve_id, urls in mappings.items()
-        for url in urls
-        if url and f"{cve_id} - {url}" not in existing and not link_health.unavailable(url)
-    )
+    existing = {inventory_line_key(path, line) for line in path.read_text(encoding="utf-8").splitlines()} \
+        if path.exists() else set()
+    additions = []
+    for cve_id, urls in sorted(mappings.items()):
+        for url in urls:
+            line = f"{cve_id} - {url}"
+            key = inventory_line_key(path, line)
+            if url and key not in existing and not link_health.unavailable(url):
+                additions.append(line)
+                existing.add(key)
+    additions.sort()
     if not additions or dry_run:
         return len(additions)
     prefix = ""
@@ -2099,11 +3078,12 @@ def reconcile_inventory(
 ) -> tuple[int, int]:
     """Make an inventory an exact view of its markdown section."""
     import link_health
-    expected = {
-        f"{md_path.stem} - {url}"
-        for md_path in CVES.glob("[12][0-9][0-9][0-9]/CVE-*.md")
-        for url in section_links(md_path.read_text(encoding="utf-8", errors="replace"), section)
-    }
+    expected: set[str] = set()
+    for md_path in CVES.glob("[12][0-9][0-9][0-9]/CVE-*.md"):
+        body = md_path.read_text(encoding="utf-8", errors="replace")
+        if markdown_record_status(body) in {"REJECTED", "ABSENT"}:
+            continue
+        expected.update(f"{md_path.stem} - {url}" for url in section_links(body, section))
     expected.update(
         f"{cve_id} - {url}"
         for cve_id, urls in mappings.items()
@@ -2111,19 +3091,20 @@ def reconcile_inventory(
         if url
     )
     expected = {line for line in expected if not link_health.unavailable(line.split(" - ", 1)[1])}
+    expected_by_key = {inventory_line_key(path, line): line for line in sorted(expected)}
     current_lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    current = set(current_lines)
-    additions = len(expected - current)
-    removals = len(current - expected) + len(current_lines) - len(current)
+    seen: set[str] = set()
+    kept: list[str] = []
+    for line in current_lines:
+        key = inventory_line_key(path, line)
+        if key in expected_by_key and key not in seen:
+            kept.append(line)
+            seen.add(key)
+    additions = len(expected_by_key) - len(seen)
+    removals = len(current_lines) - len(kept)
     if not dry_run and (additions or removals):
-        seen: set[str] = set()
-        kept: list[str] = []
-        for line in current_lines:
-            if line in expected and line not in seen:
-                kept.append(line)
-                seen.add(line)
         path.write_text(
-            "\n".join([*kept, *sorted(expected - seen)]) + "\n",
+            "\n".join([*kept, *(line for key, line in sorted(expected_by_key.items()) if key not in seen)]) + "\n",
             encoding="utf-8",
         )
     return additions, removals
@@ -2149,6 +3130,41 @@ def load_discovery_state() -> dict[str, Any]:
         if not re.fullmatch(r"\d{4}", year):
             raise ValueError("Invalid GitHub discovery year")
         date.fromisoformat(endpoint)
+    for key in ("created", "created_retry_from", "pushed", "pushed_retry_from",
+                "description", "description_retry_from", "readme", "readme_retry_from", "readme_current"):
+        if key in state:
+            created = datetime.fromisoformat(state[key])
+            if created.tzinfo is None or created.utcoffset() is None:
+                raise ValueError("Invalid GitHub created discovery checkpoint")
+    if not isinstance(state.get("pushed_processed", []), list) or any(
+        not isinstance(key, str) or "|" not in key for key in state.get("pushed_processed", [])
+    ):
+        raise ValueError("Invalid GitHub pushed discovery progress")
+    if not isinstance(state.get("description_processed", []), list) or any(
+        not isinstance(key, str) or "|" not in key for key in state.get("description_processed", [])
+    ):
+        raise ValueError("Invalid GitHub description discovery progress")
+    if not isinstance(state.get("readme_processed", []), list) or any(
+        not isinstance(key, str) or "|" not in key for key in state.get("readme_processed", [])
+    ):
+        raise ValueError("Invalid GitHub README discovery progress")
+    description_pending = state.get("description_pending", [])
+    if not isinstance(description_pending, list):
+        raise ValueError("Invalid GitHub description review queue")
+    pending_pairs = set()
+    for row in description_pending:
+        if (not isinstance(row, dict) or not is_valid_cve(str(row.get("cve") or ""))
+                or not re.fullmatch(r"[^/]+/[^/]+", str(row.get("repository") or ""))
+                or not re.fullmatch(r"[0-9a-f]{40}", str(row.get("revision") or ""))):
+            raise ValueError("Invalid GitHub description review candidate")
+        pair = (row["cve"], row["repository"].lower())
+        if pair in pending_pairs:
+            raise ValueError("Duplicate GitHub description review candidate")
+        if row.get("last_replayed_at") is not None:
+            replayed = datetime.fromisoformat(str(row["last_replayed_at"]))
+            if replayed.tzinfo is None or replayed.utcoffset() is None:
+                raise ValueError("Invalid GitHub description replay time")
+        pending_pairs.add(pair)
     for cve_id, entry in state["pending"].items():
         if not is_valid_cve(cve_id) or not isinstance(entry, dict) or any(
             not isinstance(entry.get(key), list) or any(not isinstance(url, str) for url in entry[key])
@@ -2156,6 +3172,18 @@ def load_discovery_state() -> dict[str, Any]:
         ):
             raise ValueError("Invalid pending GitHub discovery")
     return state
+
+
+def readme_coverage_is_contiguous(state: dict[str, Any]) -> bool:
+    """Whether the durable backlog reaches the repeated current README window."""
+    try:
+        backlog = datetime.fromisoformat(str(state["readme"]))
+        current = datetime.fromisoformat(str(state["readme_current"]))
+    except (KeyError, ValueError):
+        return False
+    if backlog.tzinfo is None or current.tzinfo is None:
+        return False
+    return backlog >= current - timedelta(hours=1) - README_OVERLAP
 
 
 def select_rotating_year(current_year: int, recent_years: int, checkpoints: dict[str, str]) -> int:
@@ -2194,6 +3222,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--rotate-older-year", action="store_true", help="Also scan the least recently completed older CVE year through today")
     parser.add_argument("--cve", action="append", default=[], help="Process one CVE ID")
     parser.add_argument("--skip-github", action="store_true", help="Skip GitHub repository discovery")
+    parser.add_argument("--skip-readmes", action="store_true", help="Skip the old-year README discovery lane")
+    parser.add_argument("--readme-only", action="store_true", help="Run only the bounded old-year README discovery lane")
+    parser.add_argument("--readme-budget-seconds", type=int, default=360,
+                        help="Time budget for --readme-only, leaving room to publish checkpoints")
     parser.add_argument("--skip-cvelist", action="store_true", help="Skip CVE List V5 references")
     parser.add_argument("--pending-only", action="store_true", help="Publish saved candidates and enrich pending metadata without GitHub discovery")
     parser.add_argument("--dry-run", action="store_true", help="Report changes without writing files")
@@ -2208,6 +3240,14 @@ def parse_args() -> argparse.Namespace:
         if args.backfill_dir or args.catch_up_dir or args.refresh_headers or args.bootstrap_delta:
             parser.error("--pending-only cannot be combined with backfill, catch-up or header refresh")
         args.skip_github = args.skip_cvelist = True
+    if args.readme_only:
+        if (args.skip_github or args.skip_readmes or args.pending_only or args.cve or args.all_years
+                or args.rotate_older_year or args.backfill_dir or args.catch_up_dir
+                or args.bootstrap_delta or args.refresh_headers):
+            parser.error("--readme-only requires unfiltered GitHub discovery")
+        args.skip_cvelist = True
+    if args.readme_budget_seconds < 1:
+        parser.error("--readme-budget-seconds must be positive")
     if args.bootstrap_delta and (args.catch_up_dir or args.backfill_dir or args.cve or args.skip_cvelist or args.refresh_headers):
         parser.error("--bootstrap-delta cannot be filtered, skipped, or combined with catch-up/backfill/header refresh")
     if bool(args.backfill_dir) != bool(args.year):
@@ -2243,12 +3283,33 @@ def main() -> int:
     references: dict[str, list[str]] = {}
     record_paths: dict[str, Path] = {}
     checkpoint = ""
-    discovery_now = datetime.now(timezone.utc)
+    discovery_now = datetime.now(timezone.utc).replace(microsecond=0)
     discovery_end = discovery_now.date()
     pending_only = getattr(args, "pending_only", False)
     discovery_state = load_discovery_state() if pending_only or (not args.skip_github and not cve_filter) else None
     failures: list[str] = []
     completed_years: set[int] = set()
+    completed_created: list[datetime] = []
+    completed_pushed: list[datetime] = []
+    pushed_processed = set(discovery_state.get("pushed_processed", [])) if discovery_state else set()
+    completed_description: list[datetime] = []
+    completed_readme: list[datetime] = []
+    completed_readme_current: list[datetime] = []
+    readme_processed = set(discovery_state.get("readme_processed", [])) if discovery_state else set()
+    readme_only = getattr(args, "readme_only", False)
+    include_readmes = (readme_only or not getattr(args, "skip_readmes", False)) and not (
+        backfill or cve_filter or args.all_years)
+    description_processed = set(discovery_state.get("description_processed", [])) if discovery_state else set()
+    reviewed_description_revisions = {
+        (review["cve"], review["repository"].lower(), review["revision"])
+        for review in source_artifacts.load_reviews()
+    } if discovery_state else set()
+    description_pending = {
+        (row["cve"], row["repository"].lower()): row
+        for row in (discovery_state.get("description_pending", []) if discovery_state else [])
+        if (row["cve"], row["repository"].lower(), row["revision"]) not in reviewed_description_revisions
+        and row["cve"] not in source_artifacts.excluded_cves(row["repository"], row["revision"])
+    }
     searched_ends: dict[int, date] = {}
     years: list[int] = []
 
@@ -2280,6 +3341,8 @@ def main() -> int:
         rotating_year = None
         if backfill:
             years = [args.year]
+        elif readme_only:
+            years = []
         elif args.all_years:
             years = list(range(current_year, 1998, -1))
         else:
@@ -2300,8 +3363,42 @@ def main() -> int:
             completed_years=completed_years,
             searched_ends=searched_ends,
             rotating_year=rotating_year,
+            include_created=not readme_only,
+            created_window_end=discovery_now,
+            created_checkpoint=(discovery_state.get("created") or discovery_state.get("created_retry_from"))
+                               if discovery_state else None,
+            completed_created=completed_created,
+            include_pushed_names=not readme_only and not backfill and not cve_filter and not args.all_years,
+            pushed_window_end=discovery_now,
+            pushed_checkpoint=(discovery_state.get("pushed") or discovery_state.get("pushed_retry_from"))
+                              if discovery_state else None,
+            pushed_processed=pushed_processed,
+            completed_pushed=completed_pushed,
+            include_readmes=include_readmes,
+            readme_window_end=discovery_now,
+            readme_checkpoint=(discovery_state.get("readme") or discovery_state.get("readme_retry_from")
+                               or (discovery_now - timedelta(days=1)).isoformat()) if discovery_state else None,
+            readme_processed=readme_processed,
+            readme_budget_seconds=getattr(args, "readme_budget_seconds", 360) if readme_only else None,
+            completed_readme=completed_readme,
+            completed_readme_current=completed_readme_current,
+            description_pending=description_pending,
         )
         print(f"GitHub discovery: {sum(len(urls) for urls in github.values())} links for {len(github)} CVEs")
+        if not readme_only and not backfill and not cve_filter and not args.all_years:
+            description_failures: list[str] = []
+            description_links = discover_github_descriptions(
+                token, lookback_days=args.lookback_days, window_end=discovery_end,
+                artifact_cache_write=not args.dry_run, failures=description_failures,
+                description_window_end=discovery_now,
+                description_checkpoint=(discovery_state.get("description")
+                                        or discovery_state.get("description_retry_from")),
+                description_processed=description_processed, description_pending=description_pending,
+                completed_description=completed_description,
+            )
+            for cve_id, links in description_links.items():
+                github[cve_id] = stable_unique([*github.get(cve_id, []), *links])
+            failures.extend(description_failures)
 
     if backfill:
         for cve_id in set(github) - set(records):
@@ -2310,6 +3407,8 @@ def main() -> int:
                 records[cve_id] = record
     if discovery_state is not None:
         for cve_id, pending in discovery_state["pending"].items():
+            if readme_only and cve_id not in github and cve_id not in references:
+                continue
             if cve_filter and cve_id not in cve_filter:
                 continue
             if backfill and int(cve_id.split("-")[1]) not in years:
@@ -2320,7 +3419,7 @@ def main() -> int:
     candidates = set(github) | set(references)
     # Source-specific importers also create provisional entries. Enrich them
     # even when their repositories are no longer in the GitHub search window.
-    pending_metadata = {
+    pending_metadata = set() if readme_only else {
         cve_id for cve_id, entry in load_record_state().items()
         if entry.get("status") != "REJECTED"
         and (not cve_filter or cve_id in cve_filter)
@@ -2346,18 +3445,23 @@ def main() -> int:
         dry_run=args.dry_run,
     )
     stats.created = sorted(set(stats.created) | created)
-    github_additions, github_removals = reconcile_inventory(
-        GITHUB_LIST,
-        "#### Github",
-        accepted_github,
-        dry_run=args.dry_run,
-    )
-    reference_additions, reference_removals = reconcile_inventory(
-        REFERENCE_LIST,
-        "#### Reference",
-        accepted_references,
-        dry_run=args.dry_run,
-    )
+    if readme_only:
+        github_additions = append_inventory(GITHUB_LIST, accepted_github, dry_run=args.dry_run)
+        reference_additions = append_inventory(REFERENCE_LIST, accepted_references, dry_run=args.dry_run)
+        github_removals = reference_removals = 0
+    else:
+        github_additions, github_removals = reconcile_inventory(
+            GITHUB_LIST,
+            "#### Github",
+            accepted_github,
+            dry_run=args.dry_run,
+        )
+        reference_additions, reference_removals = reconcile_inventory(
+            REFERENCE_LIST,
+            "#### Reference",
+            accepted_references,
+            dry_run=args.dry_run,
+        )
     verified_reference_additions = append_inventory(
         VERIFIED_REFERENCE_LIST,
         accepted_references,
@@ -2380,14 +3484,120 @@ def main() -> int:
             if status in {"PUBLISHED", "REJECTED"}:
                 discovery_state["pending"].pop(cve_id, None)
             else:
+                prior = discovery_state["pending"].get(cve_id, {})
                 discovery_state["pending"][cve_id] = {
-                    "github": github.get(cve_id, []),
-                    "references": references.get(cve_id, []),
+                    "github": stable_unique([*prior.get("github", []), *github.get(cve_id, [])]),
+                    "references": stable_unique([*prior.get("references", []), *references.get(cve_id, [])]),
                     "status": status,
                     "checked": discovery_now.isoformat(),
                 }
         discovery_state["years"].update({str(year): searched_ends[year].isoformat() for year in completed_years})
+        if completed_created:
+            discovery_state["created"] = completed_created[-1].isoformat()
+            discovery_state.pop("created_retry_from", None)
+        elif not readme_only and not backfill and not cve_filter and not args.skip_github \
+                and "created" not in discovery_state:
+            discovery_state.setdefault("created_retry_from", (discovery_now - timedelta(days=1)).isoformat())
+        if completed_pushed:
+            discovery_state["pushed"] = completed_pushed[-1].isoformat()
+            discovery_state.pop("pushed_retry_from", None)
+        elif not readme_only and not backfill and not cve_filter and not args.all_years and not args.skip_github \
+                and "pushed" not in discovery_state:
+            discovery_state.setdefault("pushed_retry_from", (discovery_now - timedelta(days=1)).isoformat())
+        if not readme_only and not backfill and not cve_filter and not args.all_years and not args.skip_github:
+            if pushed_processed:
+                boundary = discovery_state.get("pushed") or discovery_state.get("pushed_retry_from")
+                if boundary:
+                    floor = datetime.fromisoformat(boundary) - timedelta(days=1)
+                    pushed_processed.intersection_update(
+                        filter_recent_repository_progress(pushed_processed, floor))
+                discovery_state["pushed_processed"] = sorted(pushed_processed)
+            else:
+                discovery_state.pop("pushed_processed", None)
+            if completed_description:
+                discovery_state["description"] = completed_description[-1].isoformat()
+                discovery_state.pop("description_retry_from", None)
+            elif "description" not in discovery_state:
+                discovery_state.setdefault("description_retry_from", (discovery_now - timedelta(days=1)).isoformat())
+            if description_processed:
+                boundary = (discovery_state.get("description")
+                            or discovery_state.get("description_retry_from"))
+                if boundary:
+                    floor = datetime.fromisoformat(boundary) - timedelta(days=1)
+                    description_processed.intersection_update(
+                        filter_recent_repository_progress(description_processed, floor))
+                discovery_state["description_processed"] = sorted(description_processed)
+            else:
+                discovery_state.pop("description_processed", None)
+            discovery_state["description_pending"] = list(description_pending.values())
+        if include_readmes and not args.skip_github:
+            if completed_readme:
+                discovery_state["readme"] = completed_readme[-1].isoformat()
+                discovery_state.pop("readme_retry_from", None)
+            elif "readme" not in discovery_state:
+                discovery_state.setdefault("readme_retry_from", (discovery_now - timedelta(days=1)).isoformat())
+            if completed_readme_current:
+                discovery_state["readme_current"] = completed_readme_current[-1].isoformat()
+            if readme_processed:
+                floor = datetime.fromisoformat(discovery_state.get("readme")
+                                                or discovery_state["readme_retry_from"]) - README_OVERLAP - timedelta(hours=1)
+
+                def progress_is_recent(key: str) -> bool:
+                    stamp = key.rsplit("|", 1)[-1]
+                    if not stamp:
+                        return False
+                    try:
+                        pushed_at = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+                    except ValueError:
+                        return False
+                    return pushed_at.tzinfo is not None and pushed_at.astimezone(timezone.utc) >= floor
+
+                readme_processed = {key for key in readme_processed if progress_is_recent(key)}
+                discovery_state["readme_processed"] = sorted(readme_processed)
+            else:
+                discovery_state.pop("readme_processed", None)
+            discovery_state["description_pending"] = list(description_pending.values())
         write_discovery_state(discovery_state)
+
+    if readme_only and discovery_state is not None:
+        def lag(key: str) -> str:
+            value = discovery_state.get(key)
+            if not value:
+                return "unknown"
+            hours = max(0, (discovery_now - datetime.fromisoformat(value)).total_seconds() / 3600)
+            return f"{hours:.1f}h"
+
+        review_count = len(description_pending)
+        summary = (f"README discovery: current lag {lag('readme_current')}, "
+                   f"backlog lag {lag('readme')}, "
+                   f"{len(readme_processed)} saved repository revisions, "
+                   f"shared review queue {review_count} pairs, "
+                   f"run caps {README_CURRENT_CANDIDATE_LIMIT} current + "
+                   f"{README_BACKLOG_CANDIDATE_LIMIT} backlog repositories")
+        print(summary)
+        if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(summary_path, "a", encoding="utf-8") as handle:
+                handle.write(f"### Old-year README discovery\n\n{summary}\n\n")
+
+    if not readme_only and not backfill and not cve_filter and not args.skip_github \
+            and (not completed_created or completed_created[-1] < discovery_now):
+        failures.append("GitHub CVE-named creation discovery has not reached the current window")
+    if not readme_only and not backfill and not cve_filter and not args.all_years and not args.skip_github \
+            and (not completed_pushed or completed_pushed[-1] < discovery_now):
+        failures.append("GitHub old-year pushed-name discovery has not reached the current window")
+    if not readme_only and not backfill and not cve_filter and not args.all_years and not args.skip_github \
+            and (not completed_description or completed_description[-1] < discovery_now):
+        failures.append("GitHub old-year description discovery has not reached the current window")
+    if include_readmes and not args.skip_github \
+            and (not completed_readme_current or completed_readme_current[-1] < discovery_now):
+        failures.append("GitHub old-year README current window has not completed")
+    if include_readmes and not args.skip_github \
+            and (not completed_readme or completed_readme[-1] < discovery_now):
+        backlog_from = (completed_readme[-1] if completed_readme else
+                        datetime.fromisoformat(discovery_state.get("readme")
+                                                or discovery_state.get("readme_retry_from")
+                                                or (discovery_now - timedelta(days=1)).isoformat()))
+        print(f"::notice::GitHub old-year README backlog remains from {backlog_from.isoformat()}")
 
     print(
         f"Created: {len(stats.created)} | Updated: {len(stats.updated)} | "

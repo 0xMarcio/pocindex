@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/catermaozi/cve-2026-105482-poc/fb84e1578351072aa6c3ec85b305a4f2c169f3ea/cve_2026_105482.py": {
+      "checked_at": "2026-12-13T04:24:29Z",
+      "oid": "aee933df6dc9ef9606a666206971637b8a9dc7ca"
+    },
+    "https://raw.githubusercontent.com/duytien241/nodejs-cve-2026-111497/d82ef8d6a9dee3ba0aeac8bdaca5b4f2484053b3/check-nodejs-server.sh": {
+      "checked_at": "2026-12-13T04:25:31Z",
+      "oid": "8b2ae535f7d047d58189f117d72dc978e0fb81b9"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/bianchislr/cve-2018-17463-lab/4a904860fd50fb9728d8e9a8f17c0568762fede1/exploit.js": {
+      "checked_at": "2026-12-13T04:24:20Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:24:20Z"
+    },
+    "https://raw.githubusercontent.com/mkway/cve-2026-3304/a175d1ce1b2c4f96cda815e70a26ee370c8aaeea/exploit/curl_poc.sh": {
+      "checked_at": "2026-12-13T04:29:01Z",
+      "oid": "5a55fa25708b4c5772ebf1c51ef4bcb24db4406b"
+    },
+    "https://raw.githubusercontent.com/tonydelouvre/cve-2026-87902/94133a24e4d1dca62467577c4fd064f98622c643/xwp_gui.py": {
+      "checked_at": "2026-12-13T04:30:50Z",
+      "oid": "7e12940703471ade0e3b685d91383ffeffd49c0d"
+    },
+    "https://raw.githubusercontent.com/wzjwzjsd/cve-2019-2215-sagit-temp-root/7c8a3d812dc32ff7423e39dfd2f07a8319af85be/exploit.c": {
+      "checked_at": "2026-12-13T04:53:16Z",
+      "oid": "bde48d36cc68f771117b57fb640186fc319fd6b1"
+    }
+  },
+  "version": 1
+}

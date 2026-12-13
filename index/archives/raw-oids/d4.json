@@ -1,0 +1,21 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-5430/268cc97f86806cb1fd6763602871b6a3c1e1503b/CVE-2026-5430-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:37Z",
+      "oid": "4af082e9b53b95d9ce191d709403c533c052d6ed"
+    },
+    "https://raw.githubusercontent.com/cyberauth/cve-2026-20079/88cebb4d33126070fc4792e5ae3d0f35e22034a2/CVE-2026-20079.py": {
+      "checked_at": "2026-12-13T04:24:58Z",
+      "oid": "07fea4496a7398a5f9d1aab32d2801aa0128da68"
+    },
+    "https://raw.githubusercontent.com/markakd/container_escape/6cc63f8bc66a9d68882515e70d03e46c477fe5ad/pocs/CVE-2026-80521/poc.c": {
+      "checked_at": "2026-12-13T04:28:54Z",
+      "oid": "126073cefef0915ddb4737430506f2222044fa29"
+    },
+    "https://raw.githubusercontent.com/yora1928/cve-2026-15748/985deeca96b0f6516b0b2b32f128d6b61167404a/cve-2026-15748.py": {
+      "checked_at": "2026-12-13T04:31:24Z",
+      "oid": "ce56e8a5f27dfc7a1a51245a469ed441c5c2fe44"
+    }
+  },
+  "version": 1
+}

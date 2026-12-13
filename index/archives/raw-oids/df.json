@@ -1,0 +1,41 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/basesixtythree/b63-poc-cve-2026-42945/d02f2298f1bc47fcf471721ba63a04b17b6ca59c/poc/exploit_opt.c": {
+      "checked_at": "2026-12-13T04:24:17Z",
+      "oid": "2c73547c79e5f8dc1f0b54e34e096b911375861a"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-109619/410478c724a03137be171e11732fc471fe2fe2bf/p2s_shell.py": {
+      "checked_at": "2026-12-13T04:25:39Z",
+      "oid": "a092a7928fe67a626f24be1e0803454edfe7a51b"
+    },
+    "https://raw.githubusercontent.com/google/security-research/92ee25308c1d559fdf59421a21716d7aeae219b3/pocs/linux/kernelctf/CVE-2025-21702_mitigation/exploit/mitigation-v3b-6.1.55/exploit.c": {
+      "checked_at": "2026-12-13T04:26:36Z",
+      "oid": "a0221ebb2346fbc6d5c85a8322bd36e4084c5ade"
+    },
+    "https://raw.githubusercontent.com/jaf0rk/cve-2026-14382/2f10eb436980dbe20c0046447052466320155526/poc64.html": {
+      "checked_at": "2026-12-13T04:27:21Z",
+      "oid": "ea216f8194660214725e180ae51dd591bb10e522"
+    },
+    "https://raw.githubusercontent.com/mohammad-008/rsfiles-cve-2026-57827/ae6aa3adcf4685fe9d5d614614c51b6be89da7dd/payload.py": {
+      "checked_at": "2026-12-13T04:29:03Z",
+      "oid": "e9e4185371f808c420b94383c04074e1a3ef6dfe"
+    },
+    "https://raw.githubusercontent.com/vabismo/cve-2026-25994_pjsip/dbbd98c71cb9f644cdf05e59f7c889f37ab0106b/pjsip-cve-2026-25994.py": {
+      "checked_at": "2026-12-13T04:31:00Z",
+      "oid": "3648ff1bd82cc1c0e9c93ee597597046074cc7ca"
+    },
+    "https://raw.githubusercontent.com/whooslizi/infinitycore-x200pro/bbdad03fb04450f931023c53be8fe0d920bcd7af/src/timer/timer.c": {
+      "checked_at": "2026-12-13T04:31:10Z",
+      "oid": "83d241259d2f32e5be401cac6d0d498f26443ec5"
+    },
+    "https://raw.githubusercontent.com/yoksulcvt/cve-2026-24061-telnet-authentication-bypass/29a2245bca036a20dc92ad8aec2bf1828f463455/CVE-2026-24061.py": {
+      "checked_at": "2026-12-13T04:31:22Z",
+      "oid": "00ad5bc77c305d64d9f42d7201e62246cfb85d6a"
+    },
+    "https://raw.githubusercontent.com/yoro1836/samtimer/68b632520a84a69ca9f4e7966c3280c99bdc076e/app/src/main/cpp/timer.c": {
+      "checked_at": "2026-12-13T04:31:25Z",
+      "oid": "9f84da29a59e6b8b2627145dc96b95c27397f1e8"
+    }
+  },
+  "version": 1
+}

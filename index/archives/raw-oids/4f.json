@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ac8999/cve-2024-40453/fe7c87bb33a188debba489f6d22acfc02a634ed7/exp.py": {
+      "checked_at": "2026-12-13T04:23:43Z",
+      "oid": "7fdcb5878d719e2925d786f4b5a4f05377de313f"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-1306/f6468b1c33a554017fb0c69c0d472fb8610d22a9/scanner.py": {
+      "checked_at": "2026-12-13T04:27:26Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:26Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-34413/ca0d735e47c87685feed6d632e79b44eb919d192/scanner.py": {
+      "checked_at": "2026-12-13T04:27:50Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:51Z"
+    },
+    "https://raw.githubusercontent.com/litosmartin/cve-2026-64600-refluxfs-poc/4d51116f2397d6be06bf5c18189401639144df97/refluxfs.c": {
+      "checked_at": "2026-12-13T04:28:34Z",
+      "oid": "a4bd15a63ac93bb32da1135c3bd45cfff63883fb"
+    },
+    "https://raw.githubusercontent.com/nhh9905/cve-2026-34344/b5315f74baac16c824201c31824256b0e8666e27/crash/poc.cpp": {
+      "checked_at": "2026-12-13T04:29:16Z",
+      "oid": "d50860f4f1b81f2b44c9aeb706389017bc27f41a"
+    },
+    "https://raw.githubusercontent.com/qingizi7/cve-2025-21479_iqooneo8/16cba0900c3d90fffaa4d92a6f3c46d02b16ea09/source/cheese.c": {
+      "checked_at": "2026-12-13T04:29:37Z",
+      "oid": "f127d09bf66ebd98209100196f517ea30e0aacef"
+    },
+    "https://raw.githubusercontent.com/umair9747/cve-2026-37641-tenda-hg21-factory-endpoints/69a7e696044126095d6f011cc3fd2942e041ba2d/poc.sh": {
+      "checked_at": "2026-12-13T04:30:56Z",
+      "oid": "c03484376b375b678925940a31a614166ff33daa"
+    }
+  },
+  "version": 1
+}

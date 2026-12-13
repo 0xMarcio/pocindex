@@ -1,0 +1,22 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xr4j/aegis/bfd54b408a4c3126206789f728b4ec09e7d7ed47/aegisbench/export_csv.py": {
+      "checked_at": "2026-12-13T04:23:20Z",
+      "oid": "2cb8befac77d66ebc05ce2a967e5167c2cb568ee"
+    },
+    "https://raw.githubusercontent.com/ammarkrblt/cve-2026-78818-cyberpanel-phpselection-rce/5b61deb8aca52bf71cb4f8cb975a9677d0310a3a/README.md": {
+      "checked_at": "2026-12-13T04:24:01Z",
+      "oid": "9b221eb24d05588f258c9e4f60da46c67a70dc81"
+    },
+    "https://raw.githubusercontent.com/bhanunamikaze/wp2shell-cve-2026-63030-poc/4e261448c0915980bc2017065872c60c8676c70d/WP2Shell_CVE-2026-63030_POC.py": {
+      "checked_at": "2026-12-13T04:24:19Z",
+      "oid": "61e3ced44d0889361e4bd58fd32d4000a113f659"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-8505/29518a8b77deddf3a7bdb9bba0254d4df6bc2ce5/scanner.py": {
+      "checked_at": "2026-12-13T04:28:07Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:07Z"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/androidteacher/react-cve-2025-55182-lab/8806a18bb7a5968e6213ee4ee13c19c65b4b9005/solution/solve.py": {
+      "checked_at": "2026-12-13T04:24:02Z",
+      "oid": "b78324ac8874bae70bef8f3a1818142cdc66c43b"
+    },
+    "https://raw.githubusercontent.com/bytium/vulnerability-research/ebe0e6b596f7b2201c9f1b2001cdad3a60a985e7/poc/CVE-2026-142748/nmsiis.py": {
+      "checked_at": "2026-12-13T06:38:46Z",
+      "oid": "152de9191b576c3b2d6150ef658c8fe04f207e20"
+    },
+    "https://raw.githubusercontent.com/jarpex/cve-2023-4911-exploit-optimized/69ffacd56f3a9c067b3b640b58891df37196b00b/main.c": {
+      "checked_at": "2026-12-13T04:27:22Z",
+      "oid": "9c852831f8198e2f904738c243d6b20dce51d728"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-41940-poc-exploit/e000e336b184cd97061d4eb018ea11e67507e853/exploit.py": {
+      "checked_at": "2026-12-13T04:30:35Z",
+      "oid": "ae11e30686b7fe2373edf578bf934f733601ef75"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-85097-toolkit/8f3b9787cef3cd9decb447d13bd234441846b0e6/exploit.py": {
+      "checked_at": "2026-12-13T04:30:40Z",
+      "oid": "494424719e90bd1aeca2fe310b430d1cd0a09164"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-84753/734c2d5ec73c3541d7ed852bdb0a3e6f2a5335f6/CVE-2026-84753-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:42Z",
+      "oid": "e1332e7eb3c2129f3c1579500cdbccb15110c6c1"
+    },
+    "https://raw.githubusercontent.com/johnfelixx/cve-2026-137330-mass/47f9c958e271f0c10b0226ab511b4a1fb6fd39ac/exploit.py": {
+      "checked_at": "2026-12-13T04:27:24Z",
+      "oid": "23fd06a94b97093f51cdbcfb9ffe34bf806355f6"
+    },
+    "https://raw.githubusercontent.com/kranti08/cve-2021-3156-baron-samedit/fd33c085c1ec4f57bdad4a08aa15018ea44f084c/CVE-2021-3156_Source_Code/exploit_launcher.c": {
+      "checked_at": "2026-12-13T04:28:22Z",
+      "oid": "474d8ba6a9b0a66fc6e8e20563fd389ca294637a"
+    },
+    "https://raw.githubusercontent.com/louzaonet/php2shell_hunt_ispconfig/7831eae21c88fc4df72ef8bd37dcd7568d8f108a/php2shell_hunt.py": {
+      "checked_at": "2026-12-13T04:28:44Z",
+      "oid": "1010986b2f0670996ff387002a7c066a06b916e8"
+    },
+    "https://raw.githubusercontent.com/sneakynachos/cve-2026-87575-cve-2026-87606-cve-2026-87491-and-cve-2026-85046.-escape-the-v8-carcass./0e20e89ca9f66e2f99bf3f88e6bce3f1e2633611/poc.js": {
+      "checked_at": "2026-12-13T04:30:21Z",
+      "oid": "e54090b703c595d3c6b5c181ad8fcd14dc1706f6"
+    },
+    "https://raw.githubusercontent.com/username-enzo/fold7-canada-temproot-lock/e9a73937635a95780f6d6e7fd656bcf3a789bf02/tools/analyze_firmware.py": {
+      "checked_at": "2026-12-13T04:30:58Z",
+      "oid": "88c7583f7daf3ced16f8e0e957d507fc430e6cf6"
+    }
+  },
+  "version": 1
+}

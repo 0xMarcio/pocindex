@@ -1,0 +1,45 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ahmdxi/openemr-exploit-chain/76b8f45922487b9c6bc9e98b7ecf8f116c580bbc/exploits/exploit_25746.py": {
+      "checked_at": "2026-12-13T04:23:47Z",
+      "oid": "950a0ed49bd169bfaa7fccfac23dbab9e887c491"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-26190/fc5608c9f37f0a9c8c1195c8a7b53d6be1b164f7/scanner.py": {
+      "checked_at": "2026-12-13T04:27:41Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:41Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-29058/fc039245e7be14d5aed71e8a2de19cd43299c6bd/scanner.py": {
+      "checked_at": "2026-12-13T04:27:45Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:45Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-33032/a7412d439faaf6093811929ad3186855717db069/scanner.py": {
+      "checked_at": "2026-12-13T04:27:47Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:48Z"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2020-8958/acec3735cfd81ef496f651fc2652f48bb3ea0172/mock/mock.py": {
+      "checked_at": "2026-12-13T04:28:23Z",
+      "oid": "dade26741b8b18419327c369c3bb58565ab2882c"
+    },
+    "https://raw.githubusercontent.com/pauloberenguel/lg-tv-root-exploit/0e755fbf0c09347e755507c5141c6ecee7dbadba/stage3_chronomaly.sh": {
+      "checked_at": "2026-12-13T04:29:28Z",
+      "oid": "76e378fa01609fa2740738058af42ed707a10e2b"
+    },
+    "https://raw.githubusercontent.com/rizlmaulanaa/cve-2026-23479-redis-uaf-proof-of-concept/ef5eba3c46d4e9bcd75e3ea806033ced54b8477e/redisexp.py": {
+      "checked_at": "2026-12-13T04:29:52Z",
+      "oid": "f6f3c3233778efd31f942a47731e28ed18b2d29e"
+    },
+    "https://raw.githubusercontent.com/serhiimaruniak/cve-2021-4034/9b687d7ff2445aa46fcb9be3753cf9430c6fa10d/exploit.py": {
+      "checked_at": "2026-12-13T04:30:09Z",
+      "oid": "a02ff7cb39c601c013a2447adeb6ba19f7c2a9e3"
+    },
+    "https://raw.githubusercontent.com/zhanghangjie/cve-2026-43499-cyl1/75507e0d8f6ac4a8f4a81949a10b7fa698f24bae/scripts/43499_boot_driver.sh": {
+      "checked_at": "2026-12-13T04:31:31Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:31:32Z"
+    }
+  },
+  "version": 1
+}

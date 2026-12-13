@@ -1,0 +1,24 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/completetech-security/sonicwall-sma1000-cve-2026-102258-check/8fa3c6c46f977008e6e8cd0a3733e816c6c46eaf/sonicwall_sma1000_cve_2026_102258_check.py": {
+      "checked_at": "2026-12-13T04:24:54Z",
+      "oid": "6dbebdcf04f8ec31bc5bd8f17f1989f54946e39d"
+    },
+    "https://raw.githubusercontent.com/hitechcloud-vietnam/cve-2026-67401/029afb77036989c1620441bf01b689c5f0f205df/poc_full_chain.py": {
+      "checked_at": "2026-12-13T04:27:03Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:04Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-33453/e5dc55c5d935c14856f1fa4ea02b39472d209f62/scanner.py": {
+      "checked_at": "2026-12-13T04:27:49Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:49Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-37004/4879eed3b84e40cd34cf913c98418b48e43dc386/scanner.py": {
+      "checked_at": "2026-12-13T04:27:52Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:52Z"
+    }
+  },
+  "version": 1
+}

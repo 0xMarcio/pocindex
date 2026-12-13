@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/gumbita/cve-2025-5548-freefloat-ftp-walkthrough/56ba631057461ff4ab32d6315a8f85674e102d70/scripts/04Python3ControlEIP.py": {
+      "checked_at": "2026-12-13T04:26:51Z",
+      "oid": "6eff954dda7d6e1db4d26d96be8531ecbd268bdc"
+    },
+    "https://raw.githubusercontent.com/segunakinsoyinu/cve-2024-42009-roundcube-xss/963fbb0497307950ba80c37db4eeb2839f3db44b/exploit.py": {
+      "checked_at": "2026-12-13T04:30:08Z",
+      "oid": "e7b65bfc6111afe33f2262ff9a6c1a45d5793acb"
+    },
+    "https://raw.githubusercontent.com/xcy0101/work1-secure-api/24105ee9c9bdaa31fb18e4c37ed972172db63aba/poc/redos-poc.js": {
+      "checked_at": "2026-12-13T04:31:14Z",
+      "oid": "33cba23558e968b4f3e31cf944afca52d62be15e"
+    }
+  },
+  "version": 1
+}

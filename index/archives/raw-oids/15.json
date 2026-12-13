@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/alexb616/sessionreaper-cve-2025-54236/5aa6a360de3b6ae8be906bb8daa1dd2874af2220/session_reaper.py": {
+      "checked_at": "2026-12-13T04:23:57Z",
+      "oid": "34c8a2b62f485f5a44fdbacc352d12e6ed92c13b"
+    },
+    "https://raw.githubusercontent.com/cyfrowesny/exiftool-7.44-12.23-exploit-cve-2021-22204/58eedd55cf29929013ef47999c8d2e00932f8f2c/exiftool-exploit.py": {
+      "checked_at": "2026-12-13T04:24:58Z",
+      "oid": "bfcd7286496a65a8564afdb4575a7258b25a087f"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-3584/b34274b57b6eecbe409f7e12f2a33272893b9cc3/scanner.py": {
+      "checked_at": "2026-12-13T04:27:52Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:52Z"
+    },
+    "https://raw.githubusercontent.com/krevetkqqq/cve-2023-37679/41b67d18ac1936169400dc9c0f3e1b7085ead778/poc/poc.py": {
+      "checked_at": "2026-12-13T04:28:24Z",
+      "oid": "e825961125ee16927330a8fe34d3e07689798ebd"
+    },
+    "https://raw.githubusercontent.com/sam00/cve-2026-111943-emudhra-ca-compromise-poc/3c45e4abc3d9e76429c5325e9969a21b7d624b50/cert_forger.py": {
+      "checked_at": "2026-12-13T04:30:02Z",
+      "oid": "64bc1f70f11ccf9c9c6bb5feb0d604dd5f229282"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-0073-poc-exploit/6beb1ee0f8e9d5f0b522503bf00d637d2ce88717/exploit.py": {
+      "checked_at": "2026-12-13T04:30:30Z",
+      "oid": "7b803afc94856c6e6d98d883bfca60119d51767b"
+    }
+  },
+  "version": 1
+}

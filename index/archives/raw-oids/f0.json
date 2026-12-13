@@ -1,0 +1,37 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/asvorg/cve-2026-108592-poc/c8d053bc80b940bee603bd08904fa82bb915c160/poc.py": {
+      "checked_at": "2026-12-13T04:24:09Z",
+      "oid": "b9786bd0837bd73086126cf93bcf85073c8a2604"
+    },
+    "https://raw.githubusercontent.com/capivara-research/cve-2026-122158/bbcd778a37ad2e8903cb48780b538be8c3e61bd5/poc/poc.py": {
+      "checked_at": "2026-12-13T04:24:27Z",
+      "oid": "c405765ec3ceece6791a9c51aeec5666e16f10df"
+    },
+    "https://raw.githubusercontent.com/fixedbyreboot/cve-2026-114656-poc/c3f384c1b29ad148a000bc4f2ecfddca174f37fa/lab/drive_lab.py": {
+      "checked_at": "2026-12-13T04:25:52Z",
+      "oid": "90279fb4318c3abb302cb8ee467e550346cd5ebe"
+    },
+    "https://raw.githubusercontent.com/googlesky/cve-2026-145783/3a661a4301dcd0bb299ef580f61d6e159e288b29/lab/service.py": {
+      "checked_at": "2026-12-13T04:26:49Z",
+      "oid": "b42bc7b9300b24b8a1aeb85fa8796ed90876fe07"
+    },
+    "https://raw.githubusercontent.com/lheiakim/cve-2026-75045-poc/365c6e844de07b7dc07dc561d7f14416e5853a55/poc_cve_2026_75045.py": {
+      "checked_at": "2026-12-13T04:28:33Z",
+      "oid": "0183bf2167b06aa465dd2204831fa141f41a6321"
+    },
+    "https://raw.githubusercontent.com/samdharrison/compiled-cve-2023-21752/e25513994c396919661850358d290893112cbf5a/main.cpp": {
+      "checked_at": "2026-12-13T04:30:03Z",
+      "oid": "dc0f8a6073e91139784c49bcedbcc257652cab2a"
+    },
+    "https://raw.githubusercontent.com/shahid-xt/cve-2026-132749-vtiger-crm-reports-sqli/505af0d00df1ea2dd606b74edb5402a54f48d5a5/poc.py": {
+      "checked_at": "2026-12-13T04:30:14Z",
+      "oid": "9b68e8a7c50785ead84911657c2c8ce55c4ba500"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-82329-poc-exploit/d30758f5479917011cd836507e6b8544d4e1465d/exploit.py": {
+      "checked_at": "2026-12-13T04:30:40Z",
+      "oid": "78e330ba881d95563c5b3eaf41163ef9662bafa0"
+    }
+  },
+  "version": 1
+}

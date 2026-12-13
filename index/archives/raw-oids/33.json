@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/biitts/cve-2026-91940-crawl4ai-arbitrary-file-write/889e306716a48d4cc88ff2a1da2e11a6af8218e7/exploit.py": {
+      "checked_at": "2026-12-13T04:24:20Z",
+      "oid": "58e352cb11d8587749a0f480a84f18b409e7f7c4"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-34908/a0c89ed929a021a9b2cb0168b953554ed061ffbc/scanner.py": {
+      "checked_at": "2026-12-13T04:27:51Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:51Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-8054/3fb41d94a49028762e2783cbdfefb44e3d864728/scanner.py": {
+      "checked_at": "2026-12-13T04:28:06Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:28:06Z"
+    },
+    "https://raw.githubusercontent.com/lenard-bidaas/cve-2026-38903/482c31190cb74e6df44ffddce141fa3d2d3e7dd5/poc/cve-2026-38903.py": {
+      "checked_at": "2026-12-13T04:28:32Z",
+      "oid": "472d735717618ca3739a106c2fef830cfaac2450"
+    },
+    "https://raw.githubusercontent.com/sahmsec/cve-2026-109618-php2shell/e8f7da8cca721b9c9bec178210a80cf1f9555b5b/run-poc.ps1": {
+      "checked_at": "2026-12-13T04:30:00Z",
+      "oid": "317abfe3ec30c025138bebbbba005dcdb4e69eaa"
+    }
+  },
+  "version": 1
+}

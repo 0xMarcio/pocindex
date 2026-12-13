@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/cerberusmrxi/krayincrm-rce-exploit-cve-2026-38526/cb57efe5ca0a38318cdbe5d8f234ab245e16ad82/KrayinCRM-RCE-Exploit-CVE-2026-38526.py": {
+      "checked_at": "2026-12-13T04:24:32Z",
+      "oid": "4e71e1ba414ab859b815ca4cb57e50ff6a6db49c"
+    },
+    "https://raw.githubusercontent.com/enay-project/cve-2026-92555/3b4ef370d2d7274e53dd2b38ca9003e88a80c080/sonunda.py": {
+      "checked_at": "2026-12-13T04:25:37Z",
+      "oid": "32f28902440ef4d7275f2f6196ec2ba4168fe18c"
+    },
+    "https://raw.githubusercontent.com/izaan-sh/cve-2024-38063-exploitation-detection-mitigation-lab/76fe4a058a7a48e578bb5d4547437bb1118fcfbc/scripts/cve-2024-38063.py": {
+      "checked_at": "2026-12-13T04:27:18Z",
+      "oid": "3fb18464cc9945a77fa6a02027575c950e4b3f6a"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-27542/1b244de82107469f8a5d0c0c1b8e3ca52bad81d2/scanner.py": {
+      "checked_at": "2026-12-13T04:27:42Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:42Z"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-4257/7751c601192381cd7db5622c62ba513033446f19/scanner.py": {
+      "checked_at": "2026-12-13T04:27:59Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:59Z"
+    }
+  },
+  "version": 1
+}

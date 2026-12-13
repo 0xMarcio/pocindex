@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/4d4j/objdump-out-of-bounds-write/ee593dfe19738016ca4980498e302c90713b519d/poc_generate.py": {
+      "checked_at": "2026-12-13T04:23:26Z",
+      "oid": "6b49ad3be72ce75080d03607a7bd1224bb9c3fb2"
+    },
+    "https://raw.githubusercontent.com/desiresec/cve-2026-142748-nemesiis/8caf97a4957bdc2e870266e889702647aeb6d1c2/NemesIIS-PoC.py": {
+      "checked_at": "2026-12-13T04:25:11Z",
+      "oid": "1d9e3958e301d73dbc0080e7174ab07c22691032"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-20253/cffb993587a3893f9a3a0aaeb2b185ba8ebd0270/scanner.py": {
+      "checked_at": "2026-12-13T04:27:36Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:36Z"
+    },
+    "https://raw.githubusercontent.com/llcforge/cve-2026-115560/c060357c97697294037f4b112869c2adf671853d/poc.py": {
+      "checked_at": "2026-12-13T04:28:35Z",
+      "oid": "e858065e3a012c5942d92431d7c6ac485d736e04"
+    },
+    "https://raw.githubusercontent.com/sam00/cve-2026-98432-poc-exploit/a8b4afe2a9b9629dcdcae5e7f6e197d178378e25/rt-kernel-uaf-validator.sh": {
+      "checked_at": "2026-12-13T04:30:03Z",
+      "oid": "fff34bb44dc1c73947990a71425d1f07cad91b2e"
+    },
+    "https://raw.githubusercontent.com/zerodayevil/cve-2026-41096-poc/00bc533194ba461338fee3aa3e68bfd7e7069b2c/poc.py": {
+      "checked_at": "2026-12-13T04:31:31Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:31:31Z"
+    }
+  },
+  "version": 1
+}

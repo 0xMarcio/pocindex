@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/dinosn/cve-2026-76466/8d02ef0d692292f908416cca9177bf1c069e5557/exploit/cve_2026_76466.py": {
+      "checked_at": "2026-12-13T04:25:24Z",
+      "oid": "c58ffad635c8d9b3729f0ed8f3e83746ad5e71cc"
+    },
+    "https://raw.githubusercontent.com/fortbridge/stylesmuggler/b1c278380ae0dbb0b72980ef894526307f2b29f7/exploit.py": {
+      "checked_at": "2026-12-13T04:25:57Z",
+      "oid": "44055d6970e77331ec54d8fdee40acb532a3b030"
+    },
+    "https://raw.githubusercontent.com/godylockz/cve-2025-32432/4a6ef0bdd2b908e32e1540e0c79628c3dac14a28/craftcms_rce.py": {
+      "checked_at": "2026-12-13T04:26:16Z",
+      "oid": "221e21227c1dd34fecc256adbe866849e9abbedf"
+    },
+    "https://raw.githubusercontent.com/m4sh-wacker/cve-2026-3891-pix-for-woocommerce-plugin-exploit/e8c2a89e2d47b39a8963c6b117c3251b6f605a40/CVE-2026-3891.py": {
+      "checked_at": "2026-12-13T04:28:51Z",
+      "oid": "20251eb99ad3d8c3266791b64d5aa3e2bc60da74"
+    },
+    "https://raw.githubusercontent.com/oosh4rpzoo/cve-2026-70229/ba400007c2589b2af8048a5f7015aeb8f21ac875/CVE-2026-70229.py": {
+      "checked_at": "2026-12-13T04:29:23Z",
+      "oid": "0bc4df7e094c1b6b38fdab3aee3f10c1ced2268e"
+    },
+    "https://raw.githubusercontent.com/r0rt1z2/ghostlock/2cf26f9f27db5272fe2ed67a15d50b8dea83e4a6/src/gl_profile.c": {
+      "checked_at": "2026-12-13T04:29:39Z",
+      "oid": "9e808c242656e12ca6f26d2c65adf8492238711e"
+    },
+    "https://raw.githubusercontent.com/unitnikolai/intel-me-remote-exploit/bb4fec274f3fe4e26015650537358a377f047972/intelamt-exploit.py": {
+      "checked_at": "2026-12-13T04:30:57Z",
+      "oid": "e0f2e49128fd86d859faef459b91b4beeef31fb1"
+    }
+  },
+  "version": 1
+}

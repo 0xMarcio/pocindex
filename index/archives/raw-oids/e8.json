@@ -1,0 +1,9 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/google/security-research/5144e8e26ef99dbd4ed2ec46e921b20fdaface11/pocs/linux/kernelctf/CVE-2024-56770_cos_mitigation/exploit/cos-109-17800.372.38/exploit.c": {
+      "checked_at": "2026-12-13T04:26:26Z",
+      "oid": "7c53f70cefad1398958a4ea8d8d393b4600a5892"
+    }
+  },
+  "version": 1
+}

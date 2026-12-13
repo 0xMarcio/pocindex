@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/aniqfakhrul/cve-2026-54121/df3ee7393bd34840fa1475b5441fe7d7b2bef5ca/certighost.py": {
+      "checked_at": "2026-12-13T04:24:03Z",
+      "oid": "dc40cbc08fefb2376d5bb9ef1b7f84e1680fe7c4"
+    },
+    "https://raw.githubusercontent.com/teamn4c/sg-2026-0035/8dad2ff3316b4abe7e4478255807d569830b946f/exploit.py": {
+      "checked_at": "2026-12-13T04:30:42Z",
+      "oid": "7441e9f79800884da70415d5092dc537d534b775"
+    },
+    "https://raw.githubusercontent.com/unh00k3d/cve-2026-85706/5ead74e2e02898c97652587ff1c7330360b4b71b/poc/exploit.sh": {
+      "checked_at": "2026-12-13T04:30:57Z",
+      "oid": "ec09e6f3793e6fb01f343edc821a2aef94031296"
+    }
+  },
+  "version": 1
+}

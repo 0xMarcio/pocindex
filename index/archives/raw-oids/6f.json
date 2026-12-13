@@ -1,0 +1,51 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/ahmed-elmahgob/poc-cve-2026-102282/5b1b16d4ed37716ada6b8f884156e80fe8f50523/poc/build-archive.js": {
+      "checked_at": "2026-12-13T04:23:47Z",
+      "oid": "c3fc501e48f56e5558891904520777119ab756b8"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/apache-exploits/99f8472ff2ecd2a5ebf4925046e7cd72e17faf6a/cve-2026-137827/exploit.py": {
+      "checked_at": "2026-12-13T04:26:05Z",
+      "oid": "ab78587fdad3bf8f16342d19c4e280a42ce0c7d0"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/cve-2025-32433-erlang-ssh-preauth-rce/dcb4b1fa2fa1e04fc7746a05b0ad7e5bfbc2d76c/poc.py": {
+      "checked_at": "2026-12-13T04:26:07Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:26:08Z"
+    },
+    "https://raw.githubusercontent.com/google/security-research/1a21bff5a66b8f40f16c4a3577d212ff9890709f/pocs/linux/kernelctf/CVE-2026-53361_lts/exploit/lts-6.12.93/exploit.cc": {
+      "checked_at": "2026-12-13T04:26:20Z",
+      "oid": "c5868e06a439dcc1483385c2b8c2050a4b9da244"
+    },
+    "https://raw.githubusercontent.com/google/security-research/1d1ab40015ff0a475dc3e1a0a55f84098dd3d7ff/pocs/linux/kernelctf/CVE-2025-39965_cos/exploit/cos-121-18867.199.65/exploit.c": {
+      "checked_at": "2026-12-13T04:26:20Z",
+      "oid": "9c34d35119372ae037612f88d08389b30d4f5d57"
+    },
+    "https://raw.githubusercontent.com/gvln-s/cve-2011-2523/9cb2b17f79e97eabbd7ecfd1995a66c7c8375be5/exploit_vsftpd_2_3_4.cpp": {
+      "checked_at": "2026-12-13T04:26:52Z",
+      "oid": "26346c29b5db4234ea893a1e0d6954eb4a3a7bd8"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2026-148486/0f0a831d4ac4d641c7c4a2f2faad0ca981377509/scanner.py": {
+      "checked_at": "2026-12-13T04:27:28Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:28Z"
+    },
+    "https://raw.githubusercontent.com/keelanbrady1011/cve-2024-36401/04ba0c6ffe69e1a20ba7c14bf97124ca590cd5b6/geoshell.py": {
+      "checked_at": "2026-12-13T04:28:17Z",
+      "oid": "6b1f9ea23e73ede08cf7bb37e6c631ed05946e75"
+    },
+    "https://raw.githubusercontent.com/m4rc0s-s3c/cve-2025-5548-freefloat-ftp-lab/164e7e7900c185531968d80fe73ad7f205baff11/scripts/04Python3ControlEIP.py": {
+      "checked_at": "2026-12-13T04:28:51Z",
+      "oid": "082903d40200d9e6a39acf97e25f3968e9402c3e"
+    },
+    "https://raw.githubusercontent.com/mega-starmie/tomcat-cve-2025-24813-lab/8e94c0d67413e1bf8ad658141e66dec7096c8f69/scripts/reproduce_local.py": {
+      "checked_at": "2026-12-13T04:28:59Z",
+      "oid": "8c34251fd8f09f8b52750908d3cbb5627d798ca6"
+    },
+    "https://raw.githubusercontent.com/simonl01/wpdiscuz-cve-2020-24186/52343c71aec80ce5259bd441329dce4aa189ecee/wpdiscuz_rce.py": {
+      "checked_at": "2026-12-13T04:30:17Z",
+      "oid": "e8f61c257fd6a2caaed0a0943eb3075cc95ae21f"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,29 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/abraxas/cve-2026-75816/3c1051b11df00ca3620ea22e3d5058826cc86ac9/CVE-2026-75816-Abraxas-Labs.py": {
+      "checked_at": "2026-12-13T04:23:39Z",
+      "oid": "9d7be07f02382b5fce5970df7f93833dbad73636"
+    },
+    "https://raw.githubusercontent.com/ankitpipalia/rmx1901-research/51288866630e275da131b4463ff15dfcc5521365/tools/analysis/xblsplit.py": {
+      "checked_at": "2026-12-13T04:24:03Z",
+      "oid": "5cf39021a8a223c3a0c1935647da268d41a562ea"
+    },
+    "https://raw.githubusercontent.com/efekirbas/cve-2023-44487-poc/6229026a690ea643c25a4d600af48a985ed19aab/CVE-2023-44487.py": {
+      "checked_at": "2026-12-13T04:25:35Z",
+      "oid": "c63623456d9be7d2ebb32cbc61fdd09edccac0ed"
+    },
+    "https://raw.githubusercontent.com/geovanidps/cve-2026-119618-apache/fc3ae850c9829b56ec5a86f914c86634aa059c0a/cve-2026-119618-validate.py": {
+      "checked_at": "2026-12-13T04:26:03Z",
+      "oid": "0f7281de587cdf53cb11fcea8f7a52c055a0979b"
+    },
+    "https://raw.githubusercontent.com/ghost-bx1/fortinet-exploits/6d238d0b05f58f7cfaa20d734876d918afbb0cba/cve-2026-39808/exploit.py": {
+      "checked_at": "2026-12-13T04:26:10Z",
+      "oid": "365f052cdf36f95f75f297fb326af4ea9e321efd"
+    },
+    "https://raw.githubusercontent.com/woshigenm/cve-2026-99491/168128726c98cedb091c58896aa2fe31d8623eee/src/poc.c": {
+      "checked_at": "2026-12-13T04:31:13Z",
+      "oid": "8532e32b88365ed92943f93d195a8fa3205831c6"
+    }
+  },
+  "version": 1
+}

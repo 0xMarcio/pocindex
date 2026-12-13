@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/0xcyp1337/cve-2025-4606/c022e0ec74924653bc8024151b419e35dbb7ff44/CVE-2025-4606.py": {
+      "checked_at": "2026-12-13T04:23:15Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:23:16Z"
+    },
+    "https://raw.githubusercontent.com/alberto-galindo/cve-2025-5548/1a776cd5325995ffaffb65140469023d9b7451b7/02-Exploitation/Exploits/04Python3ControlEIP.py": {
+      "checked_at": "2026-12-13T04:23:54Z",
+      "oid": "6eff954dda7d6e1db4d26d96be8531ecbd268bdc"
+    },
+    "https://raw.githubusercontent.com/caviar-dynamo/cve-2026-49952/2904f2a4508f3219d35c9276d85f4755a6755c48/exploit.py": {
+      "checked_at": "2026-12-13T04:24:30Z",
+      "oid": "8d3fb7bb8d9712046027097c393382aa808132c0"
+    },
+    "https://raw.githubusercontent.com/completetech-security/node-cve-2026-106069-check/4f5bb4439e261025e0211112e3e5dd4b47e33bff/node_cve_2026_106069_check.py": {
+      "checked_at": "2026-12-13T04:24:46Z",
+      "oid": "5ab3b16f08994ee2e41dd75c28da7fcfc8a10131"
+    },
+    "https://raw.githubusercontent.com/dimasma0305/cve-2026-111497-poc/df492fc9bd6349bc5b504d17ec6f83fcf74d72df/poc.py": {
+      "checked_at": "2026-12-13T04:25:22Z",
+      "oid": "3dd12ac8a0b7893e3a3fd3660cdee0d5581bc1a9"
+    }
+  },
+  "version": 1
+}

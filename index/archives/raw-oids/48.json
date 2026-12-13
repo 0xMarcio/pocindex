@@ -1,0 +1,39 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/akarkode/nginx-http2-cve-2026-123007-lab/09e85e71348a622802a575d83127a08c82d3e272/exploit.py": {
+      "checked_at": "2026-12-13T04:23:49Z",
+      "oid": "79ed415fa506cdb17b8414580eda5aeeadff8b6b"
+    },
+    "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-19490-check/0fba2ddc8a6deafccafaa46b0c0fbb85ad91a8b0/netscaler_cve_2026_19490_check.py": {
+      "checked_at": "2026-12-13T04:24:40Z",
+      "oid": "6ab95113f86ac8f6b0594fa732ff7a0b9d960ce4"
+    },
+    "https://raw.githubusercontent.com/eqstlab/cve-2026-94545/559b5e67b3f8096eccc566a03d461f1b0129dbbd/exploit.py": {
+      "checked_at": "2026-12-13T04:25:42Z",
+      "oid": "303e87f8f07de0ffa73fec99717de2aba95b362f"
+    },
+    "https://raw.githubusercontent.com/guneykabel/cve-2026-85706/ed5865fa5f303ade978afae4c291b3d52fc72fc9/exploit.py": {
+      "checked_at": "2026-12-13T04:26:52Z",
+      "oid": "6276196067ba9ac1c389195a2a60c00341d9deb8"
+    },
+    "https://raw.githubusercontent.com/jonathan1010/cve-2025-26793/00df85e319b6cd075149c4f18e231bd3f5b10a40/scanner.py": {
+      "checked_at": "2026-12-13T04:27:25Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:27:25Z"
+    },
+    "https://raw.githubusercontent.com/tc4dy/cve-2026-64638-poc-exploit/c986f359500030f6e8d533b41fe26396a267c0af/exploit.py": {
+      "checked_at": "2026-12-13T04:30:38Z",
+      "oid": "ceefdadb439e1e1a867ade7413099f0c5704d905"
+    },
+    "https://raw.githubusercontent.com/uday952/cve-2026-104711/dcbc623e3a79f1dcfb998b9999d44391b1827fed/exploit.py": {
+      "checked_at": "2026-12-13T04:30:54Z",
+      "error": "github-http-404",
+      "next_check_at": "2026-12-20T04:30:54Z"
+    },
+    "https://raw.githubusercontent.com/wayang1337/cve-2025-57819/aff19e2245bed03009b2d1099cd733cda105922a/poc.py": {
+      "checked_at": "2026-12-13T04:31:08Z",
+      "oid": "4ec1bfb8621dbdff274d395d1d8fc446a0079186"
+    }
+  },
+  "version": 1
+}

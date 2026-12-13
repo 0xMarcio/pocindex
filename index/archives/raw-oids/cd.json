@@ -1,0 +1,17 @@
+{
+  "entries": {
+    "https://raw.githubusercontent.com/basesixtythree/b63-poc-cve-2026-105192/74073cbd9e3f4736a37bcc93108f2306dc5bb27d/exploit/exploit_opt/exploit.py": {
+      "checked_at": "2026-12-13T04:24:15Z",
+      "oid": "a2aefe85f77bd3b52bdec2f9558b9483d94c4b4d"
+    },
+    "https://raw.githubusercontent.com/bluedragonsecurity/cve-2026-46215-exploit-linux-7.0-uaf-stable/913fad211fb65eaac3678ab9eaeb4c934287b8b3/exploit.c": {
+      "checked_at": "2026-12-13T04:24:22Z",
+      "oid": "496d5ff94fc7a8e832ae213edd989b5c2be1a62e"
+    },
+    "https://raw.githubusercontent.com/devianntsec/cve-2025-55182/e1ff2936300e24f8e7be2b3cc14c44869818988b/exploit/react2shell.py": {
+      "checked_at": "2026-12-13T04:25:14Z",
+      "oid": "4671e581d666828ca59fed01655fa6bc1722c762"
+    }
+  },
+  "version": 1
+}
