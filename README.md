@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178938-87830-1316" alt="PoC Index" width="100%"></a>
+<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=178939-87831-1316" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-13%20Dec%202026%2001%3A09%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612130109)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C830-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C316-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612130109)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-13%20Dec%202026%2002%3A10%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612130210)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C831-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C316-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612130210)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,41 +14,41 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 3h ago | [CVE-2026-150683](https://github.com/googlesky/CVE-2026-150683) | Incus auth bypass (CVE-2026-150683, CRITICAL): forwarded requestor headers trusted, restricted cert holder… |
-| 0⭐ | 3h ago | [CVE-2026-111182-poc](https://github.com/dexteon/CVE-2026-111182-poc) | Affects orjson 2.0.10 through 3.13.0. orjson.loads() caches JSON object keys by their 64-bit hashes. Releases… |
-| 0⭐ | 4h ago | [CVE-2026-147791](https://github.com/YongSheng109/CVE-2026-147791) | OpenL Studio before 7.0.0 contains an expression language injection vulnerability in TableEditorDispatcher… |
-| 0⭐ | 4h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [msf_nemesiis](https://github.com/renmizo/msf_nemesiis) | Microsoft IIS ASP.NET WinSxS (NemesIIS) (CVE-2026-142748) - (Metasploit Module) |
-| 0⭐ | 5h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2022-22965](https://github.com/K3ysTr0K3R/CVE-2022-22965) | CVE-2022-22965 - Spring4Shell |
-| 0⭐ | 6h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748-IIS](https://github.com/RekhanshRajput/CVE-2026-142748-IIS) | NEMES-IIS - CVE-2026-142748 pre-auth RCE in IIS + ASP.NET Framework. Single-request PoC with interactive… |
-| 0⭐ | 8h ago | [akaunting-3.3.0-stored-xss](https://github.com/k2nguts/akaunting-3.3.0-stored-xss) | CVE-2026-118368 - Akaunting 3.3.0 Items Import Stored XSS PoC |
-| 1⭐ | 9h ago | [CVE-2026-88965](https://github.com/ex-cal1bur/CVE-2026-88965) | Unauthenticated privilege escalation PoC for Grafana CVE-2026-88965 (pending org invite signup abuse) |
-| 4⭐ | 9h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-105519-PoC-Exploit](https://github.com/tc4dy/CVE-2026-105519-PoC-Exploit) | Improper resolution of path equivalence in Microsoft Internet Information Services allows an unauthorized… |
-| 1⭐ | 10h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/l3tchupkt/NemesIIS-CVE-2026-142748) | Exploit for CVE-2026-142748 (NemesIIS) - unauthenticated remote code execution in Microsoft IIS + ASP.NET… |
+| 0⭐ | 21m ago | [CVE-2026-141275](https://github.com/ex-cal1bur/CVE-2026-141275) | Ivanti Virtual Traffic Manager (vTM) pre-auth admin authentication bypass via unsigned SAML response. Docker… |
+| 0⭐ | 4h ago | [CVE-2026-150683](https://github.com/googlesky/CVE-2026-150683) | Incus auth bypass (CVE-2026-150683, CRITICAL): forwarded requestor headers trusted, restricted cert holder… |
+| 0⭐ | 4h ago | [CVE-2026-111182-poc](https://github.com/dexteon/CVE-2026-111182-poc) | Affects orjson 2.0.10 through 3.13.0. orjson.loads() caches JSON object keys by their 64-bit hashes. Releases… |
+| 0⭐ | 5h ago | [CVE-2026-147791](https://github.com/YongSheng109/CVE-2026-147791) | OpenL Studio before 7.0.0 contains an expression language injection vulnerability in TableEditorDispatcher… |
+| 0⭐ | 5h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [msf_nemesiis](https://github.com/renmizo/msf_nemesiis) | Microsoft IIS ASP.NET WinSxS (NemesIIS) (CVE-2026-142748) - (Metasploit Module) |
+| 0⭐ | 6h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2022-22965](https://github.com/K3ysTr0K3R/CVE-2022-22965) | CVE-2022-22965 - Spring4Shell |
+| 0⭐ | 7h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748-IIS](https://github.com/RekhanshRajput/CVE-2026-142748-IIS) | NEMES-IIS - CVE-2026-142748 pre-auth RCE in IIS + ASP.NET Framework. Single-request PoC with interactive… |
+| 0⭐ | 9h ago | [akaunting-3.3.0-stored-xss](https://github.com/k2nguts/akaunting-3.3.0-stored-xss) | CVE-2026-118368 - Akaunting 3.3.0 Items Import Stored XSS PoC |
+| 1⭐ | 10h ago | [CVE-2026-88965](https://github.com/ex-cal1bur/CVE-2026-88965) | Unauthenticated privilege escalation PoC for Grafana CVE-2026-88965 (pending org invite signup abuse) |
+| 4⭐ | 10h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-105519-PoC-Exploit](https://github.com/tc4dy/CVE-2026-105519-PoC-Exploit) | Improper resolution of path equivalence in Microsoft Internet Information Services allows an unauthorized… |
 
 ## Trending in 2026
 
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
 | 542⭐ | 1d ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
-| 182⭐ | 11h ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
-| 205⭐ | 20h ago | [Shark-en](https://github.com/kpgc10kai/Shark-en) | Shark-en - English fork of Yunnijian/Shark, with OnePlus 12 6.1 support |
-| 295⭐ | 2d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
+| 182⭐ | 12h ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
+| 206⭐ | 21h ago | [Shark-en](https://github.com/kpgc10kai/Shark-en) | Shark-en - English fork of Yunnijian/Shark, with OnePlus 12 6.1 support |
+| 296⭐ | 2d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
 | 203⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
 | 107⭐ | 3d ago | [UAR](https://github.com/V4bel/UAR) | In the Linux kernel, the following vulnerability has been resolved: tcp: Do not allow buggy transitions… |
 | 330⭐ | 24d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
 | 59⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748-POC](https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC) | Working CVE-2026-142748 exploit - Pre-auth RCE in IIS/ASP.NET. WAF bypass, batch scanning, interactive shell.… |
-| 33⭐ | 7h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
-| 40⭐ | 1d ago | [iis2bleed-exploit](https://github.com/YOLOP0wn/iis2bleed-exploit) | Exploit for CVE-2026-145705 aka iis2bleed |
+| 33⭐ | 8h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
+| 40⭐ | 2d ago | [iis2bleed-exploit](https://github.com/YOLOP0wn/iis2bleed-exploit) | Exploit for CVE-2026-145705 aka iis2bleed |
 | 32⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [nemesiis-CVE-2026-142748](https://github.com/Lulztigre/nemesiis-CVE-2026-142748) | Microsoft IIS pre-auth RCE |
 | 320⭐ | 71d ago | [KSuRoot](https://github.com/hmascs/KSuRoot) | KSuRoot 4.0.0 - 基于 CVE-2026-43499(GhostLock) 的一键 KernelSU 提权工具。多内核支持：6.1 / 6.6 / 6.12 三族各有专属基线，另有 50… |
 | 71⭐ | 9d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 26⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748-CVE-2026-105519-IIS-audit](https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit) | Read-only white-box PowerShell audit for the December 2026 IIS/ASP.NET vulnerabilities CVE-2026-142748… |
 | 37⭐ | 3d ago | [IIS2BLEED](https://github.com/caveeroo/IIS2BLEED) | CVE-2026-145705 PoC. Authorized testing only. |
+| 13⭐ | 29m ago | [ROOTBEER-Lantern](https://github.com/mlsplays/ROOTBEER-Lantern) | Quest 3/3s exploit based on CVE-2026-98260 |
 | 34⭐ | 2d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [nemesiis-cve-2026-142748](https://github.com/stevenyu113228/nemesiis-cve-2026-142748) | NemesIIS (CVE-2026-142748) - pre-auth RCE in IIS + ASP.NET Framework: reproduction and reflected-RCE PoC |
 | 54⭐ | 8d ago | [CVE-2026-112477](https://github.com/Rust505/CVE-2026-112477) | CVE-2026-112477 - Use-After-Free (UAF) in the `IOSurfaceRootUserClient` surface registry |
 | 22⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-105519](https://github.com/dinosn/CVE-2026-105519) | CVE-2026-105519 PoC: IIS protected-source disclosure and conditional machineKey-to-ViewState RCE. Authorized… |
 | 119⭐ | 27d ago | [CVE-2026-112611](https://github.com/Rust505/CVE-2026-112611) | CVE-2026-112611: OOB Write in CoreGraphics (PDF ShadingType 5) via /N and /C0 array mismatch. Causes heap… |
-| 153⭐ | 49d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell](https://github.com/syrex1013/php2shell) | CVE-2026-109618/109619 PoC - PHP session.upload_progress heap use-after-free (CVSS 9.2) |
 
 ## Trending in 2025
 
@@ -56,9 +56,9 @@
 | --- | --- | --- | --- |
 | 648⭐ | 28d ago | [samsung-tv-root](https://github.com/chris-ritsen/samsung-tv-root) | Samsung Tizen root |
 | 28⭐ | 1d ago | [nginx-exploits](https://github.com/Ghost-Bx1/nginx-exploits) | nginx HTTP/2 UAF + integer underflow RCE / CVE-2026-123633 CVE-2026-123007 |
-| 146⭐ | 40d ago | [unisoc-su](https://github.com/Skorpion96/unisoc-su) | A method for CVE-2025-31710 and to connect to cmd_skt to obtain a root shell on unisoc unpatched models |
+| 146⭐ | 41d ago | [unisoc-su](https://github.com/Skorpion96/unisoc-su) | A method for CVE-2025-31710 and to connect to cmd_skt to obtain a root shell on unisoc unpatched models |
 | 724⭐ | 26d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-33073](https://github.com/mverschu/CVE-2025-33073) | PoC Exploit for the NTLM reflection SMB flaw. |
-| 14⭐ | 45d ago | [CVE-2025-27740_POC](https://github.com/Dannners/CVE-2025-27740_POC) | CVE-2025-27740 - AD CS Subject Key Identifier Injection |
+| 14⭐ | 46d ago | [CVE-2025-27740_POC](https://github.com/Dannners/CVE-2025-27740_POC) | CVE-2025-27740 - AD CS Subject Key Identifier Injection |
 | 8⭐ | 86d ago | [MSRMapper](https://github.com/uLl0a/MSRMapper) | MSRMapper is a manual kernel driver mapper for Windows x64 that abuses CVE-2025-8061 in the vulnerable Lenovo… |
 | 8⭐ | 86d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-32432-exploit-by-P34NUT](https://github.com/P34NUT2/CVE-2025-32432-exploit-by-P34NUT) | Reliable CVE-2025-32432 pre-auth RCE exploit for Craft CMS 3.x/4.x/5.x, works where other public PoCs fail |
 | 5⭐ | 61d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-8110](https://github.com/Ghxstsec/CVE-2025-8110) | PoC for CVE-2025-8110 - authenticated RCE in Gogs via symlink bypass in PutContents API (Metasploit PR #22115) |
@@ -76,7 +76,7 @@
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
 | 19⭐ | 70d ago | [CVE-2024-56426](https://github.com/Creeeeger/CVE-2024-56426) | PoC of CVE-2024-56426 |
-| 5⭐ | 47d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [ios-security-research](https://github.com/ramseyg340488/ios-security-research) | 现代 iOS 纵深防御体系系列研究笔记：SPTM/TXM/Exclaves 架构、沙箱逃逸攻防、Coruna 与 DarkSword 漏洞链、WebKit 到内核提权、OTA 固件更新安全、后台驻留与持久化检测。 |
+| 6⭐ | 47d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [ios-security-research](https://github.com/ramseyg340488/ios-security-research) | 现代 iOS 纵深防御体系系列研究笔记：SPTM/TXM/Exclaves 架构、沙箱逃逸攻防、Coruna 与 DarkSword 漏洞链、WebKit 到内核提权、OTA 固件更新安全、后台驻留与持久化检测。 |
 | 3⭐ | 24d ago | [CVE-2024-36821](https://github.com/IvanGlinkin/CVE-2024-36821) | The public reference that contains the minimum require information for the vulnerability covered by… |
 | 3⭐ | 37d ago | [cve-2024-26229-bof](https://github.com/stillbigjosh/cve-2024-26229-bof) | Beacon Object File that exploits the Windows CSC (Client-Side Caching) driver for local privilege escalation. |
 | 6⭐ | 18d ago | [CVE-2024-24590-ClearML-RCE-Exploit](https://github.com/rippsec/CVE-2024-24590-ClearML-RCE-Exploit) | CVE-2024-24590 - ClearML RCE via unsafe pickle artifact deserialization (0.17.0-1.14.2) |
