@@ -30832,4 +30832,5 @@ CVE-2019-3859 - https://github.com/DeepthiDayanand/DualGuard-Address-Sanitizer
 CVE-2019-5786 - https://github.com/25s001/ISproject
 CVE-2025-64714 - https://github.com/sudoanthony/cve-2025-64714-privatebin-lfi
 CVE-2026-142748 - https://github.com/CaptainAI-Labs/CVE-2026-142748-public
+CVE-2023-3452 - https://github.com/sudoanthony/cve-2023-3452-canto-poc
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
