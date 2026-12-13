@@ -30820,4 +30820,7 @@ CVE-2026-111182 - https://github.com/dexteon/cve-2026-111182-orjson-poc
 CVE-2026-142383 - https://github.com/pouyadarabi/CVE-2026-142383
 CVE-2026-94182 - https://github.com/safebyte-sbc/papercut-cve-2026-94182
 CVE-2026-142748 - https://github.com/Khatim-Aly/nemesIIS-poc
+CVE-2026-43499 - https://github.com/A8Cl233395/smartisan-r2-ghostlock-root
+CVE-2026-43499 - https://github.com/BaicaiD/Sharp_R3_SH_04L-Root
+CVE-2022-25664 - https://github.com/BaicaiD/Sharp_R3_SH_04L-Root
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
