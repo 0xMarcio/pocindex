@@ -4514,6 +4514,18 @@
       "skipped_paths": [],
       "status": "reviewed"
     },
+    "mukulyadavbmu/web3task-assignment": {
+      "cves": [
+        "CVE-2026-85046",
+        "CVE-2026-85880",
+        "CVE-2026-87491"
+      ],
+      "first_observed_at": "2026-12-13T23:38:45.246665+00:00",
+      "revision": "e15d200f2081766f73e4d55ef507db19048fd15e83a7fec300a3e854630ae92a",
+      "revision_observed_at": "2026-12-13T23:38:45.246665+00:00",
+      "scan_complete": false,
+      "status": "excluded_current_revision"
+    },
     "naheeju/poc-cve-2026-0073": {
       "artifacts": [
         {
@@ -5318,6 +5330,16 @@
       "revision_observed_at": null,
       "scan_limited": true,
       "status": "reviewed"
+    },
+    "sam1101-sys/cve-2026-142748": {
+      "cves": [
+        "CVE-2026-142748"
+      ],
+      "first_observed_at": "2026-12-13T23:38:45.246665+00:00",
+      "revision": "77a3ccb0a389da9c0aabf4d433d3ea603fd2fc5a6b9dc873c24eb01f8dbd3845",
+      "revision_observed_at": "2026-12-13T23:38:45.246665+00:00",
+      "scan_complete": false,
+      "status": "excluded_current_revision"
     },
     "sanaullahamanullah/nemesiis": {
       "artifacts": [

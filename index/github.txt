@@ -30348,7 +30348,6 @@ CVE-2026-147818 - https://github.com/VulnSVNC/CVE-2026-147818
 CVE-2026-43499 - https://github.com/xhily/NOH-AN00-temp-root
 CVE-2026-137827 - https://github.com/Masriyan/CVE-2026-137827
 CVE-2026-142748 - https://github.com/0xSebin/NemesIIS-PowerShell
-CVE-2026-142748 - https://github.com/sam1101-sys/CVE-2026-142748
 CVE-2026-142748 - https://github.com/techdevfun/iisgate
 CVE-2026-112705 - https://github.com/zkennedy137/ave-ntl-oob
 CVE-2026-149254 - https://github.com/dark-argus/CVE-2026-149254
@@ -30402,11 +30401,8 @@ CVE-2026-142748 - https://github.com/Lulztigre/nemesiis-CVE-2026-142748
 CVE-2026-142748 - https://github.com/hazartaspinar/NemesIIS-CVE-2026-142748-PoC
 CVE-2026-142748 - https://github.com/sn0x-sharma/NemesIIS-RCE-exploit
 CVE-2026-149765 - https://github.com/begzaad/CVE-2026-149765-poc
-CVE-2026-85046 - https://github.com/mukulyadavbmu/WEB3TASK-Assignment
 CVE-2026-85046 - https://github.com/rohit-singh2005/bluemoon-exploit-chain-research
-CVE-2026-85880 - https://github.com/mukulyadavbmu/WEB3TASK-Assignment
 CVE-2026-85880 - https://github.com/rohit-singh2005/bluemoon-exploit-chain-research
-CVE-2026-87491 - https://github.com/mukulyadavbmu/WEB3TASK-Assignment
 CVE-2026-87491 - https://github.com/rohit-singh2005/bluemoon-exploit-chain-research
 CVE-2023-44487 - https://github.com/efekirbas/CVE-2023-44487-PoC
 CVE-2026-105519 - https://github.com/mrmkollab/Test-CVE-2026-105519

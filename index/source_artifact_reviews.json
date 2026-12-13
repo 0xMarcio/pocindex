@@ -8112,6 +8112,46 @@
       "sha256": "d4d0f26b9ba0b7868dd5973dd62aecf0db4ecf6e873bd3e1cfbf73c66f56a2cd",
       "readme_sha256": "941b4b9143396758dbddc1162d97e109748db198ba84460336a8d7641e4b8816",
       "reason": "At this revision the pinned README describes an offline evidence checker with no exploit payload or CVE reproduction."
+    },
+    {
+      "cve": "CVE-2026-142748",
+      "repository": "sam1101-sys/cve-2026-142748",
+      "revision": "77a3ccb0a389da9c0aabf4d433d3ea603fd2fc5a6b9dc873c24eb01f8dbd3845",
+      "revision_scoped": true,
+      "path": "nemesiis_detector.py",
+      "sha256": "281332656b5ab2c904e24b8593df38702e0a7178c3f8a401150ffeba1c7dc96e",
+      "readme_sha256": "b28ff5f3347a13349529816be4eea4e3d693bd43403343147c6d9fe471d1e27f",
+      "reason": "At this revision the README explicitly says there is no exploit or PoC payload; the code only checks versions, headers, and logs."
+    },
+    {
+      "cve": "CVE-2026-85046",
+      "repository": "mukulyadavbmu/web3task-assignment",
+      "revision": "e15d200f2081766f73e4d55ef507db19048fd15e83a7fec300a3e854630ae92a",
+      "revision_scoped": true,
+      "path": "tools/hunt_chain.py",
+      "sha256": "936a1ba9c2ebfa05892256ee41acf80b7b26ce3c588c34ad2b320f63874f67b3",
+      "readme_sha256": "35620526977de1bcb747c6c21fb791005a4ccaeca70a5c3e45e6fa111b321908",
+      "reason": "At this revision the reproduction plan excludes exploit triggers and payloads; the code analyzes patches and synthetic telemetry."
+    },
+    {
+      "cve": "CVE-2026-85880",
+      "repository": "mukulyadavbmu/web3task-assignment",
+      "revision": "e15d200f2081766f73e4d55ef507db19048fd15e83a7fec300a3e854630ae92a",
+      "revision_scoped": true,
+      "path": "tools/hunt_chain.py",
+      "sha256": "936a1ba9c2ebfa05892256ee41acf80b7b26ce3c588c34ad2b320f63874f67b3",
+      "readme_sha256": "35620526977de1bcb747c6c21fb791005a4ccaeca70a5c3e45e6fa111b321908",
+      "reason": "At this revision the reproduction plan excludes exploit triggers and payloads; the code analyzes patches and synthetic telemetry."
+    },
+    {
+      "cve": "CVE-2026-87491",
+      "repository": "mukulyadavbmu/web3task-assignment",
+      "revision": "e15d200f2081766f73e4d55ef507db19048fd15e83a7fec300a3e854630ae92a",
+      "revision_scoped": true,
+      "path": "tools/hunt_chain.py",
+      "sha256": "936a1ba9c2ebfa05892256ee41acf80b7b26ce3c588c34ad2b320f63874f67b3",
+      "readme_sha256": "35620526977de1bcb747c6c21fb791005a4ccaeca70a5c3e45e6fa111b321908",
+      "reason": "At this revision the reproduction plan excludes exploit triggers and payloads; the code analyzes patches and synthetic telemetry."
     }
   ]
 }
