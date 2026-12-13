@@ -90,12 +90,12 @@ def _valid_v4_history(row: dict) -> bool:
     return bool(
         row.get("commit_verified") is True
         and timestamp(row.get("commit"))
-        and re.fullmatch(r"[0-9a-f]{40}", str(row.get("sha") or ""))
+        and source_artifacts.valid_revision(str(row.get("sha") or ""))
         and isinstance(paths, list) and paths
         and all(isinstance(path, str) and source_artifacts.valid_path(path) for path in paths)
         and len(paths) == len(set(paths))
         and isinstance(blobs, dict) and set(blobs) == set(paths)
-        and all(re.fullmatch(r"[0-9a-f]{40}", str(blob or "")) for blob in blobs.values())
+        and all(source_artifacts.valid_revision(str(blob or "")) for blob in blobs.values())
     )
 
 
@@ -672,7 +672,7 @@ class GitHubHistory:
         if payload.get("encoding") != "base64" or not isinstance(payload.get("content"), str):
             raise ValueError("Missing artifact blob")
         source = base64.b64decode("".join(payload["content"].split()), validate=True)
-        digest = hashlib.sha1(f"blob {len(source)}\0".encode() + source).hexdigest()
+        digest = source_artifacts.git_blob_oid(source, str(entry['sha']))
         if len(source) != entry["size"] or digest != entry["sha"]:
             raise ValueError("Artifact blob differs from its pinned tree")
         return source
@@ -710,7 +710,7 @@ class GitHubHistory:
         for page in range(1, 21):
             query = urlencode({"sha": revision, "path": path, "per_page": 100, "page": page})
             rows = self.get(f"/repos/{repository}/commits?{query}")
-            if not isinstance(rows, list) or any(not isinstance(row, dict) or not re.fullmatch(r"[a-f0-9]{40}", str(row.get("sha") or "")) for row in rows):
+            if not isinstance(rows, list) or any(not isinstance(row, dict) or not source_artifacts.valid_revision(str(row.get("sha") or "")) for row in rows):
                 raise ValueError("Incomplete artifact history")
             result.extend(rows)
             if len(rows) < 100:
@@ -777,7 +777,7 @@ def _preserve_prior_history(result: dict, prior: dict | None, history: GitHubHis
     if (not old_date or not new_date or not created or not created <= old_date < new_date
             or not isinstance(paths, list) or len(paths) != 1
             or prior.get("paths") != paths or result.get("paths") != paths
-            or not re.fullmatch(r"[0-9a-f]{40}", str(prior.get("sha") or ""))):
+            or not source_artifacts.valid_revision(str(prior.get("sha") or ""))):
         return result
     path = paths[0]
     blob = result.get("history_blobs", {}).get(path)
@@ -825,7 +825,7 @@ def current_repository_evidence(repo: dict, paths: list[str], headers: dict, *, 
             and (not source_artifacts.valid_path(artifact_path) or artifact_path not in paths)):
         return {**evidence, "error": "Pinned artifact path is missing from selected source paths"}
     selected_paths = [artifact_path] if artifact_path is not None else paths
-    if not cve or not re.fullmatch(r"[0-9a-f]{40}", revision) or not selected_paths:
+    if not cve or not source_artifacts.valid_revision(revision) or not selected_paths:
         return {**evidence, "error": "Missing CVE, pinned HEAD or qualifying artifact paths"}
     history = history or GitHubHistory(headers)
     history.begin(budget_seconds=budget_seconds, max_requests=max_requests)

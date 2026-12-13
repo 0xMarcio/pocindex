@@ -227,7 +227,7 @@ def main() -> int:
                             url = str(repo.get("url") or "").rstrip("/")
                             revision = source_artifacts.repository_revision(repo)
                             if ((cve, full_name.lower()) in scoped
-                                    and re.fullmatch(r"[0-9a-f]{40}", str(revision or ""))):
+                                    and source_artifacts.valid_revision(str(revision or ""))):
                                 url = f"{url}/tree/{revision}"
                             links = [url]
                         accepted.setdefault(cve, set()).update(links)

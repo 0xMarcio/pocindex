@@ -33,6 +33,7 @@ from update_cves import (
     section_links,
 )
 import link_health
+import source_artifacts
 
 ROOT = Path(__file__).resolve().parents[1]
 CVES = ROOT / "cves"
@@ -306,7 +307,7 @@ def restore_recovered(ledger: dict, repositories: dict, live_urls: set[str], *, 
             if scoped_revisions:
                 revision = (source_artifacts.pinned_revision(url)
                             or source_artifacts.repository_revision(repo))
-                if not re.fullmatch(r"[0-9a-f]{40}", revision) or revision in scoped_revisions:
+                if not source_artifacts.valid_revision(str(revision or "")) or revision in scoped_revisions:
                     continue
             if not row.get("repo"):
                 created, removed = timestamp(repo.get("createdAt")), timestamp(row.get("gone"))

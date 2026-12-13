@@ -699,6 +699,14 @@ class ArtifactSelectionTests(unittest.TestCase):
 
 
 class PinnedHistoryTests(unittest.TestCase):
+    def test_sha256_history_blob_matches_its_tree_oid(self):
+        source = b"print('CVE-2026-12345 PoC')\n"
+        oid = hashlib.sha256(f"blob {len(source)}\0".encode() + source).hexdigest()
+        payload = {'encoding': 'base64', 'content': base64.b64encode(source).decode()}
+        history = releases.GitHubHistory({}, fetch=lambda url, **kwargs: payload)
+        self.assertEqual(history.blob('researcher/CVE-2026-12345',
+                                      {'sha': oid, 'size': len(source)}), source)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

@@ -73,6 +73,16 @@ class ReviewedClient(Client):
 
 
 class SourceTests(unittest.TestCase):
+    def test_sha256_repository_source_is_verified_for_capture(self):
+        revision = 'a' * 64
+        oid = hashlib.sha256(b'blob ' + str(len(BODY)).encode() + b'\0' + BODY).hexdigest()
+        source = {'path': 'poc.py', 'type': 'blob', 'mode': '100644',
+                  'size': len(BODY), 'sha': oid}
+        result = sources.inspect(self.target, {}, Client([source], revision=revision))
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['revision'], revision)
+        self.assertEqual(result['files'][0]['oid'], oid)
+
     def setUp(self):
         self.target = {'original': URL, 'cves': [CVE]}
         p = patch.object(sources.source_artifacts, 'load_reviews', return_value=[])

@@ -31,6 +31,18 @@ def repo(**fields):
 
 
 class PublicDiscoveryTests(unittest.TestCase):
+    def test_readme_hydration_accepts_public_sha256_repository(self):
+        revision = 'a' * 64
+        candidate = repo(isPrivate=False, visibility='PUBLIC',
+                         defaultBranchRef={'target': {'oid': revision}})
+        payload = {'data': {'repo0': candidate, 'rateLimit': {'remaining': 100}}}
+        with patch.object(update_cves, 'http_json', return_value=payload):
+            existing, readmes, roots, revisions = update_cves.GitHubClient('test').fetch_readmes([NAME])
+        self.assertEqual(existing, {NAME})
+        self.assertEqual(revisions[NAME], revision)
+        self.assertEqual(readmes[NAME], candidate['readmeMd']['text'])
+        self.assertEqual(roots[NAME], candidate['root']['entries'])
+
     def test_explicit_nonpublic_repositories_never_qualify(self):
         for fields in ({'isPrivate': True}, {'private': True}, {'visibility': 'PRIVATE'}, {'visibility': 'INTERNAL'}):
             with self.subTest(fields=fields):

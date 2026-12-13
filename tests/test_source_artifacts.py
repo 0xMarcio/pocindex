@@ -50,11 +50,11 @@ class ArtifactGateTests(unittest.TestCase):
     def write_reviews(self, rows):
         self.reviews.write_text(json.dumps({"version": 1, "reviews": rows}))
 
-    def fetcher(self, files):
+    def fetcher(self, files, algorithm="sha1"):
         tree = []
         blobs = {}
         for path, raw in files.items():
-            oid = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+            oid = getattr(hashlib, algorithm)(f"blob {len(raw)}\0".encode() + raw).hexdigest()
             tree.append({"path": path, "type": "blob", "mode": "100644", "size": len(raw), "sha": oid})
             blobs[oid] = {"encoding": "base64", "content": base64.b64encode(raw).decode()}
         def get(url, **kwargs):
@@ -86,6 +86,20 @@ class ArtifactGateTests(unittest.TestCase):
             self.assertEqual(update_cves.qualifying_repo_cves(repo, 2024, blocked), set())
         repo["isFork"] = True
         self.assertEqual(update_cves.qualifying_repo_cves(repo, 2024, []), set())
+
+    def test_sha256_source_is_verified_and_pinned(self):
+        revision = "a" * 64
+        reviewed = review()
+        reviewed["revision"] = revision
+        reviewed["git_oid"] = hashlib.sha256(f"blob {len(SOURCE)}\0".encode() + SOURCE).hexdigest()
+        reviewed["bytes"] = len(SOURCE)
+        self.write_reviews([reviewed])
+        candidate = repository(revision=revision)
+        candidate["_source_artifacts"] = self.inspect(
+            candidate, self.fetcher({"expl/main.go": SOURCE}, algorithm="sha256"))
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2024, []), {CVE})
+        self.assertEqual(artifacts.approved_artifact_links(candidate, CVE),
+                         [f"https://github.com/researcher/CVE-2024-28000/blob/{revision}/expl/main.go"])
 
     def test_companion_only_review_is_verified_but_not_published_as_a_poc(self):
         companion_path = "lib/helper.py"

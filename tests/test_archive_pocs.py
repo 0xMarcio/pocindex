@@ -33,6 +33,16 @@ def snapshot(url=URL, stamp=None):
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_sha256_pinned_source_keeps_its_blob_proof(self):
+        revision, blob = 'a' * 64, 'b' * 64
+        raw = f'https://raw.githubusercontent.com/owner/poc/{revision}/poc.py'
+        self.assertEqual(archive.pinned_file_parts(raw), ('owner/poc', revision, 'poc.py'))
+        self.assertEqual(archive.exact_blob({'expected_blobs': [blob], 'strict_blobs': True}), blob)
+        rows = [{'url': f'{URL}/blob/{revision}/poc.py', 'cve': CVE,
+                 'sha': revision, 'commit_verified': True, 'history_blobs': {'poc.py': blob}}]
+        targets = archive.pinned_release_targets(rows, {}, {})
+        self.assertEqual(archive.exact_blob(targets[raw]), blob)
+
     def setUp(self):
         self.target = {'original': URL, 'cves': [CVE], 'priority': archive.now()}
         self.rows = {}

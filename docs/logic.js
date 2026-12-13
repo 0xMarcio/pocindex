@@ -245,7 +245,7 @@ function archiveLink(url, label, cve) {
 // the raw bytes of one file at a pinned commit of the page's own GitHub
 // repository, or the JSON of the page's own HackerOne report. Nothing else is
 // that page's file. build_pages.py reads them alike.
-const RAW_FILE = /^https:\/\/raw\.githubusercontent\.com\/([^/?#]+)\/([^/?#]+)\/([0-9a-f]{40})\/([^?#]+)$/;
+const RAW_FILE = /^https:\/\/raw\.githubusercontent\.com\/([^/?#]+)\/([^/?#]+)\/([0-9a-f]{40}(?:[0-9a-f]{24})?)\/([^?#]+)$/;
 const REPORT_PAGE = /^https?:\/\/[^/?#]*\/reports\/([0-9]+)\/?(?:[?#]|$)/;
 const REPORT_JSON = /^https:\/\/(?:www\.)?hackerone\.com\/reports\/([0-9]+)\.json$/;
 

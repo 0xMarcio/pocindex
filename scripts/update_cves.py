@@ -642,11 +642,11 @@ def readme_nested_source_cves(repo: dict[str, Any], headers: dict[str, str]) -> 
     if not directories:
         return set()
     revision = source_artifacts.repository_revision(repo)
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+    if not source_artifacts.valid_revision(revision):
         commit = http_json(f"https://api.github.com/repos/{quote(name, safe='/')}/commits/HEAD",
                            headers=headers)
         revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
-        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        if not source_artifacts.valid_revision(revision):
             raise RuntimeError(f"GitHub repository HEAD is unavailable for {name}")
         repo["revision"] = revision
     payload = http_json(f"https://api.github.com/repos/{quote(name, safe='/')}/git/trees/{revision}?recursive=1",
@@ -1062,7 +1062,7 @@ class GitHubClient:
             existing.add(full_name)
             branch = repo.get("defaultBranchRef")
             revision = str(((branch or {}).get("target") or {}).get("oid") or "")
-            if branch is not None and not re.fullmatch(r"[0-9a-f]{40}", revision):
+            if branch is not None and not source_artifacts.valid_revision(revision):
                 raise RuntimeError(f"GitHub repository HEAD is unavailable for {full_name}")
             revisions[full_name] = revision or None
             text = readme_text(repo)
@@ -1401,7 +1401,7 @@ def discover_github_pocs(
                 commit = http_json(f"https://api.github.com/repos/{quote(name, safe='/')}/commits/HEAD",
                                    headers=client.headers)
                 revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
-                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                if not source_artifacts.valid_revision(revision):
                     raise RuntimeError(f"GitHub repository HEAD is unavailable for {name}")
                 repo["revision"] = revision
                 cves = qualifying_repo_cves(repo, year, blacklist)
@@ -1912,7 +1912,7 @@ def discover_github_pocs(
                 commit = http_json(f"https://api.github.com/repos/{quote(repo_name, safe='/')}/commits/HEAD",
                                    headers=client.headers)
                 revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
-                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                if not source_artifacts.valid_revision(revision):
                     raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
                 repo["defaultBranchRef"] = {"target": {"oid": revision}}
             attach_source_artifacts(repo, client.headers, blacklist, cves=wanted, persist=artifact_cache_write)
@@ -1921,7 +1921,7 @@ def discover_github_pocs(
                 collected.update(collect(repo, year, extra_cves if year not in target_years else None))
             if repo_name in description_repo_cves:
                 revision = source_artifacts.repository_revision(repo)
-                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                if not source_artifacts.valid_revision(revision):
                     raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
                 excluded = source_artifacts.excluded_cves(repo_name, revision)
                 for cve in excluded:
@@ -1938,11 +1938,11 @@ def discover_github_pocs(
                 description_success_keys.update(description_repo_keys[repo_name])
             if readme_repo_cves.get(repo_name):
                 revision = source_artifacts.repository_revision(repo)
-                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                if not source_artifacts.valid_revision(revision):
                     commit = http_json(f"https://api.github.com/repos/{quote(repo_name, safe='/')}/commits/HEAD",
                                        headers=client.headers)
                     revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
-                    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                    if not source_artifacts.valid_revision(revision):
                         raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
                     repo["revision"] = revision
                 excluded = source_artifacts.excluded_cves(repo_name, revision)
@@ -3155,7 +3155,7 @@ def load_discovery_state() -> dict[str, Any]:
     for row in description_pending:
         if (not isinstance(row, dict) or not is_valid_cve(str(row.get("cve") or ""))
                 or not re.fullmatch(r"[^/]+/[^/]+", str(row.get("repository") or ""))
-                or not re.fullmatch(r"[0-9a-f]{40}", str(row.get("revision") or ""))):
+                or not source_artifacts.valid_revision(str(row.get("revision") or ""))):
             raise ValueError("Invalid GitHub description review candidate")
         pair = (row["cve"], row["repository"].lower())
         if pair in pending_pairs:

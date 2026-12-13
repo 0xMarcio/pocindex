@@ -60,6 +60,13 @@ def valid_revision(revision: str) -> bool:
     return bool(re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", revision))
 
 
+def git_blob_oid(content: bytes, expected: str) -> str | None:
+    if not valid_revision(expected):
+        return None
+    digest = hashlib.sha1 if len(expected) == 40 else hashlib.sha256
+    return digest(f"blob {len(content)}\0".encode() + content).hexdigest()
+
+
 def load_reviews(path: Path | None = None) -> list[dict]:
     payload = json.loads((path or REVIEWS).read_text(encoding="utf-8"))
     if payload.get("version") != 1 or not isinstance(payload.get("reviews"), list):
@@ -68,10 +75,10 @@ def load_reviews(path: Path | None = None) -> list[dict]:
         if (not re.fullmatch(r"CVE-\d{4}-\d{4,}", str(row.get("cve", "")))
                 or not re.fullmatch(r"[^/]+/[^/]+", str(row.get("repository", "")))
                 or not valid_path(str(row.get("path", "")))
-                or not re.fullmatch(r"[0-9a-f]{40}", str(row.get("revision", "")))
+                or not valid_revision(str(row.get("revision", "")))
                 or not re.fullmatch(r"[0-9a-f]{64}", str(row.get("sha256", "")))
                 or (("git_oid" in row or "bytes" in row) and (
-                    not re.fullmatch(r"[0-9a-f]{40}", str(row.get("git_oid", "")))
+                    not valid_revision(str(row.get("git_oid", "")))
                     or type(row.get("bytes")) is not int
                     or not 0 < row["bytes"] <= MAX_REVIEWED_BYTES))
                 or row.get("official_state") != "PUBLISHED"
@@ -180,7 +187,7 @@ def reviewed_blob_identity(repository: str, path: str, *, revision: str | None =
             and (allowed is None or row["cve"] in allowed)
             and (include_companions or not row.get("companion_only"))
             and type(row.get("bytes")) is int and 0 < row["bytes"] <= MAX_REVIEWED_BYTES
-            and re.fullmatch(r"[0-9a-f]{40}", str(row.get("git_oid", "")))
+            and valid_revision(str(row.get("git_oid", "")))
             and (oid is None or row["git_oid"] == oid)
             and (size is None or row["bytes"] == size)]
     identities = {(row["sha256"], row["bytes"], row["git_oid"]) for row in rows}
@@ -349,14 +356,14 @@ def inspect_repository(repo: dict, cves: set[str], readme: str, fetch_json, head
 
     def accept_blob(path, size, oid, blob):
         if (not isinstance(size, int) or not 0 < size <= MAX_BYTES
-                or not re.fullmatch(r"[0-9a-f]{40}", str(oid or ""))):
+                or not valid_revision(str(oid or ""))):
             raise RuntimeError(f"Invalid blob identity for {name}/{path}")
         if blob.get("encoding") != "base64" or not isinstance(blob.get("content"), str):
             raise RuntimeError(f"Incomplete source blob for {name}/{path}")
         raw = base64.b64decode("".join(blob["content"].split()), validate=True)
         if len(raw) != size:
             raise RuntimeError(f"Source blob size mismatch for {name}/{path}")
-        if hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() != oid:
+        if git_blob_oid(raw, oid) != oid:
             raise RuntimeError(f"Source blob identity mismatch for {name}/{path}")
         digest = hashlib.sha256(raw).hexdigest()
         if b"\0" in raw and (path, digest) not in reviewed_binary:
@@ -375,7 +382,7 @@ def inspect_repository(repo: dict, cves: set[str], readme: str, fetch_json, head
             if commit is None:
                 return ()
             revision = str(commit.get("sha") or "")
-        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        if not valid_revision(revision):
             raise RuntimeError(f"Invalid artifact revision for {name}")
         same_revision = cached.get("revision") == revision
         if same_revision:

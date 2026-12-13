@@ -24,6 +24,7 @@ from pathlib import Path
 from urllib import error, parse, request
 
 import link_health
+import source_artifacts
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / 'index' / 'archives'
@@ -76,7 +77,7 @@ def pinned_file_parts(url: str) -> tuple[str, str, str] | None:
     parsed = parse.urlsplit(url)
     parts = parse.unquote(parsed.path).strip('/').split('/')
     if (parsed.hostname != 'raw.githubusercontent.com' or len(parts) < 4
-            or not re.fullmatch(r'[0-9a-f]{40}', parts[2])
+            or not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', parts[2])
             or any(part in {'', '.', '..'} for part in parts[3:])):
         return None
     return '/'.join(parts[:2]), parts[2], '/'.join(parts[3:])
@@ -86,7 +87,7 @@ def exact_blob(row: dict) -> str | None:
     blobs = row.get('expected_blobs', ())
     if not row.get('strict_blobs') or not isinstance(blobs, (list, tuple, set)):
         return None
-    if not blobs or not all(isinstance(blob, str) and re.fullmatch(r'[0-9a-f]{40}', blob) for blob in blobs):
+    if not blobs or not all(isinstance(blob, str) and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', blob) for blob in blobs):
         return None
     valid = set(blobs)
     return next(iter(valid)) if len(valid) == 1 else None
@@ -102,7 +103,7 @@ def _reviewed_source_rows() -> tuple[dict, ...]:
 def reviewed_replay_identity(original: str, expected: str) -> dict | None:
     from source_artifacts import reviewed_blob_identity
     parts = pinned_file_parts(original)
-    if not parts or not re.fullmatch(r'[0-9a-f]{40}', expected):
+    if not parts or not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', expected):
         return None
     repository, revision, path = parts
     return reviewed_blob_identity(repository, path, revision=revision, oid=expected,
@@ -126,7 +127,7 @@ def valid_snapshot(row: dict, *, legacy_slash: bool = False) -> bool:
                     and snapshot_url(match[2], match[1]) == snap['url']
                     and (not row.get('original') or equivalent(match[2], row['original'], legacy_slash=legacy_slash))
                     and snap.get('verified_at')
-                    and ('blob' not in snap or bool(re.fullmatch(r'[0-9a-f]{40}', str(snap['blob'])))))
+                    and ('blob' not in snap or bool(re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(snap['blob'])))))
     except (ValueError, TypeError):
         return False
 
@@ -183,10 +184,10 @@ def reviewed_parent_hash_failures(manifests: dict) -> set[tuple[str, str, str]]:
         repository = str(manifest.get('repository', ''))
         revision = manifest.get('revision', '')
         original = manifest.get('original', '')
-        if not repository or not re.fullmatch(r'[0-9a-f]{40}', revision) or not isinstance(original, str):
+        if not repository or not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', revision) or not isinstance(original, str):
             continue
         parsed = parse.urlsplit(original)
-        pinned = re.fullmatch(r'/([^/]+/[^/]+)/(?:blob|raw)/([0-9a-f]{40})/(.+)',
+        pinned = re.fullmatch(r'/([^/]+/[^/]+)/(?:blob|raw)/([0-9a-f]{40}(?:[0-9a-f]{24})?)/(.+)',
                               parse.unquote(parsed.path))
         if (identity(original) != key or parsed.hostname not in {'github.com', 'www.github.com'}
                 or not pinned or pinned[1].casefold() != repository.casefold() or pinned[2] != revision):
@@ -226,7 +227,7 @@ def load_raw_oid_records(directory: Path = RAW_OIDS_DIRECTORY) -> dict:
             raise ValueError(f'Invalid raw OID shard: {path}')
         for key, row in payload['entries'].items():
             if (not isinstance(row, dict) or identity(key) != key or not pinned_file(key)
-                    or row.get('oid') and not re.fullmatch(r'[0-9a-f]{40}', str(row['oid']))
+                    or row.get('oid') and not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(row['oid']))
                     or any(field in row and not isinstance(row[field], str)
                            for field in ('checked_at', 'next_check_at', 'error', 'recovered_at'))
                     or row.get('recovered_at') and (row['recovered_at'] != row.get('checked_at')
@@ -240,7 +241,7 @@ def load_raw_oids(directory: Path = RAW_OIDS_DIRECTORY) -> dict:
     return {key: None if row.get('error') == 'oid-conflict' else row['oid']
             for key, row in load_raw_oid_records(directory).items()
             if row.get('error') == 'oid-conflict'
-            or re.fullmatch(r'[0-9a-f]{40}', str(row.get('oid', '')))}
+            or re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(row.get('oid', '')))}
 
 
 def save_raw_oid_records(records: dict, changed: set[str], directory: Path = RAW_OIDS_DIRECTORY) -> None:
@@ -271,7 +272,7 @@ def source_selection(row: dict, parent: str, manifests: dict, raw_oids: dict | N
     if key in raw_oids and raw_oids[key] is None:
         return {}
     raw_oid = raw_oids.get(key)
-    authoritative = bool(re.fullmatch(r'[0-9a-f]{40}', str(raw_oid or '')))
+    authoritative = bool(re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(raw_oid or '')))
     reviewed = reviewed_primary_sources() if reviewed is None and not manifest else reviewed
     approved = {cve for cve in row.get('cves', []) if (reviewed or {}).get((cve, identity(parent))) == key}
     if not manifest and approved:
@@ -282,7 +283,7 @@ def source_selection(row: dict, parent: str, manifests: dict, raw_oids: dict | N
                              if entry.get('path') == path
                              and (entry.get('revision') or root.get('revision')) == revision
                              and set(entry.get('cves', [])) & approved
-                             and re.fullmatch(r'[0-9a-f]{40}', str(entry.get('oid', '')))), None)
+                             and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(entry.get('oid', '')))), None)
             if selected:
                 if authoritative and selected['oid'] != raw_oid:
                     return {}
@@ -351,7 +352,7 @@ def best_publishable_snapshot(row: dict, raw_oids: dict | None = None) -> dict |
         if key in raw_oids and raw_oids[key] is None:
             return None
         oid = raw_oids.get(key)
-        if re.fullmatch(r'[0-9a-f]{40}', str(oid or '')):
+        if re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(oid or '')):
             target = {'original': row['original'], 'expected_blobs': [oid], 'strict_blobs': True}
             return proven_snapshot(row, target)
     return max(publishable_snapshots(row), key=lambda snap: snap['timestamp'], default=None)
@@ -361,7 +362,7 @@ def snapshot_proven(row: dict, snap: dict, target: dict) -> bool:
     expected = exact_blob(target)
     stamped = snap.get('blob')
     if stamped:
-        return bool(re.fullmatch(r'[0-9a-f]{40}', str(stamped)) and (not expected or stamped == expected))
+        return bool(re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(stamped)) and (not expected or stamped == expected))
     # Existing strict single-OID rows were replay-verified under that target.
     # A later target may not inherit that proof without an explicit replay.
     return bool(expected and not row.get('proof_required') and exact_blob(row) == expected)
@@ -423,10 +424,10 @@ def merge_verified_snapshots(winner: dict, other: dict) -> None:
         if len(ordered) > 1:
             retained.append(ordered[-1])
         if pinned_file(original or '') and not any(
-                re.fullmatch(r'[0-9a-f]{40}', str(snap.get('blob', '')))
+                re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(snap.get('blob', '')))
                 and (not expected or snap['blob'] == expected) for snap in retained):
             proven = [snap for snap in ordered
-                      if re.fullmatch(r'[0-9a-f]{40}', str(snap.get('blob', '')))
+                      if re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(snap.get('blob', '')))
                       and (not expected or snap['blob'] == expected)]
             if proven:
                 retained[0] = proven[-1]
@@ -461,7 +462,7 @@ def pinned_release_targets(rows: list[dict], manifests: dict, raw_oids: dict) ->
     targets = {}
     for row in rows:
         parsed = parse.urlsplit(row.get('url', ''))
-        pinned = re.fullmatch(r'/([^/]+/[^/]+)/(?:blob|raw)/([0-9a-f]{40})/(.+)',
+        pinned = re.fullmatch(r'/([^/]+/[^/]+)/(?:blob|raw)/([0-9a-f]{40}(?:[0-9a-f]{24})?)/(.+)',
                               parse.unquote(parsed.path))
         if (parsed.hostname not in {'github.com', 'www.github.com'} or not pinned
                 or any(part in {'', '.', '..'} for part in pinned[3].split('/'))
@@ -483,7 +484,7 @@ def pinned_release_targets(rows: list[dict], manifests: dict, raw_oids: dict) ->
                 history = row.get('history_blobs', {})
                 blob = (history.get(path) if row.get('commit_verified') and row.get('sha') == revision
                         and isinstance(history, dict) else None)
-        if not re.fullmatch(r'[0-9a-f]{40}', str(blob or '')):
+        if not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(blob or '')):
             continue
         target = targets.setdefault(key, {'original': raw, 'cves': [], 'parent': parent,
                                           'parent_original': row['url'], 'parents': {},
@@ -562,7 +563,7 @@ def published_snapshots(records: dict | None = None, allowed: set | None = None,
         selections = ({parent: source_selection(row, parent, manifests, raw_oids, reviewed, parent_failures)
                        for parent in parents} if parts else {})
         selected_oids = {selected['oid'] for selected in selections.values()
-                         if selected and re.fullmatch(r'[0-9a-f]{40}', str(selected.get('oid', '')))}
+                         if selected and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(selected.get('oid', '')))}
         if len(selected_oids) > 1:
             continue
         captured = best_publishable_snapshot(row, raw_oids)
@@ -658,7 +659,7 @@ def archived_fallbacks(records: dict | None = None, blacklist=(), exclusions=())
             if selection == {}:
                 continue
             source_snap = snap
-            if selection and re.fullmatch(r'[0-9a-f]{40}', str(selection.get('oid', ''))):
+            if selection and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(selection.get('oid', ''))):
                 source_snap = proven_snapshot(row, {'original': row['original'],
                                                     'expected_blobs': [selection['oid']], 'strict_blobs': True})
                 if not source_snap:
@@ -744,8 +745,10 @@ def response_bytes(response, limit: int) -> bytes:
     return body
 
 
-def reviewed_response_hashes(response, size: int) -> tuple[int, str, str]:
+def reviewed_response_hashes(response, size: int, expected: str) -> tuple[int, str, str]:
     """Hash one reviewed large response without retaining or duplicating it."""
+    if not source_artifacts.valid_revision(expected):
+        raise ArchiveError('invalid-reviewed-blob')
     encoding = response.headers.get('Content-Encoding', '').lower()
     if encoding in {'', 'identity'}:
         stream = response
@@ -753,7 +756,7 @@ def reviewed_response_hashes(response, size: int) -> tuple[int, str, str]:
         stream = gzip.GzipFile(fileobj=response)
     else:
         raise ArchiveError('unsupported-response-encoding')
-    git_digest = hashlib.sha1(f'blob {size}\0'.encode())
+    git_digest = (hashlib.sha1 if len(expected) == 40 else hashlib.sha256)(f'blob {size}\0'.encode())
     reviewed_digest = hashlib.sha256()
     total = 0
     try:
@@ -960,7 +963,7 @@ def verify_snapshot(snap: dict, original: str, expected_blobs=(), repo_id=None, 
                 '/web/' + snap['timestamp'] + 'id_/', 1)[1]
             if not equivalent(final_original, original):
                 return False
-            streamed = reviewed_response_hashes(response, reviewed['bytes']) if raw and reviewed else None
+            streamed = reviewed_response_hashes(response, reviewed['bytes'], expected) if raw and reviewed else None
             body = None if streamed else response_bytes(response, limit)
             mime = response.headers.get('Content-Type', '').lower()
         if streamed:
@@ -978,7 +981,7 @@ def verify_snapshot(snap: dict, original: str, expected_blobs=(), repo_id=None, 
         if raw and not expected:
             return False
         if raw and not streamed:
-            digest = hashlib.sha1(b'blob ' + str(len(body)).encode() + b'\0' + body).hexdigest()
+            digest = source_artifacts.git_blob_oid(body, expected)
             if digest != expected:
                 return False
             verified_raw = True
@@ -1124,9 +1127,9 @@ def inventory(min_year: int = 2026) -> dict:
         sha = row.get('sha') if row.get('commit_verified') else None
         repo = link_health.repository(url)
         files = set()
-        if repo and re.fullmatch(r'[0-9a-f]{40}', sha or ''):
+        if repo and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', sha or ''):
             files.update((sha, path) for path in row.get('history_paths', []))
-        pinned = re.fullmatch(r'/[^/]+/[^/]+/(?:blob|raw)/([0-9a-f]{40})/(.+)', parse.urlsplit(url).path)
+        pinned = re.fullmatch(r'/[^/]+/[^/]+/(?:blob|raw)/([0-9a-f]{40}(?:[0-9a-f]{24})?)/(.+)', parse.urlsplit(url).path)
         if repo and pinned:
             files.add((pinned[1], parse.unquote(pinned[2])))
         for revision, path in sorted(files):
@@ -1147,15 +1150,15 @@ def inventory(min_year: int = 2026) -> dict:
             item.setdefault('parents', {})[key] = url
             history_blobs = row.get('history_blobs', {})
             if (revision == sha and isinstance(history_blobs, dict)
-                    and re.fullmatch(r'[0-9a-f]{40}', str(history_blobs.get(path, '')))):
+                    and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(history_blobs.get(path, '')))):
                 item.setdefault('_blob_candidates', set()).add(history_blobs[path])
             manifest_oid = raw_oids.get(raw_key)
-            if re.fullmatch(r'[0-9a-f]{40}', str(manifest_oid or '')):
+            if re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(manifest_oid or '')):
                 item.setdefault('_blob_candidates', set()).add(manifest_oid)
             if review_raw == raw_key:
                 selection = source_selection({'original': raw, 'cves': [row['cve']]}, key,
                                              manifests, raw_oids, reviewed, parent_failures)
-                if selection and re.fullmatch(r'[0-9a-f]{40}', str(selection.get('oid', ''))):
+                if selection and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(selection.get('oid', ''))):
                     item.setdefault('_blob_candidates', set()).add(selection['oid'])
             if row['cve'] not in item['cves']:
                 item['cves'].append(row['cve'])
@@ -1167,14 +1170,14 @@ def inventory(min_year: int = 2026) -> dict:
             continue
         target = result[parent]
         repo, revision = manifest.get('repository', ''), manifest.get('revision', '')
-        if repo != link_health.repository(target['original']) or not re.fullmatch(r'[0-9a-f]{40}', revision):
+        if repo != link_health.repository(target['original']) or not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', revision):
             continue
         files = sorted(manifest.get('files', []), key=lambda entry: source_rank(entry.get('path', ''), target['cves']))
         for rank, entry in enumerate(files):
             path, oid = entry.get('path', ''), entry.get('oid', '')
             revision = entry.get('revision') or manifest.get('revision', '')
             if (not path or any(p in {'', '.', '..'} for p in path.split('/'))
-                    or not re.fullmatch(r'[0-9a-f]{40}', oid) or not re.fullmatch(r'[0-9a-f]{40}', revision)):
+                    or not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', oid) or not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', revision)):
                 continue
             raw = f'https://raw.githubusercontent.com/{repo}/{revision}/{parse.quote(path, safe="/")}'
             if reviewed_hash_failed(manifests, repo, revision, path, parent_failures):
@@ -1205,7 +1208,7 @@ def inventory(min_year: int = 2026) -> dict:
         authoritative = raw_oids.get(key) if pinned_file(key) else None
         if pinned_file(key) and key in raw_oids and authoritative is None:
             candidates = set()
-        elif re.fullmatch(r'[0-9a-f]{40}', str(authoritative or '')):
+        elif re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(authoritative or '')):
             candidates = {authoritative}
         if len(candidates) == 1:
             target.update(expected_blobs=list(candidates), strict_blobs=True)

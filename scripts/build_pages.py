@@ -64,7 +64,7 @@ AUTHORITY = re.compile(r"https?://([^/?#@\x00-\x20\x7f\\]*)(?=[/?#]|\Z)")
 # A saved source file, as logic.js reads it: the raw bytes of one file at a
 # pinned commit of the page's own GitHub repository, or the JSON of the page's
 # own HackerOne report.
-RAW_FILE = re.compile(r"https://raw\.githubusercontent\.com/([^/?#]+)/([^/?#]+)/([0-9a-f]{40})/([^?#]+)")
+RAW_FILE = re.compile(r"https://raw\.githubusercontent\.com/([^/?#]+)/([^/?#]+)/([0-9a-f]{40}(?:[0-9a-f]{24})?)/([^?#]+)")
 REPORT_PAGE = re.compile(r"https?://[^/?#]*/reports/([0-9]+)/?(?:[?#]|\Z)")
 REPORT_JSON = re.compile(r"https://(?:www\.)?hackerone\.com/reports/([0-9]+)\.json")
 DOT_SEGMENT = re.compile(r"(?:\.|%2e){1,2}", re.I)

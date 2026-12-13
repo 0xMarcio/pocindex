@@ -199,7 +199,7 @@ def unresolved_raw_targets(targets: dict) -> dict[str, dict[str, dict]]:
 def backfill_raw_oids(raw_targets: dict, records: dict, client: GitHub, *, limit: int,
                       directory: Path = archive.RAW_OIDS_DIRECTORY) -> set[str]:
     pending = [key for key in raw_targets
-               if not re.fullmatch(r'[0-9a-f]{40}', str(records.get(key, {}).get('oid', '')))
+               if not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(records.get(key, {}).get('oid', '')))
                and records.get(key, {}).get('next_check_at', '') <= archive.now()]
     pending.sort(key=lambda key: (records.get(key, {}).get('checked_at', ''), key))
     changed = set()
@@ -233,7 +233,7 @@ def backfill_raw_oids(raw_targets: dict, records: dict, client: GitHub, *, limit
             else:
                 oid = (found.get('sha') if isinstance(found, dict) and found.get('type') == 'file'
                        and found.get('path') == path else None)
-                if re.fullmatch(r'[0-9a-f]{40}', str(oid or '')):
+                if re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(oid or '')):
                     if conflicted:
                         try:
                             body = client.read(key)
@@ -248,7 +248,7 @@ def backfill_raw_oids(raw_targets: dict, records: dict, client: GitHub, *, limit
                         except (OSError, HTTPException, EOFError, ValueError, archive.ArchiveError):
                             row['next_check_at'] = archive.after(86400)
                         else:
-                            actual = hashlib.sha1(b'blob ' + str(len(body)).encode() + b'\0' + body).hexdigest()
+                            actual = source_artifacts.git_blob_oid(body, oid)
                             if actual == oid:
                                 row['oid'] = oid
                                 row['recovered_at'] = row['checked_at']
@@ -275,7 +275,7 @@ def inspect(target: dict, old: dict, client: GitHub, *, file_limit=40) -> dict:
     ref = parts[3] if len(parts) > 3 and parts[2] in {'blob', 'tree', 'raw'} else 'HEAD'
     commit = client.json(base + '/commits/' + parse.quote(ref, safe=''))
     revision = commit.get('sha') if isinstance(commit, dict) else None
-    if not re.fullmatch(r'[0-9a-f]{40}', str(revision or '')):
+    if not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(revision or '')):
         if hasattr(client, 'invalid'):
             client.invalid('invalid-commit-response')
         raise ValueError('invalid-commit-response')
@@ -316,7 +316,7 @@ def inspect(target: dict, old: dict, client: GitHub, *, file_limit=40) -> dict:
                 continue
             raw = f'https://raw.githubusercontent.com/{repo}/{revision}/{parse.quote(readme_entry["path"], safe="/")}'
             body = client.read(raw)
-            oid = hashlib.sha1(b'blob ' + str(len(body)).encode() + b'\0' + body).hexdigest()
+            oid = source_artifacts.git_blob_oid(body, str(readme_entry.get('sha') or ''))
             if oid != readme_entry.get('sha'):
                 raise ValueError('readme-hash-mismatch')
             readme += '\n' + body.decode('utf-8', 'replace')
@@ -355,7 +355,7 @@ def inspect(target: dict, old: dict, client: GitHub, *, file_limit=40) -> dict:
                                        + parse.urlencode({'ref': revision}))
                 maximum = reviewed_blob['bytes'] if reviewed_blob else MAX_SOURCE_BYTES
                 if (not isinstance(contents, dict) or contents.get('type') != 'file'
-                        or contents.get('path') != path or not re.fullmatch(r'[0-9a-f]{40}', str(contents.get('sha', '')))
+                        or contents.get('path') != path or not re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(contents.get('sha', '')))
                         or not isinstance(contents.get('size'), int) or not 0 < contents['size'] <= maximum):
                     if hasattr(client, 'invalid'):
                         client.invalid('invalid-contents-response')
@@ -381,7 +381,7 @@ def inspect(target: dict, old: dict, client: GitHub, *, file_limit=40) -> dict:
                 failed[path] = type(exc).__name__
             continue
         oid = (reviewed_blob['git_oid'] if reviewed_blob else
-               hashlib.sha1(b'blob ' + str(len(body)).encode() + b'\0' + body).hexdigest())
+               source_artifacts.git_blob_oid(body, str(entry.get('sha') or '')))
         if oid != entry.get('sha'):
             row.update(error='source-hash-mismatch', complete=False)
             failed[path] = 'source-hash-mismatch'
@@ -410,7 +410,7 @@ def inspect(target: dict, old: dict, client: GitHub, *, file_limit=40) -> dict:
                         'cves': sorted(cves)}
             previous = previous_files.get(path, {})
             prior_revision = previous.get('revision', old.get('revision', ''))
-            if previous.get('oid') == oid and re.fullmatch(r'[0-9a-f]{40}', prior_revision) and prior_revision != revision:
+            if previous.get('oid') == oid and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', prior_revision) and prior_revision != revision:
                 selected['revision'] = prior_revision
             row['files'].append(selected)
         checked.add(path)
@@ -470,10 +470,10 @@ def main():
             service_failed = str(exc) == 'github-http-401' or str(exc).startswith('github-http-5')
         if changed:
             archive.save_raw_oid_records(records, changed, args.raw_oids_directory)
-        resolved = sum(bool(re.fullmatch(r'[0-9a-f]{40}', str(records.get(key, {}).get('oid', ''))))
+        resolved = sum(bool(re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(records.get(key, {}).get('oid', ''))))
                        for key in raw_targets)
         malformed_batch = bool(client.invalid_responses) and not any(
-            re.fullmatch(r'[0-9a-f]{40}', str(records.get(key, {}).get('oid', ''))) for key in changed)
+            re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(records.get(key, {}).get('oid', ''))) for key in changed)
         print(json.dumps({'targets': len(raw_targets), 'resolved': resolved,
                           'remaining': len(raw_targets) - resolved, 'processed': len(changed)}))
         return int(service_failed or malformed_batch

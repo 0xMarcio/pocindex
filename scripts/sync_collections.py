@@ -77,7 +77,7 @@ def source_head(repo: str, branch: str) -> str:
     obj = payload.get("object") if isinstance(payload, dict) else None
     if (
         not isinstance(obj, dict) or payload.get("ref") != f"refs/heads/{branch}"
-        or obj.get("type") != "commit" or not re.fullmatch(r"[0-9a-f]{40}", str(obj.get("sha") or ""))
+        or obj.get("type") != "commit" or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", str(obj.get("sha") or ""))
     ):
         raise ValueError(f"{repo}: missing or invalid source HEAD")
     return obj["sha"]
