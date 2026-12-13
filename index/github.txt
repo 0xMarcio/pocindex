@@ -30138,7 +30138,6 @@ CVE-2026-99362 - https://github.com/CaptainAI-Labs/CVE-2026-99362
 CVE-2026-99362 - https://github.com/achrafzaryouh/CVE-2026-99362
 CVE-2026-99491 - https://github.com/miaocuijiaoo/CVE-2026-99491-Root
 CVE-2026-46331 - https://github.com/theendofabbys/pedit-cow
-CVE-2022-42889 - https://github.com/engranaabubakar/CVE-2022-42889
 CVE-2024-6387 - https://github.com/CKevens/CVE-2024-6387
 CVE-2025-13605 - https://github.com/lukasz-rybak/3onedata-cve
 CVE-2025-38616 - https://github.com/nanabingies/cve-2025-38616
@@ -30162,7 +30161,6 @@ CVE-2026-137330 - https://github.com/zepilintraleet/CVE-2026-137330
 CVE-2026-143961 - https://github.com/rxsklife/CVE-2026-143961
 CVE-2026-14534 - https://github.com/googlesky/CVE-2026-14534
 CVE-2026-20637 - https://github.com/carlosmenezes0209-rgb/CVE-2026-20637
-CVE-2026-26331 - https://github.com/dxlerYT/CVE-2026-26331
 CVE-2026-33017 - https://github.com/K3ysTr0K3R/CVE-2026-33017
 CVE-2026-42140 - https://github.com/lukasz-rybak/xwiki-cve
 CVE-2026-43499 - https://github.com/MaheshSharan/CVE-2026-43499-T3_Ultra
@@ -30212,7 +30210,6 @@ CVE-2020-9442 - https://github.com/hessandrew/CVE-2020-9442
 CVE-2021-22205 - https://github.com/sedstef/CVE-2021-22205-GitLab-RCE
 CVE-2023-6931 - https://github.com/salvere002/sony-tv-root
 CVE-2024-6387 - https://github.com/GabrieleDattile/CVE-2024-6387
-CVE-2024-8949 - https://github.com/gh-ost00/CVE-2024-8949-POC
 CVE-2025-24813 - https://github.com/wazuhuserwazuh-afk/CVE-2025-24813
 CVE-2025-64512 - https://github.com/frexyy8989/CVE-2025-64512-Exploit-PoC
 CVE-2025-67494 - https://github.com/Augmaster/POC-CVE-2025-67494
@@ -30836,3 +30833,4 @@ CVE-2026-109618 - https://github.com/fleajion/PHP2shell-Labs
 CVE-2026-109619 - https://github.com/fleajion/PHP2shell-Labs
 CVE-2019-1732 - https://github.com/00xAuto/tagWND-CVE-2019-1732
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2022-36804 - https://github.com/DanielHallbro/CVE-2022-36804-Bitbucket-RCE-Analysis

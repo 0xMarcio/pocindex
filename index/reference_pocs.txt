@@ -40217,3 +40217,6 @@ CVE-2026-150710 - https://github.com/user-attachments/files/35117267/attachments
 CVE-2026-150718 - https://github.com/user-attachments/files/34924278/poc_crx_no_stsc.zip
 CVE-2026-150719 - https://github.com/chenfan0/fideo-live-record/issues/86
 CVE-2026-150720 - https://github.com/BlueBubblesApp/bluebubbles-server/issues/858
+CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
+CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035
+CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11

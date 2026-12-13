@@ -14910,7 +14910,6 @@ CVE-2010-3405 - http://aix.software.ibm.com/aix/efixes/security/sa_snap_advisory
 CVE-2010-3406 - http://aix.software.ibm.com/aix/efixes/security/sa_snap_advisory.asc
 CVE-2010-3407 - http://www.exploit-db.com/exploits/15005
 CVE-2010-3419 - http://packetstormsecurity.org/1009-exploits/fcms-rfi.txt
-CVE-2010-3425 - http://cloudscan.blogspot.com/2010/09/vendorsmarterstats-bug-cross-site.html
 CVE-2010-3426 - http://packetstormsecurity.org/1009-exploits/joomlajphone-lfi.txt
 CVE-2010-3429 - http://www.ocert.org/advisories/ocert-2010-004.html
 CVE-2010-3429 - http://www.openwall.com/lists/oss-security/2010/09/28/4
@@ -39643,8 +39642,6 @@ CVE-2019-12276 - http://packetstormsecurity.com/files/153373/GrandNode-4.40-Path
 CVE-2019-12279 - http://packetstormsecurity.com/files/153040/Nagios-XI-5.6.1-SQL-Injection.html
 CVE-2019-12279 - https://github.com/JameelNabbo/exploits/blob/master/nagiosxi%20username%20sql%20injection.txt
 CVE-2019-12280 - http://packetstormsecurity.com/files/153374/PC-Doctor-Toolbox-DLL-Hijacking.html
-CVE-2019-12288 - http://f1security.co.kr/cve/cve_190314.htm
-CVE-2019-12289 - http://f1security.co.kr/cve/cve_190314.htm
 CVE-2019-12299 - https://medium.com/insidersec0x42/centraleyezer-stored-xss-using-html-entities-cve-2019-12299-5c295ae54ef
 CVE-2019-1230 - https://portal.msrc.microsoft.com/en-US/security-guidance/advisory/CVE-2019-1230
 CVE-2019-12301 - https://jira.percona.com/browse/PS-5640
@@ -53370,7 +53367,6 @@ CVE-2021-33558 - https://github.com/mdanzaruddin/CVE-2021-33558./issues/1
 CVE-2021-33561 - https://www.exploit-db.com/exploits/49901
 CVE-2021-33562 - https://www.exploit-db.com/exploits/49901
 CVE-2021-33564 - https://github.com/mlr0p/CVE-2021-33564
-CVE-2021-33564 - https://zxsecurity.co.nz/research/argunment-injection-ruby-dragonfly/
 CVE-2021-33570 - http://packetstormsecurity.com/files/162831/Postbird-0.8.4-Cross-Site-Scripting-Local-File-Inclusion.html
 CVE-2021-33570 - http://packetstormsecurity.com/files/162872/Postbird-0.8.4-XSS-LFI-Insecure-Data-Storage.html
 CVE-2021-33570 - https://github.com/Paxa/postbird/issues/132
@@ -63242,7 +63238,6 @@ CVE-2022-4497 - https://wpscan.com/vulnerability/3fa6c8b3-6b81-4fe3-b997-25c9e5f
 CVE-2022-4502 - https://huntr.dev/bounties/5bdef791-6886-4008-b9ba-045cb4524114
 CVE-2022-45025 - https://github.com/shd101wyy/vscode-markdown-preview-enhanced/issues/639
 CVE-2022-45026 - https://github.com/shd101wyy/vscode-markdown-preview-enhanced/issues/640
-CVE-2022-45027 - https://zxsecurity.co.nz/research/advisories/perfsonar-multiple/
 CVE-2022-45028 - https://seanpesce.blogspot.com/2022/11/unauthenticated-stored-xss-in-arris.html
 CVE-2022-4503 - https://huntr.dev/bounties/4cba644c-a2f5-4ed7-af5d-f2cab1895e13
 CVE-2022-45030 - http://packetstormsecurity.com/files/171613/rconfig-3.9.7-SQL-Injection.html
@@ -63286,7 +63281,6 @@ CVE-2022-45185 - https://github.com/Orange-Cyberdefense/CVE-repository/blob/mast
 CVE-2022-45186 - https://github.com/Orange-Cyberdefense/CVE-repository/blob/master/PoCs/poc_SuiteCRM.py
 CVE-2022-45202 - https://github.com/gpac/gpac/issues/2296
 CVE-2022-45204 - https://github.com/gpac/gpac/issues/2307
-CVE-2022-45213 - https://zxsecurity.co.nz/research/advisories/perfsonar-multiple/
 CVE-2022-45218 - https://www.sourcecodester.com/sites/default/files/download/oretnom23/hrm.zip
 CVE-2022-45221 - https://medium.com/%40just0rg/web-based-student-clearance-system-in-php-free-source-code-v1-0-unrestricted-input-leads-to-xss-5802ead12124
 CVE-2022-45221 - https://medium.com/@just0rg/web-based-student-clearance-system-in-php-free-source-code-v1-0-unrestricted-input-leads-to-xss-5802ead12124
@@ -117408,3 +117402,22 @@ CVE-2026-150710 - https://github.com/user-attachments/files/35117267/attachments
 CVE-2026-150718 - https://github.com/user-attachments/files/34924278/poc_crx_no_stsc.zip
 CVE-2026-150719 - https://github.com/chenfan0/fideo-live-record/issues/86
 CVE-2026-150720 - https://github.com/BlueBubblesApp/bluebubbles-server/issues/858
+CVE-2017-11680 - https://github.com/s3inlc/hashtopussy/issues/241
+CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
+CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
+CVE-2017-12979 - https://github.com/splitbrain/dokuwiki/issues/2080
+CVE-2017-15931 - https://github.com/radare/radare2/issues/8731
+CVE-2017-6535 - https://github.com/WPO-Foundation/webpagetest/issues/832
+CVE-2018-14015 - https://github.com/radare/radare2/issues/10465
+CVE-2018-14387 - https://github.com/robiso/wondercms/issues/64
+CVE-2020-22312 - https://github.com/wlx65003/HZNUOJ/issues/17
+CVE-2022-24278 - https://github.com/neocotic/convert-svg/issues/86
+CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
+CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132
+CVE-2025-4193 - https://github.com/XuepengZhao-insp/vuldb/issues/5
+CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
+CVE-2025-8330 - https://github.com/zgqsdx/cve/issues/1
+CVE-2026-1196 - https://github.com/SourByte05/MineAdmin-Vulnerability/issues/3
+CVE-2026-2934 - https://github.com/ZZCTD/CVE/issues/5
+CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035
+CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11

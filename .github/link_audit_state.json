@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-12T19:12:39.823882+00:00",
-  "cursor": "cygnusx-26/cve-2022-44268-fixed-poc",
-  "recovery_cursor": "https://github.com/minisweetbeen/src/issues/5",
-  "reference_cursor": "https://www.vulncheck.com/advisories/a10-networks-ax-loadbalancer-path-traversal",
-  "repository_recovery_cursor": "piecar21/cve-2026-48356"
+  "checked": "2026-12-13T18:44:21.225127+00:00",
+  "cursor": "ghost-bx1/hashicorp-exploits",
+  "recovery_cursor": "https://wpvulndb.com/vulnerabilities/9627",
+  "reference_cursor": "http://packetstormsecurity.org/0912-exploits/iescorts-sql.txt",
+  "repository_recovery_cursor": "jonathan1010/cve-2026-69251"
 }
