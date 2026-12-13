@@ -30817,4 +30817,6 @@ CVE-2026-150705 - https://github.com/afterexam/vuln-repro
 CVE-2026-142748 - https://github.com/fahimalshihab/NemesIIS-CVE-2026-142748-
 CVE-2026-142748 - https://github.com/jbr1337/cve-2026-142748-Reverse-Shell
 CVE-2026-111182 - https://github.com/dexteon/cve-2026-111182-orjson-poc
+CVE-2026-142383 - https://github.com/pouyadarabi/CVE-2026-142383
+CVE-2026-94182 - https://github.com/safebyte-sbc/papercut-cve-2026-94182
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
