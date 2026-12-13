@@ -30810,4 +30810,8 @@ CVE-2025-32463 - https://github.com/BradyWill42/CNIT471FinalProject
 CVE-2025-50428 - https://github.com/BradyWill42/CNIT471FinalProject
 CVE-2026-137827 - https://github.com/dexteon/cve-2026-137827-apache-http2-poc
 CVE-2026-99490 - https://github.com/Yunnijian/CVE-2026-99490
+CVE-2026-150674 - https://github.com/googlesky/CVE-2026-150674
+CVE-2026-47559 - https://github.com/junghyunpark2001/cves
+CVE-2026-47563 - https://github.com/junghyunpark2001/cves
+CVE-2026-120201 - https://github.com/Nxploited/CVE-2026-120201
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
