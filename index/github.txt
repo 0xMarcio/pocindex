@@ -30803,4 +30803,7 @@ CVE-2019-2215 - https://github.com/wzjwzjsd/cve-2019-2215-sagit-temp-root
 CVE-2026-50656 - https://github.com/shanon00/defender-lpe-sigma
 CVE-2026-69414 - https://github.com/shanon00/defender-lpe-sigma
 CVE-2026-98276 - https://github.com/SonaCreator216/mochi
+CVE-2026-140097 - https://github.com/radvansec/CVE-2026-140097
+CVE-2026-141110 - https://github.com/dinosn/CVE-2026-141110
+CVE-2026-98260 - https://github.com/Sehan64/TimerRoot-EN
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
