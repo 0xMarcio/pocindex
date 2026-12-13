@@ -30806,4 +30806,8 @@ CVE-2026-98276 - https://github.com/SonaCreator216/mochi
 CVE-2026-140097 - https://github.com/radvansec/CVE-2026-140097
 CVE-2026-141110 - https://github.com/dinosn/CVE-2026-141110
 CVE-2026-98260 - https://github.com/Sehan64/TimerRoot-EN
+CVE-2025-32463 - https://github.com/BradyWill42/CNIT471FinalProject
+CVE-2025-50428 - https://github.com/BradyWill42/CNIT471FinalProject
+CVE-2026-137827 - https://github.com/dexteon/cve-2026-137827-apache-http2-poc
+CVE-2026-99490 - https://github.com/Yunnijian/CVE-2026-99490
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
