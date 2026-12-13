@@ -30823,4 +30823,13 @@ CVE-2026-142748 - https://github.com/Khatim-Aly/nemesIIS-poc
 CVE-2026-43499 - https://github.com/A8Cl233395/smartisan-r2-ghostlock-root
 CVE-2026-43499 - https://github.com/BaicaiD/Sharp_R3_SH_04L-Root
 CVE-2022-25664 - https://github.com/BaicaiD/Sharp_R3_SH_04L-Root
+CVE-2019-0808 - https://github.com/25s001/ISproject
+CVE-2019-13358 - https://github.com/DevBlocks42/CVE-2019-13358
+CVE-2019-14287 - https://github.com/Alvnooo/PoC
+CVE-2019-19781 - https://github.com/hackingyseguridad/webaudit
+CVE-2019-2181 - https://github.com/gotwig/SnuSnuRoot-Maverick
+CVE-2019-3859 - https://github.com/DeepthiDayanand/DualGuard-Address-Sanitizer
+CVE-2019-5786 - https://github.com/25s001/ISproject
+CVE-2025-64714 - https://github.com/sudoanthony/cve-2025-64714-privatebin-lfi
+CVE-2026-142748 - https://github.com/CaptainAI-Labs/CVE-2026-142748-public
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
