@@ -30814,4 +30814,5 @@ CVE-2026-150674 - https://github.com/googlesky/CVE-2026-150674
 CVE-2026-47559 - https://github.com/junghyunpark2001/cves
 CVE-2026-47563 - https://github.com/junghyunpark2001/cves
 CVE-2026-120201 - https://github.com/Nxploited/CVE-2026-120201
+CVE-2026-150705 - https://github.com/afterexam/vuln-repro
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
