@@ -30796,4 +30796,5 @@ CVE-2026-99235 - https://github.com/Yunnijian/CVE-2026-99235
 CVE-2026-147791 - https://github.com/YongSheng109/CVE-2026-147791
 CVE-2026-111182 - https://github.com/dexteon/CVE-2026-111182-poc
 CVE-2026-150683 - https://github.com/googlesky/CVE-2026-150683
+CVE-2026-136270 - https://github.com/dexteon/CVE-2026-136270-poc
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
