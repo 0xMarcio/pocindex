@@ -30797,4 +30797,7 @@ CVE-2026-111182 - https://github.com/dexteon/CVE-2026-111182-poc
 CVE-2026-150683 - https://github.com/googlesky/CVE-2026-150683
 CVE-2026-136270 - https://github.com/dexteon/CVE-2026-136270-poc
 CVE-2026-141275 - https://github.com/ex-cal1bur/CVE-2026-141275
+CVE-2026-137827 - https://github.com/dexteon/CVE-2026-137827-poc
+CVE-2026-98432 - https://github.com/wzjwzjsd/cve-2026-98432-tcp-uaf
+CVE-2019-2215 - https://github.com/wzjwzjsd/cve-2019-2215-sagit-temp-root
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
