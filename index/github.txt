@@ -22320,7 +22320,6 @@ CVE-2025-24813 - https://github.com/Enzo-Tssn/PCS3844-CVE_2025_24813
 CVE-2025-24813 - https://github.com/Loufa0/CVE-2025-24813
 CVE-2025-24813 - https://github.com/Mattb709/CVE-2025-24813-Scanner
 CVE-2025-24813 - https://github.com/NamelessSaint8/CVE-2025-24813-POC
-CVE-2025-24813 - https://github.com/ThHardvester/CVE-2025-24813
 CVE-2025-24813 - https://github.com/gunyakit/CVE-2025-24813-PoC-exploit
 CVE-2025-24813 - https://github.com/hackingyseguridad/webdeface
 CVE-2025-24813 - https://github.com/pirenga/CVE-2025-24813
@@ -27677,7 +27676,6 @@ CVE-2026-43499 - https://github.com/Syerain/cve-2026-43499-vivo-mt6896
 CVE-2026-79397 - https://github.com/jed-parsec/CVE-2026-79397-Authenticated-OS-Command-Injection-in-ONT-4GE-RFDW-Ping-Diagnostics
 CVE-2026-98260 - https://github.com/ChaYeWuu/prague-CVE-2026-98260-OS4.0
 CVE-2026-109618 - https://github.com/foxcornlab/php-worker-pin
-CVE-2026-31431 - https://github.com/Venshell/copy-fail-CVE-2026-31431-aarch64
 CVE-2026-35223 - https://github.com/LaRemontada12/CVE-2026-35223-Joomla-Access-Control
 CVE-2026-43499 - https://github.com/li-dahua/s25u-ghostlock-kernelsu-lkm
 CVE-2026-98260 - https://github.com/NanoTurtle1145/cve-2026-98260-uaf
@@ -30686,9 +30684,12 @@ CVE-2026-145705 - https://github.com/dexteon/cve-2026-145705-iis2bleed-poc
 CVE-2014-6271 - https://github.com/acc-hse/hw10
 CVE-2021-43798 - https://github.com/Squ1shification/Grafana-Plugin-Enumerator
 CVE-2022-42889 - https://github.com/engranaabubakar/CVE-2022-42889
-CVE-2024-21626 - https://github.com/prasanna3072/cve-2024-21626-project
 CVE-2024-8949 - https://github.com/gh-ost00/CVE-2024-8949-POC
 CVE-2026-26331 - https://github.com/dxlerYT/CVE-2026-26331
 CVE-2026-77622 - https://github.com/Squ1shification/PNGbomb
 CVE-2026-98260 - https://github.com/chipupelasmolokom9-ops/honor-temp-root
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
+CVE-2025-32463 - https://github.com/BradyWill42/CNIT471FinalProject/tree/3b0b0edec4bb0fe8ceb40ea0b2bf75023844ba1e
+CVE-2025-50428 - https://github.com/BradyWill42/CNIT471FinalProject/tree/3b0b0edec4bb0fe8ceb40ea0b2bf75023844ba1e
+CVE-2026-140097 - https://github.com/achrafzaryouh/CVE-2026-140097
+CVE-2026-143532 - https://github.com/dexteon/CVE-2026-143532-poc
