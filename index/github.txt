@@ -30832,5 +30832,7 @@ CVE-2023-3452 - https://github.com/sudoanthony/cve-2023-3452-canto-poc
 CVE-2026-109618 - https://github.com/fleajion/PHP2shell-Labs
 CVE-2026-109619 - https://github.com/fleajion/PHP2shell-Labs
 CVE-2019-1732 - https://github.com/00xAuto/tagWND-CVE-2019-1732
-CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
 CVE-2022-36804 - https://github.com/DanielHallbro/CVE-2022-36804-Bitbucket-RCE-Analysis
+CVE-2026-98260 - https://github.com/chipupelasmolokom9-ops/wyssetemp
+CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
+CVE-2026-145705 - https://github.com/dexteon/cve-2026-145705-iis2bleed-poc
