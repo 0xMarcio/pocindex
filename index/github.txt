@@ -20874,7 +20874,6 @@ CVE-2025-24813 - https://github.com/leonzhao7/jvuln-platform
 CVE-2025-24813 - https://github.com/s1lentf00thold/ZoneMinder-v1.29.0
 CVE-2025-4517 - https://github.com/GarryWhite109909/Graduation-Project
 CVE-2025-54381 - https://github.com/GarryWhite109909/Graduation-Project
-CVE-2025-55182 - https://github.com/Tc3s/REACT2SHELL-WEB-VULN
 CVE-2025-59287 - https://github.com/trustedsec/spoonmap
 CVE-2025-59536 - https://github.com/jaadriano/OWASP-www-project-agentic-skills-top-10
 CVE-2025-7503 - https://github.com/blackglobeco/bl4ckEYES
