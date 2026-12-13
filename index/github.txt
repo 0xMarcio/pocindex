@@ -17210,7 +17210,6 @@ CVE-2025-24813 - https://github.com/AsaL1n/CVE-2025-24813
 CVE-2025-24813 - https://github.com/B1gN0Se/Tomcat-CVE-2025-24813
 CVE-2025-24813 - https://github.com/charis3306/CVE-2025-24813
 CVE-2025-24813 - https://github.com/cyglegit/CVE-2025-24813
-CVE-2025-24813 - https://github.com/Eduardo-hardvester/CVE-2025-24813
 CVE-2025-24813 - https://github.com/Erosion2020/CVE-2025-24813-vulhub
 CVE-2025-24813 - https://github.com/f8l124/CVE-2025-24813-POC
 CVE-2025-24813 - https://github.com/fatkz/CVE-2025-24813
@@ -30815,4 +30814,7 @@ CVE-2026-47559 - https://github.com/junghyunpark2001/cves
 CVE-2026-47563 - https://github.com/junghyunpark2001/cves
 CVE-2026-120201 - https://github.com/Nxploited/CVE-2026-120201
 CVE-2026-150705 - https://github.com/afterexam/vuln-repro
+CVE-2026-142748 - https://github.com/fahimalshihab/NemesIIS-CVE-2026-142748-
+CVE-2026-142748 - https://github.com/jbr1337/cve-2026-142748-Reverse-Shell
+CVE-2026-111182 - https://github.com/dexteon/cve-2026-111182-orjson-poc
 CVE-2026-142748 - https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC
