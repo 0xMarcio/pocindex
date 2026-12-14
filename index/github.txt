@@ -25929,7 +25929,6 @@ CVE-2017-14689 - https://github.com/nhaixb-bit/stdu-djvu-oobread
 CVE-2023-21554 - https://github.com/TheArtist54/CVE-2023-21554-PoC
 CVE-2024-37054 - https://github.com/ClearLotus-git/CVE-2024-37054-PoC
 CVE-2025-39964 - https://github.com/suominen/CVE-2025-39964
-CVE-2022-0847 - https://github.com/MingqiZhang7710/cve-2022-0847-poc-dockerimage
 CVE-2026-65647 - https://github.com/boomerangBS/CVE-2026-65647-PoC
 CVE-2026-36213 - https://github.com/g17hubH4ck/CVE-2026-36213-poc
 CVE-2026-39987 - https://github.com/mfahdk/CVE-2026-39987_RCE_PoC
@@ -30707,3 +30706,11 @@ CVE-2026-115411 - https://github.com/mansurmavlankulov/CVE-2026-115411
 CVE-2026-115717 - https://github.com/mansurmavlankulov/CVE-2026-115717
 CVE-2026-142748 - https://github.com/1m1ssher/NemesIIS-CVE-2026-142748
 CVE-2026-115718 - https://github.com/mansurmavlankulov/CVE-2026-115718
+CVE-2026-116845 - https://github.com/mansurmavlankulov/CVE-2026-116845
+CVE-2026-121729 - https://github.com/mansurmavlankulov/CVE-2026-121729
+CVE-2026-121730 - https://github.com/mansurmavlankulov/CVE-2026-121730
+CVE-2026-122007 - https://github.com/mansurmavlankulov/CVE-2026-122007
+CVE-2026-122008 - https://github.com/mansurmavlankulov/CVE-2026-122008
+CVE-2026-136177 - https://github.com/mansurmavlankulov/CVE-2026-136177
+CVE-2026-142748 - https://github.com/tylorie1337/IISKing_CVE-2026-142748
+CVE-2026-44963 - https://github.com/suce0155/CVE-2026-44963
