@@ -10276,7 +10276,6 @@ CVE-2022-0847 - https://github.com/RogelioPumajulca/CVE-2022-0847
 CVE-2022-0847 - https://github.com/s3mPr1linux/CVE_2022_0847
 CVE-2022-0847 - https://github.com/sa-infinity8888/Dirty-Pipe-CVE-2022-0847
 CVE-2022-0847 - https://github.com/scopion/dirty-pipe
-CVE-2022-0847 - https://github.com/Scouserr/cve-2022-0847-poc-dockerimage
 CVE-2022-0847 - https://github.com/Shadow-Spinner/CVE-2022-0847
 CVE-2022-0847 - https://github.com/ShaharyarJalaluddin/cve20220847
 CVE-2022-0847 - https://github.com/Shotokhan/cve_2022_0847_shellcode
@@ -30523,7 +30522,6 @@ CVE-2026-98432 - https://github.com/wzjwzjsd/cve-2026-98432-tcp-uaf
 CVE-2019-2215 - https://github.com/wzjwzjsd/cve-2019-2215-sagit-temp-root
 CVE-2026-50656 - https://github.com/shanon00/defender-lpe-sigma
 CVE-2026-69414 - https://github.com/shanon00/defender-lpe-sigma
-CVE-2026-98276 - https://github.com/SonaCreator216/mochi
 CVE-2026-140097 - https://github.com/radvansec/CVE-2026-140097
 CVE-2026-141110 - https://github.com/dinosn/CVE-2026-141110
 CVE-2026-98260 - https://github.com/Sehan64/TimerRoot-EN
@@ -30720,3 +30718,6 @@ CVE-2026-148833 - https://github.com/mansurmavlankulov/CVE-2026-148833
 CVE-2026-142748 - https://github.com/lidrissiwalid/NemesIIS-CVE-2026-142748
 CVE-2026-146444 - https://github.com/llorencroma/zyxel-nr2101-rce
 CVE-2026-146445 - https://github.com/llorencroma/zyxel-nr2101-rce
+CVE-2026-105519 - https://github.com/hazartaspinar/IIS-Exploit-Pack
+CVE-2026-142748 - https://github.com/hazartaspinar/IIS-Exploit-Pack
+CVE-2026-145705 - https://github.com/hazartaspinar/IIS-Exploit-Pack
