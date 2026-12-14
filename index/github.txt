@@ -30722,3 +30722,5 @@ CVE-2026-142748 - https://github.com/hazartaspinar/IIS-Exploit-Pack
 CVE-2026-145705 - https://github.com/hazartaspinar/IIS-Exploit-Pack
 CVE-2026-142748 - https://github.com/xilzsec/NemesllS_CVE-2026-142748-POC
 CVE-2026-145705 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2023-31902 - https://github.com/mahdiesta/CVE-2023-31902
+CVE-2026-99491 - https://github.com/dimashkrutoi88-lab/KSU_installer
