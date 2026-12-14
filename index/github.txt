@@ -30717,3 +30717,4 @@ CVE-2026-44963 - https://github.com/suce0155/CVE-2026-44963
 CVE-2026-120972 - https://github.com/piratemoo/CVE-2026-120972-nday-smbmoo
 CVE-2026-142748 - https://github.com/nemo1991/CVE-2026-142748
 CVE-2026-148833 - https://github.com/mansurmavlankulov/CVE-2026-148833
+CVE-2026-142748 - https://github.com/lidrissiwalid/NemesIIS-CVE-2026-142748
