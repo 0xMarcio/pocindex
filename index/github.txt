@@ -30714,3 +30714,6 @@ CVE-2026-122008 - https://github.com/mansurmavlankulov/CVE-2026-122008
 CVE-2026-136177 - https://github.com/mansurmavlankulov/CVE-2026-136177
 CVE-2026-142748 - https://github.com/tylorie1337/IISKing_CVE-2026-142748
 CVE-2026-44963 - https://github.com/suce0155/CVE-2026-44963
+CVE-2026-120972 - https://github.com/piratemoo/CVE-2026-120972-nday-smbmoo
+CVE-2026-142748 - https://github.com/nemo1991/CVE-2026-142748
+CVE-2026-148833 - https://github.com/mansurmavlankulov/CVE-2026-148833
