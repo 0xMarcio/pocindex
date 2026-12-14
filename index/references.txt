@@ -117294,3 +117294,4 @@ CVE-2026-1196 - https://github.com/SourByte05/MineAdmin-Vulnerability/issues/3
 CVE-2026-2934 - https://github.com/ZZCTD/CVE/issues/5
 CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035
 CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
+CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
