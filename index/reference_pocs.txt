@@ -7342,7 +7342,6 @@ CVE-2009-2574 - http://www.exploit-db.com/exploits/8587
 CVE-2009-2574 - http://www.securityfocus.com/archive/1/503157/100/0/threaded
 CVE-2009-2585 - http://www.exploit-db.com/exploits/9091
 CVE-2009-2591 - http://www.exploit-db.com/exploits/9217
-CVE-2009-2592 - http://www.exploit-db.com/exploits/9197
 CVE-2009-2593 - http://www.exploit-db.com/exploits/9129
 CVE-2009-2594 - http://www.exploit-db.com/exploits/9129
 CVE-2009-2598 - http://www.exploit-db.com/exploits/8844
@@ -7559,7 +7558,6 @@ CVE-2009-3531 - http://www.exploit-db.com/exploits/9099
 CVE-2009-3534 - http://www.exploit-db.com/exploits/9119
 CVE-2009-3535 - http://www.exploit-db.com/exploits/9089
 CVE-2009-3536 - http://www.exploit-db.com/exploits/9200
-CVE-2009-3537 - http://www.exploit-db.com/exploits/9201
 CVE-2009-3541 - http://www.exploit-db.com/exploits/9155
 CVE-2009-3543 - http://www.exploit-db.com/exploits/9107
 CVE-2009-3544 - http://www.exploit-db.com/exploits/9649
@@ -40214,3 +40212,5 @@ CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035
 CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
+CVE-2026-3616 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/1#issue-3972001812
+CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588

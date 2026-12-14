@@ -72,7 +72,6 @@ CVE-2002-0073 - http://marc.info/?l=bugtraq&m=101901273810598&w=2
 CVE-2002-0081 - http://marc.info/?l=bugtraq&m=101484705523351&w=2
 CVE-2002-0081 - http://marc.info/?l=bugtraq&m=101537076619812&w=2
 CVE-2002-0081 - http://marc.info/?l=ntbugtraq&m=101484975231922&w=2
-CVE-2002-0081 - http://security.e-matters.de/advisories/012002.html
 CVE-2002-0082 - http://packetstormsecurity.com/files/153567/Apache-mod_ssl-OpenSSL-Remote-Buffer-Overflow.html
 CVE-2002-0098 - http://www.boozt.com/news_detail.php?id=3
 CVE-2002-0133 - http://marc.info/?l=bugtraq&m=101366658112809&w=2
@@ -158,7 +157,6 @@ CVE-2002-1339 - http://marc.info/?l=bugtraq&m=101830175621193&w=2
 CVE-2002-1340 - http://marc.info/?l=bugtraq&m=101830175621193&w=2
 CVE-2002-1364 - http://marc.info/?l=bugtraq&m=103858895600963&w=2
 CVE-2002-1365 - http://marc.info/?l=bugtraq&m=103979751818638&w=2
-CVE-2002-1365 - http://security.e-matters.de/advisories/052002.html
 CVE-2002-1366 - http://marc.info/?l=bugtraq&m=104032149026670&w=2
 CVE-2002-1367 - http://marc.info/?l=bugtraq&m=104032149026670&w=2
 CVE-2002-1368 - http://marc.info/?l=bugtraq&m=104032149026670&w=2
@@ -166,13 +164,9 @@ CVE-2002-1369 - http://marc.info/?l=bugtraq&m=104032149026670&w=2
 CVE-2002-1371 - http://marc.info/?l=bugtraq&m=104032149026670&w=2
 CVE-2002-1372 - http://marc.info/?l=bugtraq&m=104032149026670&w=2
 CVE-2002-1373 - http://marc.info/?l=bugtraq&m=103971644013961&w=2
-CVE-2002-1373 - http://security.e-matters.de/advisories/042002.html
 CVE-2002-1374 - http://marc.info/?l=bugtraq&m=103971644013961&w=2
-CVE-2002-1374 - http://security.e-matters.de/advisories/042002.html
 CVE-2002-1375 - http://marc.info/?l=bugtraq&m=103971644013961&w=2
-CVE-2002-1375 - http://security.e-matters.de/advisories/042002.html
 CVE-2002-1376 - http://marc.info/?l=bugtraq&m=103971644013961&w=2
-CVE-2002-1376 - http://security.e-matters.de/advisories/042002.html
 CVE-2002-1383 - http://marc.info/?l=bugtraq&m=104032149026670&w=2
 CVE-2002-1456 - http://marc.info/?l=bugtraq&m=103046375002380&w=2
 CVE-2002-1456 - http://marc.info/?l=ntbugtraq&m=103046138631893&w=2
@@ -199,7 +193,6 @@ CVE-2002-2436 - http://blog.mozilla.com/security/2010/03/31/plugging-the-css-his
 CVE-2002-2436 - http://bugzilla.mozilla.org/show_bug.cgi?id=147777
 CVE-2002-2437 - http://blog.mozilla.com/security/2010/03/31/plugging-the-css-history-leak/
 CVE-2002-2437 - http://bugzilla.mozilla.org/show_bug.cgi?id=147777
-CVE-2003-0015 - http://security.e-matters.de/advisories/012003.html
 CVE-2003-0025 - http://marc.info/?l=bugtraq&m=104204786206563&w=2
 CVE-2003-0056 - http://marc.info/?l=bugtraq&m=104342864418213&w=2
 CVE-2003-0062 - http://marc.info/?l=bugtraq&m=104490777824360&w=2
@@ -414,14 +407,8 @@ CVE-2004-0350 - http://marc.info/?l=bugtraq&m=107833097705486&w=2
 CVE-2004-0351 - http://marc.info/?l=bugtraq&m=107833097705486&w=2
 CVE-2004-0394 - http://lwn.net/Articles/81773/
 CVE-2004-0396 - http://marc.info/?l=bugtraq&m=108498454829020&w=2
-CVE-2004-0396 - http://security.e-matters.de/advisories/072004.html
 CVE-2004-0397 - http://marc.info/?l=bugtraq&m=108498676517697&w=2
-CVE-2004-0397 - http://security.e-matters.de/advisories/082004.html
 CVE-2004-0398 - http://marc.info/?l=bugtraq&m=108498433632333&w=2
-CVE-2004-0414 - http://security.e-matters.de/advisories/092004.html
-CVE-2004-0416 - http://security.e-matters.de/advisories/092004.html
-CVE-2004-0417 - http://security.e-matters.de/advisories/092004.html
-CVE-2004-0418 - http://security.e-matters.de/advisories/092004.html
 CVE-2004-0427 - http://fedoranews.org/updates/FEDORA-2004-111.shtml
 CVE-2004-0453 - http://marc.info/?l=bugtraq&m=108723630730487&w=2
 CVE-2004-0498 - http://www.stonesoft.com/support/Security_Advisories/6735.html
@@ -471,10 +458,8 @@ CVE-2004-0871 - https://exchange.xforce.ibmcloud.com/vulnerabilities/17417
 CVE-2004-0872 - https://exchange.xforce.ibmcloud.com/vulnerabilities/17417
 CVE-2004-0882 - http://marc.info/?l=bugtraq&m=110054671403755&w=2
 CVE-2004-0883 - http://marc.info/?l=bugtraq&m=110072140811965&w=2
-CVE-2004-0883 - http://security.e-matters.de/advisories/142004.html
 CVE-2004-0902 - http://bugzilla.mozilla.org/show_bug.cgi?id=256316
 CVE-2004-0949 - http://marc.info/?l=bugtraq&m=110072140811965&w=2
-CVE-2004-0949 - http://security.e-matters.de/advisories/142004.html
 CVE-2004-0953 - http://marc.info/?l=bugtraq&m=110144303826709&w=2
 CVE-2004-0959 - http://marc.info/?l=bugtraq&m=109534848430404&w=2
 CVE-2004-0964 - http://marc.info/?l=bugtraq&m=109608092609200&w=2
@@ -483,11 +468,8 @@ CVE-2004-0989 - http://marc.info/?l=bugtraq&m=109880813013482&w=2
 CVE-2004-1008 - http://marc.info/?l=bugtraq&m=109889312917613&w=2
 CVE-2004-1008 - http://www.chiark.greenend.org.uk/~sgtatham/putty/
 CVE-2004-1011 - http://marc.info/?l=bugtraq&m=110123023521619&w=2
-CVE-2004-1011 - http://security.e-matters.de/advisories/152004.html
 CVE-2004-1012 - http://marc.info/?l=bugtraq&m=110123023521619&w=2
-CVE-2004-1012 - http://security.e-matters.de/advisories/152004.html
 CVE-2004-1013 - http://marc.info/?l=bugtraq&m=110123023521619&w=2
-CVE-2004-1013 - http://security.e-matters.de/advisories/152004.html
 CVE-2004-1018 - http://marc.info/?l=bugtraq&m=110314318531298&w=2
 CVE-2004-1019 - http://marc.info/?l=bugtraq&m=110314318531298&w=2
 CVE-2004-1049 - http://marc.info/?l=bugtraq&m=110382891718076&w=2
@@ -562,7 +544,6 @@ CVE-2004-1423 - https://www.exploit-db.com/exploits/2608
 CVE-2004-1424 - http://marc.info/?l=bugtraq&m=110425409614735&w=2
 CVE-2004-1425 - http://marc.info/?l=bugtraq&m=110425409614735&w=2
 CVE-2004-1469 - http://marc.info/?l=bugtraq&m=109517782910407&w=2
-CVE-2004-1471 - http://security.e-matters.de/advisories/092004.html
 CVE-2004-1475 - http://www.securityfocus.com/archive/1/375485/2004-09-02/2004-09-08/0
 CVE-2004-1476 - http://www.securityfocus.com/archive/1/375485/2004-09-02/2004-09-08/0
 CVE-2004-1487 - http://marc.info/?l=bugtraq&m=110269474112384&w=2
@@ -86242,7 +86223,6 @@ CVE-2009-2574 - http://www.exploit-db.com/exploits/8587
 CVE-2009-2574 - http://www.securityfocus.com/archive/1/503157/100/0/threaded
 CVE-2009-2585 - http://www.exploit-db.com/exploits/9091
 CVE-2009-2591 - http://www.exploit-db.com/exploits/9217
-CVE-2009-2592 - http://www.exploit-db.com/exploits/9197
 CVE-2009-2593 - http://www.exploit-db.com/exploits/9129
 CVE-2009-2594 - http://www.exploit-db.com/exploits/9129
 CVE-2009-2598 - http://www.exploit-db.com/exploits/8844
@@ -86393,7 +86373,6 @@ CVE-2009-3530 - http://www.exploit-db.com/exploits/9194
 CVE-2009-3531 - http://www.exploit-db.com/exploits/9099
 CVE-2009-3534 - http://www.exploit-db.com/exploits/9119
 CVE-2009-3535 - http://www.exploit-db.com/exploits/9089
-CVE-2009-3537 - http://www.exploit-db.com/exploits/9201
 CVE-2009-3541 - http://www.exploit-db.com/exploits/9155
 CVE-2009-3543 - http://www.exploit-db.com/exploits/9107
 CVE-2009-3544 - http://www.exploit-db.com/exploits/9649
@@ -117295,3 +117274,8 @@ CVE-2026-2934 - https://github.com/ZZCTD/CVE/issues/5
 CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035
 CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
+CVE-2021-46743 - https://github.com/firebase/php-jwt/issues/351
+CVE-2023-48105 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/2726
+CVE-2025-6335 - https://github.com/jujubooom/CVE/issues/1
+CVE-2026-3616 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/1#issue-3972001812
+CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588
