@@ -2,7 +2,7 @@
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179015-87806-1315" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-14%20Dec%202026%2004%3A30%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612140430)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C806-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C315-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612140430)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-14%20Dec%202026%2005%3A39%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612140539)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-87%2C806-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C315-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612140539)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,16 +14,16 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 26m ago | [cve-2026-151154](https://github.com/googlesky/CVE-2026-151154) | FusionPBX OS command injection (CVE-2026-151154, CRITICAL): quote() only quoted values with whitespace, so a… |
-| 0⭐ | 2h ago | [CVE-2026-6948](https://github.com/FAlhumaid/CVE-2026-6948) | Proof of concept for CVE-2026-6948: one agent message that crashes a Velociraptor server |
-| 0⭐ | 2h ago | [CVE-2026-6863](https://github.com/FAlhumaid/CVE-2026-6863) | Proof of concept for CVE-2026-6863: Velociraptor download endpoint reads files across orgs |
-| 0⭐ | 2h ago | [CVE-2026-6290](https://github.com/FAlhumaid/CVE-2026-6290) | Proof of concept for CVE-2026-6290: Velociraptor query() plugin crosses org boundaries |
-| 0⭐ | 6h ago | [CVE-2026-143532-poc](https://github.com/dexteon/CVE-2026-143532-poc) | In the Linux kernel, the following vulnerability has been resolved: tcp: Fix the SO_REUSEPORT bind cache… |
-| 0⭐ | 7h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-140097](https://github.com/achrafzaryouh/CVE-2026-140097) | Vite is a frontend tooling framework for JavaScript. From 4.0.0 until 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7… |
-| 0⭐ | 8h ago | [CVE-2026-151114](https://github.com/Usama-Hanif131/CVE-2026-151114) | CVE-2026-151114 - BeikeShop Authentication Bypass. Security research documenting an authentication bypass… |
-| 0⭐ | 8h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [hw10](https://github.com/acc-hse/hw10) | GNU Bash through 4.3 processes trailing strings after function definitions in the values of environment… |
-| 0⭐ | 9h ago | [cve-2026-145705-iis2bleed-poc](https://github.com/dexteon/cve-2026-145705-iis2bleed-poc) | Out-of-bounds read in Windows HTTP.sys allows an unauthorized attacker to disclose information over a network. |
-| 0⭐ | 10h ago | [tagWND-CVE-2019-1732](https://github.com/00xAuto/tagWND-CVE-2019-1732) | Creating a window to a full system shell. |
+| 0⭐ | 28m ago | [b63-poc-cve-2026-137827](https://github.com/basesixtythree/B63-POC-CVE-2026-137827) | PoC and verification material for CVE-2026-137827 (Apache httpd mod_http2 shared-sockaddr APR-pool race) |
+| 0⭐ | 46m ago | [CVE-2026-6948](https://github.com/FAlhumaid/CVE-2026-6948) | Proof of concept for CVE-2026-6948: one agent message that crashes a Velociraptor server |
+| 0⭐ | 46m ago | [CVE-2026-6863](https://github.com/FAlhumaid/CVE-2026-6863) | Proof of concept for CVE-2026-6863: Velociraptor download endpoint reads files across orgs |
+| 0⭐ | 47m ago | [CVE-2026-6290](https://github.com/FAlhumaid/CVE-2026-6290) | Proof of concept for CVE-2026-6290: Velociraptor query() plugin crosses org boundaries |
+| 0⭐ | 1h ago | [CVE-2026-151154](https://github.com/googlesky/CVE-2026-151154) | FusionPBX OS command injection (CVE-2026-151154, CRITICAL): quote() only quoted values with whitespace, so a… |
+| 0⭐ | 7h ago | [CVE-2026-143532-poc](https://github.com/dexteon/CVE-2026-143532-poc) | In the Linux kernel, the following vulnerability has been resolved: tcp: Fix the SO_REUSEPORT bind cache… |
+| 0⭐ | 8h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-140097](https://github.com/achrafzaryouh/CVE-2026-140097) | Vite is a frontend tooling framework for JavaScript. From 4.0.0 until 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7… |
+| 0⭐ | 9h ago | [CVE-2026-151114](https://github.com/Usama-Hanif131/CVE-2026-151114) | CVE-2026-151114 - BeikeShop Authentication Bypass. Security research documenting an authentication bypass… |
+| 0⭐ | 10h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [hw10](https://github.com/acc-hse/hw10) | GNU Bash through 4.3 processes trailing strings after function definitions in the values of environment… |
+| 0⭐ | 10h ago | [cve-2026-145705-iis2bleed-poc](https://github.com/dexteon/cve-2026-145705-iis2bleed-poc) | Out-of-bounds read in Windows HTTP.sys allows an unauthorized attacker to disclose information over a network. |
 
 ## Trending in 2026
 
@@ -32,11 +32,11 @@
 | 833⭐ | 1d ago | [poc-lab](https://github.com/Unclecheng-li/poc-lab/blob/a7b3459f93ae837c5784f92be02c690ed5ce7c70/Web%20Servers%20%26%20Protocols/CVE-2026-145705%20IIS2Bleed/exploit/iis2bleed.py) | Recent CVE PoC & reproduction scripts. Focused on high-severity vulnerabilities across Linux kernel, Windows,… |
 | 640⭐ | 3d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [Kittysploit-framework](https://github.com/SIA-IOTechnology/Kittysploit-framework/blob/b4eb88ed70b653505fbacdfb71e6f587ded751f7/modules/exploits/windows/http/cve_2026_142748_rce.py) | Python Exploitation Framework, V8 Engine Debugger, Proxy interceptor, marketplace, post-exploitation,… |
 | 184⭐ | 1d ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
-| 305⭐ | 21h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
-| 208⭐ | 2d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
+| 305⭐ | 22h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
+| 208⭐ | 3d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
 | 181⭐ | 3d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [IISniper](https://github.com/ynsmroztas/IISniper) | IISniper - NemesIIS (CVE-2026-142748) Pre-Auth RCE for IIS + ASP.NET Framework |
-| 176⭐ | 4d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/cssxn/CVE-2026-142748/blob/716dc76fe0a3fee4b6cd736786c63491fc5d0118/nemesiis_universal.py) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
-| 115⭐ | 4d ago | [UAR](https://github.com/V4bel/UAR) | In the Linux kernel, the following vulnerability has been resolved: tcp: Do not allow buggy transitions… |
+| 177⭐ | 4d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/cssxn/CVE-2026-142748/blob/716dc76fe0a3fee4b6cd736786c63491fc5d0118/nemesiis_universal.py) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
+| 116⭐ | 4d ago | [UAR](https://github.com/V4bel/UAR) | In the Linux kernel, the following vulnerability has been resolved: tcp: Do not allow buggy transitions… |
 | 331⭐ | 25d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
 | 107⭐ | 3d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/bdziyi/CVE-2026-142748) | CVE-2026-142748 (NemesIIS) 单文件利用工具：35 条 WinSxS 载体路径、检测/命令执行/反弹 shell，仅标准库 |
 | 63⭐ | 2d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748-POC](https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC) | Working CVE-2026-142748 exploit - Pre-auth RCE in IIS/ASP.NET. WAF bypass, batch scanning, interactive shell.… |
@@ -48,7 +48,7 @@
 | 204⭐ | 48d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell-exploit](https://github.com/JoasASantos/php2shell-exploit) | PHP2Shell exploit framework - CVE-2026-109618/619 PHP session.upload_progress UAF to RCE |
 | 71⭐ | 10d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 40⭐ | 4d ago | [IIS2BLEED](https://github.com/caveeroo/IIS2BLEED) | CVE-2026-145705 PoC. Authorized testing only. |
-| 153⭐ | 37d ago | [CVE-2026-88235](https://github.com/crisprss/CVE-2026-88235/blob/a5611d223cf533249e23c4bb60ccf14dd3c0f2b1/src/poc.c) | One of the most powerful primitives for Windows default configuration LPE |
+| 153⭐ | 38d ago | [CVE-2026-88235](https://github.com/crisprss/CVE-2026-88235/blob/a5611d223cf533249e23c4bb60ccf14dd3c0f2b1/src/poc.c) | One of the most powerful primitives for Windows default configuration LPE |
 
 ## Trending in 2025
 

@@ -29676,7 +29676,6 @@ CVE-2026-61689 - https://github.com/googlesky/CVE-2026-61689
 CVE-2026-70094 - https://github.com/googlesky/CVE-2026-70094
 CVE-2026-70229 - https://github.com/CypherHippie/KerbForge
 CVE-2026-86206 - https://github.com/sfewer-r7/n-central-rce-chain
-CVE-2026-98260 - https://github.com/GSvegetable/TimerRoot-vivo
 CVE-2026-98260 - https://github.com/kirito787-neet/k90-temp-root
 CVE-2026-99223 - https://github.com/0xdeadcat/CVE-2026-99223
 CVE-2026-99362 - https://github.com/0xBlackash/CVE-2026-99362
@@ -30695,3 +30694,4 @@ CVE-2026-6863 - https://github.com/FAlhumaid/CVE-2026-6863
 CVE-2026-6948 - https://github.com/FAlhumaid/CVE-2026-6948
 CVE-2026-109619 - https://github.com/iosif2/CVE-2026-109619-Cross-Request-UAF-Reproduction
 CVE-2026-151154 - https://github.com/googlesky/CVE-2026-151154
+CVE-2026-137827 - https://github.com/basesixtythree/B63-POC-CVE-2026-137827
