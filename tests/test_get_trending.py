@@ -1433,8 +1433,8 @@ class ArtifactDateTests(unittest.TestCase):
         self.assertIn('| 1h ago |', trending.table_row(item, '2026-12-13T19:08:57Z', at=at))
 
     def test_publisher_dates_do_not_claim_hour_precision_or_crash(self):
-        self.assertEqual(trending.time_ago(stamp(3)[:10]), "3d ago")
-        self.assertEqual(trending.time_ago(NOW.date().isoformat()), "0d ago")
+        self.assertEqual(trending.time_ago(stamp(3)[:10], at=NOW), "3d ago")
+        self.assertEqual(trending.time_ago(NOW.date().isoformat(), at=NOW), "0d ago")
 
     def test_commit_clock_cannot_postdate_the_repository_push(self) -> None:
         pushed = stamp(0.2)
