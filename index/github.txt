@@ -30731,3 +30731,4 @@ CVE-2026-142383 - https://github.com/achrafzaryouh/CVE-2026-142383
 CVE-2026-142748 - https://github.com/aymenoppa/CVE-2026-142748
 CVE-2026-147453 - https://github.com/googlesky/CVE-2026-147453
 CVE-2026-34908 - https://github.com/achrafzaryouh/CVE-2026-34908
+CVE-2026-149771 - https://github.com/msoneri/CVE-2026-149771
