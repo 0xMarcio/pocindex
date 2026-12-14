@@ -30689,3 +30689,4 @@ CVE-2025-32463 - https://github.com/BradyWill42/CNIT471FinalProject/tree/3b0b0ed
 CVE-2025-50428 - https://github.com/BradyWill42/CNIT471FinalProject/tree/3b0b0edec4bb0fe8ceb40ea0b2bf75023844ba1e
 CVE-2026-140097 - https://github.com/achrafzaryouh/CVE-2026-140097
 CVE-2026-143532 - https://github.com/dexteon/CVE-2026-143532-poc
+CVE-2026-143204 - https://github.com/dexteon/cve-2026-143204-linux-socket-uaf-poc
