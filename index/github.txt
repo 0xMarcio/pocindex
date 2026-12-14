@@ -30725,3 +30725,5 @@ CVE-2023-31902 - https://github.com/mahdiesta/CVE-2023-31902
 CVE-2026-99491 - https://github.com/dimashkrutoi88-lab/KSU_installer
 CVE-2023-2163 - https://github.com/CactiLab/AuthCred
 CVE-2026-151641 - https://github.com/googlesky/CVE-2026-151641
+CVE-2026-112705 - https://github.com/Javitha080/skip-research
+CVE-2026-142748 - https://github.com/BanroxArt/nemesiis-sweep
