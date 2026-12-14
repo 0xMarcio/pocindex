@@ -6270,7 +6270,6 @@ CVE-2020-1337 - https://github.com/sailay1996/cve-2020-1337-poc
 CVE-2020-1337 - https://github.com/ScioShield/sibyl-gpt
 CVE-2020-13393 - https://github.com/doyensec/exploitable-IoT-solution
 CVE-2020-13398 - https://github.com/SpiralBL0CK/PoC-crash-CVE-2020-13398-
-CVE-2020-13401 - https://github.com/arax-zaeimi/Docker-Container-CVE-2020-13401
 CVE-2020-13405 - https://github.com/mrnazu/CVE-2020-13405
 CVE-2020-13424 - https://github.com/mkelepce/CVE-2020-13424
 CVE-2020-13449 - https://github.com/br0xpl/gotenberg_hack
@@ -30725,3 +30724,4 @@ CVE-2026-145705 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2023-31902 - https://github.com/mahdiesta/CVE-2023-31902
 CVE-2026-99491 - https://github.com/dimashkrutoi88-lab/KSU_installer
 CVE-2023-2163 - https://github.com/CactiLab/AuthCred
+CVE-2026-151641 - https://github.com/googlesky/CVE-2026-151641
