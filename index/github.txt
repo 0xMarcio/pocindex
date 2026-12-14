@@ -30701,3 +30701,9 @@ CVE-2026-109564 - https://github.com/mansurmavlankulov/CVE-2026-109564
 CVE-2026-110690 - https://github.com/mansurmavlankulov/CVE-2026-110690
 CVE-2026-111169 - https://github.com/mansurmavlankulov/CVE-2026-111169
 CVE-2026-146431 - https://github.com/pppkz/cve-2026-146431-dropbear
+CVE-2026-111497 - https://github.com/basesixtythree/B63-POC-CVE-2026-111497
+CVE-2026-115400 - https://github.com/mansurmavlankulov/CVE-2026-115400
+CVE-2026-115411 - https://github.com/mansurmavlankulov/CVE-2026-115411
+CVE-2026-115717 - https://github.com/mansurmavlankulov/CVE-2026-115717
+CVE-2026-142748 - https://github.com/1m1ssher/NemesIIS-CVE-2026-142748
+CVE-2026-115718 - https://github.com/mansurmavlankulov/CVE-2026-115718
