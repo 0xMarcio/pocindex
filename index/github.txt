@@ -30693,3 +30693,5 @@ CVE-2026-143204 - https://github.com/dexteon/cve-2026-143204-linux-socket-uaf-po
 CVE-2026-6290 - https://github.com/FAlhumaid/CVE-2026-6290
 CVE-2026-6863 - https://github.com/FAlhumaid/CVE-2026-6863
 CVE-2026-6948 - https://github.com/FAlhumaid/CVE-2026-6948
+CVE-2026-109619 - https://github.com/iosif2/CVE-2026-109619-Cross-Request-UAF-Reproduction
+CVE-2026-151154 - https://github.com/googlesky/CVE-2026-151154
