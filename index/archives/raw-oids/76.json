@@ -1,5 +1,9 @@
 {
   "entries": {
+    "https://raw.githubusercontent.com/baicaid/sharp_r3_sh_04l-root/88ea1928fdf5cd48f2d7630fc49639f8709642b2/leak/src/adreno_kernel.c": {
+      "checked_at": "2026-12-13T23:14:38Z",
+      "oid": "2b97e6041722505e2fa00cf2da66dfabd020f1b8"
+    },
     "https://raw.githubusercontent.com/devianntsec/cve-2025-55182/1628273a30b2a171ab82689de58bffc4633e4b54/exploit/react2shell.py": {
       "checked_at": "2026-12-13T04:25:14Z",
       "oid": "4671e581d666828ca59fed01655fa6bc1722c762"

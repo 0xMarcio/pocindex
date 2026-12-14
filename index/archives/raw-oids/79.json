@@ -1,5 +1,9 @@
 {
   "entries": {
+    "https://raw.githubusercontent.com/junghyunpark2001/cves/f84be65d65845e70e08d89683d81d3229c043e6e/CVE-2026-47563/poc/poc.c": {
+      "checked_at": "2026-12-13T23:14:39Z",
+      "oid": "dfa0c96c5f84560c14a0c8bd72760b62b1762eaa"
+    },
     "https://raw.githubusercontent.com/pandora401/cve-2026-142748/34aea775e4706b8bb5ab17564cd3f73baf038bd9/POC.py": {
       "checked_at": "2026-12-13T04:29:27Z",
       "oid": "dacd060d7246471b3cf305ef426406872c2f665a"

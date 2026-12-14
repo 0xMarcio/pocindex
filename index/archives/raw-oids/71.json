@@ -18,6 +18,10 @@
       "checked_at": "2026-12-13T04:28:35Z",
       "oid": "16cf5262fdb38dbf331bc71739a4e4f419106276"
     },
+    "https://raw.githubusercontent.com/usama-hanif131/cve-2026-151114/03e0a553d3252c4b2269ea31c3fae7f81910e6d5/poc/beikshop_account_takeover.py": {
+      "checked_at": "2026-12-13T23:14:39Z",
+      "oid": "fc56dc4bf19532700709740273b0c4482a53da7c"
+    },
     "https://raw.githubusercontent.com/xuehuolll/php2shell-cve-2026-109618-109619/857043dee5053718eaecabfcfa75ee630b8e8260/lab/trigger.py": {
       "checked_at": "2026-12-13T04:31:17Z",
       "oid": "e49a39b1dfb4ca571e34e5fa8a34a79d5ade5c98"

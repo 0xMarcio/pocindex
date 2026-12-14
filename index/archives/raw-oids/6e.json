@@ -1,5 +1,9 @@
 {
   "entries": {
+    "https://raw.githubusercontent.com/00xauto/tagwnd-cve-2019-1732/467320a1ea9d5397890b86a51db1f49547b4763e/poc.cpp": {
+      "checked_at": "2026-12-13T23:14:37Z",
+      "oid": "f52570bd3f09e04edc2ada5cf9054e779acbb626"
+    },
     "https://raw.githubusercontent.com/abraxas/cve-2026-75650/cdec23e4ddc3c5429f70e1c9de9fc7cfa326200d/CVE-2026-75650-Abraxas-Labs.py": {
       "checked_at": "2026-12-13T04:23:38Z",
       "oid": "c72e6c56340d3bbf17d4ad72ba72feddb2f4276e"
