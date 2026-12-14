@@ -30721,3 +30721,4 @@ CVE-2026-105519 - https://github.com/hazartaspinar/IIS-Exploit-Pack
 CVE-2026-142748 - https://github.com/hazartaspinar/IIS-Exploit-Pack
 CVE-2026-145705 - https://github.com/hazartaspinar/IIS-Exploit-Pack
 CVE-2026-142748 - https://github.com/xilzsec/NemesllS_CVE-2026-142748-POC
+CVE-2026-145705 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
