@@ -30738,3 +30738,9 @@ CVE-2026-66039 - https://github.com/3letteragency/vulnz-poc
 CVE-2026-151973 - https://github.com/googlesky/CVE-2026-151973
 CVE-2026-99491 - https://github.com/aapplle/uhidroot
 CVE-2025-57819 - https://github.com/batj44/CVE-2025-57819-freepbx-Unauth-RCE
+CVE-2018-10933 - https://github.com/hackingyseguridad/ssha
+CVE-2018-15473 - https://github.com/hackingyseguridad/ssha
+CVE-2018-19571 - https://github.com/Z3R0space/Gitlab_11_4_7_RCE
+CVE-2018-8581 - https://github.com/FDlucifer/Proxy-Attackchain
+CVE-2026-142748 - https://github.com/hosun-hwang/CVE-2026-142748
+CVE-2026-142748 - https://github.com/renmizo/msf_nemesiis
