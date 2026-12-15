@@ -30809,3 +30809,6 @@ CVE-2026-43994 - https://github.com/DeeBumG/CVE-2026-43994-POC
 CVE-2026-83529 - https://github.com/im0xfay/CVE-2026-83529-FEU
 CVE-2026-98260 - https://github.com/arpangl/CVE-2026-98260-poc-vivo-x300-pro
 CVE-2026-141123 - https://github.com/dinosn/CVE-2026-141123
+CVE-2026-142748 - https://github.com/Cubiaa/nemesiis-cve-2026-142748
+CVE-2026-142748 - https://github.com/Luscious8/IISdead
+CVE-2026-148830 - https://github.com/mansurmavlankulov/CVE-2026-148830
