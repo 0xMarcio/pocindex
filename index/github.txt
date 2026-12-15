@@ -30733,3 +30733,6 @@ CVE-2026-147453 - https://github.com/googlesky/CVE-2026-147453
 CVE-2026-34908 - https://github.com/achrafzaryouh/CVE-2026-34908
 CVE-2026-149771 - https://github.com/msoneri/CVE-2026-149771
 CVE-2026-112520 - https://github.com/ecc521/CVE-2026-112520
+CVE-2026-136858 - https://github.com/3letteragency/vulnz-poc
+CVE-2026-142044 - https://github.com/3letteragency/vulnz-poc
+CVE-2026-66039 - https://github.com/3letteragency/vulnz-poc
