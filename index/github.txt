@@ -30737,3 +30737,4 @@ CVE-2026-142044 - https://github.com/3letteragency/vulnz-poc
 CVE-2026-66039 - https://github.com/3letteragency/vulnz-poc
 CVE-2026-151973 - https://github.com/googlesky/CVE-2026-151973
 CVE-2026-99491 - https://github.com/aapplle/uhidroot
+CVE-2025-57819 - https://github.com/batj44/CVE-2025-57819-freepbx-Unauth-RCE
