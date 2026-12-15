@@ -29960,7 +29960,6 @@ CVE-2026-43499 - https://github.com/ak47king/ghostlock
 CVE-2026-49049 - https://github.com/moritakaaz/CVE-2026-49049
 CVE-2026-5059 - https://github.com/0xmuh/CVE-2026-5059-poc
 CVE-2026-57516 - https://github.com/rahulreddykarne/CVE-2026-57516-ray
-CVE-2026-61500 - https://github.com/Nostraxiten/CVE-2026-61500
 CVE-2026-77647 - https://github.com/SangSenimanWartefak/CVE-2026-77647
 CVE-2026-98260 - https://github.com/aoxzh/cve-2026-98260-vivo-temproot
 CVE-2026-99491 - https://github.com/Shiho-Patch/xiaowan12-cve-2026-99491-kernel-elevate
@@ -30736,3 +30735,5 @@ CVE-2026-112520 - https://github.com/ecc521/CVE-2026-112520
 CVE-2026-136858 - https://github.com/3letteragency/vulnz-poc
 CVE-2026-142044 - https://github.com/3letteragency/vulnz-poc
 CVE-2026-66039 - https://github.com/3letteragency/vulnz-poc
+CVE-2026-151973 - https://github.com/googlesky/CVE-2026-151973
+CVE-2026-99491 - https://github.com/aapplle/uhidroot
