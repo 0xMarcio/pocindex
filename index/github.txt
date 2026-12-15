@@ -30802,3 +30802,6 @@ CVE-2026-66373 - https://github.com/Ssss4562/redis-strike
 CVE-2026-72898 - https://github.com/Jenderal92/metapwn-mass
 CVE-2026-74034 - https://github.com/roninreilly/wazuh-unauth-chain
 CVE-2026-93485 - https://github.com/DeathShotXD/Comment2Shell
+CVE-2026-142748 - https://github.com/hosun-hwang/CVE-2026-142748_PoC
+CVE-2026-63077 - https://github.com/Zwique/CVE-2026-63077
+CVE-2022-46364 - https://github.com/um3b0shi/CVE-2022-46364
