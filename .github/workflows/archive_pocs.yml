@@ -58,9 +58,6 @@ jobs:
       - name: Merge the recovered checkpoint
         if: steps.previous.outputs.artifact != ''
         run: python3 scripts/archive_pocs.py --merge-from /tmp/previous-archive-checkpoint
-      - name: Record batch baseline
-        id: baseline
-        run: python3 scripts/archive_pocs.py --stats > /tmp/archive-batch-before.json
       - name: Discover actual PoC source files at immutable revisions
         id: sources
         continue-on-error: true
@@ -75,6 +72,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: exec python3 -u scripts/archive_sources.py --raw-oids --limit 100 --requests 100 --max-seconds 240
+      - name: Record batch baseline
+        id: baseline
+        run: python3 scripts/archive_pocs.py --stats > /tmp/archive-batch-before.json
       - name: Resume 2026-onward captures within service limits
         id: capture
         continue-on-error: true
@@ -125,7 +125,9 @@ jobs:
           after = json.load(open('/tmp/archive-batch-after.json'))
           print('| Verified snapshots | Before | After | Added |')
           print('| --- | ---: | ---: | ---: |')
-          for key, label in [('verified_files', 'Raw source files'), ('verified_pages', 'Pages')]:
+          for key, label in [('verified_target_files', 'Current raw source files'),
+                             ('verified_files', 'Published raw source files including prior revisions'),
+                             ('verified_pages', 'Current pages')]:
               print(f'| {label} | {before[key]} | {after[key]} | {after[key] - before[key]:+d} |')
           PY
       - name: Report archive failures

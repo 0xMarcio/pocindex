@@ -1808,10 +1808,13 @@ def main() -> int:
                            for file in value.get('files', [])}
         print(json.dumps({'min_year': args.min_year, 'targets': len(targets),
                           'original_urls': sum(not r.get('parent') for r in targets.values()),
-                          'source_files': sum(bool(r.get('parent')) for r in targets.values()),
+                          'source_files': sum(bool(r.get('parent')) for key, r in targets.items() if key not in resumed),
+                          'resumed_files': len(resumed),
                           'processed': sum(k in rows for k in targets),
                           'snapshots': sum(bool(best_snapshot(rows.get(k, {}))) for k in targets),
                           'verified_pages': sum(not r.get('parent') for r in verified),
+                          'verified_target_files': sum(bool(r.get('parent')) and identity(r['original']) not in resumed
+                                                       for r in verified),
                           'verified_files': len(published_files),
                           'states': dict(Counter(rows[k].get('status') for k in targets if k in rows))}, indent=2))
         return 0
