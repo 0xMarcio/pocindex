@@ -428,15 +428,18 @@ class DiscoveryStateTests(unittest.TestCase):
 
     def test_pushed_candidate_cap_persists_progress_without_advancing_checkpoint(self):
         processed_key = "researcher/cve-2019-13358-poc|2026-12-13T06:00:00Z"
+        expired = "researcher/cve-2019-13358-poc|2026-12-13T05:59:59Z"
         update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
             "years": {}, "pending": {}, "refreshed": "2026-12-12T07:00:00Z",
         }))
 
         def capped(*args, **kwargs):
-            kwargs["pushed_processed"].add(processed_key)
+            kwargs["pushed_processed"].update([expired, processed_key])
             return {}
 
-        with patch.object(update_cves, "discover_github_pocs", side_effect=capped):
+        with patch.object(update_cves, "discover_github_pocs", side_effect=capped), \
+                patch.object(update_cves, "datetime", wraps=datetime) as utc_clock:
+            utc_clock.now.return_value = datetime(2026, 12, 15, 6, tzinfo=timezone.utc)
             self.assertEqual(self.main(), 1)
         state = update_cves.load_discovery_state()
         self.assertNotIn("pushed", state)
@@ -1242,13 +1245,16 @@ class DiscoveryStateTests(unittest.TestCase):
 
     def test_readme_only_saves_progress_while_backlog_is_incomplete(self):
         key = "researcher/a-lab|2026-12-13T06:00:00Z"
+        expired = "researcher/a-lab|2026-12-13T05:59:59Z"
 
         def discovery(_token, **kwargs):
-            kwargs["readme_processed"].add(key)
+            kwargs["readme_processed"].update([expired, key])
             kwargs["completed_readme_current"].append(kwargs["readme_window_end"])
             return {}
 
-        with patch.object(update_cves, "discover_github_pocs", side_effect=discovery):
+        with patch.object(update_cves, "discover_github_pocs", side_effect=discovery), \
+                patch.object(update_cves, "datetime", wraps=datetime) as utc_clock:
+            utc_clock.now.return_value = datetime(2026, 12, 14, 9, tzinfo=timezone.utc)
             self.assertEqual(self.main(readme_only=True), 0)
         state = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
         self.assertNotIn("readme", state)
