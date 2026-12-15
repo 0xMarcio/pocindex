@@ -30812,3 +30812,5 @@ CVE-2026-141123 - https://github.com/dinosn/CVE-2026-141123
 CVE-2026-142748 - https://github.com/Cubiaa/nemesiis-cve-2026-142748
 CVE-2026-142748 - https://github.com/Luscious8/IISdead
 CVE-2026-148830 - https://github.com/mansurmavlankulov/CVE-2026-148830
+CVE-2026-135702 - https://github.com/googlesky/CVE-2026-135702
+CVE-2026-142748 - https://github.com/hound-from-the-underground/nemesiis-from-the-decoy-side
