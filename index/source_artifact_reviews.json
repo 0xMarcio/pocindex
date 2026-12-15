@@ -8152,6 +8152,16 @@
       "sha256": "936a1ba9c2ebfa05892256ee41acf80b7b26ce3c588c34ad2b320f63874f67b3",
       "readme_sha256": "35620526977de1bcb747c6c21fb791005a4ccaeca70a5c3e45e6fa111b321908",
       "reason": "At this revision the reproduction plan excludes exploit triggers and payloads; the code analyzes patches and synthetic telemetry."
+    },
+    {
+      "cve": "CVE-2026-142748",
+      "repository": "banroxart/nemesiis-sweep",
+      "revision": "b006c5a4148eb6ad09191d705504648861412088",
+      "revision_scoped": true,
+      "path": "src/nemesiissweep/cli.py",
+      "sha256": "23c127840ce42f68b090e212b33b5a09ec36e65de78278d8901591597f78e2c7",
+      "readme_sha256": "cc2584947a6e2e2f11a53deabe1edb01f6c99cc7269875d02df1c7c1f32142d9",
+      "reason": "At this revision the tool only analyzes copied server logs and files offline; it contains no exploit request or vulnerability reproduction."
     }
   ]
 }
