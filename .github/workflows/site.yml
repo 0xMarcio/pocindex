@@ -38,7 +38,7 @@ jobs:
 
       - name: Verify code
         run: |
-          python3 -m unittest discover -s tests
+          python3 -m unittest discover -s tests --buffer
           node --test tests/test_search.js
 
       - name: Build site data

@@ -160,8 +160,8 @@ class LinkHealthTests(unittest.TestCase):
             stack.enter_context(patch.object(audit, 'save_metadata', return_value=0))
             stack.enter_context(patch.object(audit, 'restore_recovered', return_value=0))
             stack.enter_context(patch.object(audit, 'prune_unavailable', return_value=(0, 0)))
-            stack.enter_context(patch.object(audit, 'refresh_kev', return_value=0))
-            stack.enter_context(patch.object(audit, 'sync_kev_badges', return_value=(0, 0)))
+            refresh = stack.enter_context(patch.object(audit, 'refresh_kev', return_value=1))
+            badges = stack.enter_context(patch.object(audit, 'sync_kev_badges', return_value=(0, 0)))
             stack.enter_context(patch.object(sys, 'argv', ['audit_poc_links.py', '--dry-run']))
             check = stack.enter_context(patch.object(health, 'check_url', return_value=None))
             self.assertEqual(audit.main(), 1)
@@ -170,6 +170,11 @@ class LinkHealthTests(unittest.TestCase):
             check.reset_mock()
             self.assertEqual(audit.main(), 0)
             check.assert_not_called()
+            # A failed download still leaves the last good catalogue for badge updates.
+            refresh.return_value = None
+            badges.reset_mock()
+            self.assertEqual(audit.main(), 1)
+            badges.assert_called_once_with(dry_run=True)
 
     def test_invalid_urls_are_inconclusive_without_a_network_request(self):
         with patch.object(health.request, 'urlopen') as fetch:

@@ -36,7 +36,7 @@ jobs:
 
       - name: Verify the generated index
         run: |
-          python3 -m unittest discover -s tests
+          python3 -m unittest discover -s tests --buffer
           python3 scripts/build_site.py --offline
 
       - name: Refresh published counts

@@ -99,6 +99,6 @@ jobs:
         with:
           token: ${{ github.token }}
 
-      - name: Report incomplete repository checks
+      - name: Report incomplete link audit or KEV refresh
         if: always() && steps.link_audit.outcome == 'failure'
         run: exit 1

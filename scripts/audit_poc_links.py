@@ -457,12 +457,12 @@ def prune_references(
     return removed, len(lines) - len(kept_lines)
 
 
-def refresh_kev(*, dry_run: bool) -> int:
+def refresh_kev(*, dry_run: bool) -> int | None:
     """Store CISA's known-exploited catalogue: the CVEs attackers actually use.
 
     Keeps only what the page shows, so the whole catalogue costs a few tens of
-    kilobytes. A failure leaves the previous file in place rather than
-    dropping the badge off every entry.
+    kilobytes. An unavailable or invalid feed leaves the file in place
+    and returns None so the workflow can report an incomplete refresh.
     """
     try:
         payload = http_json(KEV_URL)
@@ -488,8 +488,8 @@ def refresh_kev(*, dry_run: bool) -> int:
                 raise ValueError("Invalid KEV ransomware status")
             entries[cve_id] = [added, 1 if ransomware == "known" else 0]
     except Exception as exc:
-        print(f"Kept the stored KEV catalogue after a failed fetch: {exc}", file=sys.stderr)
-        return 0
+        print(f"CISA KEV refresh failed: {exc}", file=sys.stderr)
+        return None
     if not dry_run:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=KEV_FILE.parent, delete=False) as handle:
             handle.write(json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
@@ -498,6 +498,7 @@ def refresh_kev(*, dry_run: bool) -> int:
             temporary.replace(KEV_FILE)
         finally:
             temporary.unlink(missing_ok=True)
+    print(f"KEV catalogue: {len(entries)} known-exploited CVEs")
     return len(entries)
 
 
@@ -591,8 +592,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.kev_only:
-        print(f"KEV catalogue: {refresh_kev(dry_run=args.dry_run)} known-exploited CVEs")
-        return 0
+        return int(refresh_kev(dry_run=args.dry_run) is None)
 
     references, referenced = collect_repositories()
     names = sorted(referenced)
@@ -674,10 +674,10 @@ def main() -> int:
     prune_unavailable(dry_run=args.dry_run)
     state["checked"] = datetime.now(timezone.utc).isoformat()
     save_state(state, dry_run=args.dry_run)
-    print(f"KEV catalogue: {refresh_kev(dry_run=args.dry_run)} known-exploited CVEs")
+    kev_refreshed = refresh_kev(dry_run=args.dry_run) is not None
     badged, unbadged = sync_kev_badges(dry_run=args.dry_run)
     print(f"KEV badges: {badged} written, {unbadged} withdrawn")
-    return int(bool(deferred))
+    return int(bool(deferred) or not kev_refreshed)
 
 
 if __name__ == "__main__":

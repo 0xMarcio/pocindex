@@ -106,6 +106,7 @@ jobs:
           POCINDEX_CAPTURE_PAUSED_UNTIL: ${{ vars.POCINDEX_CAPTURE_PAUSED_UNTIL }}
         run: exec python3 -u scripts/archive_pocs.py --files-only --min-year 2026 --limit 150 --max-seconds 900
       - name: Preserve checkpoints even after interruption
+        id: checkpoint
         if: always()
         uses: actions/upload-artifact@v6
         with:
@@ -128,9 +129,23 @@ jobs:
               print(f'| {label} | {before[key]} | {after[key]} | {after[key] - before[key]:+d} |')
           PY
       - name: Report archive failures
-        if: steps.sources.outcome == 'failure' || steps.raw_oids.outcome == 'failure' || steps.capture.outcome == 'failure' || steps.lookup.outcome == 'failure' || steps.files.outcome == 'failure'
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOMES: >-
+            sources=${{ steps.sources.outcome }}
+            raw_oids=${{ steps.raw_oids.outcome }}
+            capture=${{ steps.capture.outcome }}
+            lookup=${{ steps.lookup.outcome }}
+            files=${{ steps.files.outcome }}
+            checkpoint=${{ steps.checkpoint.outcome }}
         run: |
-          echo '::error::Archive processing failed. See the failed step; checkpoints were preserved.'
+          failed=$(tr ' ' '\n' <<< "$OUTCOMES" | sed -n 's/=failure$//p' | paste -sd ' ' -)
+          if [ -z "$failed" ]; then
+            exit 0
+          fi
+          message="Failed steps: $failed. Checkpoint upload: ${{ steps.checkpoint.outcome }}."
+          echo "::error title=Incomplete archive run::$message"
+          echo "**Incomplete archive run.** $message" >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
   publish:

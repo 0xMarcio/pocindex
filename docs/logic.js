@@ -114,6 +114,7 @@ function trendAge(value, now = Date.now()) {
 
 function refreshTrendAges() {
   if (document.hidden) return;
+  if (indexMeta) paintRefreshTime(indexMeta);
   for (const cell of document.querySelectorAll('time.trend-age')) {
     const next = trendAge(cell.getAttribute('datetime'));
     if (next !== cell.outerHTML) cell.outerHTML = next;
@@ -1001,7 +1002,7 @@ function runSearch(query, scan = false, corrected = false) {
 }
 
 function prepareDataset(raw) {
-  if (!Array.isArray(raw)) return [];
+  if (!Array.isArray(raw)) throw new Error('Invalid CVE index');
   const out = [];
   for (const entry of raw) {
     const cve = (entry.cve || '').trim();
@@ -1440,8 +1441,7 @@ function paintHeroStats() {
     el.statTotal.textContent = formatCount(indexMeta.total_cves);
     el.statPocs.textContent = formatCount(indexMeta.with_pocs);
   }
-  const flagged = Object.keys(kev).length;
-  if (flagged) el.statKev.textContent = formatCount(flagged);
+  if (!el.kevOnly.disabled) el.statKev.textContent = formatCount(Object.keys(kev).length);
 }
 
 function idleStatus() {
@@ -1496,6 +1496,10 @@ function syncURL() {
 
 function render() {
   syncURL();
+  // The initial feed and index requests can land on opposite sides of a deployment.
+  if (state.ready && indexMeta && dataset.length !== indexMeta.with_pocs) {
+    enrichmentNotices.add('Index counts differ. Retrying on the next refresh.');
+  }
   el.notices.textContent = [...enrichmentNotices].join(' · ');
   el.notices.hidden = !enrichmentNotices.size;
   if (state.query.length < MIN_QUERY && !hasActiveFilters()) {
@@ -1697,6 +1701,12 @@ async function loadJSON(url, options) {
   return response.json();
 }
 
+async function loadMetadata(url, options = { cache: 'no-cache' }) {
+  const data = await loadJSON(url, options);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`Invalid metadata: ${url}`);
+  return data;
+}
+
 function enrichmentUnavailable(kind, error) {
   console.warn(error.message);
   if (dataEpoch) return;
@@ -1867,6 +1877,7 @@ async function loadHomepageFeed(query = '') {
   const feed = await loadJSON(`/trending_poc.json${query}`, { cache: 'no-store' });
   if (!Array.isArray(feed?.landed) || !Array.isArray(feed.items) ||
       !Number.isInteger(feed.with_pocs) || !Number.isInteger(feed.total_cves) ||
+      feed.with_pocs < 0 || feed.total_cves < feed.with_pocs ||
       typeof feed.generated !== 'string' || Number.isNaN(Date.parse(feed.generated)) ||
       (feed.refreshed !== undefined &&
         (typeof feed.refreshed !== 'string' || Number.isNaN(Date.parse(feed.refreshed))))) {
@@ -1876,10 +1887,13 @@ async function loadHomepageFeed(query = '') {
 }
 
 function paintRefreshTime(meta) {
-  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(meta.refreshed || meta.generated)) / 60000));
-  el.refreshed.textContent = minutes < 60
-    ? `index refreshed ${minutes} minute${minutes === 1 ? '' : 's'} ago`
-    : `index refreshed ${Math.round(minutes / 60)} hour${Math.round(minutes / 60) === 1 ? '' : 's'} ago`;
+  const time = new Date(meta.refreshed || meta.generated);
+  const event = meta.refreshed ? 'refreshed' : 'built';
+  const minutes = Math.max(0, Math.round((Date.now() - time.getTime()) / 60000));
+  const count = minutes < 60 ? minutes : Math.round(minutes / 60);
+  const unit = minutes < 60 ? 'minute' : 'hour';
+  el.refreshed.textContent = `index ${event} ${count} ${unit}${count === 1 ? '' : 's'} ago`;
+  el.refreshed.title = `Index ${event} ${time.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
 const DATA_REFRESH_MS = 5 * 60 * 1000;
@@ -1900,12 +1914,13 @@ async function refreshData(force = false) {
       }
       return false;
     }
-    const names = ['CVE_list', 'repo_meta', 'cvss', 'advisories', 'nuclei', 'kev', 'epss'];
-    const [entries, repositories, scores, advisories, templates, exploited, probabilities] =
-      await Promise.all(names.map(name => loadJSON(`/${name}.json?v=${encodeURIComponent(feed.generated)}`, { cache: 'no-store' })));
-    if (!Array.isArray(entries) || entries.length !== feed.with_pocs ||
-        [repositories, scores, advisories, templates, exploited, probabilities].some(value =>
-          !value || typeof value !== 'object' || Array.isArray(value))) {
+    const version = encodeURIComponent(feed.generated);
+    const [entries, repositories, scores, advisories, templates, exploited, probabilities] = await Promise.all([
+      loadJSON(`/CVE_list.json?v=${version}`, { cache: 'no-store' }),
+      ...['repo_meta', 'cvss', 'advisories', 'nuclei', 'kev', 'epss'].map(name =>
+        loadMetadata(`/${name}.json?v=${version}`, { cache: 'no-store' }))
+    ]);
+    if (!Array.isArray(entries) || entries.length !== feed.with_pocs) {
       throw new Error('Incomplete index refresh');
     }
     const current = await loadHomepageFeed(`?refresh=${Date.now()}`);
@@ -1915,7 +1930,9 @@ async function refreshData(force = false) {
     for (const [id, rows] of Object.entries(advisories)) (nextMetadata[id] || (nextMetadata[id] = {})).advisories = rows;
     // Swap one complete snapshot. A failed optional download keeps the current
     // search, ordering and expanded rows intact, and is retried on the next check.
-    dataset = prepareDataset(entries);
+    const nextDataset = prepareDataset(entries);
+    if (nextDataset.length !== feed.with_pocs) throw new Error('Incomplete CVE index');
+    dataset = nextDataset;
     dataEpoch += 1;
     repoMeta = repositories;
     metadata = nextMetadata;
@@ -1975,9 +1992,9 @@ window.addEventListener?.('focus', () => { refreshData(); });
   }).catch(err => enrichmentUnavailable('live homepage feed', err));
 
   // Optional enrichment must not block discovery; unavailable values are explicit.
-  loadJSON('/kev.json', { cache: 'no-cache' }).then(data => {
+  loadMetadata('/kev.json').then(data => {
     if (dataEpoch) return;
-    kev = data || {};
+    kev = data;
     el.kevOnly.disabled = false;
     paintHeroStats();
     render();
@@ -1987,35 +2004,35 @@ window.addEventListener?.('focus', () => { refreshData(); });
   // severity filter, so they load with everything else; the advisories are
   // 2.4 MB on the wire and only show inside a rendered row, so they follow
   // the index rather than compete with it.
-  loadJSON('/cvss.json', { cache: 'no-cache' }).then(data => {
+  loadMetadata('/cvss.json').then(data => {
     if (dataEpoch) return;
-    for (const [id, rows] of Object.entries(data || {})) (metadata[id] || (metadata[id] = {})).cvss = rows;
+    for (const [id, rows] of Object.entries(data)) (metadata[id] || (metadata[id] = {})).cvss = rows;
     severityEpoch += 1;
     enableFilter('severity');
     if (state.ready && (state.query || hasActiveFilters())) render();
   }).catch(err => enrichmentUnavailable('severity', err));
-  const loadAdvisories = () => loadJSON('/advisories.json', { cache: 'no-cache' }).then(data => {
+  const loadAdvisories = () => loadMetadata('/advisories.json').then(data => {
     if (dataEpoch) return;
-    for (const [id, rows] of Object.entries(data || {})) (metadata[id] || (metadata[id] = {})).advisories = rows;
+    for (const [id, rows] of Object.entries(data)) (metadata[id] || (metadata[id] = {})).advisories = rows;
     if (state.ready && (state.query || hasActiveFilters())) renderResults(null);
   }).catch(err => enrichmentUnavailable('advisories', err));
 
-  loadJSON('/nuclei.json', { cache: 'no-cache' }).then(data => {
+  loadMetadata('/nuclei.json').then(data => {
     if (dataEpoch) return;
-    ratings = data || {};
+    ratings = data;
     severityEpoch += 1;
     if (state.ready && (state.query || hasActiveFilters())) render();
   }).catch(err => enrichmentUnavailable('template ratings', err));
 
-  loadJSON('/epss.json', { cache: 'no-cache' }).then(data => {
+  loadMetadata('/epss.json').then(data => {
     if (dataEpoch) return;
-    epss = data || {};
+    epss = data;
     if (state.ready && (state.query || hasActiveFilters())) render();
   }).catch(err => enrichmentUnavailable('EPSS', err));
 
-  loadJSON('/repo_meta.json', { cache: 'no-cache' }).then(data => {
+  loadMetadata('/repo_meta.json').then(data => {
     if (dataEpoch) return;
-    repoMeta = data || {};
+    repoMeta = data;
     for (const entry of dataset) entry._ranked = null;
     if (state.ready && (state.query || hasActiveFilters())) renderResults(null);
   }).catch(err => enrichmentUnavailable('repository metadata', err));

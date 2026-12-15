@@ -19,7 +19,9 @@ function startPage(t, { search = '', trending, kev = {}, repositories = {}, arch
     querySelector(selector) {
       if (!elements.has(selector)) elements.set(selector, {
         value: '',
-        textContent: selector === '[data-refreshed]' ? 'index built 2026-10-05 10:00 UTC' : '',
+        disabled: selector === '[data-filter-kev]',
+        textContent: selector === '[data-refreshed]' ? 'index built 2026-10-05 10:00 UTC'
+          : selector === '[data-stat-kev]' ? '7' : '',
         innerHTML: selector === '[data-trend-rows]' ? '<a href="/CVE-2026-1234">Prerendered PoC</a>' : '',
         addEventListener() {}, setAttribute() {},
         // The snapshot links a prerendered homepage carries.
@@ -282,6 +284,7 @@ test('an open tab refreshes one complete data snapshot without losing its search
   finishOldMetadata({ 'owner/current': [1, '2020-01-01'] });
   await new Promise(setImmediate);
   assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 2 hours ago');
+  assert.equal(elements.get('[data-refreshed]').title, 'Index refreshed 2026-10-21 11:00 UTC');
   assert.equal(vm.runInContext('state.query', context), 'widget');
   assert.equal(vm.runInContext('state.sort', context), 'NEWEST');
   assert.equal(vm.runInContext("[...state.filters.source].join(',')", context), 'GITHUB');
@@ -294,12 +297,25 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 3 hours ago');
 });
 
+test('the footer distinguishes a build from a complete refresh and keeps aging offline', async t => {
+  const feed = { generated: '2026-10-21T12:00:00+02:00', with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  const { context, elements } = startPage(t, { trending: feed });
+  vm.runInContext("Date.now = () => Date.parse('2026-10-21T10:05:00Z')", context);
+  await new Promise(setImmediate);
+  const label = elements.get('[data-refreshed]');
+  assert.equal(label.textContent, 'index built 5 minutes ago');
+  assert.equal(label.title, 'Index built 2026-10-21 10:00 UTC');
+  vm.runInContext("Date.now = () => Date.parse('2026-10-21T10:06:00Z'); refreshTrendAges()", context);
+  assert.equal(label.textContent, 'index built 6 minutes ago');
+});
+
 test('failed or mixed-generation refreshes keep the previous searchable data', async t => {
-  const original = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  const original = { generated: '2026-10-21T10:00:00Z', refreshed: '2026-10-21T10:00:00Z',
+    with_pocs: 1, total_cves: 1, items: [], landed: [] };
   const { context, elements } = startPage(t, { search: '?q=widget', trending: original });
   vm.runInContext("Date.now = () => Date.parse('2026-10-21T10:05:00Z')", context);
   await new Promise(setImmediate);
-  for (const failure of ['download', 'changed']) {
+  for (const failure of ['download', 'changed', 'incomplete']) {
     const now = failure === 'download' ? '2026-10-21T16:00:00Z' : '2026-10-21T18:00:00Z';
     vm.runInContext(`Date.now = () => Date.parse('${now}')`, context);
     let feeds = 0;
@@ -308,14 +324,64 @@ test('failed or mixed-generation refreshes keep the previous searchable data', a
       if (failure === 'download' && file === '/repo_meta.json') throw new Error('Unavailable');
       const payload = file === '/trending_poc.json'
         ? { ...original, generated: ++feeds > 1 && failure === 'changed' ? '2026-10-21T12:00:00Z' : '2026-10-21T11:00:00Z' }
-        : file === '/CVE_list.json' ? [{ cve: 'CVE-2026-1234', desc: 'changed', poc: [] }] : {};
+        : file === '/CVE_list.json' ? [{ cve: 'CVE-2026-1234', desc: 'changed',
+          poc: failure === 'incomplete' ? [] : ['https://example.org/report'] }] : {};
       return { ok: true, json: async () => payload };
     };
     assert.equal(await vm.runInContext('refreshData(true)', context), false);
+    if (failure === 'changed') assert.equal(feeds, 2);
     assert.equal(vm.runInContext('dataset[0].desc', context), 'widget');
     assert.equal(vm.runInContext('indexMeta.generated', context), original.generated);
     assert.equal(elements.get('[data-refreshed]').textContent,
       failure === 'download' ? 'index refreshed 6 hours ago' : 'index refreshed 8 hours ago');
+  }
+});
+
+test('invalid KEV responses do not turn a bookmarked filter into a false zero', async t => {
+  const feed = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  for (const lateFeed of [false, true]) for (const kev of [null, [], 'invalid']) {
+    let finishFeed;
+    const trending = lateFeed ? new Promise(resolve => { finishFeed = resolve; }) : feed;
+    const { elements } = startPage(t, { search: '?q=widget&kev=1', kev, trending });
+    await new Promise(setImmediate);
+    if (lateFeed) {
+      assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
+      finishFeed(feed);
+      await new Promise(setImmediate);
+    }
+    assert.equal(elements.get('[data-stat-total]').textContent, '1');
+    assert.equal(elements.get('[data-stat-kev]').textContent, '7');
+    assert.equal(elements.get('[data-filter-kev]').disabled, true);
+    assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
+    assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
+  }
+});
+
+test('a valid empty KEV update clears the previous count', async t => {
+  const feed = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  const entries = [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://example.org/report'] }];
+  const { elements, context } = startPage(t, { entries, trending: feed, kev: { 'CVE-2026-1234': ['2026-10-21', 0] } });
+  await new Promise(setImmediate);
+  assert.equal(elements.get('[data-stat-kev]').textContent, '1');
+  const next = { ...feed, generated: '2026-10-21T11:00:00Z' };
+  context.fetch = async url => ({ ok: true, json: async () => url.startsWith('/trending_poc.json') ? next
+    : url.startsWith('/CVE_list.json') ? entries : {} });
+  assert.equal(await vm.runInContext('refreshData(true)', context), true);
+  assert.equal(elements.get('[data-stat-kev]').textContent, '0');
+});
+
+test('a malformed index fails visibly and a mismatched first load retries the same publication', async t => {
+  const feed = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  for (const entries of [{}, []]) {
+    const { elements, context } = startPage(t, { search: '?q=widget', entries, trending: feed });
+    await new Promise(setImmediate);
+    if (Array.isArray(entries)) assert.match(elements.get('[data-notices]').textContent, /Index counts differ/);
+    else assert.equal(elements.get('[data-status]').textContent, 'index unavailable');
+    context.fetch = async url => ({ ok: true, json: async () => url.startsWith('/trending_poc.json') ? feed
+      : url.startsWith('/CVE_list.json') ? [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://example.org/report'] }] : {} });
+    assert.equal(await vm.runInContext('refreshData(true)', context), true);
+    assert.equal(elements.get('[data-notices]').hidden, true);
+    assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
   }
 });
 
@@ -1195,6 +1261,7 @@ test('newest sorts by publication date rather than identifier allocation order',
 test('unavailable homepage feeds keep the published view until a complete feed arrives', async t => {
   const feed = { items: [], landed: [], total_cves: 1, with_pocs: 0, generated: '2026-10-06T09:00:00Z' };
   for (const bad of [new Error('Feed unavailable'), {}, { ...feed, landed: null },
+    { ...feed, with_pocs: -1 }, { ...feed, with_pocs: 2 },
     { ...feed, generated: 'invalid' }, { ...feed, refreshed: 'invalid' }]) {
     const { elements, context } = startPage(t, { entries: [], trending: bad instanceof Error ? Promise.reject(bad) : bad });
     await new Promise(setImmediate);
@@ -1209,7 +1276,7 @@ test('unavailable homepage feeds keep the published view until a complete feed a
     };
     vm.runInContext("Date.now = () => Date.parse('2026-10-06T09:05:00Z')", context);
     assert.equal(await vm.runInContext('refreshData(true)', context), true);
-    assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 5 minutes ago');
+    assert.equal(elements.get('[data-refreshed]').textContent, 'index built 5 minutes ago');
     assert.equal(elements.get('[data-notices]').hidden, true);
     assert.match(elements.get('[data-trend-rows]').innerHTML, /No recent releases in this build\./);
   }

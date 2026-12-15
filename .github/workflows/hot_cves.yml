@@ -179,7 +179,10 @@ jobs:
         run: gh workflow run archive_pocs.yml --ref main
 
       - name: Report incomplete refresh
-        if: steps.pending.outcome == 'failure' || steps.discovery.outcome == 'failure' || steps.readme_discovery.outcome == 'failure' || steps.repository_metadata.outcome == 'failure' || steps.trending.outcome == 'failure' || steps.ingest.outcome == 'failure'
+        if: >-
+          ${{ !cancelled() && (steps.pending.outcome == 'failure' || steps.discovery.outcome == 'failure' ||
+          steps.readme_discovery.outcome == 'failure' || steps.repository_metadata.outcome == 'failure' ||
+          steps.trending.outcome == 'failure' || steps.ingest.outcome == 'failure') }}
         env:
           OUTCOMES: >-
             pending=${{ steps.pending.outcome }}

@@ -47,6 +47,8 @@ jobs:
           fi
 
       - name: Refresh CISA known-exploited status
+        id: kev
+        continue-on-error: true
         run: python3 scripts/audit_poc_links.py --kev-only
 
       - name: Refresh reviewed reference PoCs
@@ -57,7 +59,7 @@ jobs:
 
       - name: Verify the generated index
         run: |
-          python3 -m unittest discover -s tests
+          python3 -m unittest discover -s tests --buffer
           python3 scripts/build_site.py --offline
 
       - name: Record published artifact releases
@@ -116,6 +118,13 @@ jobs:
         with:
           token: ${{ github.token }}
 
-      - name: Report reference refresh failure
-        if: steps.references.outcome == 'failure'
-        run: exit 1
+      - name: Report incomplete metadata refresh
+        if: ${{ !cancelled() && (steps.kev.outcome == 'failure' || steps.references.outcome == 'failure') }}
+        run: |
+          if [ "${{ steps.kev.outcome }}" = failure ]; then
+            echo "::error::CISA KEV refresh failed. Check the catalog download and validation log."
+          fi
+          if [ "${{ steps.references.outcome }}" = failure ]; then
+            echo "::error::Reviewed reference refresh failed."
+          fi
+          exit 1

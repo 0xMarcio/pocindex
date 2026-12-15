@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import json
 import sys
 import tempfile
@@ -181,8 +182,28 @@ class KevRefreshTests(unittest.TestCase):
                 with self.subTest(payload=payload), patch.object(audit_poc_links, "KEV_FILE", path), patch.object(
                     audit_poc_links, "http_json", return_value=payload
                 ):
-                    audit_poc_links.refresh_kev(dry_run=False)
+                    self.assertIsNone(audit_poc_links.refresh_kev(dry_run=False))
                     self.assertEqual(path.read_bytes(), old.encode("utf-8"))
+
+    def test_kev_only_reports_an_outage_as_failure_and_recovers(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "kev.json"
+            old = '{"CVE-2026-10000":["2026-01-01",0]}\n'
+            path.write_text(old)
+            with patch.object(audit_poc_links, "KEV_FILE", path), \
+                    patch.object(sys, "argv", ["audit_poc_links.py", "--kev-only"]), \
+                    patch.object(sys, "stdout", new_callable=io.StringIO) as output, \
+                    patch.object(sys, "stderr", new_callable=io.StringIO) as errors, \
+                    patch.object(audit_poc_links, "http_json", side_effect=[
+                        TimeoutError("CISA unavailable"), {"count": 1, "vulnerabilities": [self.row()]}
+                    ]):
+                self.assertEqual(audit_poc_links.main(), 1)
+                self.assertNotIn("known-exploited", output.getvalue())
+                self.assertIn("CISA KEV refresh failed", errors.getvalue())
+                self.assertEqual(path.read_text(), old)
+                self.assertEqual(audit_poc_links.main(), 0)
+                self.assertIn("1 known-exploited", output.getvalue())
+                self.assertEqual(json.loads(path.read_text()), {"CVE-2026-12345": ["2026-10-06", 1]})
 
     def test_complete_nonempty_catalogue_can_add_and_remove_entries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

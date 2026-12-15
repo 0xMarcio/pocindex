@@ -109,7 +109,8 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertEqual(searched_ends, {2024: date(2026, 12, 8)})
 
     def test_rotating_year_persists_only_after_completed_scan(self):
-        current_year = datetime.now(timezone.utc).year
+        now = datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+        current_year = now.year
         older = current_year - 2
         previous = "2026-11-07"
         original = {"years": {str(year): previous for year in range(1999, current_year + 1)},
@@ -127,10 +128,12 @@ class DiscoveryStateTests(unittest.TestCase):
             kwargs["completed_readme_current"].append(kwargs["readme_window_end"])
             return {}
 
-        with patch.object(update_cves, "discover_github_pocs", side_effect=complete):
+        with patch.object(update_cves, "discover_github_pocs", side_effect=complete), \
+                patch.object(update_cves, "datetime", wraps=datetime) as utc_clock:
+            utc_clock.now.return_value = now
             self.assertEqual(self.main(rotate_older_year=True), 0)
         saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())["years"]
-        self.assertEqual(saved[str(older)], datetime.now(timezone.utc).date().isoformat())
+        self.assertEqual(saved[str(older)], now.date().isoformat())
         self.assertEqual(saved[str(current_year)], previous)
         self.assertEqual(saved[str(current_year - 1)], previous)
 
