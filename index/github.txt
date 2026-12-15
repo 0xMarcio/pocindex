@@ -30821,3 +30821,5 @@ CVE-2026-142748 - https://github.com/ITCS-GROUP-s-r-o/NemesIIS-CVE-2026-142748-
 CVE-2026-105519 - https://github.com/lrash/iis-nemesiis-sweep
 CVE-2026-101892 - https://github.com/sickwell/CVE-2026-101892
 CVE-2026-99233 - https://github.com/AwesomeHyper/CVE-2026-99233
+CVE-2026-146431 - https://github.com/dinosn/CVE-2026-146431-timing-validation
+CVE-2022-22963 - https://github.com/K3ysTr0K3R/CVE-2022-22963
