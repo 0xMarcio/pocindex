@@ -28,6 +28,22 @@ runs:
           echo "::error title=Pages deployment not identified::The dispatch returned no exact run ID"
           exit 1
         fi
-        verify_head
-        gh run watch "$run_id" -R "$GITHUB_REPOSITORY" --compact --exit-status --interval 10
+        # A newly dispatched run or its jobs can briefly return 404.
+        watch_error=$(mktemp)
+        trap 'rm -f "$watch_error"' EXIT
+        retries_left=6
+        while true; do
+          verify_head
+          status=0
+          gh run watch "$run_id" -R "$GITHUB_REPOSITORY" --compact --exit-status --interval 10 2>"$watch_error" || status=$?
+          cat "$watch_error" >&2
+          if [ "$status" -eq 0 ]; then
+            break
+          fi
+          if [ "$retries_left" -eq 0 ] || ! grep -Eq '^failed to get (run|jobs): HTTP 404:' "$watch_error"; then
+            exit "$status"
+          fi
+          retries_left=$((retries_left - 1))
+          sleep 10
+        done
         verify_head
