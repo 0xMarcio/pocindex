@@ -30817,3 +30817,4 @@ CVE-2026-142748 - https://github.com/hound-from-the-underground/nemesiis-from-th
 CVE-2026-140097 - https://github.com/lazywack/vite-CVE-2026-140097-POC
 CVE-2026-131530 - https://github.com/maxprog-svg/CVE-2026-131530
 CVE-2026-43499 - https://github.com/tsuchinaka/DFRoot-A36
+CVE-2026-142748 - https://github.com/ITCS-GROUP-s-r-o/NemesIIS-CVE-2026-142748-
