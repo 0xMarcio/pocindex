@@ -29097,7 +29097,6 @@ CVE-2024-30804 - https://github.com/ekfkawl/CVE-2024-30804
 CVE-2025-21479 - https://github.com/xianwan1314/cheese-app
 CVE-2026-109618 - https://github.com/Aron-2005/CVE-2026-109618-PoC
 CVE-2026-109618 - https://github.com/Lq0ne/php2shell-wordpress-rce-fullchain
-CVE-2026-109618 - https://github.com/simomistralii/CVE-2026-109618-PoC
 CVE-2026-25057 - https://github.com/rizfol/CVE-2026-25057
 CVE-2026-45321 - https://github.com/7starL/CVE-2026-45321-Tanstack
 CVE-2026-50229 - https://github.com/zero-trace7/CVE-2026-50229
@@ -30805,3 +30804,8 @@ CVE-2026-93485 - https://github.com/DeathShotXD/Comment2Shell
 CVE-2026-142748 - https://github.com/hosun-hwang/CVE-2026-142748_PoC
 CVE-2026-63077 - https://github.com/Zwique/CVE-2026-63077
 CVE-2022-46364 - https://github.com/um3b0shi/CVE-2022-46364
+CVE-2026-135912 - https://github.com/CaptainAI-Labs/CVE-2026-135912
+CVE-2026-43994 - https://github.com/DeeBumG/CVE-2026-43994-POC
+CVE-2026-83529 - https://github.com/im0xfay/CVE-2026-83529-FEU
+CVE-2026-98260 - https://github.com/arpangl/CVE-2026-98260-poc-vivo-x300-pro
+CVE-2026-141123 - https://github.com/dinosn/CVE-2026-141123
