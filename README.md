@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179223-88003-1319" alt="PoC Index" width="100%"></a>
+<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179225-88003-1319" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-15%20Dec%202026%2022%3A50%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612152250)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C003-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C319-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612152250)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-15%20Dec%202026%2023%3A52%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612152352)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C003-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C319-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612152352)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,16 +14,16 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 2h ago | [CVE-2026-152762](https://github.com/googlesky/CVE-2026-152762) | XWiki ChildrenMacro missing escaping (CVE-2026-152762, CRITICAL): guest RCE via root parameter. Differential:… |
-| 0⭐ | 6h ago | [CVE-2026-135648](https://github.com/Nxploited/CVE-2026-135648) | User Frontend <= 4.3.15 - Unauthenticated Privilege Escalation via Account Takeover to Nested Shortcode in… |
-| 0⭐ | 7h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2022-22963](https://github.com/K3ysTr0K3R/CVE-2022-22963) | CVE-2022-22963 - Spring Cloud Function SpEL Injection (RCE) |
-| 1⭐ | 7h ago | [CVE-2026-146431-timing-validation](https://github.com/dinosn/CVE-2026-146431-timing-validation) | CVE-2026-146431 (Dropbear ECDSA nonce timing side channel): a standalone exploit (poc.py) that recovers the… |
-| 0⭐ | 9h ago | [CVE-2026-101892](https://github.com/sickwell/CVE-2026-101892) | LibreOffice ODF form control to arbitrary UNO service to Calc add-in dlopen (CVE-2026-101892). PoC for… |
-| 0⭐ | 10h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [iis-nemesiis-sweep](https://github.com/lrash/iis-nemesiis-sweep) | Read-only IIS sweep, compensating controls and runbook for the December 2026 IIS/ASP.NET CVEs (NemesIIS,… |
-| 0⭐ | 13h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [vite-CVE-2026-140097-POC](https://github.com/lazywack/vite-CVE-2026-140097-POC) | Vite CVE-2026-140097 复现实验环境 |
-| 0⭐ | 14h ago | [CVE-2026-135702](https://github.com/googlesky/CVE-2026-135702) | Ueberauth Apple account takeover (CVE-2026-135702, CRITICAL): forged user callback email survives into… |
-| 0⭐ | 15h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [IISdead](https://github.com/Luscious8/IISdead) | Unauthenticated RCE in IIS 10 + ASP.NET Framework (CVE-2026-142748) - PoC with interactive shell. |
-| 1⭐ | 16h ago | [CVE-2026-141123](https://github.com/dinosn/CVE-2026-141123) | PoC for CVE-2026-141123: NetScaler Console/Agent event-command injection |
+| 0⭐ | 3h ago | [CVE-2026-152762](https://github.com/googlesky/CVE-2026-152762) | XWiki ChildrenMacro missing escaping (CVE-2026-152762, CRITICAL): guest RCE via root parameter. Differential:… |
+| 0⭐ | 7h ago | [CVE-2026-135648](https://github.com/Nxploited/CVE-2026-135648) | User Frontend <= 4.3.15 - Unauthenticated Privilege Escalation via Account Takeover to Nested Shortcode in… |
+| 0⭐ | 8h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2022-22963](https://github.com/K3ysTr0K3R/CVE-2022-22963) | CVE-2022-22963 - Spring Cloud Function SpEL Injection (RCE) |
+| 1⭐ | 8h ago | [CVE-2026-146431-timing-validation](https://github.com/dinosn/CVE-2026-146431-timing-validation) | CVE-2026-146431 (Dropbear ECDSA nonce timing side channel): a standalone exploit (poc.py) that recovers the… |
+| 0⭐ | 10h ago | [CVE-2026-101892](https://github.com/sickwell/CVE-2026-101892) | LibreOffice ODF form control to arbitrary UNO service to Calc add-in dlopen (CVE-2026-101892). PoC for… |
+| 0⭐ | 11h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [iis-nemesiis-sweep](https://github.com/lrash/iis-nemesiis-sweep) | Read-only IIS sweep, compensating controls and runbook for the December 2026 IIS/ASP.NET CVEs (NemesIIS,… |
+| 0⭐ | 14h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [vite-CVE-2026-140097-POC](https://github.com/lazywack/vite-CVE-2026-140097-POC) | Vite CVE-2026-140097 复现实验环境 |
+| 0⭐ | 15h ago | [CVE-2026-135702](https://github.com/googlesky/CVE-2026-135702) | Ueberauth Apple account takeover (CVE-2026-135702, CRITICAL): forged user callback email survives into… |
+| 0⭐ | 16h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [IISdead](https://github.com/Luscious8/IISdead) | Unauthenticated RCE in IIS 10 + ASP.NET Framework (CVE-2026-142748) - PoC with interactive shell. |
+| 1⭐ | 17h ago | [CVE-2026-141123](https://github.com/dinosn/CVE-2026-141123) | PoC for CVE-2026-141123: NetScaler Console/Agent event-command injection |
 
 ## Trending in 2026
 
@@ -36,7 +36,7 @@
 | 225⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
 | 191⭐ | 5d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [IISniper](https://github.com/ynsmroztas/IISniper) | IISniper - NemesIIS (CVE-2026-142748) Pre-Auth RCE for IIS + ASP.NET Framework |
 | 182⭐ | 6d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/cssxn/CVE-2026-142748/blob/716dc76fe0a3fee4b6cd736786c63491fc5d0118/nemesiis_universal.py) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
-| 39⭐ | 4h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
+| 40⭐ | 5h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
 | 331⭐ | 27d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
 | 126⭐ | 6d ago | [UAR](https://github.com/V4bel/UAR) | In the Linux kernel, the following vulnerability has been resolved: tcp: Do not allow buggy transitions… |
 | 114⭐ | 5d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/bdziyi/CVE-2026-142748) | CVE-2026-142748 (NemesIIS) 单文件利用工具：35 条 WinSxS 载体路径、检测/命令执行/反弹 shell，仅标准库 |
@@ -45,8 +45,8 @@
 | 321⭐ | 74d ago | [KSuRoot](https://github.com/hmascs/KSuRoot) | KSuRoot 4.0.0 - 基于 CVE-2026-43499(GhostLock) 的一键 KernelSU 提权工具。多内核支持：6.1 / 6.6 / 6.12 三族各有专属基线，另有 50… |
 | 45⭐ | 4d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [nemesiis-CVE-2026-142748](https://github.com/Lulztigre/nemesiis-CVE-2026-142748) | Microsoft IIS pre-auth RCE |
 | 46⭐ | 4d ago | [iis2bleed-exploit](https://github.com/YOLOP0wn/iis2bleed-exploit) | Exploit for CVE-2026-145705 aka iis2bleed |
+| 75⭐ | 12d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 204⭐ | 50d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell-exploit](https://github.com/JoasASantos/php2shell-exploit) | PHP2Shell exploit framework - CVE-2026-109618/619 PHP session.upload_progress UAF to RCE |
-| 74⭐ | 12d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 156⭐ | 39d ago | [CVE-2026-88235](https://github.com/crisprss/CVE-2026-88235/blob/a5611d223cf533249e23c4bb60ccf14dd3c0f2b1/src/poc.c) | One of the most powerful primitives for Windows default configuration LPE |
 | 41⭐ | 6d ago | [IIS2BLEED](https://github.com/caveeroo/IIS2BLEED) | CVE-2026-145705 PoC. Authorized testing only. |
 
