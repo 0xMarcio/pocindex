@@ -30827,3 +30827,4 @@ CVE-2026-135648 - https://github.com/Nxploited/CVE-2026-135648
 CVE-2025-29927 - https://github.com/Afrika-Vuln-Lab/js-web-nextjs-cve-2025-29927
 CVE-2026-131530 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-152762 - https://github.com/googlesky/CVE-2026-152762
+CVE-2026-99491 - https://github.com/jonrazta89/1Root-S26
