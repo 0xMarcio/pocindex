@@ -117441,3 +117441,4 @@ CVE-2026-152669 - https://github.com/sooperset/mcp-atlassian/security/advisories
 CVE-2026-152670 - https://github.com/Kocoro-lab/Shannon/issues/202
 CVE-2026-152752 - https://github.com/AstrBotDevs/AstrBot/issues/11539
 CVE-2026-76643 - https://github.com/tinykidpro/cve-advisories/blob/main/2026/Leantime/CVE-2026-76643.md
+CVE-2026-56810 - https://github.com/advisories/GHSA-c59h-fq4p-r36r
