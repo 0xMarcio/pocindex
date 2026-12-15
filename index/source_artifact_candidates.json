@@ -133,6 +133,46 @@
           "bytes": 4991,
           "path": "exploits/CVE-2023-24078-FuguHub-8.4-Remote-Code-Execution/51550.py",
           "sha256": "a06fc209ac32b2aed34aa4f3b3eb1af6a3e1300b486ecbf506a4cf7e565da416"
+        },
+        {
+          "bytes": 3815,
+          "path": "exploits/CVE-2023-4911-Looney-Tunables-LPE/exp.c",
+          "sha256": "c6ae9349b4e83b8d30c857e7203b19995d7b8b589be5413264df7b8436293086"
+        },
+        {
+          "bytes": 390,
+          "path": "exploits/CVE-2023-4911-Looney-Tunables-LPE/gen_libc.py",
+          "sha256": "6062fbd39cb334b9551ce252f7092a5b38d6304d2c62d5ecd52802c70547bc96"
+        },
+        {
+          "bytes": 1510,
+          "path": "exploits/FreeSWITCH-1.10.1-RCE/47799.py",
+          "sha256": "970f4567d3f43a5efd4ca43685b17ea2fa8f5dce91850657c5b745ce1f55267b"
+        },
+        {
+          "bytes": 4493,
+          "path": "exploits/HP-Power-Manager-Administration-Universal-Buffer-Overflow/hpm_exploit.py",
+          "sha256": "ffc93c3f7df72ac591cc5e50cb422a96283e4c29361c78b24e4d506d7ad8209d"
+        },
+        {
+          "bytes": 1824,
+          "path": "exploits/Sonatype-Nexus-3.21.1-RCE/49385.py",
+          "sha256": "955fcfd971a4424bf0da265584cd2e6af7e7c44a1c8bb493fcb9b3c38b81e0a7"
+        },
+        {
+          "bytes": 14325,
+          "path": "exploits/Symfony/secret_fragment_exploit.py",
+          "sha256": "3f2bb7c66455c7087e60590196599388485cf1fec0f41f95fcf5702ba2713a8b"
+        },
+        {
+          "bytes": 2776,
+          "path": "exploits/Wifi-Mouse-1.7.8.5-RCE/49601.py",
+          "sha256": "264585132af1951b1d1d202c7f552885a4ee2b88af37e019dfa0faa907670afe"
+        },
+        {
+          "bytes": 90858,
+          "path": "resources/linux/linux-exploit-suggester.sh",
+          "sha256": "8832e8e9903653659a66968ab77ab2adf2b1cb08868db56ed14bded21f710de9"
         }
       ],
       "cves": [
@@ -142,17 +182,17 @@
       "known_checked": [
         "README.md"
       ],
-      "last_attempt_at": "2026-12-15T08:33:52.981174+00:00",
-      "last_checked_at": "2026-12-15T08:33:52.981174+00:00",
+      "last_attempt_at": "2026-12-15T09:33:50.227167+00:00",
+      "last_checked_at": "2026-12-15T09:33:50.227167+00:00",
       "review_set_sha256": "9cefb416beebe7d0248c1bfd66dbe30edebfa334e3a2a844e8f2e4d0807bf99a",
       "revision": "7dc9aadf17fdc0dafd1ac78190738e2b7e929b58",
-      "revision_observed_at": "2026-12-15T08:53:31.600077+00:00",
-      "scan_complete": false,
-      "scan_limited": true,
+      "revision_observed_at": "2026-12-15T09:33:50.227167+00:00",
+      "scan_complete": true,
+      "scan_limited": false,
       "skipped_paths": [
         "exploits/CVE-2023-4911-Looney-Tunables-LPE/exp"
       ],
-      "status": "budget_deferred"
+      "status": "needs_review"
     },
     "13337356453/cve-2026-142748": {
       "artifacts": [
@@ -4915,6 +4955,141 @@
           "bytes": 2496,
           "path": "agent/exploits/cve_2024_8963.py",
           "sha256": "fda2970f005c7e7134e13bf94bf62226c6e4241c490e513622249f13b163567a"
+        },
+        {
+          "bytes": 1701,
+          "path": "agent/exploits/cve_2024_9465.py",
+          "sha256": "4113e0eb3b000609b737fc3d6842e445e216fa40f19c84e55a327d3bd20aeab8"
+        },
+        {
+          "bytes": 4444,
+          "path": "agent/exploits/cve_2024_9643.py",
+          "sha256": "90e29c2a57cf5b74293bc5d41edcd5ae82504b62363f3605c52e1d29876326cd"
+        },
+        {
+          "bytes": 18452,
+          "path": "agent/exploits/cve_2026_142748.py",
+          "sha256": "68d2ba2f25439037bdfd6b093944579269fff0558eb44845e16b7b2b097864e3"
+        },
+        {
+          "bytes": 3532,
+          "path": "agent/exploits/cyberpanel_upgrademysqlstatus_rce.py",
+          "sha256": "835316ddec52a6888f25f1de39ce7221ea90f2bd84d26337bd608f6e67d20a87"
+        },
+        {
+          "bytes": 12606,
+          "path": "agent/exploits/defensive_http.py",
+          "sha256": "0ae16fb7cf59e3ee7cb842ed4730a2cfa1483fcb8fb997b60b46d73caf3a5196"
+        },
+        {
+          "bytes": 2400,
+          "path": "agent/exploits/four_faith_default_login.py",
+          "sha256": "43b39b375338a45d3bd1c6cc76464ebdc2dd19fa5a5538f078be75c49db6244c"
+        },
+        {
+          "bytes": 3018,
+          "path": "agent/exploits/kev_timing.py",
+          "sha256": "9c5d1dc3760be7c98d14a85d7a90592561a5d835d944eccf6cb97f43d404cd13"
+        },
+        {
+          "bytes": 4171,
+          "path": "agent/exploits/kev_timing_base.py",
+          "sha256": "7e86b21b39b80b70e9421900116c871783bc7cc3560fbad5b19cc2a6253c67dd"
+        },
+        {
+          "bytes": 6723,
+          "path": "agent/exploits/marker_disclosure.py",
+          "sha256": "28bbc378cec19d3f3e704e68fb9fe690f095a0a39846b027c9d2741efab8caaf"
+        },
+        {
+          "bytes": 3223,
+          "path": "agent/exploits/panos_mgmt_auth_bypass.py",
+          "sha256": "cb9d7e5ad57e1c02b58f737ea8048a7056a4e8dd9b4c077f4567f127962fba8a"
+        },
+        {
+          "bytes": 1983,
+          "path": "agent/exploits/perkinelmer_processplus_lfi.py",
+          "sha256": "a0166a6df67853789e5d8bf3c1e182f0a13cbe0ec9f865ef978ac3b9cdbc3442"
+        },
+        {
+          "bytes": 3170,
+          "path": "agent/exploits/php_cgi_argument_injection.py",
+          "sha256": "6a1843f34167c02f56ac2b53c9f10737f9c3bbd6b3f3ad70d3c7605acbaf3644"
+        },
+        {
+          "bytes": 2683,
+          "path": "agent/exploits/simplehelp_path_traversal.py",
+          "sha256": "b2cadeaefc68e3c73d6187e8a110a261687ee1a2e820369c47315dee698a7efb"
+        },
+        {
+          "bytes": 1661,
+          "path": "agent/exploits/symfony_runtime_argv.py",
+          "sha256": "0b010458ee524530cdd0bd72262395a95f6cd03d1b6b592d62a287cabb95421d"
+        },
+        {
+          "bytes": 3079,
+          "path": "agent/exploits/teamcity_auth_bypass.py",
+          "sha256": "acf2fe21c8e2c2e43f06197329b789764df8379e19105863c3a36a2e8daeab09"
+        },
+        {
+          "bytes": 4907,
+          "path": "agent/exploits/webexploit.py",
+          "sha256": "e1adb05117a2506f145a6b83f9bc48c514d4698680f7550a51b44ce54358100e"
+        },
+        {
+          "bytes": 2493,
+          "path": "agent/exploits/whd_hardcoded_credential.py",
+          "sha256": "afdfc80167efe9f657b92f95bbc41dc8c64e4eabd86d7b1d646eebcc7de871b2"
+        },
+        {
+          "bytes": 1611,
+          "path": "agent/exploits/wp_umbrella_traversal.py",
+          "sha256": "0c83671efc211bfe9b21894bca4e52bab73bc357845238798dd0a6b75eb123a8"
+        },
+        {
+          "bytes": 3658,
+          "path": "agent/utils/defensive_metadata.py",
+          "sha256": "0127f7098b9be7a65a9c3b684d0cb83e7ea0977df5e3577f93fe85e33324dae7"
+        },
+        {
+          "bytes": 8689,
+          "path": "agent/exploits/cacti_guest_settings_exploit.py",
+          "sha256": "b7092e797e8d1badd5d1d29423398afc7b4e7f4d6d58c8a7af5285538c9739ff"
+        },
+        {
+          "bytes": 3585,
+          "path": "agent/exploits/cve_2010_2507.py",
+          "sha256": "2847bbf7e960ca75d66536521cfbae523b1f66ff6af7a80b0af14d174fffa5f3"
+        },
+        {
+          "bytes": 2529,
+          "path": "agent/exploits/cve_2010_4344.py",
+          "sha256": "8cd8a8e2af8b12f6789efe97eba294ac572b5c5bd77c038dd630850a3ca4712e"
+        },
+        {
+          "bytes": 6402,
+          "path": "agent/exploits/cve_2012_1823.py",
+          "sha256": "e036bb03e8d58c80154bcb5afa99e7cb4d3f1368f062b284b025ca612022187d"
+        },
+        {
+          "bytes": 2398,
+          "path": "agent/exploits/cve_2014_0780.py",
+          "sha256": "d455934cec322c48655b22394686cfdaabe9e247125b73b1bd4463690f53ecfd"
+        },
+        {
+          "bytes": 2728,
+          "path": "agent/exploits/cve_2014_2120.py",
+          "sha256": "88fa7bf0cb1c709c6f706267108d04f5b5cfc43dee5a3d55637506b5221f7273"
+        },
+        {
+          "bytes": 3373,
+          "path": "agent/exploits/cve_2014_2383.py",
+          "sha256": "ba05a439dc26a51289e287ae287dd30017d3f1f7d2156c255d05c6bc5a280ca8"
+        },
+        {
+          "bytes": 3614,
+          "path": "agent/exploits/cve_2014_5181.py",
+          "sha256": "6cab153a14aa4d2218be551a29d017c5fa9f8f69b111473934d8c23c7a7597ac"
         }
       ],
       "cves": [
@@ -4997,13 +5172,32 @@
         "agent/exploits/cve_2024_7120.py",
         "agent/exploits/cve_2024_8522.py",
         "agent/exploits/cve_2024_8956.py",
-        "agent/exploits/cve_2024_8963.py"
+        "agent/exploits/cve_2024_8963.py",
+        "agent/exploits/cve_2024_9465.py",
+        "agent/exploits/cve_2024_9643.py",
+        "agent/exploits/cve_2026_142748.py",
+        "agent/exploits/cyberpanel_upgrademysqlstatus_rce.py",
+        "agent/exploits/defensive_http.py",
+        "agent/exploits/four_faith_default_login.py",
+        "agent/exploits/kev_timing.py",
+        "agent/exploits/kev_timing_base.py",
+        "agent/exploits/marker_disclosure.py",
+        "agent/exploits/panos_mgmt_auth_bypass.py",
+        "agent/exploits/perkinelmer_processplus_lfi.py",
+        "agent/exploits/php_cgi_argument_injection.py",
+        "agent/exploits/simplehelp_path_traversal.py",
+        "agent/exploits/symfony_runtime_argv.py",
+        "agent/exploits/teamcity_auth_bypass.py",
+        "agent/exploits/webexploit.py",
+        "agent/exploits/whd_hardcoded_credential.py",
+        "agent/exploits/wp_umbrella_traversal.py",
+        "agent/utils/defensive_metadata.py"
       ],
-      "last_attempt_at": "2026-12-15T08:42:41.132599+00:00",
-      "last_checked_at": "2026-12-15T08:42:41.132599+00:00",
+      "last_attempt_at": "2026-12-15T09:53:03.115731+00:00",
+      "last_checked_at": "2026-12-15T09:53:03.115731+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
       "revision": "a1936629d50dfa6aa10e2fbf142dcbe6daaca9d8",
-      "revision_observed_at": "2026-12-15T08:53:33.384758+00:00",
+      "revision_observed_at": "2026-12-15T09:57:59.106790+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
