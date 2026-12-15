@@ -30824,3 +30824,6 @@ CVE-2026-99233 - https://github.com/AwesomeHyper/CVE-2026-99233
 CVE-2026-146431 - https://github.com/dinosn/CVE-2026-146431-timing-validation
 CVE-2022-22963 - https://github.com/K3ysTr0K3R/CVE-2022-22963
 CVE-2026-135648 - https://github.com/Nxploited/CVE-2026-135648
+CVE-2025-29927 - https://github.com/Afrika-Vuln-Lab/js-web-nextjs-cve-2025-29927
+CVE-2026-131530 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-152762 - https://github.com/googlesky/CVE-2026-152762
