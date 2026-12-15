@@ -2341,6 +2341,7 @@ class ArchiveTests(unittest.TestCase):
         excluded_raw = 'https://raw.githubusercontent.com/owner/poc-excluded/' + 'a' * 40 + '/tool.py'
         rows = {key: {'original': key, 'snapshot': snapshot(key), 'parent': URL, 'cves': [CVE]}
                 for key in (poc, library, historical)}
+        rows[historical]['job_id'] = 'historical-recapture'
         rows.update({URL: {**self.target, 'snapshot': snapshot()},
                      excluded: {'original': excluded, 'snapshot': snapshot(excluded)},
                      excluded_raw: {'original': excluded_raw, 'snapshot': snapshot(excluded_raw), 'parent': excluded}})
@@ -2348,7 +2349,7 @@ class ArchiveTests(unittest.TestCase):
                            'files': [{'path': 'poc.py'}]}}
         original = copy.deepcopy(rows)
         with patch.object(archive, 'load_records', return_value=rows), \
-                patch.object(archive, 'inventory', return_value={URL: self.target, library: rows[library]}), \
+                patch.object(archive, 'inventory', return_value={URL: self.target, poc: rows[poc], library: rows[library]}), \
                 patch.object(archive, 'eligible_ledger', return_value=[{'url': URL, 'cve': CVE}]), \
                 patch.object(archive, 'load_source_manifests', return_value=manifests), \
                 patch.object(sys, 'argv', ['archive_pocs', '--stats']), \
@@ -2356,6 +2357,8 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(archive.main(), 0)
         stats = json.loads(output.getvalue())
         self.assertEqual((stats['verified_pages'], stats['verified_files']), (1, 2))
+        self.assertEqual((stats['source_files'], stats['resumed_files']), (2, 1))
+        self.assertEqual(stats['verified_target_files'], 1)
         self.assertEqual({row['original'] for row in archive.published_snapshots(
             rows, {URL}, manifests=manifests, release_rows=[{'url': URL, 'cve': CVE}])[URL]['files']},
             {poc, historical})
