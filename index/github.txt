@@ -30833,3 +30833,6 @@ CVE-2026-127227 - https://github.com/Snizi/CVE-2026-127227-Exploitation-Guide
 CVE-2026-109618 - https://github.com/hosun-hwang/CVE-2026-109618_CVE-2026-109619_PoC
 CVE-2026-142748 - https://github.com/amuting/f-2026121011204945898
 CVE-2026-99235 - https://github.com/wmdhs12138/CVE-2026-99235-vivo-5.15.197
+CVE-2026-127507 - https://github.com/Masriyan/CVE-2026-127507
+CVE-2026-64699 - https://github.com/ngobao2002/LPE
+CVE-2026-64704 - https://github.com/ngobao2002/LPE
