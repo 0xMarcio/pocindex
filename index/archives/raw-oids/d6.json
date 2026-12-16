@@ -12,6 +12,10 @@
     "https://raw.githubusercontent.com/cyroutewolf/cve-2026-110447-poc/e3ac789f8c9434bbe0658a6376e2cf95bc8081c9/main.go": {
       "checked_at": "2026-12-13T04:24:59Z",
       "oid": "15b23513b55b9a4281f4f7946893045c5fab922d"
+    },
+    "https://raw.githubusercontent.com/mainaamos/cve-2026-142748/ef46e93beaeda79da9ec95e09179c1973c478b09/poc.py": {
+      "checked_at": "2026-12-16T19:05:21Z",
+      "oid": "bd9c0fc64d48ef1410e0205d549f0e826a5a6476"
     }
   },
   "version": 1

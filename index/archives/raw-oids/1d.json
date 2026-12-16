@@ -25,6 +25,10 @@
     "https://raw.githubusercontent.com/r3vpwnx/cve-2025-55182/e271c87f07dc1ea0df979b54435df80a8cb3522e/react2shell-poc.py": {
       "checked_at": "2026-12-13T04:29:41Z",
       "oid": "f45476a1b4dd6e6dae71c867e9aeefe4cb036b20"
+    },
+    "https://raw.githubusercontent.com/rex50527/cve-2026-142748/ca95f80876a0182e2b2b15d9449ae24ba0e34547/cve-2026-142748-poc.py": {
+      "checked_at": "2026-12-16T19:05:22Z",
+      "oid": "8cd6d13f1baa949876f07da455b7d208c9451878"
     }
   },
   "version": 1
