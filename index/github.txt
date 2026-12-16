@@ -30835,3 +30835,6 @@ CVE-2026-99235 - https://github.com/wmdhs12138/CVE-2026-99235-vivo-5.15.197
 CVE-2026-127507 - https://github.com/Masriyan/CVE-2026-127507
 CVE-2026-64699 - https://github.com/ngobao2002/LPE
 CVE-2026-64704 - https://github.com/ngobao2002/LPE
+CVE-2026-120523 - https://github.com/im0xfay/CVE-2026-120523
+CVE-2026-127507 - https://github.com/ProbiusOfficial/CVE-2026-127507
+CVE-2026-142748 - https://github.com/IAmLegionVaal/NemesIIS-CVE-2026-142748
