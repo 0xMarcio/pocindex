@@ -22389,7 +22389,6 @@ CVE-2024-25369 - https://github.com/liyako/vulnerability/blob/main/POC/FUEL%20CM
 CVE-2024-25398 - https://github.com/Nivedita-22/SRELAY-exploit-writeup/blob/main/Srelay.md
 CVE-2024-25415 - https://www.exploit-db.com/exploits/51957
 CVE-2024-2547 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/AC18/R7WebsSecurityHandler.md
-CVE-2024-2553 - https://github.com/BurakSevben/CVEs/blob/main/Product%20Rating%20System/Product%20Rating%20System%20-%20Cross-Site-Scripting-1.md
 CVE-2024-2554 - https://github.com/Peanut886/Vulnerability/blob/main/webray.com.cn/2024/Task%20Management%20System%20-%20multiple%20vulnerabilities.md#3sql-injection-vulnerability-in-update-employeephp
 CVE-2024-2555 - https://github.com/Peanut886/Vulnerability/blob/main/webray.com.cn/2024/Task%20Management%20System%20-%20multiple%20vulnerabilities.md#4sql-injection-vulnerability-in-update-adminphp
 CVE-2024-2556 - https://github.com/tht1997/WhiteBox/blob/main/sourcecodesters/employee-management-system-php-attendance-info.md
@@ -38655,8 +38654,6 @@ CVE-2026-101868 - https://github.com/je-lv/eusurvey-security-research
 CVE-2026-101869 - https://github.com/je-lv/eusurvey-security-research
 CVE-2026-101870 - https://github.com/je-lv/eusurvey-security-research
 CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51)/Root_RCE/Volans%20NGFW%20(nf51)_rce.md
-CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
-CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2026-6958 - https://olografix.org/acme/_poc/CVE-2026-6958.pdf
 CVE-2010-20126 - https://www.exploit-db.com/exploits/34814
 CVE-2012-20007 - http://web.archive.org/web/20140201221754/http://www.jb51.net:80/softjc/43550.html
@@ -40407,3 +40404,4 @@ CVE-2026-153401 - https://github.com/oritera/Cairn/issues/50
 CVE-2026-153402 - https://github.com/qwq-nm/totolink-ex200-formlogin-overflow
 CVE-2026-153403 - https://github.com/qwq-nm/CVE/tree/main/CVE12
 CVE-2026-153404 - https://github.com/qwq-nm/CVE/tree/main/CVE14
+CVE-2026-116045 - https://github.com/1999AZZAR/designer-mcp/issues/14

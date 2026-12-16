@@ -22657,7 +22657,6 @@ CVE-2014-9184 - http://packetstormsecurity.com/files/129015/ZTE-ZXDSL-831CII-Ins
 CVE-2014-9185 - http://packetstormsecurity.com/files/129624/Morfy-CMS-1.05-Remote-Command-Execution.html
 CVE-2014-9185 - http://seclists.org/fulldisclosure/2014/Dec/70
 CVE-2014-9185 - http://www.vulnerability-lab.com/get_content.php?id=1367
-CVE-2014-9185 - https://github.com/Awilum/monstra-cms/issues/351
 CVE-2014-9195 - https://www.exploit-db.com/exploits/37066/
 CVE-2014-9208 - https://www.exploit-db.com/exploits/38108/
 CVE-2014-9211 - https://packetstormsecurity.com/files/author/11084/
@@ -41403,7 +41402,6 @@ CVE-2019-18660 - http://packetstormsecurity.com/files/155890/Slackware-Security-
 CVE-2019-18660 - https://cdn.kernel.org/pub/linux/kernel/v5.x/ChangeLog-5.4.1
 CVE-2019-18660 - https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=39e72bf96f5847ba87cc5bd7a3ce0fed813dc9ad
 CVE-2019-18662 - http://packetstormsecurity.com/files/155564/YouPHPTube-7.7-SQL-Injection.html
-CVE-2019-18662 - https://github.com/YouPHPTube/YouPHPTube/issues/2202
 CVE-2019-18671 - https://blog.inhq.net/posts/keepkey-CVE-2019-18671/
 CVE-2019-18671 - https://medium.com/shapeshift-stories/shapeshift-security-update-8ec89bb1b4e3
 CVE-2019-18672 - https://blog.inhq.net/posts/keepkey-CVE-2019-18672/
@@ -73343,17 +73341,14 @@ CVE-2024-3058 - https://wpscan.com/vulnerability/fc33c79d-ad24-4d55-973a-2528099
 CVE-2024-3059 - https://wpscan.com/vulnerability/e154096d-e9b7-43ba-9a34-81a6c431025c/
 CVE-2024-3060 - https://wpscan.com/vulnerability/7740646d-f3ea-4fc7-b35e-8b4a6821e178/
 CVE-2024-30612 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/AC10U/v1.V15.03.06.48/more/formSetClientState.md
-CVE-2024-30613 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/AC15/V15.03.05.18/setSmartPowerManagement.md
 CVE-2024-3062 - https://wpscan.com/vulnerability/1526985d-2f8f-4b2a-97f3-633c51d024b8/
 CVE-2024-30620 - https://github.com/re1wn/IoT_vuln/blob/main/Tenda_AX1803_v1.0.0.1_contains_a_stack_overflow_via_the_serviceName_parameter_in_the_function_fromAdvSetMacMtuWan.md
 CVE-2024-30621 - https://github.com/re1wn/IoT_vuln/blob/main/Tenda_AX1803_v1.0.0.1_contains_a_stack_overflow_via_the_serverName_parameter_in_the_function_fromAdvSetMacMtuWan.md
-CVE-2024-30645 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/AC15/V1.0%20V15.03.20_multi/setUsbUnload.md
 CVE-2024-3075 - https://wpscan.com/vulnerability/450375f6-a9d4-49f6-8bab-867774372795/
 CVE-2024-3076 - https://wpscan.com/vulnerability/617ec2e9-9058-4a93-8ad4-7ecb85107141/
 CVE-2024-30807 - https://github.com/axiomatic-systems/Bento4/issues/937
 CVE-2024-30808 - https://github.com/axiomatic-systems/Bento4/issues/937
 CVE-2024-30809 - https://github.com/axiomatic-systems/Bento4/issues/937
-CVE-2024-30840 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/AC15/V15.03.05.18/fromDhcpListClient_list1.md
 CVE-2024-30845 - https://gist.github.com/Zshan7que/c813f2b52daab08c9fb4f6c6b8178b66
 CVE-2024-30845 - https://github.com/netcccyun/pan/issues/6
 CVE-2024-30848 - https://github.com/Excis3/CVE-Disclosure/blob/main/CVE-2024-30848.md
@@ -73554,7 +73549,6 @@ CVE-2024-32258 - https://github.com/TASEmulators/fceux/issues/727
 CVE-2024-32258 - https://github.com/liyansong2018/CVE-2024-32258
 CVE-2024-32282 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/FH/FH1202/formexecommand_cmdi.md
 CVE-2024-32302 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/FH/FH1202/fromWizardHandle.md
-CVE-2024-32303 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/AC15/V15.03.05.18/fromWizardHandle.md
 CVE-2024-32305 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/AC18/fromWizardHandle.md
 CVE-2024-32306 - https://github.com/abcdefg-png/IoT-vulnerable/blob/main/Tenda/AC10U/v1.V15.03.06.48/fromWizardHandle.md
 CVE-2024-3231 - https://wpscan.com/vulnerability/81dbb5c0-ccdd-4af1-b2f2-71cb1b37fe93/
@@ -92167,7 +92161,6 @@ CVE-2024-25253 - https://exploitart.ist/exploit/2023/09/10/driver-booster-buffer
 CVE-2024-25254 - https://exploitart.ist/exploit/2023/09/18/superscan-os-command-injection.html
 CVE-2024-25255 - https://exploitart.ist/exploit/2023/09/17/sublime-text-os-command-injection.html
 CVE-2024-25369 - https://github.com/liyako/vulnerability/blob/main/POC/FUEL%20CMS%20Reflected%20Cross-Site%20Scripting%20%28XSS%29.md
-CVE-2024-2553 - https://github.com/BurakSevben/CVEs/blob/main/Product%20Rating%20System/Product%20Rating%20System%20-%20Cross-Site-Scripting-1.md
 CVE-2024-2561 - https://gist.github.com/Southseast/9f5284d8ee0f6d91e72eef73b285512a
 CVE-2024-2562 - https://github.com/PandaXGO/PandaX/issues/4
 CVE-2024-2563 - https://github.com/PandaXGO/PandaX/pull/3
@@ -99134,7 +99127,6 @@ CVE-2017-6590 - https://www.youtube.com/watch?v=Fp2lwRVg0l0
 CVE-2017-6814 - https://github.com/WordPress/WordPress/commit/28f838ca3ee205b6f39cd2bf23eb4e5f52796bd7
 CVE-2017-6958 - https://github.com/mantisbt-plugins/source-integration/issues/205
 CVE-2017-7235 - https://github.com/Anorov/cloudflare-scrape/issues/97
-CVE-2017-7235 - https://github.com/Anorov/cloudflare-scrape/releases/tag/1.8.0
 CVE-2017-7279 - https://rhinosecuritylabs.com/research/remote-code-execution-bug-hunting-chapter-1/
 CVE-2017-7280 - https://rhinosecuritylabs.com/research/remote-code-execution-bug-hunting-chapter-1/
 CVE-2017-7281 - https://rhinosecuritylabs.com/research/remote-code-execution-bug-hunting-chapter-1/
@@ -99249,7 +99241,6 @@ CVE-2017-9598 - https://medium.com/%40chronic_9612/advisory-44-credit-union-apps
 CVE-2017-9599 - https://medium.com/%40chronic_9612/advisory-44-credit-union-apps-for-ios-may-allow-login-credential-exposure-4d2f380b85c5
 CVE-2017-9600 - https://medium.com/%40chronic_9612/advisory-44-credit-union-apps-for-ios-may-allow-login-credential-exposure-4d2f380b85c5
 CVE-2017-9601 - https://medium.com/%40chronic_9612/advisory-44-credit-union-apps-for-ios-may-allow-login-credential-exposure-4d2f380b85c5
-CVE-2017-9621 - https://github.com/Telaxus/EPESI/commit/3cd666558c89d9c4b27eb74bf6b8e81b4f6e7118
 CVE-2017-9763 - https://github.com/radare/radare2/issues/7723
 CVE-2017-9771 - https://github.com/XiaoZhis/ProjectSend/issues/3
 CVE-2017-9783 - https://github.com/ignacionelson/ProjectSend/pull/448/commits/6c3710430be26feb5371cb0377e5355d6f9a27ca
@@ -115528,8 +115519,6 @@ CVE-2026-69179 - https://github.com/advisories/GHSA-7wwv-x6mc-pxqx
 CVE-2026-69181 - https://github.com/advisories/GHSA-rj59-9f77-mvg5
 CVE-2026-58116 - https://gist.github.com/henrrrychau/08d76ec672f42136bbc1449c4f2973f8
 CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51)/Root_RCE/Volans%20NGFW%20(nf51)_rce.md
-CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
-CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2017-12980 - https://github.com/splitbrain/dokuwiki/issues/2081
 CVE-2017-5226 - https://github.com/projectatomic/bubblewrap/issues/142
 CVE-2017-6538 - https://github.com/WPO-Foundation/webpagetest/issues/836
@@ -117159,7 +117148,6 @@ CVE-2026-85991 - https://github.com/advisories/GHSA-x885-hr98-9crg
 CVE-2026-85997 - https://github.com/advisories/GHSA-mqfw-f48p-2vc8
 CVE-2026-85998 - https://github.com/advisories/GHSA-g5mh-6738-qgh9
 CVE-2025-5710 - https://github.com/YanHanQihomework/cve/issues/3
-CVE-2026-3741 - https://github.com/ZZCTD/CVE/issues/6
 CVE-2026-121384 - https://wpscan.com/vulnerability/ab8a8c4c-8bd9-407b-956e-c40aefe4954c/
 CVE-2026-121855 - https://wpscan.com/vulnerability/ecea834b-2c3b-44ac-9ef2-168b92a68f29/
 CVE-2026-121856 - https://wpscan.com/vulnerability/7a45fb13-8c5e-47f4-8a20-54a00606eaca/
@@ -117258,7 +117246,6 @@ CVE-2025-4193 - https://github.com/XuepengZhao-insp/vuldb/issues/5
 CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
 CVE-2025-8330 - https://github.com/zgqsdx/cve/issues/1
 CVE-2026-1196 - https://github.com/SourByte05/MineAdmin-Vulnerability/issues/3
-CVE-2026-2934 - https://github.com/ZZCTD/CVE/issues/5
 CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035
 CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
@@ -117461,3 +117448,5 @@ CVE-2026-153401 - https://github.com/oritera/Cairn/issues/50
 CVE-2026-153402 - https://github.com/qwq-nm/totolink-ex200-formlogin-overflow
 CVE-2026-153403 - https://github.com/qwq-nm/CVE/tree/main/CVE12
 CVE-2026-153404 - https://github.com/qwq-nm/CVE/tree/main/CVE14
+CVE-2025-13248 - https://github.com/2H-K/mycve/issues/2
+CVE-2026-116045 - https://github.com/1999AZZAR/designer-mcp/issues/14
