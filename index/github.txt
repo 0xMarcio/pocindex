@@ -30866,3 +30866,4 @@ CVE-2026-92728 - https://github.com/aniziki/grub2boot
 CVE-2026-140097 - https://github.com/googlesky/CVE-2026-140097
 CVE-2024-38474 - https://github.com/d13-l1t3/cve-2024-38474
 CVE-2026-127507 - https://github.com/duy-31/CVE-2026-127507
+CVE-2026-142748 - https://github.com/K3ysTr0K3R/CVE-2026-142748

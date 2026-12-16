@@ -58002,7 +58002,6 @@ CVE-2022-2306 - https://huntr.dev/bounties/35acf263-6db4-4310-ab27-4c3c3a53f796
 CVE-2022-23060 - https://www.whitesourcesoftware.com/vulnerability-database/CVE-2022-23060
 CVE-2022-23061 - https://www.whitesourcesoftware.com/vulnerability-database/CVE-2022-23061
 CVE-2022-23063 - https://www.whitesourcesoftware.com/vulnerability-database/CVE-2022-23063
-CVE-2022-23064 - https://www.whitesourcesoftware.com/vulnerability-database/CVE-2022-23064
 CVE-2022-23065 - https://www.whitesourcesoftware.com/vulnerability-database/CVE-2022-23065
 CVE-2022-23066 - https://blocksecteam.medium.com/how-a-critical-bug-in-solana-network-was-detected-and-timely-patched-a701870e1324
 CVE-2022-23066 - https://www.whitesourcesoftware.com/vulnerability-database/CVE-2022-23066
