@@ -98562,7 +98562,6 @@ CVE-2015-3212 - https://bugzilla.redhat.com/show_bug.cgi?id=1226442
 CVE-2015-3833 - http://stackoverflow.com/questions/24625936/getrunningtasks-doesnt-work-in-android-l
 CVE-2015-3886 - https://github.com/gobby/libinfinity/commit/c97f870f5ae13112988d9f8ad464b4f679903706
 CVE-2015-4000 - https://cert-portal.siemens.com/productcert/pdf/ssa-412672.pdf
-CVE-2015-4029 - https://www.pfsense.org/security/advisories/pfSense-SA-15_06.webgui.asc
 CVE-2015-4389 - https://www.drupal.org/node/2463891
 CVE-2015-4517 - https://bugzilla.mozilla.org/show_bug.cgi?id=1168959
 CVE-2015-4673 - http://secpod.org/advisories/SecPod_ClipBucket_Multiple_XSS_Vuln.txt
@@ -98586,10 +98585,6 @@ CVE-2015-5659 - https://github.com/NaCl-Ltd/pref-shimane-cms/commit/5ec03cb17451
 CVE-2015-5659 - https://github.com/NaCl-Ltd/pref-shimane-cms/commit/ab96ec7661f15a0129940eed9215c91f1acbf564
 CVE-2015-5917 - https://www.youtube.com/watch?v=MBK4QYkUm10
 CVE-2015-6420 - https://foxglovesecurity.com/2015/11/06/what-do-weblogic-websphere-jboss-jenkins-opennms-and-your-application-have-in-common-this-vulnerability/
-CVE-2015-6508 - https://www.pfsense.org/security/advisories/pfSense-SA-15_06.webgui.asc
-CVE-2015-6509 - https://www.pfsense.org/security/advisories/pfSense-SA-15_06.webgui.asc
-CVE-2015-6510 - https://www.pfsense.org/security/advisories/pfSense-SA-15_06.webgui.asc
-CVE-2015-6511 - https://www.pfsense.org/security/advisories/pfSense-SA-15_06.webgui.asc
 CVE-2015-6563 - https://cert-portal.siemens.com/productcert/pdf/ssa-412672.pdf
 CVE-2015-6564 - https://cert-portal.siemens.com/productcert/pdf/ssa-412672.pdf
 CVE-2015-6565 - https://cert-portal.siemens.com/productcert/pdf/ssa-412672.pdf

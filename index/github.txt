@@ -57,7 +57,6 @@ CVE-2004-2271 - https://github.com/PercussiveElbow/CVE-2004-2271-MiniShare-1.4.1
 CVE-2004-2271 - https://github.com/pwncone/CVE-2004-2271-MiniShare-1.4.1-BOF
 CVE-2004-2271 - https://github.com/war4uthor/CVE-2004-2271
 CVE-2004-2687 - https://github.com/4n0nym0u5dk/distccd_rce_CVE-2004-2687
-CVE-2004-2687 - https://github.com/angelpimentell/distcc_cve_2004-2687_exploit
 CVE-2004-2687 - https://github.com/c0d3cr4f73r/distccd_rce_CVE-2004-2687
 CVE-2004-2687 - https://github.com/crypticdante/distccd_rce_CVE-2004-2687
 CVE-2004-2687 - https://github.com/gregtampa/HBCTF-Battlegrounds
