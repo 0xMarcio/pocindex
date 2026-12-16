@@ -30833,3 +30833,4 @@ CVE-2025-27731 - https://github.com/skylerknecht/ssh-poc
 CVE-2025-49866 - https://github.com/CaioFelipel/kotas-poc
 CVE-2026-127227 - https://github.com/Snizi/CVE-2026-127227-Exploitation-Guide
 CVE-2026-109618 - https://github.com/hosun-hwang/CVE-2026-109618_CVE-2026-109619_PoC
+CVE-2026-142748 - https://github.com/amuting/f-2026121011204945898
