@@ -29614,7 +29614,6 @@ CVE-2026-138444 - https://github.com/googlesky/CVE-2026-138444
 CVE-2026-138445 - https://github.com/googlesky/CVE-2026-138445
 CVE-2026-23876 - https://github.com/googlesky/CVE-2026-23876
 CVE-2026-41642 - https://github.com/joomo-enterprises/gobgp
-CVE-2026-43499 - https://github.com/iamcuteclaw/cve-2026-43499
 CVE-2026-43499 - https://github.com/zephyr-xiao/z9x-ghostlock
 CVE-2026-79591 - https://github.com/googlesky/CVE-2026-79591
 CVE-2026-88235 - https://github.com/wa6n3r/CVE-2026-88235
