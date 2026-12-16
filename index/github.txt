@@ -30840,3 +30840,14 @@ CVE-2026-127507 - https://github.com/ProbiusOfficial/CVE-2026-127507
 CVE-2026-142748 - https://github.com/IAmLegionVaal/NemesIIS-CVE-2026-142748
 CVE-2026-127507 - https://github.com/bdziyi/CVE-2026-127507
 CVE-2026-127507 - https://github.com/dinosn/CVE-2026-127507
+CVE-2026-139234 - https://github.com/Ghost-Bx1/openssh-exploits
+CVE-2026-151073 - https://github.com/Ghost-Bx1/redis-exploits
+CVE-2026-151342 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2019-19781 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
+CVE-2021-41773 - https://github.com/hackingyseguridad/webaudit
+CVE-2022-22965 - https://github.com/hackingyseguridad/webaudit
+CVE-2022-31813 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
+CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
+CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
+CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
+CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
