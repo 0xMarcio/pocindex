@@ -20,6 +20,10 @@
       "checked_at": "2026-12-13T04:26:25Z",
       "oid": "8db07dddd4ffe01f845aa6b1d5875f9cd5fb8e32"
     },
+    "https://raw.githubusercontent.com/googlesky/cve-2026-126837/f058b8c7b8c4c4f4830d1e83c107bec5230b50f3/poc/poc.py": {
+      "checked_at": "2026-12-16T10:28:33Z",
+      "oid": "c91498eeb09a34875c211cf3c727db5e8868f274"
+    },
     "https://raw.githubusercontent.com/ptn1411/skill/cdc105af9afb287924d7e71020b40beb4744c0bc/android-apk-pentester/scripts/generate_hooks.py": {
       "checked_at": "2026-12-13T04:29:35Z",
       "oid": "b1d7f2bd998c2812c4d44bb9481739b8b3522922"
