@@ -1412,7 +1412,6 @@ CVE-2016-10033 - https://github.com/ashiqdey/PHPmailer
 CVE-2016-10033 - https://github.com/Astrowmist/POC-CVE-2016-10033
 CVE-2016-10033 - https://github.com/athirakottekadnew/testingRepophp
 CVE-2016-10033 - https://github.com/awidardi/opsxcq-cve-2016-10033
-CVE-2016-10033 - https://github.com/Awsafaneh/smm
 CVE-2016-10033 - https://github.com/BagmetDenis/exploits_scripts
 CVE-2016-10033 - https://github.com/Bajunan/CVE-2016-10033
 CVE-2016-10033 - https://github.com/bigtunacan/phpmailer5
@@ -1550,7 +1549,6 @@ CVE-2016-10045 - https://github.com/anushasinha24/send-mail-using-PHPMailer
 CVE-2016-10045 - https://github.com/arbaazkhanrs/Online_food_ordering_system
 CVE-2016-10045 - https://github.com/ashiqdey/PHPmailer
 CVE-2016-10045 - https://github.com/athirakottekadnew/testingRepophp
-CVE-2016-10045 - https://github.com/Awsafaneh/smm
 CVE-2016-10045 - https://github.com/bigtunacan/phpmailer5
 CVE-2016-10045 - https://github.com/bkrishnasowmya/OTMS-project
 CVE-2016-10045 - https://github.com/Brens498/AulaMvc
