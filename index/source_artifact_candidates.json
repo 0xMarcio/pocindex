@@ -4960,6 +4960,46 @@
           "bytes": 2496,
           "path": "agent/exploits/cve_2024_8963.py",
           "sha256": "fda2970f005c7e7134e13bf94bf62226c6e4241c490e513622249f13b163567a"
+        },
+        {
+          "bytes": 1701,
+          "path": "agent/exploits/cve_2024_9465.py",
+          "sha256": "4113e0eb3b000609b737fc3d6842e445e216fa40f19c84e55a327d3bd20aeab8"
+        },
+        {
+          "bytes": 4444,
+          "path": "agent/exploits/cve_2024_9643.py",
+          "sha256": "90e29c2a57cf5b74293bc5d41edcd5ae82504b62363f3605c52e1d29876326cd"
+        },
+        {
+          "bytes": 18452,
+          "path": "agent/exploits/cve_2026_142748.py",
+          "sha256": "68d2ba2f25439037bdfd6b093944579269fff0558eb44845e16b7b2b097864e3"
+        },
+        {
+          "bytes": 3532,
+          "path": "agent/exploits/cyberpanel_upgrademysqlstatus_rce.py",
+          "sha256": "835316ddec52a6888f25f1de39ce7221ea90f2bd84d26337bd608f6e67d20a87"
+        },
+        {
+          "bytes": 13822,
+          "path": "agent/exploits/defensive_http.py",
+          "sha256": "287fbd3fa53f717df7583e9a3b1c10e70d08d1fe71043edf1436d01b03b5b9b0"
+        },
+        {
+          "bytes": 2400,
+          "path": "agent/exploits/four_faith_default_login.py",
+          "sha256": "43b39b375338a45d3bd1c6cc76464ebdc2dd19fa5a5538f078be75c49db6244c"
+        },
+        {
+          "bytes": 3018,
+          "path": "agent/exploits/kev_timing.py",
+          "sha256": "9c5d1dc3760be7c98d14a85d7a90592561a5d835d944eccf6cb97f43d404cd13"
+        },
+        {
+          "bytes": 4171,
+          "path": "agent/exploits/kev_timing_base.py",
+          "sha256": "7e86b21b39b80b70e9421900116c871783bc7cc3560fbad5b19cc2a6253c67dd"
         }
       ],
       "cves": [
@@ -5042,17 +5082,25 @@
         "agent/exploits/cve_2024_7120.py",
         "agent/exploits/cve_2024_8522.py",
         "agent/exploits/cve_2024_8956.py",
-        "agent/exploits/cve_2024_8963.py"
+        "agent/exploits/cve_2024_8963.py",
+        "agent/exploits/cve_2024_9465.py",
+        "agent/exploits/cve_2024_9643.py",
+        "agent/exploits/cve_2026_142748.py",
+        "agent/exploits/cyberpanel_upgrademysqlstatus_rce.py",
+        "agent/exploits/defensive_http.py",
+        "agent/exploits/four_faith_default_login.py",
+        "agent/exploits/kev_timing.py",
+        "agent/exploits/kev_timing_base.py"
       ],
-      "last_attempt_at": "2026-12-16T13:31:45.369507+00:00",
-      "last_checked_at": "2026-12-16T13:31:45.369507+00:00",
+      "last_attempt_at": "2026-12-16T14:08:38.289198+00:00",
+      "last_checked_at": "2026-12-16T14:08:38.289198+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
       "revision": "315504c39da3440eb4270c4b400b4e1d3e0056bf",
-      "revision_observed_at": "2026-12-16T13:43:26.716552+00:00",
+      "revision_observed_at": "2026-12-16T14:08:38.289198+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
-      "status": "budget_deferred"
+      "status": "file_limited"
     },
     "owais2003/iishell-cve-2026-142748": {
       "artifacts": [
