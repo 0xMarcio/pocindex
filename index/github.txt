@@ -30851,3 +30851,7 @@ CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91faf
 CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
 CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
 CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/c39f24e91fafef21d396886643b1c3c4ec283cf5
+CVE-2023-24329 - https://github.com/aerbeleite/CVE-2023-24329-Project
+CVE-2026-127227 - https://github.com/dinosn/CVE-2026-127227
+CVE-2026-142748 - https://github.com/ParsaSmahmoudi/BAHMAN
+CVE-2026-83529 - https://github.com/theopaid/Front-End-Users-CVE-2026-83529-Scanner-Exploit
