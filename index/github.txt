@@ -30863,3 +30863,4 @@ CVE-2026-149431 - https://github.com/Fland0ru/CVE-2026-149431-Exploit
 CVE-2026-41509 - https://github.com/MaximeLEAL/spectre-q
 CVE-2026-43503 - https://github.com/bluekachina2/Shark-CVE-2026-43503
 CVE-2026-98260 - https://github.com/cookedkids/honor-temp-root
+CVE-2026-92728 - https://github.com/aniziki/grub2boot
