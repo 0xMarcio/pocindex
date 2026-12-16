@@ -17,6 +17,10 @@
       "checked_at": "2026-12-13T04:30:03Z",
       "oid": "0b5cb1420e9ebaa465747386ae5f4b0ae8e3af9a"
     },
+    "https://raw.githubusercontent.com/swiftsecur/cve-2026-142748/29b259b3bdefaaf670770872e3c9468f47413ef8/CVE-2026-142748.py": {
+      "checked_at": "2026-12-16T12:09:16Z",
+      "oid": "337e1717e60b651589c8397231a42e7643bd0199"
+    },
     "https://raw.githubusercontent.com/v4bel/januscape/f7f5d56600b3306d6def191fa9e1de4d55af3d45/poc.c": {
       "checked_at": "2026-12-13T04:30:59Z",
       "oid": "3178b5c1173f9acb68cbb77777ea418d770e7c00"
