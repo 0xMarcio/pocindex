@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-14T20:19:27.280701+00:00",
-  "cursor": "joaovicdev/exploit-cve-2026-33634",
-  "recovery_cursor": "https://github.com/lamentxu123/cve/blob/main/sql_addmember.md",
-  "reference_cursor": "http://www.openwall.com/lists/oss-security/2017/09/29/4",
-  "repository_recovery_cursor": "jonathan1010/cve-2026-102782"
+  "checked": "2026-12-16T00:13:30.780800+00:00",
+  "cursor": "melroyb/cve-2019-14319",
+  "recovery_cursor": "https://wpvulndb.com/vulnerabilities/8982",
+  "reference_cursor": "https://github.com/AnkesKasty/cve-request-poc/blob/a7b6d1423555812d8efa26c91c5d0683164b31e5/JeecgBoot/poc_sys_api_user_role_set_by_id.py",
+  "repository_recovery_cursor": "dexteon/cve-2026-11645-poc"
 }

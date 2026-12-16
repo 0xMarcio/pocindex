@@ -411,7 +411,6 @@ CVE-2004-0397 - http://marc.info/?l=bugtraq&m=108498676517697&w=2
 CVE-2004-0398 - http://marc.info/?l=bugtraq&m=108498433632333&w=2
 CVE-2004-0427 - http://fedoranews.org/updates/FEDORA-2004-111.shtml
 CVE-2004-0453 - http://marc.info/?l=bugtraq&m=108723630730487&w=2
-CVE-2004-0498 - http://www.stonesoft.com/support/Security_Advisories/6735.html
 CVE-2004-0510 - http://marc.info/?l=bugtraq&m=109889281711636&w=2
 CVE-2004-0520 - http://marc.info/?l=bugtraq&m=108611554415078&w=2
 CVE-2004-0520 - http://www.rs-labs.com/adv/RS-Labs-Advisory-2004-1.txt
@@ -1634,7 +1633,6 @@ CVE-2005-3652 - http://securityreason.com/securityalert/266
 CVE-2005-3654 - http://securityreason.com/securityalert/322
 CVE-2005-3657 - http://securityreason.com/securityalert/279
 CVE-2005-3663 - http://securityreason.com/securityalert/187
-CVE-2005-3672 - http://www.stonesoft.com/support/Security_Advisories/7244.html
 CVE-2005-3679 - http://marc.info/?l=bugtraq&m=113201260613863&w=2
 CVE-2005-3680 - http://marc.info/?l=bugtraq&m=113199244824660&w=2
 CVE-2005-3681 - http://marc.info/?l=bugtraq&m=113199244824660&w=2
@@ -13195,7 +13193,6 @@ CVE-2009-2617 - http://marc.info/?l=full-disclosure&m=124627617220913&w=2
 CVE-2009-2620 - http://tracker.firebirdsql.org/browse/CORE-2563
 CVE-2009-2620 - http://www.coresecurity.com/content/firebird-sql-dos
 CVE-2009-2620 - http://www.exploit-db.com/exploits/9295
-CVE-2009-2631 - http://www.stonesoft.com/en/support/security_advisories/2009_03_12.html
 CVE-2009-2640 - http://packetstormsecurity.org/files/110437/Interlogy-Profile-Manager-Basic-Insecure-Cookie-Handling.html
 CVE-2009-2648 - http://packetstormsecurity.org/0907-exploits/flashden-disclose.txt
 CVE-2009-2649 - https://www.exploit-db.com/exploits/9134
@@ -35310,8 +35307,6 @@ CVE-2018-16529 - https://seclists.org/fulldisclosure/2018/Nov/23
 CVE-2018-16548 - https://github.com/gdraheim/zziplib/issues/58
 CVE-2018-16549 - https://packetstormsecurity.com/files/149204
 CVE-2018-16554 - https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=908176
-CVE-2018-16590 - https://cyberskr.com/blog/furuno-felcom.html
-CVE-2018-16591 - https://cyberskr.com/blog/furuno-felcom.html
 CVE-2018-16597 - http://packetstormsecurity.com/files/153702/Slackware-Security-Advisory-Slackware-14.2-kernel-Updates.html
 CVE-2018-16605 - https://www.youtube.com/watch?v=BvZJ_e2BH_M&feature=youtu.be
 CVE-2018-16606 - https://packetstormsecurity.com/files/149259/IDOR-On-ProConf-Peer-Review-And-Conference-Management-6.0-File-Disclosure.html
@@ -35338,7 +35333,6 @@ CVE-2018-16671 - https://www.exploit-db.com/exploits/45384/
 CVE-2018-16672 - https://github.com/SadFud/Exploits/tree/master/Real%20World/Suites/cir-pwn-life
 CVE-2018-16672 - https://www.exploit-db.com/exploits/45384/
 CVE-2018-16703 - https://github.com/gleez/cms/issues/802
-CVE-2018-16705 - https://cyberskr.com/blog/furuno-felcom.html
 CVE-2018-16709 - https://www.exploit-db.com/exploits/45332/
 CVE-2018-16718 - https://github.com/grymer/CVE/blob/master/CVE-2018-16718.md
 CVE-2018-16724 - https://github.com/xxy961216/attack-baijiacmsV4-with-blind-sql-injection
@@ -36222,8 +36216,6 @@ CVE-2018-19371 - http://packetstormsecurity.com/files/150826/SDL-Web-Content-Man
 CVE-2018-19371 - https://www.exploit-db.com/exploits/46000/
 CVE-2018-19376 - https://github.com/GreenCMS/GreenCMS/issues/114
 CVE-2018-19386 - https://medium.com/greenwolf-security/reflected-xss-in-solarwinds-database-performance-analyzer-988bd7a5cd5
-CVE-2018-19393 - https://cyberskr.com/blog/cobham-satcom-800-900.html
-CVE-2018-19394 - https://cyberskr.com/blog/cobham-satcom-800-900.html
 CVE-2018-19404 - https://github.com/HF9/yxcms-code-audit/blob/master/Any%20PHP%20Code%20Execution
 CVE-2018-19406 - https://lkml.org/lkml/2018/11/20/411
 CVE-2018-19409 - https://bugs.ghostscript.com/show_bug.cgi?id=700176
@@ -38889,7 +38881,6 @@ CVE-2019-1010258 - https://0day.work/cve-2019-1000032-memory-corruption-in-nanos
 CVE-2019-1010258 - https://github.com/memononen/nanosvg/issues/136
 CVE-2019-1010260 - https://github.com/shyiko/ktlint/pull/332
 CVE-2019-1010266 - https://snyk.io/vuln/SNYK-JS-LODASH-73639
-CVE-2019-1010268 - https://bitbucket.org/jakobsg/ladon/src/42944fc012a3a48214791c120ee5619434505067/src/ladon/interfaces/soap.py#lines-688
 CVE-2019-1010268 - https://www.exploit-db.com/exploits/43113
 CVE-2019-1010279 - https://redmine.openinfosecfoundation.org/issues/2770
 CVE-2019-1010283 - https://forge.univention.org/bugzilla/show_bug.cgi?id=48427
@@ -40581,7 +40572,6 @@ CVE-2019-1551 - http://packetstormsecurity.com/files/155754/Slackware-Security-A
 CVE-2019-1551 - https://www.tenable.com/security/tns-2020-11
 CVE-2019-1551 - https://www.tenable.com/security/tns-2021-10
 CVE-2019-15510 - https://www.esecforte.com/responsible-vulnerability-disclosure-cve-2019-15510-manageengine-desktopcentral-v-10-vulnerable-to-html-injection/
-CVE-2019-15511 - https://cqureacademy.com/cqure-labs/cqlabs-cve-2019-15511-broken-access-control-in-gog-galaxy
 CVE-2019-1552 - https://hackerone.com/reports/683318
 CVE-2019-1552 - https://www.tenable.com/security/tns-2019-08
 CVE-2019-15562 - https://github.com/go-gorm/gorm/pull/2519
@@ -101920,7 +101910,6 @@ CVE-2021-45100 - https://github.com/cifsd-team/ksmbd/issues/550
 CVE-2021-45394 - https://github.com/spipu/html2pdf/blob/master/CHANGELOG.md
 CVE-2021-45408 - https://sunil-singh.notion.site/SeedDMS-6-0-15-Open-Redirect-85be8b681b2947a2a75e7416cb56670c
 CVE-2021-45422 - http://reprise.com
-CVE-2021-45425 - https://drive.google.com/file/d/1IgGyzU_ekMZf8yWq46DwtIaVsBf3gt2U/view?usp=sharing
 CVE-2021-45461 - https://wiki.freepbx.org/display/FOP/2021-12-21+SECURITY%3A+Potential+Rest+Phone+Apps+RCE
 CVE-2021-45462 - https://www.trendmicro.com/en_us/research/23/i/attacks-on-5g-infrastructure-from-users-devices.html
 CVE-2021-45493 - https://kb.netgear.com/000064453/Security-Advisory-for-Admin-Credential-Disclosure-on-Some-Routers-PSV-2019-0293
@@ -117048,7 +117037,6 @@ CVE-2026-102355 - https://github.com/advisories/GHSA-2cjj-h43h-m6xj
 CVE-2026-126837 - https://github.com/advisories/GHSA-qmhq-mh7j-xr7c
 CVE-2026-84362 - https://github.com/advisories/GHSA-mxrh-2rxr-6mqc
 CVE-2022-38867 - https://github.com/zhaojh329/rttys/issues/117
-CVE-2025-4304 - https://github.com/3507998897/myCVE/issues/3
 CVE-2026-149213 - https://github.com/Hybirdss/webmin-miniserv-extauth
 CVE-2025-71481 - https://github.com/eric-m-holub/shinobreach
 CVE-2025-71480 - https://github.com/eric-m-holub/shinobreach
