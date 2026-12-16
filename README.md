@@ -2,7 +2,7 @@
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179236-88013-1319" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-16%20Dec%202026%2009%3A40%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612160940)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C013-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C319-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612160940)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-16%20Dec%202026%2010%3A32%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612161032)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C013-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C319-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612161032)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,16 +14,16 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 7⭐ | 59m ago | [cve-2026-127507](https://github.com/ProbiusOfficial/CVE-2026-127507) | oracle24shell - Oracle XML DB (XDB) 预认证远程代码执行（RCE）漏洞的 PoC 与本地复现环境。 |
-| 0⭐ | 1h ago | [cve-2026-120523](https://github.com/im0xfay/CVE-2026-120523) | CVE-2026-120523 - UserPro <=5.1.17 unauth privilege escalation to administrator via form_role (PoC, lab… |
-| 1⭐ | 2h ago | [CVE-2026-127507](https://github.com/Masriyan/CVE-2026-127507) | oracle24shell |
-| 0⭐ | 9h ago | [CVE-2023-20938](https://github.com/matesz44/CVE-2023-20938) | CVE-2023-20938 full root chain on the Android 15 arm64 emulator: Binder UAF + perf leaks + kmalloc-192… |
-| 0⭐ | 13h ago | [CVE-2026-152762](https://github.com/googlesky/CVE-2026-152762) | XWiki ChildrenMacro missing escaping (CVE-2026-152762, CRITICAL): guest RCE via root parameter. Differential:… |
-| 4776⭐ | 16h ago | [CVE-2023-5717_lts_cos](https://github.com/google/security-research/tree/master/pocs/linux/kernelctf/CVE-2023-5717_lts_cos) | A heap out-of-bounds write vulnerability in the Linux kernel's Linux Kernel Performance Events (perf)… |
-| 4776⭐ | 16h ago | [CVE-2024-53057_lts_cos_mitigation](https://github.com/google/security-research/tree/master/pocs/linux/kernelctf/CVE-2024-53057_lts_cos_mitigation) | In the Linux kernel, the following vulnerability has been resolved:net/sched: stop qdisc_tree_reduce_backlog… |
-| 0⭐ | 17h ago | [CVE-2026-135648](https://github.com/Nxploited/CVE-2026-135648) | User Frontend <= 4.3.15 - Unauthenticated Privilege Escalation via Account Takeover to Nested Shortcode in… |
-| 0⭐ | 18h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2022-22963](https://github.com/K3ysTr0K3R/CVE-2022-22963) | CVE-2022-22963 - Spring Cloud Function SpEL Injection (RCE) |
-| 2⭐ | 18h ago | [CVE-2026-146431-timing-validation](https://github.com/dinosn/CVE-2026-146431-timing-validation) | CVE-2026-146431 (Dropbear ECDSA nonce timing side channel): a standalone exploit (poc.py) that recovers the… |
+| 10⭐ | 1h ago | [CVE-2026-127507](https://github.com/ProbiusOfficial/CVE-2026-127507) | oracle24shell - Oracle XML DB (XDB) 预认证远程代码执行（RCE）漏洞的 PoC 与本地复现环境。 |
+| 0⭐ | 1h ago | [CVE-2026-120523](https://github.com/im0xfay/CVE-2026-120523) | CVE-2026-120523 - UserPro <=5.1.17 unauth privilege escalation to administrator via form_role (PoC, lab… |
+| 1⭐ | 3h ago | [CVE-2026-127507](https://github.com/Masriyan/CVE-2026-127507) | oracle24shell |
+| 0⭐ | 10h ago | [CVE-2023-20938](https://github.com/matesz44/CVE-2023-20938) | CVE-2023-20938 full root chain on the Android 15 arm64 emulator: Binder UAF + perf leaks + kmalloc-192… |
+| 0⭐ | 14h ago | [CVE-2026-152762](https://github.com/googlesky/CVE-2026-152762) | XWiki ChildrenMacro missing escaping (CVE-2026-152762, CRITICAL): guest RCE via root parameter. Differential:… |
+| 4777⭐ | 17h ago | [CVE-2023-5717_lts_cos](https://github.com/google/security-research/tree/master/pocs/linux/kernelctf/CVE-2023-5717_lts_cos) | A heap out-of-bounds write vulnerability in the Linux kernel's Linux Kernel Performance Events (perf)… |
+| 4777⭐ | 17h ago | [CVE-2024-53057_lts_cos_mitigation](https://github.com/google/security-research/tree/master/pocs/linux/kernelctf/CVE-2024-53057_lts_cos_mitigation) | In the Linux kernel, the following vulnerability has been resolved:net/sched: stop qdisc_tree_reduce_backlog… |
+| 0⭐ | 18h ago | [CVE-2026-135648](https://github.com/Nxploited/CVE-2026-135648) | User Frontend <= 4.3.15 - Unauthenticated Privilege Escalation via Account Takeover to Nested Shortcode in… |
+| 0⭐ | 19h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2022-22963](https://github.com/K3ysTr0K3R/CVE-2022-22963) | CVE-2022-22963 - Spring Cloud Function SpEL Injection (RCE) |
+| 2⭐ | 19h ago | [CVE-2026-146431-timing-validation](https://github.com/dinosn/CVE-2026-146431-timing-validation) | CVE-2026-146431 (Dropbear ECDSA nonce timing side channel): a standalone exploit (poc.py) that recovers the… |
 
 ## Trending in 2026
 
@@ -33,7 +33,7 @@
 | 640⭐ | 5d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [Kittysploit-framework](https://github.com/SIA-IOTechnology/Kittysploit-framework/blob/b4eb88ed70b653505fbacdfb71e6f587ded751f7/modules/exploits/windows/http/cve_2026_142748_rce.py) | Python Exploitation Framework, V8 Engine Debugger, Proxy interceptor, marketplace, post-exploitation,… |
 | 190⭐ | 1d ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
 | 317⭐ | 3d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
-| 227⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
+| 229⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
 | 197⭐ | 5d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [IISniper](https://github.com/ynsmroztas/IISniper) | IISniper - NemesIIS (CVE-2026-142748) Pre-Auth RCE for IIS + ASP.NET Framework |
 | 182⭐ | 6d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/cssxn/CVE-2026-142748/blob/716dc76fe0a3fee4b6cd736786c63491fc5d0118/nemesiis_universal.py) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
 | 331⭐ | 27d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
@@ -44,11 +44,11 @@
 | 547⭐ | 5d ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
 | 321⭐ | 75d ago | [KSuRoot](https://github.com/hmascs/KSuRoot) | KSuRoot 4.0.0 - 基于 CVE-2026-43499(GhostLock) 的一键 KernelSU 提权工具。多内核支持：6.1 / 6.6 / 6.12 三族各有专属基线，另有 50… |
 | 47⭐ | 5d ago | [iis2bleed-exploit](https://github.com/YOLOP0wn/iis2bleed-exploit) | Exploit for CVE-2026-145705 aka iis2bleed |
-| 45⭐ | 4d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [nemesiis-CVE-2026-142748](https://github.com/Lulztigre/nemesiis-CVE-2026-142748) | Microsoft IIS pre-auth RCE |
+| 45⭐ | 5d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [nemesiis-CVE-2026-142748](https://github.com/Lulztigre/nemesiis-CVE-2026-142748) | Microsoft IIS pre-auth RCE |
 | 204⭐ | 50d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell-exploit](https://github.com/JoasASantos/php2shell-exploit) | PHP2Shell exploit framework - CVE-2026-109618/619 PHP session.upload_progress UAF to RCE |
 | 76⭐ | 12d ago | [CVE-2026-118148_POC](https://github.com/Dannners/CVE-2026-118148_POC) | PoC for CVE-2026-118148 - Active Directory msDS-HostServiceAccount link hijack leading to SPN-jacking of… |
 | 156⭐ | 40d ago | [CVE-2026-88235](https://github.com/crisprss/CVE-2026-88235/blob/a5611d223cf533249e23c4bb60ccf14dd3c0f2b1/src/poc.c) | One of the most powerful primitives for Windows default configuration LPE |
-| 41⭐ | 6d ago | [IIS2BLEED](https://github.com/caveeroo/IIS2BLEED) | CVE-2026-145705 PoC. Authorized testing only. |
+| 14⭐ | 10h ago | [1Root-S26](https://github.com/jonrazta89/1Root-S26) | 1Root-S26 (CVE-2026-99491) - Samsung Galaxy S26 family universal root app |
 
 ## Trending in 2025
 
@@ -58,7 +58,7 @@
 | 146⭐ | 44d ago | [unisoc-su](https://github.com/Skorpion96/unisoc-su) | A method for CVE-2025-31710 and to connect to cmd_skt to obtain a root shell on unisoc unpatched models |
 | 723⭐ | 29d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-33073](https://github.com/mverschu/CVE-2025-33073) | PoC Exploit for the NTLM reflection SMB flaw. |
 | 29⭐ | 5d ago | [nginx-exploits](https://github.com/Ghost-Bx1/nginx-exploits) | nginx HTTP/2 UAF + integer underflow RCE / CVE-2026-123633 CVE-2026-123007 |
-| 4⭐ | 10h ago | [ssh-poc](https://github.com/skylerknecht/ssh-poc) | Improper input validation in OpenSSH for Windows allows an authorized attacker to elevate privileges locally. |
+| 4⭐ | 11h ago | [ssh-poc](https://github.com/skylerknecht/ssh-poc) | Improper input validation in OpenSSH for Windows allows an authorized attacker to elevate privileges locally. |
 | 14⭐ | 49d ago | [CVE-2025-27740_POC](https://github.com/Dannners/CVE-2025-27740_POC) | CVE-2025-27740 - AD CS Subject Key Identifier Injection |
 | 5⭐ | 64d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-8110](https://github.com/Ghxstsec/CVE-2025-8110) | PoC for CVE-2025-8110 - authenticated RCE in Gogs via symlink bypass in PutContents API (Metasploit PR #22115) |
 | 3⭐ | 28d ago | [CVE-2025-9974](https://github.com/Rajdave69/CVE-2025-9974) | Proof of Concept code for the CVE-2025-9974 affecting Nokia Beacon routers. |
@@ -78,7 +78,7 @@
 | 3⭐ | 27d ago | [CVE-2024-36821](https://github.com/IvanGlinkin/CVE-2024-36821) | The public reference that contains the minimum require information for the vulnerability covered by… |
 | 3⭐ | 40d ago | [cve-2024-26229-bof](https://github.com/stillbigjosh/cve-2024-26229-bof) | Beacon Object File that exploits the Windows CSC (Client-Side Caching) driver for local privilege escalation. |
 | 6⭐ | 22d ago | [CVE-2024-24590-ClearML-RCE-Exploit](https://github.com/rippsec/CVE-2024-24590-ClearML-RCE-Exploit) | CVE-2024-24590 - ClearML RCE via unsafe pickle artifact deserialization (0.17.0-1.14.2) |
-| 38⭐ | 22d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [agent_asteroid](https://github.com/Ostorlab/agent_asteroid/blob/1a69d8191e15abdf04822e0eea04eba226c4022f/agent/exploits/cve_2024_0012.py) | Agent responsible for detecting remote vulnerabilities, a robust scanner. |
+| 39⭐ | 22d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [agent_asteroid](https://github.com/Ostorlab/agent_asteroid/blob/1a69d8191e15abdf04822e0eea04eba226c4022f/agent/exploits/cve_2024_0012.py) | Agent responsible for detecting remote vulnerabilities, a robust scanner. |
 
 ## Trending in 2023
 
