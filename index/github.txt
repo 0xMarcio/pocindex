@@ -30974,3 +30974,5 @@ CVE-2026-128988 - https://github.com/CyberTuz/CVE-2026-128988
 CVE-2026-142383 - https://github.com/gagaltotal/CVE-2026-142383-poc
 CVE-2026-145930 - https://github.com/moritakaaz/CVE-2026-145930
 CVE-2025-57870 - https://github.com/ek1l/CVE-2025-57870-PoC
+CVE-2026-151113 - https://github.com/CyberTuz/CVE-2026-151113
+CVE-2026-74910 - https://github.com/googlesky/CVE-2026-74910
