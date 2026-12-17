@@ -30952,3 +30952,16 @@ CVE-2026-60137 - https://github.com/sweetpotatohack/CVE-2026-60137
 CVE-2026-63030 - https://github.com/sweetpotatohack/CVE-2026-63030
 CVE-2026-64638 - https://github.com/sweetpotatohack/CVE-2026-64638
 CVE-2026-65640 - https://github.com/sweetpotatohack/CVE-2026-65640
+CVE-2025-8085 - https://github.com/TranVanDinh10072005/CVE-2025-8085
+CVE-2026-151070 - https://github.com/0xVyper/CVE-2026-151070-PoC
+CVE-2026-23111 - https://github.com/zzzxxxxxxxxxx/kata-kernel-dump
+CVE-2026-66066 - https://github.com/sweetpotatohack/CVE-2026-66066
+CVE-2026-90436 - https://github.com/sweetpotatohack/CVE-2026-90436
+CVE-2026-91000 - https://github.com/sweetpotatohack/CVE-2026-91000
+CVE-2026-93485 - https://github.com/sweetpotatohack/CVE-2026-93485
+CVE-2026-96652 - https://github.com/sweetpotatohack/CVE-2026-96652
+CVE-2026-96654 - https://github.com/sweetpotatohack/CVE-2026-96654
+CVE-2026-96655 - https://github.com/sweetpotatohack/CVE-2026-96655
+CVE-2026-96656 - https://github.com/sweetpotatohack/CVE-2026-96656
+CVE-2026-98232 - https://github.com/sweetpotatohack/CVE-2026-98232
+CVE-2025-11044 - https://github.com/sassy03/ot-recon
