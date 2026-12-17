@@ -30896,3 +30896,13 @@ CVE-2026-145930 - https://github.com/achrafzaryouh/CVE-2026-145930
 CVE-2026-154269 - https://github.com/tkocon95/CVE-2026-154269
 CVE-2026-43499 - https://github.com/B1gCarr0t/GhostSam-ZFold6-OneClickRoot
 CVE-2026-145930 - https://github.com/liamg/traitor
+CVE-2026-123158 - https://github.com/Fland0ru/CVE-2026-123158-Exploit
+CVE-2026-133968 - https://github.com/googlesky/CVE-2026-133968
+CVE-2026-142748 - https://github.com/Mydxx/NemesIIS-Sentinel
+CVE-2026-145693 - https://github.com/Fland0ru/CVE-2026-145693-Exploit
+CVE-2026-145930 - https://github.com/sweetpotatohack/CVE-2026-145930
+CVE-2026-147577 - https://github.com/Fland0ru/CVE-2026-147577-Exploit
+CVE-2026-43284 - https://github.com/itselinachan/time-my-galaxy
+CVE-2026-57124 - https://github.com/Ghost-Bx1/amasty-exploits
+CVE-2026-62891 - https://github.com/Ghost-Bx1/amasty-exploits
+CVE-2026-98260 - https://github.com/itselinachan/time-my-galaxy

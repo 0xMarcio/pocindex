@@ -94357,7 +94357,6 @@ CVE-2025-14801 - https://github.com/ha1yu-Yiqiyin/warehouse/blob/main/TMS_v2.28.
 CVE-2025-14803 - https://wpscan.com/vulnerability/219af0e7-3d8b-4405-8005-b8969a370b0b/
 CVE-2025-14804 - https://wpscan.com/vulnerability/c572c0ad-1b36-49ce-b254-2181e53abb46/
 CVE-2025-14829 - https://wpscan.com/vulnerability/872569bc-16fb-427f-accc-147f284137cd/
-CVE-2025-14832 - https://github.com/ZhangYu-del/cve/issues/1
 CVE-2025-14833 - https://github.com/Sqli22/Sqli/issues/2
 CVE-2025-14834 - https://gist.github.com/b1uel0n3/06593fd15acd0f2f61c29c5595453755
 CVE-2025-14836 - https://note-hxlab.wetolink.com/share/bu2KYevoyBm6
