@@ -30977,3 +30977,5 @@ CVE-2026-74910 - https://github.com/googlesky/CVE-2026-74910
 CVE-2026-145930 - https://github.com/34zY/DirtyWrap
 CVE-2026-98260 - https://github.com/Ser1-1y/rmg-next-s931b-source
 CVE-2026-115422 - https://github.com/sweetpotatohack/CVE-2026-115422
+CVE-2026-143945 - https://github.com/badrelhouari/cve-2026-143945
+CVE-2026-150239 - https://github.com/googlesky/CVE-2026-150239
