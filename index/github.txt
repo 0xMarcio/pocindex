@@ -30876,3 +30876,15 @@ CVE-2026-142748 - https://github.com/marcusvinisantos/CVE-2026-142748-NemesIIS-E
 CVE-2026-109618 - https://github.com/marcusvinisantos/CVE-2026-109618-109619-php2shell-Exploit
 CVE-2026-145930 - https://github.com/B1a0k/pcx
 CVE-2026-31431 - https://github.com/B1a0k/pcx
+CVE-2026-113472 - https://github.com/Ghost-Bx1/git-exploits
+CVE-2026-115941 - https://github.com/Ghost-Bx1/git-exploits
+CVE-2026-116843 - https://github.com/Ghost-Bx1/redhat-exploits
+CVE-2026-131142 - https://github.com/Ghost-Bx1/redhat-exploits
+CVE-2026-141803 - https://github.com/Ghost-Bx1/openssh-exploits
+CVE-2026-143915 - https://github.com/Ghost-Bx1/openssh-exploits
+CVE-2026-145930 - https://github.com/davidwkr/CVE-2026-145930
+CVE-2026-152408 - https://github.com/Ghost-Bx1/redis-exploits
+CVE-2026-154219 - https://github.com/Ghost-Bx1/redis-exploits
+CVE-2026-43284 - https://github.com/B1a0k/pcx
+CVE-2026-52910 - https://github.com/notfexz/DBroot
+CVE-2026-98260 - https://github.com/notfexz/DBroot
