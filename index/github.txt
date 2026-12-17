@@ -30872,3 +30872,4 @@ CVE-2026-136752 - https://github.com/Ghost-Bx1/nginx-exploits
 CVE-2026-52910 - https://github.com/Casefir/DBroot
 CVE-2026-88821 - https://github.com/googlesky/CVE-2026-88821
 CVE-2026-98260 - https://github.com/Casefir/DBroot
+CVE-2019-19538 - https://github.com/NexusFireMan/Exploits
