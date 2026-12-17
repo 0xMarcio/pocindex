@@ -30867,3 +30867,8 @@ CVE-2026-140097 - https://github.com/googlesky/CVE-2026-140097
 CVE-2024-38474 - https://github.com/d13-l1t3/cve-2024-38474
 CVE-2026-127507 - https://github.com/duy-31/CVE-2026-127507
 CVE-2026-142748 - https://github.com/K3ysTr0K3R/CVE-2026-142748
+CVE-2026-134018 - https://github.com/Ghost-Bx1/nginx-exploits
+CVE-2026-136752 - https://github.com/Ghost-Bx1/nginx-exploits
+CVE-2026-52910 - https://github.com/Casefir/DBroot
+CVE-2026-88821 - https://github.com/googlesky/CVE-2026-88821
+CVE-2026-98260 - https://github.com/Casefir/DBroot
