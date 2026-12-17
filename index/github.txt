@@ -2236,7 +2236,6 @@ CVE-2017-11882 - https://github.com/bloomer1016/CVE-2017-11882-Possible-Remcos-M
 CVE-2017-11882 - https://github.com/C-starm/PoC-and-Exp-of-Vulnerabilities
 CVE-2017-11882 - https://github.com/chanbin/CVE-2017-11882
 CVE-2017-11882 - https://github.com/ekgg/Overflow-Demo-CVE-2017-11882
-CVE-2017-11882 - https://github.com/Grey-Li/CVE-2017-11882
 CVE-2017-11882 - https://github.com/HaoJame/CVE-2017-11882
 CVE-2017-11882 - https://github.com/herbiezimmerman/CVE-2017-11882-Possible-Remcos-Malspam
 CVE-2017-11882 - https://github.com/j0lama/CVE-2017-11882
@@ -30974,3 +30973,4 @@ CVE-2018-1002200 - https://github.com/johnyProDev/CVE-2018-1002200-PoC
 CVE-2026-128988 - https://github.com/CyberTuz/CVE-2026-128988
 CVE-2026-142383 - https://github.com/gagaltotal/CVE-2026-142383-poc
 CVE-2026-145930 - https://github.com/moritakaaz/CVE-2026-145930
+CVE-2025-57870 - https://github.com/ek1l/CVE-2025-57870-PoC
