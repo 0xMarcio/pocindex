@@ -117393,7 +117393,6 @@ CVE-2026-151620 - https://github.com/limou89/vul/blob/main/Linksys_RE7000_v2_set
 CVE-2026-151621 - https://github.com/limou89/vul/blob/main/Belkin_F7D4301_v1_nvramdl.cgi_nvramul.cgi_Unauthenticated_Configuration_Backup_Restore.md
 CVE-2026-151622 - https://github.com/limou89/vul/blob/main/Linksys_WRT54GL_apply.cgi_session.cgi_Gozila.cgi_Authentication_Bypass.md
 CVE-2026-151623 - https://github.com/limou89/vul/blob/main/Linksys_E2500_tmUnblock.cgi_Authentication_Bypass.md
-CVE-2026-151937 - https://github.com/yikesoftware/draytek_drayos_dns_cname_stack_overflow
 CVE-2026-151993 - https://github.com/jgamacyber/advisory/blob/main/advisory_stored_xss_tax_rates_Jaime.md
 CVE-2026-151994 - https://gist.github.com/ReKon64/a1b778fefc386da5bafe82009ea8ccf5
 CVE-2026-151999 - https://github.com/KnowageLabs/Knowage-Server/security/advisories/GHSA-f94p-f9rx-22cv

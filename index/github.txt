@@ -9952,8 +9952,6 @@ CVE-2021-44228 - https://github.com/vorburger/Log4j_CVE-2021-44228
 CVE-2021-44228 - https://github.com/Vulnmachines/log4jshell_CVE-2021-44228
 CVE-2021-44228 - https://github.com/wajda/log4shell-test-exploit
 CVE-2021-44228 - https://github.com/walid-belhadj/Log4J-Shell
-CVE-2021-44228 - https://github.com/wheez-y/CVE-2021-44228-kusto
-CVE-2021-44228 - https://github.com/wheezysec/CVE-2021-44228-kusto
 CVE-2021-44228 - https://github.com/Willian-2-0-0-1/Log4j-Exploit-CVE-2021-44228
 CVE-2021-44228 - https://github.com/wortell/log4j
 CVE-2021-44228 - https://github.com/WYSIIWYG/Log4J_0day_RCE
@@ -30910,3 +30908,4 @@ CVE-2026-142748 - https://github.com/melillopietro/NemesIIS-Inspector-per-CVE-20
 CVE-2026-145930 - https://github.com/achrafzaryouh/CVE-2026-145930
 CVE-2026-154269 - https://github.com/tkocon95/CVE-2026-154269
 CVE-2026-43499 - https://github.com/B1gCarr0t/GhostSam-ZFold6-OneClickRoot
+CVE-2026-145930 - https://github.com/liamg/traitor
