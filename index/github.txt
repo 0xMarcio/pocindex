@@ -30892,3 +30892,11 @@ CVE-2026-131524 - https://github.com/Sable-Research/CVE-2026-131524-Exploit
 CVE-2026-149309 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-151105 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-152163 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-130526 - https://github.com/Fland0ru/CVE-2026-130526-Exploit
+CVE-2026-133325 - https://github.com/Fland0ru/CVE-2026-133325-Exploit
+CVE-2026-135352 - https://github.com/Fland0ru/CVE-2026-135352-Exploit
+CVE-2026-153343 - https://github.com/krishnakushwah0310/My-CVE
+CVE-2026-153344 - https://github.com/krishnakushwah0310/My-CVE
+CVE-2026-153345 - https://github.com/krishnakushwah0310/My-CVE
+CVE-2026-153346 - https://github.com/krishnakushwah0310/My-CVE
+CVE-2026-20961 - https://github.com/Fland0ru/CVE-2026-20961-Exploit
