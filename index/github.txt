@@ -30888,3 +30888,7 @@ CVE-2026-154219 - https://github.com/Ghost-Bx1/redis-exploits
 CVE-2026-43284 - https://github.com/B1a0k/pcx
 CVE-2026-52910 - https://github.com/notfexz/DBroot
 CVE-2026-98260 - https://github.com/notfexz/DBroot
+CVE-2026-131524 - https://github.com/Sable-Research/CVE-2026-131524-Exploit
+CVE-2026-149309 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-151105 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-152163 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
