@@ -30873,3 +30873,4 @@ CVE-2026-52910 - https://github.com/Casefir/DBroot
 CVE-2026-88821 - https://github.com/googlesky/CVE-2026-88821
 CVE-2026-98260 - https://github.com/Casefir/DBroot
 CVE-2019-19538 - https://github.com/NexusFireMan/Exploits
+CVE-2026-123890 - https://github.com/boryslavdeputat/vcenter-auth-bypass-cve-2026-123890
