@@ -30906,3 +30906,4 @@ CVE-2026-43284 - https://github.com/itselinachan/time-my-galaxy
 CVE-2026-57124 - https://github.com/Ghost-Bx1/amasty-exploits
 CVE-2026-62891 - https://github.com/Ghost-Bx1/amasty-exploits
 CVE-2026-98260 - https://github.com/itselinachan/time-my-galaxy
+CVE-2025-24799 - https://github.com/Ryuk0x01/GLPI-10.0.17-To-RCE
