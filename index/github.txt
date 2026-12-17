@@ -30970,3 +30970,7 @@ CVE-2026-143204 - https://github.com/muling0721/CVE-2026-143204-kernel4.19
 CVE-2026-143382 - https://github.com/llgsjsm/CVE-2026-143382
 CVE-2026-154719 - https://github.com/googlesky/CVE-2026-154719
 CVE-2026-14593 - https://github.com/psauxwwf/CVE-2026-14593-DirtyWrap
+CVE-2018-1002200 - https://github.com/johnyProDev/CVE-2018-1002200-PoC
+CVE-2026-128988 - https://github.com/CyberTuz/CVE-2026-128988
+CVE-2026-142383 - https://github.com/gagaltotal/CVE-2026-142383-poc
+CVE-2026-145930 - https://github.com/moritakaaz/CVE-2026-145930
