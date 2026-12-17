@@ -30901,3 +30901,8 @@ CVE-2026-153345 - https://github.com/krishnakushwah0310/My-CVE
 CVE-2026-153346 - https://github.com/krishnakushwah0310/My-CVE
 CVE-2026-20961 - https://github.com/Fland0ru/CVE-2026-20961-Exploit
 CVE-2026-154269 - https://github.com/dinosn/CVE-2026-154269
+CVE-2025-2026 - https://github.com/sweetpotatohack/iis-cve-2025-2026
+CVE-2026-142142 - https://github.com/im0xfay/CVE-2026-142142
+CVE-2026-99999 - https://github.com/zakinko/kpatch-alma-cve-2026-99999
+CVE-2026-99999 - https://github.com/zakinko/kpatch-rocky-cve-2026-99999
+CVE-2026-113929 - https://github.com/leos733/CVE-2026-113929
