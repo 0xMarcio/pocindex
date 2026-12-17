@@ -19,6 +19,10 @@
     "https://raw.githubusercontent.com/tc4dy/cve-2026-85097-toolkit/8f3b9787cef3cd9decb447d13bd234441846b0e6/exploit.py": {
       "checked_at": "2026-12-13T04:30:40Z",
       "oid": "494424719e90bd1aeca2fe310b430d1cd0a09164"
+    },
+    "https://raw.githubusercontent.com/x3by/cve-2026-142748-poc/53e30e506464923237bb4bada3f8f17895ac6bfc/CVE-2026-142748.py": {
+      "checked_at": "2026-12-17T12:09:50Z",
+      "oid": "837b501a1bcbedb8599ba29550d7a1cb9ed6c885"
     }
   },
   "version": 1
