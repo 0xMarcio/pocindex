@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-16T15:52:44.060428+00:00",
-  "cursor": "petrusviet/cve-2023-38743",
-  "recovery_cursor": "https://github.com/en0t5/vul/blob/main/zzcms/zzcsm-sql-inject.md",
-  "reference_cursor": "https://github.com/advisories/GHSA-m5j4-7r85-2cj2",
-  "repository_recovery_cursor": "xxianxiayubanmian/iot"
+  "checked": "2026-12-17T11:55:48.861231+00:00",
+  "cursor": "shinigami-777/poc_cve-2025-11579",
+  "recovery_cursor": "https://wpvulndb.com/vulnerabilities/8178",
+  "reference_cursor": "https://github.com/linuxadi/40k-nuclei-templates/blob/main/aditya/folder1/cve-2019-3799-4149.yaml",
+  "repository_recovery_cursor": "nilsonlazarin/wegia"
 }

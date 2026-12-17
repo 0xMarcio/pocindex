@@ -98014,7 +98014,6 @@ CVE-2012-2230 - https://ccp.cloudera.com/display/DOC/Cloudera+Security+Bulletin
 CVE-2012-2299 - http://drupal.org/node/1547674
 CVE-2012-2300 - http://drupal.org/node/1547674
 CVE-2012-2301 - http://drupal.org/node/1547674
-CVE-2012-2385 - https://github.com/keithw/mosh/issues/271
 CVE-2012-2394 - https://bugs.wireshark.org/bugzilla/show_bug.cgi?id=7221
 CVE-2012-2671 - https://github.com/rtomayko/rack-cache/commit/2e3a64d07daac4c757cc57620f2288e865a09b90
 CVE-2012-2671 - https://github.com/rtomayko/rack-cache/pull/52
@@ -117430,10 +117429,6 @@ CVE-2026-153335 - https://github.com/leowolf-git/Submit/issues/7
 CVE-2026-153336 - https://github.com/leowolf-git/Submit/issues/8
 CVE-2026-153337 - https://github.com/leowolf-git/Submit/issues/9
 CVE-2026-153341 - https://github.com/chenqimiao/qm-music/issues/87
-CVE-2026-153343 - https://github.com/krishnakushwah0310/My-CVE/blob/main/HMS-Privilege-Escalation-PoC.md
-CVE-2026-153344 - https://github.com/krishnakushwah0310/My-CVE/blob/main/HMS-Auth-Bypass.md
-CVE-2026-153345 - https://github.com/krishnakushwah0310/My-CVE/blob/main/HMS-SQL-Dump-Exposure.md
-CVE-2026-153346 - https://github.com/krishnakushwah0310/My-CVE/blob/main/SELF-XSS.md
 CVE-2026-153347 - https://github.com/qwq-nm/CVE/tree/main/CVE13
 CVE-2026-153348 - https://github.com/qwq-nm/CVE/tree/main/CVE10
 CVE-2026-153349 - https://github.com/qwq-nm/CVE/tree/main/CVE11

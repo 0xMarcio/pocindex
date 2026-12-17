@@ -18657,7 +18657,6 @@ CVE-2026-21858 - https://github.com/kaleth4/CVE-2026-21858
 CVE-2026-21858 - https://github.com/masterwok/PoC-CVE-2026-21858
 CVE-2026-21858 - https://github.com/qianlijaingshan/n8n-cve-2026-21858
 CVE-2026-21858 - https://github.com/sec-dojo-com/CVE-2026-21858
-CVE-2026-21858 - https://github.com/sh4den/CVE-2026-21858
 CVE-2026-21858 - https://github.com/xitexploiter96-dot/exploit-21858
 CVE-2026-21876 - https://github.com/CVEs-Labs/CVE-2026-21876
 CVE-2026-21876 - https://github.com/Mefhika120/CVE-2026-21876
@@ -18842,7 +18841,6 @@ CVE-2026-24061 - https://github.com/przemytn/CVE-2026-24061
 CVE-2026-24061 - https://github.com/r00tuser111/CVE-2026-24061
 CVE-2026-24061 - https://github.com/s-vx/CVE-2026-24061
 CVE-2026-24061 - https://github.com/scumfrog/cve-2026-24061
-CVE-2026-24061 - https://github.com/sh4den/CVE-2026-24061
 CVE-2026-24061 - https://github.com/shivam-bathla/CVE-2026-24061-setup
 CVE-2026-24061 - https://github.com/typeconfused/CVE-2026-24061
 CVE-2026-24061 - https://github.com/xuemian168/CVE-2026-24061
@@ -19288,7 +19286,6 @@ CVE-2026-31431 - https://github.com/scriptzteam/Paranoid-Copy-Fail-CVE-2026-3143
 CVE-2026-31431 - https://github.com/sec17br/CVE-2026-31431-Copy-Fail
 CVE-2026-31431 - https://github.com/sgkdev/page_inject
 CVE-2026-31431 - https://github.com/sgkdev/ptrace_may_dream
-CVE-2026-31431 - https://github.com/sh4den/CVE-2026-31431-copyfail-aarch64
 CVE-2026-31431 - https://github.com/shadowabi/CVE-2026-31431-CopyFail-Universal-LPE
 CVE-2026-31431 - https://github.com/songzzzz/CVE-2026-31431
 CVE-2026-31431 - https://github.com/songzzzz/dirtyfrag
@@ -20971,7 +20968,6 @@ CVE-2022-22972 - https://github.com/Schira4396/VcenterKiller
 CVE-2022-22972 - https://github.com/djytmdj/Tool_Summary
 CVE-2022-22972 - https://github.com/onewinner/VulToolsKit
 CVE-2022-22980 - https://github.com/Eliasdekiniweek/CVE-2022-22980
-CVE-2022-23093 - https://github.com/sh4den/CVE-2022-23093
 CVE-2022-23131 - https://github.com/iluaster/getdrive_PoC
 CVE-2022-23221 - https://github.com/MarainLoen/h2database-rce-poc
 CVE-2022-23221 - https://github.com/straightSang/H2-database-CVE-2022-23221
@@ -21027,7 +21023,6 @@ CVE-2022-26134 - https://github.com/reph0r/poc-exp
 CVE-2022-26134 - https://github.com/roodhelios/CVE-2022-26134-OGNL-Injection
 CVE-2022-26134 - https://github.com/secjia/CVE-2022-26134
 CVE-2022-26134 - https://github.com/webdev11-code/shell-injection
-CVE-2022-26265 - https://github.com/sh4den/CVE-2022-26265
 CVE-2022-26352 - https://github.com/KatherineHuangg/metasploit-POC
 CVE-2022-26809 - https://github.com/Mr-Alperen/CVE-2022-26810
 CVE-2022-26923 - https://github.com/Eliasdekiniweek/CVE-2022-26923
@@ -21036,7 +21031,6 @@ CVE-2022-27226 - https://github.com/vishnusomank/GoXploitDB
 CVE-2022-27255 - https://github.com/stryker-project/CVE-2022-27255-checker
 CVE-2022-27666 - https://github.com/ngtuonghung/CVE-2022-27666
 CVE-2022-27666 - https://github.com/shadowgun-cpu/Poc-SLUBSTICK
-CVE-2022-27925 - https://github.com/sh4den/CVE-2022-27925
 CVE-2022-28368 - https://github.com/rvzsec/CVE-2022-28368
 CVE-2022-29056 - https://github.com/chessredoffsec/CVE-2022-29056
 CVE-2022-29078 - https://github.com/taka3636/CVE-2022-29078
@@ -21063,7 +21057,6 @@ CVE-2022-31367 - https://github.com/kos0ng/CVEs
 CVE-2022-31630 - https://github.com/sepkascurty-cpu/CVE-2022-31630---Proof-of-Concept-Exploit-untuk-PHP-7.4.33
 CVE-2022-31630 - https://github.com/sepkascurty-cpu/php-exploit_cve-2022-31630
 CVE-2022-31813 - https://github.com/yiliufeng168/CVE-2022-31813
-CVE-2022-31814 - https://github.com/sh4den/CVE-2022-31814
 CVE-2022-3218 - https://github.com/MoisesTapia/cve-2022-3218
 CVE-2022-32250 - https://github.com/yashbutani/Kernel-Surgeon
 CVE-2022-32414 - https://github.com/GrinnerH/VulnTree
@@ -21085,7 +21078,6 @@ CVE-2022-3653 - https://github.com/SpiralBL0CK/CVE-2022-3653
 CVE-2022-36537 - https://github.com/ethan-repo-lab4b6/CVE-2022-36537
 CVE-2022-36537 - https://github.com/numencyber/Vulnerability_PoC
 CVE-2022-36804 - https://github.com/Junohea/cve-2022-36804
-CVE-2022-36804 - https://github.com/sh4den/CVE-2022-36804
 CVE-2022-36934 - https://github.com/tdawg506/mailenable-cve-2022-36934
 CVE-2022-37122 - https://github.com/bughuntar/CVE-2022-37122-Exploit
 CVE-2022-3723 - https://github.com/numencyber/Vulnerability_PoC
@@ -21145,7 +21137,6 @@ CVE-2022-45782 - https://github.com/ninajafli/DotCMS-CVE-2022-45782
 CVE-2022-46169 - https://github.com/0x0Jackal/CVE-2022-46169
 CVE-2022-46169 - https://github.com/Anekant-Singhai/Exploits
 CVE-2022-46169 - https://github.com/nou-man/CVE-2022-46169
-CVE-2022-46169 - https://github.com/sh4den/CVE-2022-46169
 CVE-2022-46169 - https://github.com/svchost9913/CVE-2022-46169_unauth_remote_code_execution
 CVE-2022-46332 - https://github.com/ly1g3/proofpoint-Messaging-exploit-chain1
 CVE-2022-46333 - https://github.com/ly1g3/proofpoint-Messaging-exploit-chain1
@@ -21158,7 +21149,6 @@ CVE-2022-46364 - https://github.com/kasem545/CVE-2022-46364-Poc
 CVE-2022-46395 - https://github.com/Gao-Zuin/cve-2022-46395-qemu
 CVE-2022-46649 - https://github.com/KaraFlow/CVE-2022-46649
 CVE-2022-47447 - https://github.com/yup-Ivan/CVE-2022-47447
-CVE-2022-47966 - https://github.com/sh4den/CVE-2022-47966
 CVE-2022-49186 - https://github.com/iamdarshana/cve-2022-49186-research
 CVE-2022-50890 - https://github.com/TereshkinVS/TereshkinVS_DZ10
 CVE-2023-0179 - https://github.com/prabeershakya/CVE-2023-0179-POC-
@@ -22672,7 +22662,6 @@ CVE-2025-48593 - https://github.com/zhuowei/blueshrimp
 CVE-2025-48734 - https://github.com/h3raklez/CVE-2025-48734
 CVE-2025-48799 - https://github.com/gmh5225/CVE-2025-48799-
 CVE-2025-48822 - https://github.com/winmin/awesome-vm-escape
-CVE-2025-48827 - https://github.com/sh4den/CVE-2025-48827
 CVE-2025-48907 - https://github.com/0xgh057r3c0n/CVE-2026-48907
 CVE-2025-49002 - https://github.com/Feng-Huang-0520/DataEase_Postgresql_JDBC_Bypass-CVE-2025-49002
 CVE-2025-49002 - https://github.com/jiuzui129-arch/CVE-2025-49002
@@ -22700,7 +22689,6 @@ CVE-2025-49132 - https://github.com/symphony2colour/HTB-Pterodactyl-RCE-CVE-2025
 CVE-2025-49132 - https://github.com/thealchimist86/CVE-2025-49132-Pterodactyl-Panel-RCE
 CVE-2025-49132 - https://github.com/typicalsmc/CVE-2025-49132-PoC
 CVE-2025-49144 - https://github.com/havertz2110/CVE-2025-49144-PoC
-CVE-2025-49493 - https://github.com/sh4den/CVE-2025-49493
 CVE-2025-49596 - https://github.com/Acczdy/CVE-Vault
 CVE-2025-49596 - https://github.com/pppxo/CVE-2025-49596-PoC
 CVE-2025-49844 - https://github.com/0xBlackash/CVE-2025-49844
@@ -22737,7 +22725,6 @@ CVE-2025-52021 - https://github.com/hafizgemilang/CVE-2025-52021
 CVE-2025-5220 - https://github.com/sudoand3rs0n/CVE-2025-5548
 CVE-2025-52204 - https://github.com/j0qq3r/CVE-2025-52204
 CVE-2025-52464 - https://github.com/msdmehdipour/meshtastic-cve-2025-52464-poc
-CVE-2025-52488 - https://github.com/sh4den/CVE-2025-52488
 CVE-2025-52691 - https://github.com/DeathShotXD/CVE-2025-52691-APT-PoC
 CVE-2025-52691 - https://github.com/Udyz/CVE-2025-52691
 CVE-2025-52691 - https://github.com/mohammadzarnian1357/Ashwesker-CVE-2025-52691
