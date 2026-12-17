@@ -117478,3 +117478,4 @@ CVE-2026-154620 - https://github.com/arthajonar/voucher-management-system/issues
 CVE-2026-73689 - https://www.vulncheck.com/blog/ictbroadcast-response-php-unauthenticated-sql-injection
 CVE-2026-73690 - https://www.vulncheck.com/blog/ictbroadcast-response-php-unauthenticated-sql-injection
 CVE-2026-73691 - https://www.vulncheck.com/blog/ictbroadcast-response-php-unauthenticated-sql-injection
+CVE-2026-140097 - https://github.com/advisories/GHSA-p4f5-76q4-ffq7
