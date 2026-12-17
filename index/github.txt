@@ -30906,3 +30906,7 @@ CVE-2026-142142 - https://github.com/im0xfay/CVE-2026-142142
 CVE-2026-99999 - https://github.com/zakinko/kpatch-alma-cve-2026-99999
 CVE-2026-99999 - https://github.com/zakinko/kpatch-rocky-cve-2026-99999
 CVE-2026-113929 - https://github.com/leos733/CVE-2026-113929
+CVE-2026-142748 - https://github.com/melillopietro/NemesIIS-Inspector-per-CVE-2026-142748
+CVE-2026-145930 - https://github.com/achrafzaryouh/CVE-2026-145930
+CVE-2026-154269 - https://github.com/tkocon95/CVE-2026-154269
+CVE-2026-43499 - https://github.com/B1gCarr0t/GhostSam-ZFold6-OneClickRoot
