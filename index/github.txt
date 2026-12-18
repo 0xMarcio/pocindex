@@ -31031,3 +31031,5 @@ CVE-2026-148969 - https://github.com/wawdaneshankar/CVE-2026-148969
 CVE-2026-44573 - https://github.com/CrashizVok/CVE-2026-44573
 CVE-2021-48030 - https://github.com/0xVyper/CVE-2021-48030-PoC
 CVE-2026-133866 - https://github.com/Leandro-Kogan/CVE-2026-133866
+CVE-2026-143945 - https://github.com/dringrayson/cve-2026-143945
+CVE-2026-43499 - https://github.com/yinxingxuwu/peam00-temp-root
