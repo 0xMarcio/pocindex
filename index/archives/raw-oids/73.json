@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/0xblackash/cve-2026-110912/057301be00eb3af504ee00f5781b4413bb18ba69/CVE-2026-110912-ARPBleed.py": {
-      "checked_at": "2026-12-17T07:19:47Z",
+      "checked_at": "2026-12-18T08:10:38Z",
       "error": "github-http-451",
-      "next_check_at": "2026-12-18T07:19:48Z"
+      "next_check_at": "2026-12-19T08:10:39Z"
     }
   },
   "version": 1
