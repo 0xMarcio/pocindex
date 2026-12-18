@@ -20180,7 +20180,6 @@ CVE-2026-50522 - https://github.com/4minx/CVE-2026-50522
 CVE-2026-50522 - https://github.com/ChPratik/CVE-2026-50522
 CVE-2026-50522 - https://github.com/HORKimhab/CVE-2026-50522
 CVE-2026-50522 - https://github.com/darses/CVE-2026-50522
-CVE-2026-5059 - https://github.com/venom203020/CVE-2026-5059-poc
 CVE-2026-5061 - https://github.com/0xmrma/CVE-2026-5061
 CVE-2026-50656 - https://github.com/0xBlackash/CVE-2026-50656
 CVE-2026-50656 - https://github.com/HORKimhab/CVE-2026-50656
@@ -31031,3 +31030,4 @@ CVE-2026-145930 - https://github.com/BusyBox13/CVE-2026-145930
 CVE-2026-148969 - https://github.com/wawdaneshankar/CVE-2026-148969
 CVE-2026-44573 - https://github.com/CrashizVok/CVE-2026-44573
 CVE-2021-48030 - https://github.com/0xVyper/CVE-2021-48030-PoC
+CVE-2026-133866 - https://github.com/Leandro-Kogan/CVE-2026-133866
