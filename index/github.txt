@@ -677,7 +677,6 @@ CVE-2014-0160 - https://github.com/Sp3c73rSh4d0w/CVE-2014-0160_Heartbleed
 CVE-2014-0160 - https://github.com/Sparrow-Co-Ltd/real_cve_examples
 CVE-2014-0160 - https://github.com/tam7t/heartbleed_openvpn_poc
 CVE-2014-0160 - https://github.com/ThanHuuTuan/Heartexploit
-CVE-2014-0160 - https://github.com/timsonner/cve-2014-0160-heartbleed
 CVE-2014-0160 - https://github.com/tomdevman/heartbleed-bug
 CVE-2014-0160 - https://github.com/undacmic/heartbleed-proof-of-concept
 CVE-2014-0160 - https://github.com/WildfootW/CVE-2014-0160_OpenSSL_1.0.1f_Heartbleed
@@ -30978,3 +30977,4 @@ CVE-2026-115422 - https://github.com/sweetpotatohack/CVE-2026-115422
 CVE-2026-143945 - https://github.com/badrelhouari/cve-2026-143945
 CVE-2026-150239 - https://github.com/googlesky/CVE-2026-150239
 CVE-2026-109619 - https://github.com/znqy/php2shell
+CVE-2026-127227 - https://github.com/moldabekov/cve-2026-127227
