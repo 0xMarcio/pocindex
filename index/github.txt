@@ -31003,3 +31003,14 @@ CVE-2026-4480 - https://github.com/sweetpotatohack/CVE-2026-4480
 CVE-2026-58221 - https://github.com/sweetpotatohack/CVE-2026-58221
 CVE-2026-58222 - https://github.com/sweetpotatohack/CVE-2026-58222
 CVE-2026-1933 - https://github.com/sweetpotatohack/CVE-2026-1933
+CVE-2026-102498 - https://github.com/sweetpotatohack/CVE-2026-102498
+CVE-2026-108122 - https://github.com/sweetpotatohack/CVE-2026-108122
+CVE-2026-142748 - https://github.com/gam4er/NemesIIS-CVE-2026-142748
+CVE-2026-143204 - https://github.com/Mrqjj/uar-CVE-2026-143204
+CVE-2026-150447 - https://github.com/0x5t4l1n/CVE-2026-150447
+CVE-2026-18147 - https://github.com/sweetpotatohack/CVE-2026-18147
+CVE-2026-2340 - https://github.com/sweetpotatohack/CVE-2026-2340
+CVE-2026-3012 - https://github.com/sweetpotatohack/CVE-2026-3012
+CVE-2026-76578 - https://github.com/sweetpotatohack/CVE-2026-76578
+CVE-2025-10230 - https://github.com/sweetpotatohack/CVE-2025-10230
+CVE-2026-63077 - https://github.com/araizcorp/CVE-2026-63077-HADES-TC
