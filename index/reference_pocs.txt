@@ -40398,7 +40398,6 @@ CVE-2026-153401 - https://github.com/oritera/Cairn/issues/50
 CVE-2026-153402 - https://github.com/qwq-nm/totolink-ex200-formlogin-overflow
 CVE-2026-153403 - https://github.com/qwq-nm/CVE/tree/main/CVE12
 CVE-2026-153404 - https://github.com/qwq-nm/CVE/tree/main/CVE14
-CVE-2026-116045 - https://github.com/1999AZZAR/designer-mcp/issues/14
 CVE-2026-153405 - https://github.com/qwq-nm/CVE/tree/main/CVE15
 CVE-2026-153406 - https://github.com/qwq-nm/CVE/tree/main/CVE16
 CVE-2026-153408 - https://github.com/DefaultFuction/Sales-and-Inventory-System/issues/6
