@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-17T11:55:48.861231+00:00",
-  "cursor": "shinigami-777/poc_cve-2025-11579",
-  "recovery_cursor": "https://wpvulndb.com/vulnerabilities/8178",
-  "reference_cursor": "https://github.com/linuxadi/40k-nuclei-templates/blob/main/aditya/folder1/cve-2019-3799-4149.yaml",
-  "repository_recovery_cursor": "nilsonlazarin/wegia"
+  "checked": "2026-12-18T11:52:10.510799+00:00",
+  "cursor": "vidrez/log4j-rce-poc",
+  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/Tenda/W30E/fromNatlimit.md",
+  "reference_cursor": "https://github.com/ppp-src/CVE/issues/30",
+  "repository_recovery_cursor": "jonathan1010/cve-2026-4631"
 }

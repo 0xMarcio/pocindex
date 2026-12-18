@@ -30993,3 +30993,4 @@ CVE-2026-142748 - https://github.com/SAIM28826/NemesIIS-CVE-2026-142748
 CVE-2026-151056 - https://github.com/Saku0512/CVE-2026-151056-poc
 CVE-2026-43499 - https://github.com/Naiwa-commits/DT1901A_4.14_Jailbreak
 CVE-2026-85091 - https://github.com/coboliqcom/cve-2026-85091-zlib-safe-rust
+CVE-2026-109619 - https://github.com/puropwn1337/php2shell
