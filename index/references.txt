@@ -117244,7 +117244,6 @@ CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
 CVE-2021-46743 - https://github.com/firebase/php-jwt/issues/351
 CVE-2023-48105 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/2726
 CVE-2025-6335 - https://github.com/jujubooom/CVE/issues/1
-CVE-2026-3616 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/1#issue-3972001812
 CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588
 CVE-2026-149827 - https://sourceforge.net/p/djvu/bugs/375/attachment/djvu-iw44-dimension-allocation-dos-poc.zip
 CVE-2026-150220 - https://gist.github.com/dotlinux26/a7881fe96da2974b496bfab622c399be
