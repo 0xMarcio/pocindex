@@ -30989,3 +30989,7 @@ CVE-2026-143204 - https://github.com/ChaYeWuu/XRING-CVE-2026-143204
 CVE-2026-125148 - https://github.com/Fland0ru/CVE-2026-125148-Exploit
 CVE-2026-43499 - https://github.com/jejhssy/redmi-k60-510-root
 CVE-2026-145930 - https://github.com/HoneyWhiteCloud/DirtyWrap-Android
+CVE-2026-142748 - https://github.com/SAIM28826/NemesIIS-CVE-2026-142748
+CVE-2026-151056 - https://github.com/Saku0512/CVE-2026-151056-poc
+CVE-2026-43499 - https://github.com/Naiwa-commits/DT1901A_4.14_Jailbreak
+CVE-2026-85091 - https://github.com/coboliqcom/cve-2026-85091-zlib-safe-rust
