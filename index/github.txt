@@ -30978,3 +30978,6 @@ CVE-2026-143945 - https://github.com/badrelhouari/cve-2026-143945
 CVE-2026-150239 - https://github.com/googlesky/CVE-2026-150239
 CVE-2026-109619 - https://github.com/znqy/php2shell
 CVE-2026-127227 - https://github.com/moldabekov/cve-2026-127227
+CVE-2026-142748 - https://github.com/dnobori/dn_eolpatch_261210_buag84_nemesiis_guard_win2008_to_win2025/tree/527302b5ecde58e491f541d220b0f2e2da9c6afe
+CVE-2026-143204 - https://github.com/Type010/CVE-2026-143204-vivo
+CVE-2026-99491 - https://github.com/Ff428/SM-S9480-OneUI9-TempRoot
