@@ -31014,3 +31014,8 @@ CVE-2026-3012 - https://github.com/sweetpotatohack/CVE-2026-3012
 CVE-2026-76578 - https://github.com/sweetpotatohack/CVE-2026-76578
 CVE-2025-10230 - https://github.com/sweetpotatohack/CVE-2025-10230
 CVE-2026-63077 - https://github.com/araizcorp/CVE-2026-63077-HADES-TC
+CVE-2023-22809 - https://github.com/s3mPr1linux/SUDO-privilege-escalation
+CVE-2023-33107 - https://github.com/Lenoired/RootMyA52S
+CVE-2025-32756 - https://github.com/khanhnguyen0x/CVE-2025-32756-POC
+CVE-2026-105519 - https://github.com/araizcorp/CVE-2026-105519-JANUS-IIS
+CVE-2026-59463 - https://github.com/daehyuh/CVE-2026-59463
