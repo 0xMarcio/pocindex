@@ -1,5 +1,9 @@
 {
   "entries": {
+    "https://raw.githubusercontent.com/ghost-bx1/microsoft-exploits/1e248924c8302c3ba80e2775186299309b27986d/cve-2026-119948/exploit.py": {
+      "checked_at": "2026-12-18T04:16:26Z",
+      "oid": "06f6f22207d960b6dcb1ef089bffe5382f915bf5"
+    },
     "https://raw.githubusercontent.com/junghyunpark2001/cves/f84be65d65845e70e08d89683d81d3229c043e6e/CVE-2026-47563/poc/poc.c": {
       "checked_at": "2026-12-13T23:14:39Z",
       "oid": "dfa0c96c5f84560c14a0c8bd72760b62b1762eaa"
