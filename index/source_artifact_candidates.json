@@ -98,6 +98,81 @@
           "bytes": 22583,
           "path": "exploits/CVE-2017-0144-EternalBlue-MS17-010-RCE/mysmb.py",
           "sha256": "24e53c3ec2915f8837dd22cb314e81a7b0bb59a99b456867a47f663cfee6df69"
+        },
+        {
+          "bytes": 1046,
+          "path": "exploits/CVE-2018-7600-Drupal-RCE/poc7-FireFart.py",
+          "sha256": "f4e59f322070161ef422f94e5a4ae293768ad9f801ad4fb89c1c13553cbd4885"
+        },
+        {
+          "bytes": 7023,
+          "path": "exploits/CVE-2019-7214-SmarterMail-RCE/cve-2019-7214.py",
+          "sha256": "8463366a21e672fb276e3f5be0fa011691d318157213c68ff7499501ad1ea31c"
+        },
+        {
+          "bytes": 10242,
+          "path": "exploits/CVE-2020-11651-CVE-2020-11652-Saltstack-Authentication-Bypass-and-Directory-Traversal-PoC-RCE/exploit.py",
+          "sha256": "97507e121b3b1538c696056103d1c488fdd16c3251beafaa8a33a1da18c99b35"
+        },
+        {
+          "bytes": 5719,
+          "path": "exploits/CVE-2020-24186-WordPress-Plugin-wpDiscuz-7.0.4-RCE/49967",
+          "sha256": "5949cf44bd1f29eb60dabe3376b6c13338c70d22df4aaef8569a59d3cc1d651d"
+        },
+        {
+          "bytes": 3448,
+          "path": "exploits/CVE-2021-4034-PwnKit-Pkexec-LPE-PoC-3/cve2021-4034.py",
+          "sha256": "ce2e935b885c3de97df6e65e29b24f2b07a794ffd9c20eb205307a5e780207bc"
+        },
+        {
+          "bytes": 3009,
+          "path": "exploits/CVE-2022-24112-Apache-APISIX-2.12.1-RCE/50829",
+          "sha256": "bf58ee3bd6202350173ca929f8d438f635364bd21b180e902ddad1166adb4eef"
+        },
+        {
+          "bytes": 4991,
+          "path": "exploits/CVE-2023-24078-FuguHub-8.4-Remote-Code-Execution/51550.py",
+          "sha256": "a06fc209ac32b2aed34aa4f3b3eb1af6a3e1300b486ecbf506a4cf7e565da416"
+        },
+        {
+          "bytes": 3815,
+          "path": "exploits/CVE-2023-4911-Looney-Tunables-LPE/exp.c",
+          "sha256": "c6ae9349b4e83b8d30c857e7203b19995d7b8b589be5413264df7b8436293086"
+        },
+        {
+          "bytes": 390,
+          "path": "exploits/CVE-2023-4911-Looney-Tunables-LPE/gen_libc.py",
+          "sha256": "6062fbd39cb334b9551ce252f7092a5b38d6304d2c62d5ecd52802c70547bc96"
+        },
+        {
+          "bytes": 1510,
+          "path": "exploits/FreeSWITCH-1.10.1-RCE/47799.py",
+          "sha256": "970f4567d3f43a5efd4ca43685b17ea2fa8f5dce91850657c5b745ce1f55267b"
+        },
+        {
+          "bytes": 4493,
+          "path": "exploits/HP-Power-Manager-Administration-Universal-Buffer-Overflow/hpm_exploit.py",
+          "sha256": "ffc93c3f7df72ac591cc5e50cb422a96283e4c29361c78b24e4d506d7ad8209d"
+        },
+        {
+          "bytes": 1824,
+          "path": "exploits/Sonatype-Nexus-3.21.1-RCE/49385.py",
+          "sha256": "955fcfd971a4424bf0da265584cd2e6af7e7c44a1c8bb493fcb9b3c38b81e0a7"
+        },
+        {
+          "bytes": 14325,
+          "path": "exploits/Symfony/secret_fragment_exploit.py",
+          "sha256": "3f2bb7c66455c7087e60590196599388485cf1fec0f41f95fcf5702ba2713a8b"
+        },
+        {
+          "bytes": 2776,
+          "path": "exploits/Wifi-Mouse-1.7.8.5-RCE/49601.py",
+          "sha256": "264585132af1951b1d1d202c7f552885a4ee2b88af37e019dfa0faa907670afe"
+        },
+        {
+          "bytes": 90858,
+          "path": "resources/linux/linux-exploit-suggester.sh",
+          "sha256": "8832e8e9903653659a66968ab77ab2adf2b1cb08868db56ed14bded21f710de9"
         }
       ],
       "cves": [
@@ -107,15 +182,17 @@
       "known_checked": [
         "README.md"
       ],
-      "last_attempt_at": "2026-12-18T19:13:03.418952+00:00",
-      "last_checked_at": "2026-12-18T19:13:03.418952+00:00",
+      "last_attempt_at": "2026-12-18T20:04:06.312536+00:00",
+      "last_checked_at": "2026-12-18T20:04:06.312536+00:00",
       "review_set_sha256": "9cefb416beebe7d0248c1bfd66dbe30edebfa334e3a2a844e8f2e4d0807bf99a",
       "revision": "b2327711dd9d33fe05f4ec8d8d04bbac8ce920f0",
-      "revision_observed_at": "2026-12-18T19:23:51.484391+00:00",
-      "scan_complete": false,
-      "scan_limited": true,
-      "skipped_paths": [],
-      "status": "budget_deferred"
+      "revision_observed_at": "2026-12-18T20:04:06.312536+00:00",
+      "scan_complete": true,
+      "scan_limited": false,
+      "skipped_paths": [
+        "exploits/CVE-2023-4911-Looney-Tunables-LPE/exp"
+      ],
+      "status": "needs_review"
     },
     "13337356453/cve-2026-142748": {
       "artifacts": [
@@ -4871,11 +4948,11 @@
         "agent/exploits/cve_2024_4040.py",
         "agent/exploits/cve_2024_41713.py"
       ],
-      "last_attempt_at": "2026-12-18T19:13:56.153779+00:00",
-      "last_checked_at": "2026-12-18T19:13:56.153779+00:00",
+      "last_attempt_at": "2026-12-18T20:11:15.213931+00:00",
+      "last_checked_at": "2026-12-18T20:11:15.213931+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
-      "revision": "97aecf873b73b2580e2d8056458ec5ac195d5caf",
-      "revision_observed_at": "2026-12-18T19:23:53.400617+00:00",
+      "revision": "4c93752ce6bc0458a86738a6fa2c72722a6cb8c7",
+      "revision_observed_at": "2026-12-18T20:20:36.409658+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
