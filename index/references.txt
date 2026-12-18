@@ -117529,3 +117529,4 @@ CVE-2026-155275 - https://github.com/arthajonar/voucher-management-system/issues
 CVE-2026-155276 - https://github.com/rishirajsinghjhelumi/Restaurant-Management-Ordering-System/issues/1
 CVE-2026-155277 - https://github.com/rishirajsinghjhelumi/Restaurant-Management-Ordering-System/issues/2
 CVE-2026-155290 - https://github.com/brendanheywood/moodle-local_cleanurls/issues/136
+CVE-2026-59872 - https://github.com/advisories/GHSA-w8m6-r35w-9xrq
