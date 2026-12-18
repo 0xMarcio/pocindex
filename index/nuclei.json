@@ -7719,6 +7719,17 @@
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2017/CVE-2017-16562.yaml"
 ]
 },
+"CVE-2017-16651": {
+"cvss": 7.8,
+"cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+"cwe": "CWE-552",
+"name": "Roundcube Webmail 1.1.x < 1.1.10, 1.2.x < 1.2.7, 1.3.x < 1.3.3 - Authenticated File Disclosure",
+"severity": "high",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2017/CVE-2017-16651.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2017/CVE-2017-16651.yaml"
+]
+},
 "CVE-2017-16806": {
 "cvss": 7.5,
 "cvss_vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
@@ -12428,6 +12439,16 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2019/CVE-2019-1003000.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2019/CVE-2019-1003000.yaml"
+]
+},
+"CVE-2019-1003005": {
+"cvss": 8.8,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+"name": "Jenkins Script Security Plugin <= 1.50 - Sandbox Bypass via AST Transforms",
+"severity": "high",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2019/CVE-2019-1003005.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2019/CVE-2019-1003005.yaml"
 ]
 },
 "CVE-2019-1003030": {
@@ -23443,6 +23464,17 @@
 "https://github.com/linuxadi/40k-nuclei-templates/blob/main/aditya/folder3/CVE-2021-24891.yaml"
 ]
 },
+"CVE-2021-24908": {
+"cvss": 6.1,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+"cwe": "CWE-79",
+"name": "Check & Log Email WordPress - Reflected XSS",
+"severity": "medium",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2021/CVE-2021-24908.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2021/CVE-2021-24908.yaml"
+]
+},
 "CVE-2021-24910": {
 "cvss": 6.1,
 "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
@@ -30770,6 +30802,17 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2022/CVE-2022-1453.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2022/CVE-2022-1453.yaml"
+]
+},
+"CVE-2022-1547": {
+"cvss": 6.1,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+"cwe": "CWE-79",
+"name": "WordPress Check & Log email < 1.0.6 - Cross-Site Scripting",
+"severity": "medium",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2022/CVE-2022-1547.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2022/CVE-2022-1547.yaml"
 ]
 },
 "CVE-2022-1574": {
@@ -42637,6 +42680,17 @@
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2023/CVE-2023-54335.yaml"
 ]
 },
+"CVE-2023-54357": {
+"cvss": 7.5,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+"cwe": "CWE-203",
+"name": "Joomla com_booking - Unauthenticated User Account Enumeration",
+"severity": "high",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2023/CVE-2023-54357.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2023/CVE-2023-54357.yaml"
+]
+},
 "CVE-2023-54391": {
 "name": "Proxmox VE - Default Credentials with TFA Bypass",
 "severity": "critical",
@@ -50789,6 +50843,17 @@
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2025/CVE-2025-13652.yaml"
 ]
 },
+"CVE-2025-13780": {
+"cvss": 9.1,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:L",
+"cwe": "CWE-94",
+"name": "pgAdmin 4 <= 9.10 - Restore Tool psql Meta-Command Injection",
+"severity": "critical",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2025/CVE-2025-13780.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2025/CVE-2025-13780.yaml"
+]
+},
 "CVE-2025-13801": {
 "cvss": 7.5,
 "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
@@ -55847,6 +55912,17 @@
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-112244.yaml"
 ]
 },
+"CVE-2026-112363": {
+"cvss": 5.3,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+"cwe": "CWE-918",
+"name": "Crawl4AI - Server Side Request Forgery",
+"severity": "medium",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-112363.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-112363.yaml"
+]
+},
 "CVE-2026-112866": {
 "cvss": 9.3,
 "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:L",
@@ -56015,6 +56091,16 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-116070.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-116070.yaml"
+]
+},
+"CVE-2026-116165": {
+"cvss": 8.8,
+"cwe": "CWE-862",
+"name": "Parse Server - Unauthenticated Class Schema Deletion on MongoDB",
+"severity": "high",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-116165.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-116165.yaml"
 ]
 },
 "CVE-2026-116167": {
@@ -56260,6 +56346,17 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-118267.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-118267.yaml"
+]
+},
+"CVE-2026-118421": {
+"cvss": 6.8,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:N/A:N",
+"cwe": "CWE-89",
+"name": "WP Directory Kit WordPress Plugin - SQL Injection",
+"severity": "medium",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-118421.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-118421.yaml"
 ]
 },
 "CVE-2026-118423": {
@@ -56835,6 +56932,17 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-12741.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-12741.yaml"
+]
+},
+"CVE-2026-127507": {
+"cvss": 9.8,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+"cwe": "CWE-191",
+"name": "Oracle Database XML DB - Pre-Auth Memory Corruption",
+"severity": "critical",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/javascript/cves/2026/CVE-2026-127507.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/javascript/cves/2026/CVE-2026-127507.yaml"
 ]
 },
 "CVE-2026-1277": {
@@ -62442,6 +62550,17 @@
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-61560.yaml"
 ]
 },
+"CVE-2026-61689": {
+"cvss": 8.8,
+"cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:L/SC:N/SI:N/SA:N",
+"cwe": "CWE-943",
+"name": "XWiki Platform - SQL Injection",
+"severity": "high",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-61689.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-61689.yaml"
+]
+},
 "CVE-2026-61736": {
 "cvss": 9.3,
 "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
@@ -63274,6 +63393,17 @@
 "url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-77770.yaml",
 "urls": [
 "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-77770.yaml"
+]
+},
+"CVE-2026-77790": {
+"cvss": 5.5,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:L/I:L/A:N",
+"cwe": "CWE-89",
+"name": "RegistrationMagic WordPress - SQL Injection",
+"severity": "medium",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-77790.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2026/CVE-2026-77790.yaml"
 ]
 },
 "CVE-2026-77806": {
