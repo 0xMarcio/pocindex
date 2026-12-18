@@ -54491,9 +54491,7 @@ CVE-2021-40282 - https://gist.github.com/aaaahuia/1343e3aa06b031ea621b5701cebcee
 CVE-2021-40285 - https://github.com/danpros/htmly/issues/462
 CVE-2021-40292 - https://github.com/zyx0814/dzzoffice/issues/195
 CVE-2021-40303 - https://www.exploit-db.com/exploits/50097
-CVE-2021-40309 - https://github.com/MiSERYYYYY/Vulnerability-Reports-and-Disclosures/blob/main/OpenSIS-Community-8.0.md
 CVE-2021-40309 - https://www.exploit-db.com/exploits/50249
-CVE-2021-40310 - https://github.com/MiSERYYYYY/Vulnerability-Reports-and-Disclosures/blob/main/OpenSIS-Community-8.0.md
 CVE-2021-40310 - https://www.youtube.com/watch?v=aPKPUDmmYpc
 CVE-2021-4032 - https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f7d8a19f9a056a05c5c509fa65af472a322abfee
 CVE-2021-40326 - https://www.foxit.com/support/security-bulletins.html
@@ -54608,7 +54606,6 @@ CVE-2021-40644 - https://github.com/novysodope/VulReq/blob/main/oa_system
 CVE-2021-40645 - https://github.com/novysodope/VulReq/blob/main/JFinalOA
 CVE-2021-40647 - https://gist.github.com/untaman/cb58123fe89fc65e3984165db5d40933
 CVE-2021-40648 - https://gist.github.com/untaman/cb58123fe89fc65e3984165db5d40933
-CVE-2021-40651 - https://github.com/MiSERYYYYY/Vulnerability-Reports-and-Disclosures/blob/main/OpenSIS-Community-8.0.md
 CVE-2021-40651 - https://www.exploit-db.com/exploits/50259
 CVE-2021-40651 - https://youtu.be/wFwlbXANRCo
 CVE-2021-40656 - https://github.com/libsixel/libsixel/issues/25
@@ -115394,7 +115391,6 @@ CVE-2026-123751 - https://wpscan.com/vulnerability/3a3556f0-fc36-4f68-b826-406a7
 CVE-2026-129351 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/advisories/TRENDnet-TEW-657BRM-mini_httpd.md
 CVE-2026-129354 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/advisories/D-Link-DIR-600L-HNAP-SOAPAction.md
 CVE-2023-39660 - https://github.com/gventuri/pandas-ai/issues/399
-CVE-2025-0563 - https://github.com/LiuSir5211314/-sir/issues/2
 CVE-2026-110960 - https://wpscan.com/vulnerability/84878a65-29f3-4cb9-96dd-b3f35baa21f0/
 CVE-2026-119258 - https://wpscan.com/vulnerability/2bb54d38-4fda-4f14-b27e-f50eca1287a3/
 CVE-2026-113630 - https://github.com/jburgess-r7/onlyoffice-2026-pocs
@@ -115518,7 +115514,6 @@ CVE-2021-41497 - https://github.com/RaRe-Technologies/bounter/issues/47
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
 CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
-CVE-2025-0564 - https://github.com/LiuSir5211314/-sir/issues/3
 CVE-2025-29568 - https://github.com/secloverwang/-Vulnerability-recurrence/issues/1
 CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
 CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11

@@ -31020,3 +31020,6 @@ CVE-2025-32756 - https://github.com/khanhnguyen0x/CVE-2025-32756-POC
 CVE-2026-105519 - https://github.com/araizcorp/CVE-2026-105519-JANUS-IIS
 CVE-2026-59463 - https://github.com/daehyuh/CVE-2026-59463
 CVE-2026-142748 - https://github.com/Waynehck8/NemesIIS-CVE-2026-142748-safeline-POC
+CVE-2026-143945 - https://github.com/scriptssniper/CVE-2026-143945
+CVE-2026-155645 - https://github.com/googlesky/CVE-2026-155645
+CVE-2021-22204 - https://github.com/Exript/CVE-2021-22204-
