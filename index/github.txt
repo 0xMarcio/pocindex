@@ -30988,3 +30988,4 @@ CVE-2026-154269 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-143204 - https://github.com/ChaYeWuu/XRING-CVE-2026-143204
 CVE-2026-125148 - https://github.com/Fland0ru/CVE-2026-125148-Exploit
 CVE-2026-43499 - https://github.com/jejhssy/redmi-k60-510-root
+CVE-2026-145930 - https://github.com/HoneyWhiteCloud/DirtyWrap-Android
