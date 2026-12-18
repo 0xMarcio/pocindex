@@ -31019,3 +31019,4 @@ CVE-2023-33107 - https://github.com/Lenoired/RootMyA52S
 CVE-2025-32756 - https://github.com/khanhnguyen0x/CVE-2025-32756-POC
 CVE-2026-105519 - https://github.com/araizcorp/CVE-2026-105519-JANUS-IIS
 CVE-2026-59463 - https://github.com/daehyuh/CVE-2026-59463
+CVE-2026-142748 - https://github.com/Waynehck8/NemesIIS-CVE-2026-142748-safeline-POC
