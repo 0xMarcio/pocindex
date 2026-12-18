@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179443-88212-1336" alt="PoC Index" width="100%"></a>
+<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179444-88209-1336" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-18%20Dec%202026%2020%3A21%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612182021)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C212-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C336-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612182021)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-18%20Dec%202026%2021%3A14%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612182114)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C209-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C336-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612182114)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,36 +14,36 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 21m ago | [CVE-2026-44573](https://github.com/CrashizVok/CVE-2026-44573) | Next.js is a React framework for building full-stack web applications. From 12.2.0 to before 15.5.16 and… |
-| 0⭐ | 1h ago | [SamTimerPrime](https://github.com/malachinum/SamTimerPrime) | One-tap Android root for Samsung Galaxy (A55 5G / SM-A556E, One UI 8.5) built around the CVE-2026-98260 timer… |
-| 1⭐ | 2h ago | [l3tchupkt-Oracle24Shell-CVE-2026-127507](https://github.com/l3tchupkt/l3tchupkt-Oracle24Shell-CVE-2026-127507) | Vulnerability in the XML Database component of Oracle Database Server. Supported versions that are affected… |
+| 0⭐ | 20m ago | [CVE-2021-48030-PoC](https://github.com/0xVyper/CVE-2021-48030-PoC) | PoC for CVE-2021-48030: unauthenticated path traversal / file read in the http-server-spa npm package (<=… |
+| 0⭐ | 1h ago | [CVE-2026-44573](https://github.com/CrashizVok/CVE-2026-44573) | Next.js is a React framework for building full-stack web applications. From 12.2.0 to before 15.5.16 and… |
+| 0⭐ | 2h ago | [SamTimerPrime](https://github.com/malachinum/SamTimerPrime) | In the Linux kernel, the following vulnerability has been resolved: exec: Cleanup POSIX timers right after… |
+| 1⭐ | 3h ago | [l3tchupkt-Oracle24Shell-CVE-2026-127507](https://github.com/l3tchupkt/l3tchupkt-Oracle24Shell-CVE-2026-127507) | Vulnerability in the XML Database component of Oracle Database Server. Supported versions that are affected… |
 | 0⭐ | 3h ago | [CVE-2026-143945](https://github.com/scriptssniper/CVE-2026-143945) | CVE-2026-143945 (Node.js 26 JSON.parse / V8 14.6 handle-scope corruption) - local RCE PoC |
-| 0⭐ | 3h ago | [CVE-2026-155645](https://github.com/googlesky/CVE-2026-155645) | phpxmlrpc PHP code injection (CVE-2026-155645, CRITICAL): unescaped method name in buildWrapMethodSource.… |
-| 0⭐ | 4h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748-safeline-POC](https://github.com/Waynehck8/NemesIIS-CVE-2026-142748-safeline-POC) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
-| 0⭐ | 6h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-63077-HADES-TC](https://github.com/araizcorp/CVE-2026-63077-HADES-TC) | HADES-TC: TeamCity CVE-2026-63077 unauthenticated RCE exploitation harness via agent polling protocol |
-| 0⭐ | 6h ago | [CVE-2025-10230](https://github.com/sweetpotatohack/CVE-2025-10230) | CVE-2025-10230 - Samba AD DC WINS hook command injection via crafted NetBIOS name (RCE, CVSS 10.0). Docker… |
-| 0⭐ | 8h ago | [CVE-2026-1933](https://github.com/sweetpotatohack/CVE-2026-1933) | CVE-2026-1933 - Samba: set/delete reparse points on read-only shares via SMB2 FSCTL. Docker lab (Samba… |
-| 0⭐ | 8h ago | [CVE-2026-4408](https://github.com/sweetpotatohack/CVE-2026-4408) | CVE-2026-4408 - Samba SAMR server RCE via %u in check password script. Docker lab (Samba 4.24.2) and verified… |
+| 0⭐ | 4h ago | [CVE-2026-155645](https://github.com/googlesky/CVE-2026-155645) | phpxmlrpc PHP code injection (CVE-2026-155645, CRITICAL): unescaped method name in buildWrapMethodSource.… |
+| 0⭐ | 5h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748-safeline-POC](https://github.com/Waynehck8/NemesIIS-CVE-2026-142748-safeline-POC) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
+| 0⭐ | 7h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-63077-HADES-TC](https://github.com/araizcorp/CVE-2026-63077-HADES-TC) | In JetBrains TeamCity before 2026.1.3, 2025.11.7 unauthenticated remote code execution was possible via the… |
+| 0⭐ | 7h ago | [CVE-2025-10230](https://github.com/sweetpotatohack/CVE-2025-10230) | A flaw was found in Samba, in the front-end WINS hook handling: NetBIOS names from registration packets are… |
+| 0⭐ | 9h ago | [CVE-2026-1933](https://github.com/sweetpotatohack/CVE-2026-1933) | A flaw was found in Samba’s handling of NTFS-style reparse points on shares configured with read only = yes.… |
 
 ## Trending in 2026
 
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
 | 833⭐ | 6d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [poc-lab](https://github.com/Unclecheng-li/poc-lab/blob/a7b3459f93ae837c5784f92be02c690ed5ce7c70/Web%20Servers%20%26%20Protocols/CVE-2026-145705%20IIS2Bleed/exploit/iis2bleed.py) | Recent CVE PoC & reproduction scripts. Focused on high-severity vulnerabilities across Linux kernel, Windows,… |
-| 191⭐ | 3h ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
+| 191⭐ | 4h ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
 | 648⭐ | 8d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [Kittysploit-framework](https://github.com/SIA-IOTechnology/Kittysploit-framework/blob/b4eb88ed70b653505fbacdfb71e6f587ded751f7/modules/exploits/windows/http/cve_2026_142748_rce.py) | Python Exploitation Framework, V8 Engine Debugger, Proxy interceptor, marketplace, post-exploitation,… |
-| 71⭐ | 1h ago | [1Root-S26](https://github.com/jonrazta89/1Root-S26) | 1Root-S26 (CVE-2026-99491) - Samsung Galaxy S26 family universal root app |
+| 71⭐ | 2h ago | [1Root-S26](https://github.com/jonrazta89/1Root-S26) | 1Root-S26 (CVE-2026-99491) - Samsung Galaxy S26 family universal root app |
 | 332⭐ | 1d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
 | 241⭐ | 4d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
 | 74⭐ | 1d ago | [pcx](https://github.com/B1a0k/pcx) | Docker 容器横向移动利用工具（EXP/PoC）：仅需普通容器权限（默认配置，无挂载/无特权），通过 Dirty Wrap (CVE-2026-145930)、Copy Fail (CVE-2026-31431)… |
 | 199⭐ | 7d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [IISniper](https://github.com/ynsmroztas/IISniper) | IISniper - NemesIIS (CVE-2026-142748) Pre-Auth RCE for IIS + ASP.NET Framework |
-| 47⭐ | 7h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
+| 47⭐ | 8h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
 | 186⭐ | 9d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/cssxn/CVE-2026-142748/blob/716dc76fe0a3fee4b6cd736786c63491fc5d0118/nemesiis_universal.py) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
 | 156⭐ | 9d ago | [UAR](https://github.com/V4bel/UAR) | In the Linux kernel, the following vulnerability has been resolved: tcp: Do not allow buggy transitions… |
 | 331⭐ | 30d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
 | 120⭐ | 8d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/bdziyi/CVE-2026-142748) | CVE-2026-142748 (NemesIIS) 单文件利用工具：35 条 WinSxS 载体路径、检测/命令执行/反弹 shell，仅标准库 |
 | 550⭐ | 7d ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
-| 46⭐ | 19h ago | [CVE-2026-127507](https://github.com/ProbiusOfficial/CVE-2026-127507) | oracle24shell - Oracle XML DB (XDB) 预认证远程代码执行（RCE）漏洞的 PoC 与本地复现环境。 |
+| 46⭐ | 20h ago | [CVE-2026-127507](https://github.com/ProbiusOfficial/CVE-2026-127507) | oracle24shell - Oracle XML DB (XDB) 预认证远程代码执行（RCE）漏洞的 PoC 与本地复现环境。 |
 | 36⭐ | 1d ago | [RebirthRoot](https://github.com/xplicit-dev/RebirthRoot) | RebirthRoot is an in-memory Android root front end using Shizuku and CVE-2026-143204 to gain temporary root… |
 | 76⭐ | 7d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748-POC](https://github.com/dr34mhacks/NemesIIS-CVE-2026-142748-POC) | Working CVE-2026-142748 exploit - Pre-auth RCE in IIS/ASP.NET. WAF bypass, batch scanning, interactive shell.… |
 | 322⭐ | 77d ago | [KSuRoot](https://github.com/hmascs/KSuRoot) | KSuRoot 4.0.0 - 基于 CVE-2026-43499(GhostLock) 的一键 KernelSU 提权工具。多内核支持：6.1 / 6.6 / 6.12 三族各有专属基线，另有 50… |

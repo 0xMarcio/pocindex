@@ -31030,3 +31030,4 @@ CVE-2026-98260 - https://github.com/malachinum/SamTimerPrime
 CVE-2026-145930 - https://github.com/BusyBox13/CVE-2026-145930
 CVE-2026-148969 - https://github.com/wawdaneshankar/CVE-2026-148969
 CVE-2026-44573 - https://github.com/CrashizVok/CVE-2026-44573
+CVE-2021-48030 - https://github.com/0xVyper/CVE-2021-48030-PoC
