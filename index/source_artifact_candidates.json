@@ -55,9 +55,9 @@
     "0xsyr0/oscp": {
       "artifacts": [
         {
-          "bytes": 345343,
+          "bytes": 345420,
           "path": "README.md",
-          "sha256": "bb7887ddd211f3a3341be7a0402e9f3694fdbf93e54adad4873190bfd9a695fe"
+          "sha256": "736f8b93f57c2413d26156cb35ed7d6ab190a29fff3af13a2400ab241bc7ea86"
         },
         {
           "bytes": 4362,
@@ -98,81 +98,6 @@
           "bytes": 22583,
           "path": "exploits/CVE-2017-0144-EternalBlue-MS17-010-RCE/mysmb.py",
           "sha256": "24e53c3ec2915f8837dd22cb314e81a7b0bb59a99b456867a47f663cfee6df69"
-        },
-        {
-          "bytes": 1046,
-          "path": "exploits/CVE-2018-7600-Drupal-RCE/poc7-FireFart.py",
-          "sha256": "f4e59f322070161ef422f94e5a4ae293768ad9f801ad4fb89c1c13553cbd4885"
-        },
-        {
-          "bytes": 7023,
-          "path": "exploits/CVE-2019-7214-SmarterMail-RCE/cve-2019-7214.py",
-          "sha256": "8463366a21e672fb276e3f5be0fa011691d318157213c68ff7499501ad1ea31c"
-        },
-        {
-          "bytes": 10242,
-          "path": "exploits/CVE-2020-11651-CVE-2020-11652-Saltstack-Authentication-Bypass-and-Directory-Traversal-PoC-RCE/exploit.py",
-          "sha256": "97507e121b3b1538c696056103d1c488fdd16c3251beafaa8a33a1da18c99b35"
-        },
-        {
-          "bytes": 5719,
-          "path": "exploits/CVE-2020-24186-WordPress-Plugin-wpDiscuz-7.0.4-RCE/49967",
-          "sha256": "5949cf44bd1f29eb60dabe3376b6c13338c70d22df4aaef8569a59d3cc1d651d"
-        },
-        {
-          "bytes": 3448,
-          "path": "exploits/CVE-2021-4034-PwnKit-Pkexec-LPE-PoC-3/cve2021-4034.py",
-          "sha256": "ce2e935b885c3de97df6e65e29b24f2b07a794ffd9c20eb205307a5e780207bc"
-        },
-        {
-          "bytes": 3009,
-          "path": "exploits/CVE-2022-24112-Apache-APISIX-2.12.1-RCE/50829",
-          "sha256": "bf58ee3bd6202350173ca929f8d438f635364bd21b180e902ddad1166adb4eef"
-        },
-        {
-          "bytes": 4991,
-          "path": "exploits/CVE-2023-24078-FuguHub-8.4-Remote-Code-Execution/51550.py",
-          "sha256": "a06fc209ac32b2aed34aa4f3b3eb1af6a3e1300b486ecbf506a4cf7e565da416"
-        },
-        {
-          "bytes": 3815,
-          "path": "exploits/CVE-2023-4911-Looney-Tunables-LPE/exp.c",
-          "sha256": "c6ae9349b4e83b8d30c857e7203b19995d7b8b589be5413264df7b8436293086"
-        },
-        {
-          "bytes": 390,
-          "path": "exploits/CVE-2023-4911-Looney-Tunables-LPE/gen_libc.py",
-          "sha256": "6062fbd39cb334b9551ce252f7092a5b38d6304d2c62d5ecd52802c70547bc96"
-        },
-        {
-          "bytes": 1510,
-          "path": "exploits/FreeSWITCH-1.10.1-RCE/47799.py",
-          "sha256": "970f4567d3f43a5efd4ca43685b17ea2fa8f5dce91850657c5b745ce1f55267b"
-        },
-        {
-          "bytes": 4493,
-          "path": "exploits/HP-Power-Manager-Administration-Universal-Buffer-Overflow/hpm_exploit.py",
-          "sha256": "ffc93c3f7df72ac591cc5e50cb422a96283e4c29361c78b24e4d506d7ad8209d"
-        },
-        {
-          "bytes": 1824,
-          "path": "exploits/Sonatype-Nexus-3.21.1-RCE/49385.py",
-          "sha256": "955fcfd971a4424bf0da265584cd2e6af7e7c44a1c8bb493fcb9b3c38b81e0a7"
-        },
-        {
-          "bytes": 14325,
-          "path": "exploits/Symfony/secret_fragment_exploit.py",
-          "sha256": "3f2bb7c66455c7087e60590196599388485cf1fec0f41f95fcf5702ba2713a8b"
-        },
-        {
-          "bytes": 2776,
-          "path": "exploits/Wifi-Mouse-1.7.8.5-RCE/49601.py",
-          "sha256": "264585132af1951b1d1d202c7f552885a4ee2b88af37e019dfa0faa907670afe"
-        },
-        {
-          "bytes": 90858,
-          "path": "resources/linux/linux-exploit-suggester.sh",
-          "sha256": "8832e8e9903653659a66968ab77ab2adf2b1cb08868db56ed14bded21f710de9"
         }
       ],
       "cves": [
@@ -182,17 +107,15 @@
       "known_checked": [
         "README.md"
       ],
-      "last_attempt_at": "2026-12-15T09:33:50.227167+00:00",
-      "last_checked_at": "2026-12-15T09:33:50.227167+00:00",
+      "last_attempt_at": "2026-12-18T19:13:03.418952+00:00",
+      "last_checked_at": "2026-12-18T19:13:03.418952+00:00",
       "review_set_sha256": "9cefb416beebe7d0248c1bfd66dbe30edebfa334e3a2a844e8f2e4d0807bf99a",
-      "revision": "7dc9aadf17fdc0dafd1ac78190738e2b7e929b58",
-      "revision_observed_at": "2026-12-15T09:33:50.227167+00:00",
-      "scan_complete": true,
-      "scan_limited": false,
-      "skipped_paths": [
-        "exploits/CVE-2023-4911-Looney-Tunables-LPE/exp"
-      ],
-      "status": "needs_review"
+      "revision": "b2327711dd9d33fe05f4ec8d8d04bbac8ce920f0",
+      "revision_observed_at": "2026-12-18T19:23:51.484391+00:00",
+      "scan_complete": false,
+      "scan_limited": true,
+      "skipped_paths": [],
+      "status": "budget_deferred"
     },
     "13337356453/cve-2026-142748": {
       "artifacts": [
@@ -4760,7 +4683,128 @@
       "status": "reviewed"
     },
     "ostorlab/agent_asteroid": {
-      "artifacts": [],
+      "artifacts": [
+        {
+          "bytes": 1375,
+          "path": "agent/Resources/FortimangerCerts/w00t_cert.bin",
+          "sha256": "49d6c0153e0f25811b961919eeefcaf4f806d8fa402b728fdf54380b08633e9e"
+        },
+        {
+          "bytes": 1675,
+          "path": "agent/Resources/FortimangerCerts/w00t_key.bin",
+          "sha256": "b112aef717b3acea85316d8742e574a0d9c1690dfd8c82ab2444567b4b844d28"
+        },
+        {
+          "bytes": 4694,
+          "path": "agent/exploits/aviatrix_flightpath_cmdinject.py",
+          "sha256": "83381ca9f18288a0eeb14bf60358f929b34ba1410748e7caf56fa57e4d7cf7eb"
+        },
+        {
+          "bytes": 5296,
+          "path": "agent/exploits/coldfusion_pms_file_read.py",
+          "sha256": "754503d71421f6b6349da2019840f421f3119bab0662680f33f54154c3895819"
+        },
+        {
+          "bytes": 2418,
+          "path": "agent/exploits/craftcms_configpath_rce.py",
+          "sha256": "e916c5053738c0a9714031e0daa86136fad5ad050910356b6ef3d3fe301726f2"
+        },
+        {
+          "bytes": 2794,
+          "path": "agent/exploits/csc_dropdown_sqli.py",
+          "sha256": "9cca9ee6bf60cf291c6b01537ecc7c15cb659b382852160379722322b123ee8e"
+        },
+        {
+          "bytes": 4368,
+          "path": "agent/exploits/cve_2024_0012.py",
+          "sha256": "af4df99d78d065ac9014c7feac7a3ddfc8b7b254dcb77220f3c29e4f8ad80f7b"
+        },
+        {
+          "bytes": 3762,
+          "path": "agent/exploits/cve_2024_12209.py",
+          "sha256": "a88a54b4627eb12035b75753bf8feea8663e9f0107cab9905be40c9544686b1a"
+        },
+        {
+          "bytes": 4754,
+          "path": "agent/exploits/cve_2024_20419.py",
+          "sha256": "cb04bf94ef7d04255722f3f2e9605cb1f43d968c4b238b53b9b0cb8b254aeec0"
+        },
+        {
+          "bytes": 5515,
+          "path": "agent/exploits/cve_2024_20767.py",
+          "sha256": "897c0c140f905d8c64af9714cf1a2ac5bc65e367fca09c98a76cb9af9126a6df"
+        },
+        {
+          "bytes": 2751,
+          "path": "agent/exploits/cve_2024_23334.py",
+          "sha256": "a84211f0c6dce4903cae24572e71ba0cacdc386201da02789ace0ddd1fc7459f"
+        },
+        {
+          "bytes": 1295,
+          "path": "agent/exploits/cve_2024_27198.py",
+          "sha256": "b4aa7f2b2606e54058becaf2b04cd4ed2a7fed6195ed30b157f27c787929063b"
+        },
+        {
+          "bytes": 4433,
+          "path": "agent/exploits/cve_2024_27199.py",
+          "sha256": "a3878535868d14d1babe4dc71594780fd13315704b661475e75ba827f4b4ec24"
+        },
+        {
+          "bytes": 1144,
+          "path": "agent/exploits/cve_2024_27497.py",
+          "sha256": "94c017d2991d2667d807ea517f73a688c6d86ba99fec80aa0e5a9a0a6f5c6969"
+        },
+        {
+          "bytes": 4019,
+          "path": "agent/exploits/cve_2024_28987.py",
+          "sha256": "da1402d000e5fa5e53287320ad6ffa3e8ea49137aa2efaa58313d5fdaf9c2533"
+        },
+        {
+          "bytes": 1514,
+          "path": "agent/exploits/cve_2024_29269.py",
+          "sha256": "5f239a75da12d0a1fe21e3c08891abb9087997b6f1d904ebf8844c6196bf4bd5"
+        },
+        {
+          "bytes": 3915,
+          "path": "agent/exploits/cve_2024_32114.py",
+          "sha256": "35eea9223ef913af84b73b27b5a6398a6d61be825d4545e8d922308a39783cf1"
+        },
+        {
+          "bytes": 1290,
+          "path": "agent/exploits/cve_2024_3273.py",
+          "sha256": "09859856590bc04cbc44f70d3d0817d668b72d327cd51dbe4a35156ee7d678e0"
+        },
+        {
+          "bytes": 3937,
+          "path": "agent/exploits/cve_2024_3495.py",
+          "sha256": "a7ae5ec1626b1905ab8a9686bbdbebd5f34bfb30dee5c2fc8d86b354fca69e22"
+        },
+        {
+          "bytes": 4554,
+          "path": "agent/exploits/cve_2024_36104.py",
+          "sha256": "32d1a8ee5c1d586d051675562d2f45b51decd3ff0b50b334f5c78968e2ed52aa"
+        },
+        {
+          "bytes": 3280,
+          "path": "agent/exploits/cve_2024_38475.py",
+          "sha256": "63e63df7925cfbfa7da8467027c131f7d3e5b497aa6cc0fd0c9dff023944c2ce"
+        },
+        {
+          "bytes": 4555,
+          "path": "agent/exploits/cve_2024_38856.py",
+          "sha256": "b549e07d66cf916fee302ed7c1dc5816aa6d59dda65d6d028f23e6cea2add17a"
+        },
+        {
+          "bytes": 3344,
+          "path": "agent/exploits/cve_2024_4040.py",
+          "sha256": "d16ba36f34831f3075872600759c549c34b6b9ad7eaa1693e604d8790d100b0d"
+        },
+        {
+          "bytes": 2431,
+          "path": "agent/exploits/cve_2024_41713.py",
+          "sha256": "6db3fd53661bf85936b847ccf8db451509385cfc4bfe721a6707b89d723efdbb"
+        }
+      ],
       "cves": [
         "CVE-2024-0012",
         "CVE-2024-12209",
@@ -4801,12 +4845,37 @@
         "CVE-2026-142748"
       ],
       "first_observed_at": "2026-12-13T06:25:20.305740+00:00",
-      "known_checked": [],
-      "last_attempt_at": "2026-12-18T18:11:54.054452+00:00",
-      "last_checked_at": "2026-12-18T18:11:54.054452+00:00",
+      "known_checked": [
+        "agent/Resources/FortimangerCerts/w00t_cert.bin",
+        "agent/Resources/FortimangerCerts/w00t_key.bin",
+        "agent/exploits/aviatrix_flightpath_cmdinject.py",
+        "agent/exploits/coldfusion_pms_file_read.py",
+        "agent/exploits/craftcms_configpath_rce.py",
+        "agent/exploits/csc_dropdown_sqli.py",
+        "agent/exploits/cve_2024_0012.py",
+        "agent/exploits/cve_2024_12209.py",
+        "agent/exploits/cve_2024_20419.py",
+        "agent/exploits/cve_2024_20767.py",
+        "agent/exploits/cve_2024_23334.py",
+        "agent/exploits/cve_2024_27198.py",
+        "agent/exploits/cve_2024_27199.py",
+        "agent/exploits/cve_2024_27497.py",
+        "agent/exploits/cve_2024_28987.py",
+        "agent/exploits/cve_2024_29269.py",
+        "agent/exploits/cve_2024_32114.py",
+        "agent/exploits/cve_2024_3273.py",
+        "agent/exploits/cve_2024_3495.py",
+        "agent/exploits/cve_2024_36104.py",
+        "agent/exploits/cve_2024_38475.py",
+        "agent/exploits/cve_2024_38856.py",
+        "agent/exploits/cve_2024_4040.py",
+        "agent/exploits/cve_2024_41713.py"
+      ],
+      "last_attempt_at": "2026-12-18T19:13:56.153779+00:00",
+      "last_checked_at": "2026-12-18T19:13:56.153779+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
       "revision": "97aecf873b73b2580e2d8056458ec5ac195d5caf",
-      "revision_observed_at": "2026-12-18T18:21:46.437011+00:00",
+      "revision_observed_at": "2026-12-18T19:23:53.400617+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],

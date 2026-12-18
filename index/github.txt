@@ -25949,7 +25949,6 @@ CVE-2026-94128 - https://github.com/lzty/CVE-2026-94128
 CVE-2023-27163 - https://github.com/hhesenjan/CVE-2023-27163-AND-Mailtrail-v0.53
 CVE-2023-34468 - https://github.com/0xSoulaimane/CVE-2023-34468-POC
 CVE-2026-23744 - https://github.com/0xSoulaimane/CVE-2026-23744-POC
-CVE-2026-5059 - https://github.com/pwn0x000/CVE-2026-5059-poc
 CVE-2026-5524 - https://github.com/iicaicai/CVE-2026-5524-PoC
 CVE-2026-94095 - https://github.com/HackSpeak/CVE-2026-94095
 CVE-2026-43284 - https://github.com/Minime794/DirtyFrag
@@ -31024,3 +31023,8 @@ CVE-2026-143945 - https://github.com/scriptssniper/CVE-2026-143945
 CVE-2026-155645 - https://github.com/googlesky/CVE-2026-155645
 CVE-2021-22204 - https://github.com/Exript/CVE-2021-22204-privesc
 CVE-2026-127507 - https://github.com/l3tchupkt/l3tchupkt-Oracle24Shell-CVE-2026-127507
+CVE-2026-109618 - https://github.com/and910805/cve-repro-2026
+CVE-2026-114938 - https://github.com/and910805/cve-repro-2026
+CVE-2026-126187 - https://github.com/and910805/cve-repro-2026
+CVE-2026-127507 - https://github.com/l3tchupkt/Oracle24Shell-CVE-2026-127507
+CVE-2026-98260 - https://github.com/malachinum/SamTimerPrime
