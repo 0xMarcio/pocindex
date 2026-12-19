@@ -31080,3 +31080,11 @@ CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78b
 CVE-2026-37752 - https://github.com/Konaimav2/TRIY
 CVE-2026-99235 - https://github.com/MaheshSharan/CVE-2026-99235-Vivo-T3_Ultra
 CVE-2026-143204 - https://github.com/Ki123e/143204
+CVE-2017-11882 - https://github.com/crycetmostesia/CVE-2017-11882-py3
+CVE-2019-19781 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4db9ea07a99cf9372caf86f53290d8
+CVE-2022-31813 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4db9ea07a99cf9372caf86f53290d8
+CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4db9ea07a99cf9372caf86f53290d8
+CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4db9ea07a99cf9372caf86f53290d8
+CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4db9ea07a99cf9372caf86f53290d8
+CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4db9ea07a99cf9372caf86f53290d8
+CVE-2026-43720 - https://github.com/pinkythegawd/PS5-14.23-Research
