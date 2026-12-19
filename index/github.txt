@@ -31061,3 +31061,12 @@ CVE-2026-98260 - https://github.com/anothertijuano/s24-ezk1-root
 CVE-2026-98260 - https://github.com/shunyungwang/Root-My-Galaxy-S25
 CVE-2026-99491 - https://github.com/shunyungwang/Root-My-Galaxy-S25
 CVE-2026-22200 - https://github.com/araizcorp/CVE-2026-22200-THREADFALL
+CVE-2021-44595 - https://github.com/hackpatato/cve-2021-44595
+CVE-2026-142748 - https://github.com/cybernerddd/NemesIIS-CVE-2026-142748-Exploit
+CVE-2026-149818 - https://github.com/jeanmmiguel/CVE-2026-149818-POC
+CVE-2019-19781 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f97044b5b54dbf10fef3b45d2d1a1
+CVE-2022-31813 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f97044b5b54dbf10fef3b45d2d1a1
+CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f97044b5b54dbf10fef3b45d2d1a1
+CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f97044b5b54dbf10fef3b45d2d1a1
+CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f97044b5b54dbf10fef3b45d2d1a1
+CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f97044b5b54dbf10fef3b45d2d1a1
