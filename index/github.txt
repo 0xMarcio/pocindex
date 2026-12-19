@@ -31077,3 +31077,5 @@ CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78
 CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
 CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
 CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
+CVE-2026-37752 - https://github.com/Konaimav2/TRIY
+CVE-2026-99235 - https://github.com/MaheshSharan/CVE-2026-99235-Vivo-T3_Ultra
