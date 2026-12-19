@@ -35667,7 +35667,6 @@ CVE-2026-86672 - https://github.com/ningzichun/student-management-system/issues/
 CVE-2026-86673 - https://github.com/ningzichun/student-management-system/issues/15
 CVE-2026-86674 - https://github.com/ningzichun/student-management-system/issues/16
 CVE-2026-86675 - https://github.com/ltranquility/submit_repository/issues/12
-CVE-2026-86716 - https://github.com/cesanta/mjs/issues/324
 CVE-2026-86808 - https://github.com/moltis-org/moltis/issues/1177
 CVE-2026-19436 - https://wpscan.com/vulnerability/7c2f56f6-9c0a-4de2-9cd2-9c25a25c3530/
 CVE-2026-19439 - https://wpscan.com/vulnerability/daefdabe-2277-4753-9df5-581134540000/

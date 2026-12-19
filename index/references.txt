@@ -111486,7 +111486,6 @@ CVE-2026-86672 - https://github.com/ningzichun/student-management-system/issues/
 CVE-2026-86673 - https://github.com/ningzichun/student-management-system/issues/15
 CVE-2026-86674 - https://github.com/ningzichun/student-management-system/issues/16
 CVE-2026-86675 - https://github.com/ltranquility/submit_repository/issues/12
-CVE-2026-86716 - https://github.com/cesanta/mjs/issues/324
 CVE-2026-86808 - https://github.com/moltis-org/moltis/issues/1177
 CVE-2026-12259 - https://github.com/advisories/GHSA-5wp5-5229-5g6q
 CVE-2026-49114 - https://github.com/advisories/GHSA-q56x-g2fj-4rj6
@@ -117154,7 +117153,6 @@ CVE-2026-87001 - https://github.com/advisories/GHSA-5j8x-q7q6-58j5
 CVE-2026-87003 - https://github.com/advisories/GHSA-6vhf-4wcm-2r83
 CVE-2026-87007 - https://github.com/advisories/GHSA-5jp3-339h-vxqw
 CVE-2026-96635 - https://github.com/advisories/GHSA-r2r4-v3vq-qv2g
-CVE-2023-46865 - https://github.com/crater-invoice/crater/issues/1267
 CVE-2026-150426 - https://github.com/int1231/cve/issues/2
 CVE-2026-150427 - https://my.feishu.cn/wiki/E7WWw3VsVilOLkk128HcRg1snqF?from=from_copylink
 CVE-2026-150435 - https://github.com/RodrigoSPinheiro/Advisory/blob/main/Reflected_XSS_Security_Advisory.md
