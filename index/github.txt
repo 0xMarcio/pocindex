@@ -30053,7 +30053,6 @@ CVE-2023-35813 - https://github.com/nmlz/CVE-2023-35813_PoC
 CVE-2026-11551 - https://github.com/Polosss/By-Poloss..-..CVE-2026-11551-PoC
 CVE-2026-140128 - https://github.com/SDshadow/CVE-2026-140128
 CVE-2026-108391 - https://github.com/googlesky/CVE-2026-108391
-CVE-2026-32475 - https://github.com/iratusnet/rvg-poc
 CVE-2026-58882 - https://github.com/DeadCoder-404/AndroidExpro-
 CVE-2026-82067 - https://github.com/marcosRMH/POC_VULNERABILIDAD_CVE-2026-82067
 CVE-2025-47517 - https://github.com/kaiqui/easy-paypal-donation-cwe862-poc
@@ -31033,3 +31032,4 @@ CVE-2026-9198 - https://github.com/araizcorp/CVE-2026-9198-FLOWWEAVER
 CVE-2026-142748 - https://github.com/JustDanz/CVE-2026-142748
 CVE-2026-99491 - https://github.com/cv-superding/stepx-neo-temp-root
 CVE-2026-99235 - https://github.com/xiaohainb666/cve-2026-99235-vivo6.12
+CVE-2026-143204 - https://github.com/evnrowa/vivo-x500-lpe
