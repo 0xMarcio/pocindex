@@ -31071,3 +31071,9 @@ CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f
 CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f97044b5b54dbf10fef3b45d2d1a1
 CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/12730105788f97044b5b54dbf10fef3b45d2d1a1
 CVE-2026-30007 - https://github.com/lordjerry0x01/nconvert-cve-2026-30007-rce-poc
+CVE-2019-19781 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
+CVE-2022-31813 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
+CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
+CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
+CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
+CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/199b8cee1e78bc322a1c372534af9126ff5b1561
