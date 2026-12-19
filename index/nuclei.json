@@ -10215,6 +10215,17 @@
 "https://github.com/linuxadi/40k-nuclei-templates/blob/main/aditya/folder5/cve-2018-14728-3313.yaml"
 ]
 },
+"CVE-2018-14847": {
+"cvss": 9.1,
+"cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+"cwe": "CWE-22",
+"name": "MikroTik RouterOS - WinBox Unauthenticated Directory Traversal",
+"severity": "critical",
+"url": "https://github.com/projectdiscovery/nuclei-templates/blob/main/network/cves/2018/CVE-2018-14847.yaml",
+"urls": [
+"https://github.com/projectdiscovery/nuclei-templates/blob/main/network/cves/2018/CVE-2018-14847.yaml"
+]
+},
 "CVE-2018-14912": {
 "cvss": 7.5,
 "cvss_vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
