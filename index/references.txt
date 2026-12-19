@@ -117155,7 +117155,6 @@ CVE-2026-87003 - https://github.com/advisories/GHSA-6vhf-4wcm-2r83
 CVE-2026-87007 - https://github.com/advisories/GHSA-5jp3-339h-vxqw
 CVE-2026-96635 - https://github.com/advisories/GHSA-r2r4-v3vq-qv2g
 CVE-2023-46865 - https://github.com/crater-invoice/crater/issues/1267
-CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346
 CVE-2026-150426 - https://github.com/int1231/cve/issues/2
 CVE-2026-150427 - https://my.feishu.cn/wiki/E7WWw3VsVilOLkk128HcRg1snqF?from=from_copylink
 CVE-2026-150435 - https://github.com/RodrigoSPinheiro/Advisory/blob/main/Reflected_XSS_Security_Advisory.md
