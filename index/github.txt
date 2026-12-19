@@ -31034,3 +31034,4 @@ CVE-2026-99491 - https://github.com/cv-superding/stepx-neo-temp-root
 CVE-2026-99235 - https://github.com/xiaohainb666/cve-2026-99235-vivo6.12
 CVE-2026-143204 - https://github.com/evnrowa/vivo-x500-lpe
 CVE-2025-15628 - https://github.com/eseverson/omada-terminal-velocity
+CVE-2025-48572 - https://github.com/StevenCCCCC/CVE-2025-48572-vulnerability-exp
