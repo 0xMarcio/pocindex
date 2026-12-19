@@ -7847,7 +7847,6 @@ CVE-2021-22986 - https://github.com/saucer-man/exploit
 CVE-2021-22986 - https://github.com/Tas9er/CVE-2021-22986
 CVE-2021-22986 - https://github.com/west9b/F5-BIG-IP-POC
 CVE-2021-22986 - https://github.com/yaunsky/CVE-202122986-EXP
-CVE-2021-23017 - https://github.com/6lj/EVIL-CVE-2021-23017-Update-2025
 CVE-2021-23017 - https://github.com/lakshit1212/CVE-2021-23017-PoC
 CVE-2021-23017 - https://github.com/lukwagoasuman/-home-lukewago-Downloads-CVE-2021-23017-Nginx-1.14
 CVE-2021-23017 - https://github.com/M507/CVE-2021-23017-PoC
@@ -29928,7 +29927,6 @@ CVE-2026-43499 - https://github.com/LuckyEnough-Z/NOH-AN00-temp-root-magisk
 CVE-2026-43499 - https://github.com/Misaka-Zhao/CVE-2026-43499-ALN
 CVE-2026-43499 - https://github.com/ak47king/ghostlock
 CVE-2026-49049 - https://github.com/moritakaaz/CVE-2026-49049
-CVE-2026-5059 - https://github.com/0xmuh/CVE-2026-5059-poc
 CVE-2026-57516 - https://github.com/rahulreddykarne/CVE-2026-57516-ray
 CVE-2026-77647 - https://github.com/SangSenimanWartefak/CVE-2026-77647
 CVE-2026-98260 - https://github.com/aoxzh/cve-2026-98260-vivo-temproot
@@ -31033,3 +31031,4 @@ CVE-2021-48030 - https://github.com/0xVyper/CVE-2021-48030-PoC
 CVE-2026-133866 - https://github.com/Leandro-Kogan/CVE-2026-133866
 CVE-2026-143945 - https://github.com/dringrayson/cve-2026-143945
 CVE-2026-43499 - https://github.com/yinxingxuwu/peam00-temp-root
+CVE-2026-155908 - https://github.com/googlesky/CVE-2026-155908
