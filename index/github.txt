@@ -31035,3 +31035,10 @@ CVE-2026-99235 - https://github.com/xiaohainb666/cve-2026-99235-vivo6.12
 CVE-2026-143204 - https://github.com/evnrowa/vivo-x500-lpe
 CVE-2025-15628 - https://github.com/eseverson/omada-terminal-velocity
 CVE-2025-48572 - https://github.com/StevenCCCCC/CVE-2025-48572-vulnerability-exp
+CVE-2026-145930 - https://github.com/gagaltotal/CVE-2026-145930-poc
+CVE-2019-19781 - https://github.com/hackingyseguridad/webaudit/tree/bf5fa2e1cf9a0db6d6bad7ae32269dc528a24f19
+CVE-2022-31813 - https://github.com/hackingyseguridad/webaudit/tree/bf5fa2e1cf9a0db6d6bad7ae32269dc528a24f19
+CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/bf5fa2e1cf9a0db6d6bad7ae32269dc528a24f19
+CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/bf5fa2e1cf9a0db6d6bad7ae32269dc528a24f19
+CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/bf5fa2e1cf9a0db6d6bad7ae32269dc528a24f19
+CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/bf5fa2e1cf9a0db6d6bad7ae32269dc528a24f19
