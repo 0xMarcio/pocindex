@@ -31034,7 +31034,6 @@ CVE-2026-99491 - https://github.com/cv-superding/stepx-neo-temp-root
 CVE-2026-99235 - https://github.com/xiaohainb666/cve-2026-99235-vivo6.12
 CVE-2026-143204 - https://github.com/evnrowa/vivo-x500-lpe
 CVE-2025-15628 - https://github.com/eseverson/omada-terminal-velocity
-CVE-2025-48572 - https://github.com/StevenCCCCC/CVE-2025-48572-vulnerability-exp
 CVE-2026-145930 - https://github.com/gagaltotal/CVE-2026-145930-poc
 CVE-2019-19781 - https://github.com/hackingyseguridad/webaudit/tree/bf5fa2e1cf9a0db6d6bad7ae32269dc528a24f19
 CVE-2022-31813 - https://github.com/hackingyseguridad/webaudit/tree/bf5fa2e1cf9a0db6d6bad7ae32269dc528a24f19
@@ -31055,3 +31054,10 @@ CVE-2026-143466 - https://github.com/ylh440104/UAR-Android-CVE-2026-143466/tree/
 CVE-2019-19783 - https://github.com/3453-315h/CVE-2019-19783
 CVE-2021-41773 - https://github.com/Th3D4rkst4r/CVE-2021-41773
 CVE-2026-109619 - https://github.com/NyxCatOno/php2shell-619-poc
+CVE-2021-43798 - https://github.com/airou999/CVE-2021-43798-Grafana-Directory-Traversal-PoC
+CVE-2026-142748 - https://github.com/rbinrs666-collab/NemesIIS-CVE-2026-142748-main-ENGLISH
+CVE-2026-43499 - https://github.com/jacket98/oxf-an10-vector
+CVE-2026-98260 - https://github.com/anothertijuano/s24-ezk1-root
+CVE-2026-98260 - https://github.com/shunyungwang/Root-My-Galaxy-S25
+CVE-2026-99491 - https://github.com/shunyungwang/Root-My-Galaxy-S25
+CVE-2026-22200 - https://github.com/araizcorp/CVE-2026-22200-THREADFALL
