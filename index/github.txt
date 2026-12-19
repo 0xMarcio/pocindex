@@ -31052,3 +31052,6 @@ CVE-2026-111497 - https://github.com/and910805/cve-repro-2026
 CVE-2026-134814 - https://github.com/and910805/cve-repro-2026
 CVE-2026-143204 - https://github.com/AwesomeHyper/CVE-2026-143204
 CVE-2026-143466 - https://github.com/ylh440104/UAR-Android-CVE-2026-143466/tree/97af9199d0e3ac47e5a1d3682289cb1970917900
+CVE-2019-19783 - https://github.com/3453-315h/CVE-2019-19783
+CVE-2021-41773 - https://github.com/Th3D4rkst4r/CVE-2021-41773
+CVE-2026-109619 - https://github.com/NyxCatOno/php2shell-619-poc
