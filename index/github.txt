@@ -31088,3 +31088,5 @@ CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4d
 CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4db9ea07a99cf9372caf86f53290d8
 CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/b7dd96c42d4db9ea07a99cf9372caf86f53290d8
 CVE-2026-43720 - https://github.com/pinkythegawd/PS5-14.23-Research
+CVE-2026-145705 - https://github.com/cybernerddd/IIS2Bleed-CVE-2026-145705-PoC-Toolkit
+CVE-2026-24061 - https://github.com/araizcorp/CVE-2026-24061-ROOTLINE
