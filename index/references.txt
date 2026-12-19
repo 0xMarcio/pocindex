@@ -36140,8 +36140,6 @@ CVE-2018-19136 - https://www.exploit-db.com/exploits/45883/
 CVE-2018-19138 - https://www.exploit-db.com/exploits/46036/
 CVE-2018-1914 - http://www.ibm.com/support/docview.wss?uid=ibm10875372
 CVE-2018-19145 - https://kingflyme.blogspot.com/2018/11/the-poc-of-s-cmsxss.html
-CVE-2018-19180 - https://github.com/doublefast/yunucms/issues/1
-CVE-2018-19181 - https://github.com/doublefast/yunucms/issues/1
 CVE-2018-19186 - https://www.seekurity.com/blog/general/payfort-multiple-security-issues-and-concerns-in-a-supposed-to-be-pci-dss-compliant-payment-processor-sdk
 CVE-2018-19187 - https://www.seekurity.com/blog/general/payfort-multiple-security-issues-and-concerns-in-a-supposed-to-be-pci-dss-compliant-payment-processor-sdk
 CVE-2018-19188 - https://www.seekurity.com/blog/general/payfort-multiple-security-issues-and-concerns-in-a-supposed-to-be-pci-dss-compliant-payment-processor-sdk
