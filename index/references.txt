@@ -117513,3 +117513,5 @@ CVE-2026-155292 - https://github.com/sap200/rapydmnee/issues/1
 CVE-2026-155302 - https://github.com/metadist/synaplan/security/advisories/GHSA-6wf3-v7mv-hv5p
 CVE-2026-155911 - https://blog.quarkslab.com/linkpi-enc1-youre-live-as-root.html
 CVE-2026-155912 - https://blog.quarkslab.com/linkpi-enc1-youre-live-as-root.html
+CVE-2026-34583 - https://github.com/advisories/GHSA-r86g-382c-jjp2
+CVE-2026-61657 - https://github.com/advisories/GHSA-m257-f4fp-gr9f
