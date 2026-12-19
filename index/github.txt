@@ -5190,7 +5190,6 @@ CVE-2019-19781 - https://github.com/aqhmal/CVE-2019-19781
 CVE-2019-19781 - https://github.com/azams/go-citrixmash
 CVE-2019-19781 - https://github.com/b510/CVE-2019-19781
 CVE-2019-19781 - https://github.com/becrevex/Citrix_CVE-2019-19781
-CVE-2019-19781 - https://github.com/hollerith/CVE-2019-19781
 CVE-2019-19781 - https://github.com/ianxtianxt/CVE-2019-19781
 CVE-2019-19781 - https://github.com/JamesG-Zero/Shitrix-CVE-2019-19781
 CVE-2019-19781 - https://github.com/jamesjguthrie/Shitrix-CVE-2019-19781
@@ -27570,7 +27569,6 @@ CVE-2026-109618 - https://github.com/Darabium/php2shell-POC
 CVE-2026-109618 - https://github.com/hack-ita/php2shell-cve-2026-109618-109619
 CVE-2026-109619 - https://github.com/Darabium/php2shell-POC
 CVE-2022-2639 - https://github.com/aix567/Aurora
-CVE-2026-109618 - https://github.com/gorgeoushos/CVE-2026-109618-research
 CVE-2026-109619 - https://github.com/dev-maple/php2shell-CVE-2026-109619
 CVE-2026-99999 - https://github.com/nsrg-fmlorg/kpatch-alma-cve-2026-99999
 CVE-2026-99999 - https://github.com/nsrg-fmlorg/kpatch-rocky-cve-2026-99999
@@ -30246,7 +30244,6 @@ CVE-2026-110477 - https://github.com/oscerd/CVE-2026-110477
 CVE-2026-111556 - https://github.com/oscerd/CVE-2026-111556
 CVE-2026-111557 - https://github.com/oscerd/CVE-2026-111557
 CVE-2026-111558 - https://github.com/oscerd/CVE-2026-111558
-CVE-2026-142748 - https://github.com/Guzzy711/CVE-2026-142748
 CVE-2026-142748 - https://github.com/cleverg0d/NemesIIS-CVE-2026-142748
 CVE-2026-142748 - https://github.com/0xlyvio/NemesIIS-RCE-CVE-2026-142748-PoC-Exploit
 CVE-2026-142748 - https://github.com/SimsekBerk/CVE-2026-142748-NemesIIS-Scanner
@@ -31035,3 +31032,4 @@ CVE-2026-42271 - https://github.com/araizcorp/CVE-2026-42271-MCPFORGE
 CVE-2026-9198 - https://github.com/araizcorp/CVE-2026-9198-FLOWWEAVER
 CVE-2026-142748 - https://github.com/JustDanz/CVE-2026-142748
 CVE-2026-99491 - https://github.com/cv-superding/stepx-neo-temp-root
+CVE-2026-99235 - https://github.com/xiaohainb666/cve-2026-99235-vivo6.12
