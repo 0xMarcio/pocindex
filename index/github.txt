@@ -31032,3 +31032,6 @@ CVE-2026-133866 - https://github.com/Leandro-Kogan/CVE-2026-133866
 CVE-2026-143945 - https://github.com/dringrayson/cve-2026-143945
 CVE-2026-43499 - https://github.com/yinxingxuwu/peam00-temp-root
 CVE-2026-155908 - https://github.com/googlesky/CVE-2026-155908
+CVE-2026-42271 - https://github.com/araizcorp/CVE-2026-42271-MCPFORGE
+CVE-2026-9198 - https://github.com/araizcorp/CVE-2026-9198-FLOWWEAVER
+CVE-2026-142748 - https://github.com/JustDanz/CVE-2026-142748
