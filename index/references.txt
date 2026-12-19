@@ -42923,7 +42923,6 @@ CVE-2019-6121 - https://cyberworldmirror.com/nicehash-vulnerability-leaked-miner
 CVE-2019-6122 - https://cyberworldmirror.com/nicehash-vulnerability-leaked-miners-information/
 CVE-2019-6128 - http://bugzilla.maptools.org/show_bug.cgi?id=2836
 CVE-2019-6128 - http://packetstormsecurity.com/files/155095/Slackware-Security-Advisory-libtiff-Updates.html
-CVE-2019-6129 - https://github.com/glennrp/libpng/issues/269
 CVE-2019-6132 - https://github.com/axiomatic-systems/Bento4/issues/357
 CVE-2019-6145 - https://safebreach.com/Post/Forcepoint-VPN-Client-for-Windows-Unquoted-Search-Path-and-Potential-Abuses-CVE-2019-6145
 CVE-2019-6146 - http://packetstormsecurity.com/files/156274/Forcepoint-WebSecurity-8.5-Cross-Site-Scripting.html

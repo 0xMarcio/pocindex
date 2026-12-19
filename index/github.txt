@@ -31048,3 +31048,7 @@ CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/ca7b87b991d4
 CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/ca7b87b991d4d838f2335282caec1c63f1e52f10
 CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/ca7b87b991d4d838f2335282caec1c63f1e52f10
 CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/ca7b87b991d4d838f2335282caec1c63f1e52f10
+CVE-2026-111497 - https://github.com/and910805/cve-repro-2026
+CVE-2026-134814 - https://github.com/and910805/cve-repro-2026
+CVE-2026-143204 - https://github.com/AwesomeHyper/CVE-2026-143204
+CVE-2026-143466 - https://github.com/ylh440104/UAR-Android-CVE-2026-143466/tree/97af9199d0e3ac47e5a1d3682289cb1970917900
