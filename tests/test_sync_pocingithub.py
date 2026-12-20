@@ -1,8 +1,13 @@
 from __future__ import annotations
 
 import os
+import base64
+import hashlib
+import io
 import sys
 import tempfile
+import threading
+from contextlib import redirect_stdout
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -58,6 +63,13 @@ class GitHubResponseTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     read()
 
+    def test_collection_importer_rejects_empty_repository_metadata(self) -> None:
+        for value in ({}, []):
+            payload = {"data": {"r0": value, "rateLimit": {"remaining": 100}}}
+            with self.subTest(value=value), patch.object(sync_pocingithub, "http_json", return_value=payload):
+                with self.assertRaisesRegex(RuntimeError, "metadata is incomplete"):
+                    sync_pocingithub.describe(update_cves.GitHubClient("test"), ["owner/repo"])
+
     def test_deleted_repository_does_not_discard_other_batch_results(self) -> None:
         names = ["owner/deleted", "owner/repo"]
         for prefix, module, read in (
@@ -66,6 +78,8 @@ class GitHubResponseTests(unittest.TestCase):
              lambda: sync_pocingithub.describe(update_cves.GitHubClient("test"), names)),
         ):
             sibling = {"defaultBranchRef": {"target": {"oid": "a" * 40}},
+                       "nameWithOwner": "owner/repo", "url": "https://github.com/owner/repo",
+                       "description": None, "repositoryTopics": {"nodes": []},
                        "root": {"entries": [{"name": "README.md", "type": "blob"}]},
                        **{field: None for field in update_cves.README_PATHS},
                        "readmeMd": {"__typename": "Blob", "text": "PoC",
@@ -111,6 +125,8 @@ class GitHubResponseTests(unittest.TestCase):
         for alias, module, read in self.readers():
             for field, path in update_cves.README_PATHS.items():
                 candidate = {'nameWithOwner': 'owner/repo',
+                             'url': 'https://github.com/owner/repo', 'description': None,
+                             'repositoryTopics': {'nodes': []},
                              **{name: None for name in update_cves.README_PATHS},
                              field: {'__typename': 'Blob', 'text': 'Reproducer for CVE-2026-1234',
                                      'isBinary': False, 'isTruncated': False},
@@ -122,7 +138,7 @@ class GitHubResponseTests(unittest.TestCase):
                     fetch.assert_called_once()
                     self.assertIn(
                         f'{field}: object(expression: "HEAD:{path}") '
-                        '{ __typename ... on Blob { text isBinary isTruncated } }',
+                        '{ __typename ... on Blob { oid text isBinary isTruncated } }',
                         fetch.call_args.kwargs['data']['query'])
                     text = result[1]['owner/repo'] if isinstance(result, tuple) else update_cves.readme_text(result['owner/repo'])
                     self.assertIn('CVE-2026-1234', text)
@@ -130,6 +146,7 @@ class GitHubResponseTests(unittest.TestCase):
 
     def test_collection_importer_rejects_truncated_readme_before_classification(self):
         candidate = {"nameWithOwner": "owner/repo", "url": "https://github.com/owner/repo",
+                     "description": None, "repositoryTopics": {"nodes": []},
                      "defaultBranchRef": {"target": {"oid": "a" * 40}},
                      "root": {"entries": [{"name": "README.md", "type": "blob"},
                                           {"name": "exploit.py", "type": "blob"}]},
@@ -138,9 +155,50 @@ class GitHubResponseTests(unittest.TestCase):
                                   "isBinary": False, "isTruncated": True}}
         self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), {"CVE-2026-1234"})
         payload = {"data": {"r0": candidate, "rateLimit": {"remaining": 100}}}
-        with patch.object(sync_pocingithub, "http_json", return_value=payload):
+        with patch.object(sync_pocingithub, "http_json", return_value=payload), \
+                patch.object(update_cves.GitHubClient, "fetch_blob_text", side_effect=RuntimeError("invalid blob")):
             with self.assertRaisesRegex(RuntimeError, "README content is incomplete"):
                 sync_pocingithub.describe(update_cves.GitHubClient("test"), ["owner/repo"])
+
+    def test_collection_importer_recovers_verified_truncated_readme(self):
+        content = b"Proof of concept for CVE-2026-1234."
+        oid = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+        candidate = {"nameWithOwner": "owner/repo", "url": "https://github.com/owner/repo",
+                     "description": None, "repositoryTopics": {"nodes": []},
+                     "defaultBranchRef": {"target": {"oid": "a" * 40}},
+                     "root": {"entries": [{"name": "README.md", "type": "blob"},
+                                          {"name": "exploit.py", "type": "blob"}]},
+                     **{field: None for field in update_cves.README_PATHS},
+                     "readmeMd": {"__typename": "Blob", "oid": oid, "text": content[:10].decode(),
+                                  "isBinary": False, "isTruncated": True}}
+        graphql = {"data": {"r0": candidate, "rateLimit": {"remaining": 100}}}
+        blob = {"sha": oid, "encoding": "base64", "size": len(content),
+                "content": base64.b64encode(content).decode()}
+        with patch.object(sync_pocingithub, "http_json", return_value=graphql), \
+                patch.object(update_cves, "http_json", return_value=blob) as fetch:
+            described = sync_pocingithub.describe(update_cves.GitHubClient("test"), ["owner/repo"])
+        self.assertEqual(described["owner/repo"]["readmeMd"]["text"], content.decode())
+        self.assertFalse(described["owner/repo"]["readmeMd"]["isTruncated"])
+        self.assertIn(f"/git/blobs/{oid}", fetch.call_args.args[0])
+
+    def test_collection_importer_rejects_recovered_readme_missing_from_root(self):
+        content = b"Proof of concept for CVE-2026-1234."
+        oid = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+        candidate = {"nameWithOwner": "owner/repo", "url": "https://github.com/owner/repo",
+                     "description": None, "repositoryTopics": {"nodes": []},
+                     "defaultBranchRef": {"target": {"oid": "a" * 40}},
+                     "root": {"entries": [{"name": "exploit.py", "type": "blob"}]},
+                     **{field: None for field in update_cves.README_PATHS},
+                     "readmeMd": {"__typename": "Blob", "oid": oid, "text": content[:10].decode(),
+                                  "isBinary": False, "isTruncated": True}}
+        graphql = {"data": {"r0": candidate, "rateLimit": {"remaining": 100}}}
+        blob = {"sha": oid, "encoding": "base64", "size": len(content),
+                "content": base64.b64encode(content).decode()}
+        with patch.object(sync_pocingithub, "http_json", return_value=graphql), \
+                patch.object(update_cves, "http_json", return_value=blob) as fetch:
+            with self.assertRaisesRegex(RuntimeError, "README content is incomplete"):
+                sync_pocingithub.describe(update_cves.GitHubClient("test"), ["owner/repo"])
+        fetch.assert_not_called()
 
     def test_readme_case_does_not_promote_general_tools_or_placeholders(self):
         for field, path in update_cves.README_PATHS.items():
@@ -166,6 +224,124 @@ class GitHubResponseTests(unittest.TestCase):
             self.assertEqual(sync_pocingithub.main(), 1)
             self.assertEqual(ensure.call_args.args[0], {})
             self.assertEqual(reconcile.call_args.args[1], {})
+
+    def test_blocked_worker_cannot_be_hidden_by_successful_future(self) -> None:
+        cve = "CVE-2026-1234"
+        healthy = "a/CVE-2026-1234-poc"
+        healthy_url = f"https://github.com/{healthy}"
+        ready = threading.Event()
+
+        def describe(client, names):
+            if names == [healthy]:
+                self.assertTrue(ready.wait(2))
+                return {healthy: {"nameWithOwner": healthy, "url": healthy_url,
+                                  "description": f"PoC for {cve}",
+                                  "root": {"entries": [{"name": "exploit.py", "type": "blob"}]},
+                                  "readmeMd": {"text": f"Reproducer for {cve}"}}}
+            client.stopped = True
+            ready.set()
+            raise update_cves.GitHubRequestBlockedError("permission denied")
+
+        with patch.object(sys, "argv", ["sync_pocingithub.py"]), \
+                patch.dict(os.environ, {"GITHUB_TOKEN": "test"}), \
+                patch.object(sync_pocingithub, "BATCH", 1), \
+                patch.object(sync_pocingithub, "candidates", return_value={cve: {
+                    healthy_url, "https://github.com/z/blocked"}}), \
+                patch.object(sync_pocingithub, "already_linked", return_value={}), \
+                patch.object(sync_pocingithub, "describe", side_effect=describe), \
+                patch.object(sync_pocingithub, "as_completed", side_effect=lambda futures: iter(futures)), \
+                patch.object(sync_pocingithub, "ensure_cve_entries", return_value=(set(), set())) as ensure, \
+                patch.object(sync_pocingithub, "append_inventory", return_value=0):
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(sync_pocingithub.main(), 1)
+        self.assertIn("permission denied", output.getvalue())
+        self.assertEqual(ensure.call_args.args[0], {cve: {healthy_url}})
+
+    def test_multiple_blocked_futures_cancel_pending_work_once(self) -> None:
+        class BlockedFuture:
+            def __init__(self, pending=False):
+                self.cancellations = 0
+                self.pending = pending
+            def result(self):
+                if self.pending:
+                    if not self.cancellations:
+                        raise AssertionError("pending request was consumed before cancellation")
+                    raise sync_pocingithub.CancelledError()
+                raise update_cves.GitHubRateLimitError("quota exhausted")
+            def cancel(self):
+                self.cancellations += 1
+
+        class Executor:
+            def __init__(self, **_kwargs):
+                self.futures = []
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                pass
+            def submit(self, _func, _client, _batch):
+                future = BlockedFuture(pending=bool(self.futures))
+                self.futures.append(future)
+                return future
+
+        executor = Executor()
+        def completed(futures):
+            ordered = list(futures)
+            yield ordered[0]
+            self.assertEqual(executor.futures[1].cancellations, 1)
+            yield from ordered[1:]
+        with patch.object(sys, "argv", ["sync_pocingithub.py"]), \
+                patch.dict(os.environ, {"GITHUB_TOKEN": "test"}), \
+                patch.object(sync_pocingithub, "BATCH", 1), \
+                patch.object(sync_pocingithub, "candidates", return_value={"CVE-2026-1234": {
+                    f"https://github.com/owner/poc-{n}" for n in range(3)}}), \
+                patch.object(sync_pocingithub, "already_linked", return_value={}), \
+                patch.object(sync_pocingithub, "ThreadPoolExecutor", return_value=executor), \
+                patch.object(sync_pocingithub, "as_completed", side_effect=completed), \
+                patch.object(sync_pocingithub, "ensure_cve_entries", return_value=(set(), set())), \
+                patch.object(sync_pocingithub, "append_inventory", return_value=0):
+            self.assertEqual(sync_pocingithub.main(), 1)
+        self.assertEqual([future.cancellations for future in executor.futures], [1, 1, 1])
+
+    def test_artifact_inspection_stops_before_second_request(self) -> None:
+        client = update_cves.GitHubClient("test")
+        cve = "CVE-2026-1234"
+        repo = {"nameWithOwner": "new/repo", "url": "https://github.com/new/repo"}
+        def inspect(_repo, _cves, _readme, fetch_json, _headers, **_kwargs):
+            fetch_json("https://api.github.com/first")
+            client.stopped = True
+            fetch_json("https://api.github.com/second")
+        with patch.object(sync_pocingithub.source_artifacts, "reviewed_cves", return_value={cve}), \
+                patch.object(sync_pocingithub.source_artifacts, "inspect_repository", side_effect=inspect), \
+                patch.object(update_cves.request, "urlopen", return_value=io.BytesIO(b"{}")) as fetch:
+            with self.assertRaises(update_cves.GitHubRateLimitError):
+                update_cves.attach_source_artifacts(
+                    repo, client.headers, set(), cves={cve}, should_stop=lambda: client.stopped)
+        fetch.assert_called_once()
+
+    def test_blocked_artifact_inspection_keeps_local_sibling(self) -> None:
+        cve = "CVE-2026-1234"
+        blocked, healthy = "a/blocked", "b/healthy"
+        healthy_url = f"https://github.com/{healthy}"
+        def describe(_client, names):
+            return {name: {"nameWithOwner": name, "url": f"https://github.com/{name}"}
+                    for name in names}
+        def attach(repo, *_args, **_kwargs):
+            if repo["nameWithOwner"] == blocked:
+                raise update_cves.GitHubRequestBlockedError("artifact permission denied")
+        with patch.object(sys, "argv", ["sync_pocingithub.py"]), \
+                patch.dict(os.environ, {"GITHUB_TOKEN": "test"}), \
+                patch.object(sync_pocingithub, "BATCH", 2), \
+                patch.object(sync_pocingithub, "candidates", return_value={cve: {
+                    f"https://github.com/{blocked}", healthy_url}}), \
+                patch.object(sync_pocingithub, "already_linked", return_value={}), \
+                patch.object(sync_pocingithub, "describe", side_effect=describe), \
+                patch.object(sync_pocingithub, "attach_source_artifacts", side_effect=attach), \
+                patch.object(sync_pocingithub, "qualifying_repo_cves", return_value={cve}), \
+                patch.object(sync_pocingithub, "ensure_cve_entries", return_value=(set(), set())) as ensure, \
+                patch.object(sync_pocingithub, "append_inventory", return_value=0):
+            self.assertEqual(sync_pocingithub.main(), 1)
+        self.assertEqual(ensure.call_args.args[0], {cve: {healthy_url}})
 
     def test_failed_batch_keeps_successful_sibling_publication(self) -> None:
         cve = "CVE-2026-1234"

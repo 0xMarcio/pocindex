@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import io
+import base64
+import hashlib
 import signal
 import sys
 import threading
@@ -53,6 +55,22 @@ class ReadmeTreeTests(unittest.TestCase):
             self.assertEqual(update_cves.readme_nested_source_cves(repository(), {}), {CVE_A})
         self.assertEqual(fetch.call_args.args[0],
                          f"https://api.github.com/repos/{NAME}/git/trees/{SHA}?recursive=1")
+        fetch.assert_called_once()
+
+    def test_completed_new_revision_can_wait_for_classification(self):
+        progress = {NAME: {"revision": "f" * 40, "trees": {"e" * 40: False}}}
+        listing = tree(
+            {"path": CVE_A, "type": "tree", "sha": TREE_A},
+            {"path": CVE_B, "type": "tree", "sha": TREE_B},
+            {"path": f"{CVE_A}/exploit.py", "type": "blob"},
+            {"path": f"{CVE_B}/README.md", "type": "blob"},
+        )
+        with patch.object(update_cves, "http_json", return_value=listing) as fetch:
+            found = update_cves.readme_nested_source_cves(
+                repository(), {}, progress=progress, keep_progress=True)
+        self.assertEqual(found, {CVE_A})
+        self.assertEqual(progress, {NAME: {"revision": SHA,
+                                          "trees": {TREE_A: True, TREE_B: False}}})
         fetch.assert_called_once()
 
     def test_truncated_repository_scans_only_relevant_pinned_directories(self):
@@ -267,6 +285,103 @@ class ReadmeTreeTests(unittest.TestCase):
 
 
 class ReadmeHydrationTests(unittest.TestCase):
+    @staticmethod
+    def blob(content: bytes) -> dict:
+        oid = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+        return {"sha": oid, "encoding": "base64", "size": len(content),
+                "content": base64.b64encode(content).decode()}
+
+    def test_truncated_readme_uses_verified_pinned_blob(self):
+        content = f"Proof of concept for {CVE_A}.".encode()
+        blob = self.blob(content)
+        candidate = repository()
+        candidate["readmeMd"].update(oid=blob["sha"], text=content[:12].decode(), isTruncated=True)
+        graphql = {"data": {"repo0": candidate, "rateLimit": {"remaining": 100}}}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, blob]) as fetch:
+            hydration = update_cves.GitHubClient("test").fetch_readmes([NAME])
+        self.assertEqual(len(hydration), 5)
+        self.assertEqual(hydration[1][NAME], content.decode())
+        self.assertEqual(hydration[4], {})
+        self.assertEqual(fetch.call_args.args[0],
+                         f"https://api.github.com/repos/{NAME}/git/blobs/{blob['sha']}")
+
+    def test_invalid_pinned_blob_is_an_explicit_repository_failure(self):
+        content = b"Proof of concept for CVE-2022-25638."
+        blob = self.blob(content)
+        candidate = repository()
+        candidate["readmeMd"].update(oid=blob["sha"], text=None, isTruncated=True)
+        graphql = {"data": {"repo0": candidate, "rateLimit": {"remaining": 100}}}
+        invalid = [
+            {**blob, "sha": "f" * 40},
+            {**blob, "encoding": "utf-8"},
+            {**blob, "content": "%%%"},
+            {**blob, "size": len(content) + 1},
+            {**blob, "content": base64.b64encode(b"tampered").decode(), "size": 8},
+        ]
+        for response in invalid:
+            with self.subTest(response=response), patch.object(update_cves, "http_json",
+                                                               side_effect=[graphql, response]):
+                hydration = update_cves.GitHubClient("test").fetch_readmes([NAME])
+            self.assertNotIn(NAME, hydration[1])
+            self.assertIn("incomplete", hydration[4][NAME])
+        non_utf8 = self.blob(b"\xff")
+        candidate["readmeMd"]["oid"] = non_utf8["sha"]
+        with patch.object(update_cves, "http_json", side_effect=[graphql, non_utf8]):
+            hydration = update_cves.GitHubClient("test").fetch_readmes([NAME])
+        self.assertIn("incomplete", hydration[4][NAME])
+
+    def test_blob_budget_preserves_completed_sibling_and_defers_remainder(self):
+        healthy = {**repository(), "nameWithOwner": "healthy/repo"}
+        truncated = repository()
+        truncated["readmeMd"].update(oid="b" * 40, isTruncated=True)
+        later = {**repository(), "nameWithOwner": "later/repo"}
+        graphql = {"data": {"repo0": healthy, "repo1": truncated, "repo2": later,
+                            "rateLimit": {"remaining": 100}}}
+        with patch.object(update_cves, "http_json", side_effect=[
+                graphql, update_cves.ReadmeBudgetExhausted("budget")]):
+            hydration = update_cves.GitHubClient("test").fetch_readmes(["healthy/repo", NAME, "later/repo"])
+        self.assertEqual(len(hydration), 6)
+        self.assertEqual(hydration[1], {"healthy/repo": healthy["readmeMd"]["text"]})
+        self.assertEqual(hydration[4], {})
+        self.assertEqual(hydration[5], {NAME, "later/repo"})
+
+    def test_blocked_blob_stops_shared_client_before_retry(self):
+        client = update_cves.GitHubClient("test")
+        denied = update_cves.error.HTTPError("url", 403, "forbidden", {}, None)
+        with patch.object(update_cves, "http_json", side_effect=denied):
+            with self.assertRaises(update_cves.error.HTTPError):
+                client.fetch_blob_text(NAME, "a" * 40)
+        self.assertTrue(client.stopped)
+        with patch.object(update_cves.request, "urlopen") as fetch:
+            with self.assertRaises(update_cves.GitHubRateLimitError):
+                update_cves.http_json("https://api.github.com/graphql",
+                                      should_stop=lambda: client.stopped)
+        fetch.assert_not_called()
+
+    def test_graphql_readme_permission_error_stops_shared_client(self):
+        for data in ({"repo0": repository(), "rateLimit": {"remaining": 100}}, None):
+            payload = {"errors": [{"type": "FORBIDDEN", "message": "permission denied"}]}
+            if data is not None:
+                payload["data"] = data
+            client = update_cves.GitHubClient("test")
+            with self.subTest(data=data is not None), patch.object(update_cves, "http_json", return_value=payload) as fetch:
+                with self.assertRaises(update_cves.GitHubRequestBlockedError):
+                    client.fetch_readmes([NAME])
+            fetch.assert_called_once()
+            self.assertTrue(client.stopped)
+
+    def test_retrying_http_request_stops_when_peer_blocks(self):
+        client = update_cves.GitHubClient("test")
+        unavailable = update_cves.error.HTTPError("url", 503, "unavailable", {}, None)
+        def block_peer(_delay):
+            client.stopped = True
+        with patch.object(update_cves.request, "urlopen", side_effect=unavailable) as fetch, \
+                patch.object(update_cves.time, "sleep", side_effect=block_peer):
+            with self.assertRaises(update_cves.GitHubRateLimitError):
+                update_cves.http_json("https://api.github.com/graphql",
+                                      should_stop=lambda: client.stopped)
+        fetch.assert_called_once()
+
     def test_field_failure_isolated_from_healthy_sibling(self):
         healthy = {**repository(names=()), "nameWithOwner": "healthy/repo"}
         payload = {"data": {"repo0": {**repository(), "root": None},
@@ -409,6 +524,32 @@ class ReadmeHydrationTests(unittest.TestCase):
         self.assertEqual(failures, [])
         self.assertEqual(completed, [end])
         self.assertEqual(processed, {f"{name}|2026-12-20T06:00:00Z" for name in (NAME, healthy_name)})
+
+    def test_budget_deferred_sibling_keeps_window_incomplete_without_content_error(self):
+        end = datetime(2026, 12, 20, 7, tzinfo=timezone.utc)
+        healthy_name = "healthy/repo"
+        candidates = [{**repository(), "nameWithOwner": healthy_name,
+                       "url": f"https://github.com/{healthy_name}",
+                       "pushedAt": "2026-12-20T06:30:00Z"}, repository()]
+        processed, failures, completed = set(), [], []
+
+        def hydrate(_client, batch):
+            self.assertEqual(batch, [healthy_name, NAME])
+            return (set(batch), {healthy_name: "Research notes"}, {healthy_name: []},
+                    {healthy_name: SHA}, {}, {NAME})
+
+        with patch.object(update_cves, "search_readme_window", return_value=candidates), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", hydrate):
+            update_cves.discover_github_pocs(
+                "test", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                readme_processed=processed, readme_budget_seconds=360,
+                failures=failures, completed_readme_current=completed)
+        self.assertEqual(failures, [])
+        self.assertEqual(completed, [])
+        self.assertEqual(processed, {f"{healthy_name}|2026-12-20T06:30:00Z"})
 
 
 if __name__ == "__main__":

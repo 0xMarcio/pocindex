@@ -320,7 +320,7 @@ class DiscoveryStateTests(unittest.TestCase):
         with self.assertRaises(update_cves.IncompleteSearch):
             list(update_cves.search_range_pages(client, "CVE- in:description", "pushed",
                                                 date(2026, 12, 12), date(2026, 12, 13)))
-        self.assertEqual(calls, [None, "graph-next", None])
+        self.assertEqual(calls, [None, "graph-next"])
 
     def test_graphql_count_change_restarts_and_emits_only_complete_rest_rows(self):
         client = update_cves.GitHubClient("token")
@@ -493,52 +493,59 @@ class DiscoveryStateTests(unittest.TestCase):
         rest = {"repositoryCount": 2, "nodes": [{"nameWithOwner": "other/poc"}],
                 "pageInfo": {"hasNextPage": False}}
         with patch.object(client, "search_page", side_effect=[graphql, rest]):
-            with self.assertRaisesRegex(RuntimeError, "only 1 of 2"):
-                list(update_cves.search_range(client, "CVE", "pushed", date(2026, 10, 6), date(2026, 10, 6)))
+            with self.assertRaises(update_cves.IncompleteSearch) as caught:
+                list(update_cves.search_range_pages(client, "CVE", "pushed", date(2026, 10, 6), date(2026, 10, 6)))
+            self.assertEqual(caught.exception.count, 2)
 
     def test_single_day_rejects_matching_incomplete_api_results(self):
         query = date(2026, 11, 6)
-        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc"}
+        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc", "description": None}
         graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
                                        "pageInfo": {"hasNextPage": False}},
                             "rateLimit": {"remaining": 100}}}
         rest = {"total_count": 2, "incomplete_results": False,
-                "items": [{"full_name": "owner/poc"}]}
+                "items": [{"full_name": "owner/poc", "html_url": "https://github.com/owner/poc",
+                           "description": None}]}
         with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
             with self.assertRaises(update_cves.IncompleteSearch):
-                list(update_cves.search_range(update_cves.GitHubClient("token"),
+                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
                     '"CVE-2026" poc in:readme', "pushed", query, query))
 
     def test_single_day_rejects_matching_paginated_shortfall(self):
         query = date(2026, 12, 6)
         names = [f"owner/poc-{index}" for index in range(100)]
         graphql = {"data": {"search": {"repositoryCount": 101,
-                                       "nodes": [{"nameWithOwner": name} for name in names],
+                                       "nodes": [{"nameWithOwner": name, "url": f"https://github.com/{name}",
+                                                  "description": None} for name in names],
                                        "pageInfo": {"hasNextPage": False}},
                             "rateLimit": {"remaining": 100}}}
         first = {"total_count": 101, "incomplete_results": False,
-                 "items": [{"full_name": name} for name in names[:99]]}
+                 "items": [{"full_name": name, "html_url": f"https://github.com/{name}",
+                            "description": None} for name in names[:99]]}
         last = {"total_count": 101, "incomplete_results": False,
-                "items": [{"full_name": names[99]}]}
+                "items": [{"full_name": names[99], "html_url": f"https://github.com/{names[99]}",
+                           "description": None}]}
         with patch.object(update_cves, "http_json", side_effect=[graphql, first, last]), \
                 patch.object(update_cves.time, "sleep"):
             with self.assertRaises(update_cves.IncompleteSearch):
-                list(update_cves.search_range(update_cves.GitHubClient("token"),
+                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
                     '"CVE-2026" exploit in:readme', "pushed", query, query))
 
     def test_single_day_rejects_unconfirmed_shortfall(self):
         query = date(2026, 11, 6)
-        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc"}
+        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc", "description": None}
         graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
                                        "pageInfo": {"hasNextPage": False}},
                             "rateLimit": {"remaining": 100}}}
         for rest in ({"total_count": 2, "incomplete_results": True,
-                      "items": [{"full_name": "owner/poc"}]},
+                      "items": [{"full_name": "owner/poc", "html_url": "https://github.com/owner/poc",
+                                 "description": None}]},
                      {"total_count": 2, "incomplete_results": False,
-                      "items": [{"full_name": "other/poc"}]}):
+                      "items": [{"full_name": "other/poc", "html_url": "https://github.com/other/poc",
+                                 "description": None}]}):
             with self.subTest(rest=rest), patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
                 with self.assertRaises(update_cves.IncompleteSearch):
-                    list(update_cves.search_range(update_cves.GitHubClient("token"),
+                    list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
                         '"CVE-2026" poc in:readme', "pushed", query, query))
     def test_single_day_rejects_matching_empty_shortfall(self):
         query = date(2026, 11, 6)
@@ -548,17 +555,18 @@ class DiscoveryStateTests(unittest.TestCase):
         rest = {"total_count": 1, "incomplete_results": False, "items": []}
         with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
             with self.assertRaises(update_cves.IncompleteSearch):
-                list(update_cves.search_range(update_cves.GitHubClient("token"),
+                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
                     '"CVE-2026" poc in:readme', "pushed", query, query))
 
     def test_multi_day_rejects_matching_shortfall(self):
         start, end = date(2026, 11, 6), date(2026, 11, 7)
-        repo = {"nameWithOwner": "owner/poc"}
+        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc", "description": None}
         graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
                                        "pageInfo": {"hasNextPage": False}},
                             "rateLimit": {"remaining": 100}}}
         rest = {"total_count": 2, "incomplete_results": False,
-                "items": [{"full_name": "owner/poc"}]}
+                "items": [{"full_name": "owner/poc", "html_url": "https://github.com/owner/poc",
+                           "description": None}]}
         with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
             with self.assertRaises(update_cves.IncompleteSearch):
                 list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
@@ -566,15 +574,16 @@ class DiscoveryStateTests(unittest.TestCase):
 
     def test_single_day_rejects_api_count_disagreement(self):
         query = date(2026, 11, 6)
-        repo = {"nameWithOwner": "owner/poc"}
+        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc", "description": None}
         graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
                                        "pageInfo": {"hasNextPage": False}},
                             "rateLimit": {"remaining": 100}}}
         rest = {"total_count": 3, "incomplete_results": False,
-                "items": [{"full_name": "owner/poc"}]}
+                "items": [{"full_name": "owner/poc", "html_url": "https://github.com/owner/poc",
+                           "description": None}]}
         with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
             with self.assertRaises(update_cves.IncompleteSearch):
-                list(update_cves.search_range(update_cves.GitHubClient("token"),
+                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
                     '"CVE-2026" poc in:readme', "pushed", query, query))
 
     def test_reserved_candidate_is_visible_before_enrichment_and_rejection_withdraws_it(self):
@@ -1241,13 +1250,101 @@ class DiscoveryStateTests(unittest.TestCase):
         search.assert_called_once()
         self.assertEqual(current, [end])
 
+    def test_classification_crossing_readme_budget_keeps_current_incomplete(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        cve, name, revision = "CVE-2022-25638", "researcher/old-collection", "a" * 40
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "description": None, "pushedAt": "2026-12-13T07:30:00Z"}
+        clock = [0.0]
+        current, processed, failures = [], set(), []
+        def classify(*_args):
+            clock[0] = 1000.0
+            return {cve}
+        with patch.object(update_cves.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(update_cves, "search_readme_window", return_value=[repo]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: f"Proof of concept for {cve}"},
+                    {name: [{"name": "exploit.py", "type": "blob"}]}, {name: revision}, {})), \
+                patch.object(update_cves, "readme_old_cve_candidates", return_value={cve}), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves, "qualifying_repo_cves", side_effect=classify) as classifier, \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            found = update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                readme_processed=processed, readme_budget_seconds=480,
+                completed_readme_current=current, failures=failures)
+        classifier.assert_called_once()
+        self.assertEqual(found, {})
+        self.assertEqual(processed, set())
+        self.assertEqual(current, [])
+
+    def test_empty_readme_candidate_after_budget_is_not_processed(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        name, revision = "researcher/large-catalogue", "a" * 40
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "description": None, "pushedAt": "2026-12-13T07:30:00Z"}
+        clock = [0.0]
+        def candidates(*_args):
+            clock[0] = 1000.0
+            return set()
+        current, processed, failures = [], set(), []
+        with patch.object(update_cves.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(update_cves, "search_readme_window", return_value=[repo]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: "A large CVE catalogue"}, {name: []}, {name: revision}, {})), \
+                patch.object(update_cves, "readme_old_cve_candidates", side_effect=candidates) as classify, \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                readme_processed=processed, readme_budget_seconds=480,
+                failures=failures, completed_readme_current=current)
+        classify.assert_called_once()
+        self.assertEqual(processed, set())
+        self.assertEqual(current, [])
+
+    def test_budget_during_review_queue_update_restores_existing_row(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        name, cve, revision = "researcher/old-collection", "CVE-2022-25638", "a" * 40
+        row = {"cve": cve, "repository": name, "revision": revision,
+               "last_replayed_at": "2026-12-12T07:00:00+00:00"}
+        pending = {(cve, name): row.copy()}
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "description": None, "pushedAt": "2026-12-13T07:30:00Z"}
+        clock = [0.0]
+        def source_paths(_repo):
+            clock[0] = 1000.0
+            return {cve}
+        current, processed, failures = [], set(), []
+        with patch.object(update_cves.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(update_cves, "search_readme_window", return_value=[repo]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: f"Proof of concept for {cve}"},
+                    {name: [{"name": cve, "type": "tree"}]}, {name: revision}, {})), \
+                patch.object(update_cves, "readme_nested_source_cves", return_value=set()), \
+                patch.object(update_cves, "readme_old_cve_candidates", return_value={cve}), \
+                patch.object(update_cves, "qualifying_repo_cves", return_value=set()), \
+                patch.object(update_cves, "readme_source_path_cves", side_effect=source_paths), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                readme_processed=processed, description_pending=pending,
+                readme_budget_seconds=480, failures=failures, completed_readme_current=current)
+        self.assertEqual(pending, {(cve, name): row})
+        self.assertEqual(processed, set())
+        self.assertEqual(current, [])
+
     def test_pending_replay_budget_does_not_change_unattempted_timestamp(self):
         end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
         cve, name = "CVE-2022-25638", "researcher/pending-replay"
         row = {"cve": cve, "repository": name, "revision": "a" * 40,
                "last_replayed_at": "2026-12-12T07:00:00+00:00"}
         pending = {(cve, name): row.copy()}
-        failures = []
+        failures, current = [], []
         with patch.object(update_cves, "search_readme_window", return_value=[]), \
                 patch.object(update_cves, "http_json",
                              side_effect=update_cves.ReadmeBudgetExhausted("replay deferred")) as fetch, \
@@ -1257,11 +1354,308 @@ class DiscoveryStateTests(unittest.TestCase):
                 "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
                 include_readmes=True, readme_window_end=end,
                 readme_checkpoint=end.isoformat(), description_pending=pending,
-                readme_budget_seconds=480, failures=failures)
+                readme_budget_seconds=480, failures=failures,
+                completed_readme_current=current)
         fetch.assert_called_once()
         self.assertIsNotNone(fetch.call_args.kwargs["deadline"])
         self.assertEqual(failures, [])
         self.assertEqual(pending[(cve, name)], row)
+        self.assertEqual(current, [end])
+
+    def test_processed_description_only_overlap_does_not_reopen_current_hour(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        cve, name = "CVE-2022-25638", "researcher/description-only"
+        pushed = "2026-12-13T07:30:00Z"
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "description": None, "pushedAt": pushed}
+        processed = {f"{name}|{pushed}"}
+        pending = {(cve, name): {"cve": cve, "repository": name, "revision": "a" * 40}}
+        current, failures = [], []
+        with patch.object(update_cves, "search_readme_window", return_value=[repo]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    set(), {}, {}, {}, {}, {name})), \
+                patch.object(update_cves, "http_json") as replay, \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                readme_processed=processed, description_pending=pending,
+                readme_budget_seconds=480, failures=failures, completed_readme_current=current)
+        replay.assert_not_called()
+        self.assertEqual(current, [end])
+        self.assertEqual(processed, {f"{name}|{pushed}"})
+        self.assertEqual(failures, [])
+
+    def test_description_replay_does_not_consume_backlog_candidate_cap(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        cve, replay_name = "CVE-2022-25638", "a/replay"
+        pushed = "2026-12-13T07:30:00Z"
+        replay = {"nameWithOwner": replay_name, "url": f"https://github.com/{replay_name}",
+                  "description": None, "pushedAt": pushed}
+        backlog = [{"nameWithOwner": f"z/backlog-{n}",
+                    "url": f"https://github.com/z/backlog-{n}",
+                    "description": None, "pushedAt": "2026-12-13T04:30:00Z"}
+                   for n in range(2)]
+        def search(_client, start, _end, _deadline):
+            return [replay] if start.hour == 5 else backlog
+        def defer(names):
+            return set(), {}, {}, {}, {}, set(names)
+        processed = {f"{replay_name}|{pushed}"}
+        pending = {(cve, replay_name): {"cve": cve, "repository": replay_name,
+                                        "revision": "a" * 40}}
+        with patch.object(update_cves, "README_BACKLOG_CANDIDATE_LIMIT", 2), \
+                patch.object(update_cves, "search_readme_window", side_effect=search), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", side_effect=defer) as hydrate, \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=4)).isoformat(),
+                readme_processed=processed, description_pending=pending,
+                readme_budget_seconds=480)
+        selected = {name for call in hydrate.call_args_list for name in call.args[0]}
+        self.assertEqual(selected, {replay_name, "z/backlog-0", "z/backlog-1"})
+
+    def test_replay_priority_compares_timezone_aware_instants(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        cve = "CVE-2022-25638"
+        rows = [(f"owner/early-{n:02d}", "2026-12-12T05:00:00+00:00") for n in range(15)]
+        rows += [("owner/offset", "2026-12-12T08:00:00+02:00"),
+                 ("owner/utc", "2026-12-12T07:00:00+00:00")]
+        pending = {(cve, name): {"cve": cve, "repository": name,
+                                 "revision": "a" * 40, "last_replayed_at": stamp}
+                   for name, stamp in rows}
+        with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json",
+                             side_effect=update_cves.ReadmeBudgetExhausted("replay deferred")) as replay, \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=end.isoformat(), description_pending=pending,
+                readme_budget_seconds=480, failures=[])
+        query = replay.call_args.kwargs["data"]["query"]
+        self.assertIn('name: "offset"', query)
+        self.assertNotIn('name: "utc"', query)
+
+    def test_blocked_search_does_not_start_pending_tree_replay(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        name = "researcher/old-collection"
+        progress = {name: {"revision": "a" * 40, "trees": {"b" * 40: False}}}
+        failures, current = [], []
+        with patch.object(update_cves, "search_readme_window",
+                          side_effect=update_cves.GitHubRateLimitError("quota exhausted")), \
+                patch.object(update_cves, "http_json") as replay, \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                readme_tree_progress=progress, readme_budget_seconds=480,
+                failures=failures, completed_readme_current=current)
+        replay.assert_not_called()
+        self.assertEqual(progress, {name: {"revision": "a" * 40, "trees": {"b" * 40: False}}})
+        self.assertEqual(current, [])
+        self.assertTrue(failures)
+
+    def test_invalid_replay_alias_does_not_starve_healthy_tree(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        bad, good = "a/bad", "z/good"
+        revision = "a" * 40
+        repo = {"nameWithOwner": good, "url": f"https://github.com/{good}",
+                "description": None, "pushedAt": "2026-12-13T04:30:00Z",
+                "defaultBranchRef": {"target": {"oid": revision}}}
+        cases = (
+            (None, [{"type": "INTERNAL", "path": ["repo0", "defaultBranchRef", "target"],
+                     "message": "alias unavailable"}], "alias unavailable"),
+            ({"nameWithOwner": bad, "description": None}, [], "replay is invalid"),
+        )
+        for bad_repo, errors, expected in cases:
+            with self.subTest(expected=expected):
+                progress = {name: {"revision": revision, "trees": {"b" * 40: False}}
+                            for name in (bad, good)}
+                payload = {"data": {"repo0": bad_repo, "repo1": repo,
+                                    "rateLimit": {"remaining": 100}}, "errors": errors}
+                failures, current = [], []
+                def scan(row, _headers, **kwargs):
+                    self.assertEqual(row["nameWithOwner"], good)
+                    kwargs["progress"].pop(good)
+                    return set()
+                with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                        patch.object(update_cves, "http_json", return_value=payload), \
+                        patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                            {good}, {good: "CVE-2022-25638 PoC"},
+                            {good: [{"name": "CVE-2022-25638", "type": "tree"}]}, {good: revision}, {})), \
+                        patch.object(update_cves, "readme_nested_source_cves", side_effect=scan) as tree_scan, \
+                        patch.object(update_cves, "attach_source_artifacts"), \
+                        patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                        patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+                    update_cves.discover_github_pocs(
+                        "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                        include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                        readme_tree_progress=progress, readme_budget_seconds=480,
+                        failures=failures, completed_readme_current=current)
+                tree_scan.assert_called_once()
+                self.assertIn(bad, progress)
+                self.assertNotIn(good, progress)
+                self.assertEqual(len(failures), 1)
+                self.assertIn(bad, failures[0])
+                self.assertIn(expected, failures[0])
+                self.assertEqual(current, [])
+
+    def test_partial_replay_omission_is_local_but_global_limit_is_not(self):
+        aliases = {"repo0", "repo1"}
+        payload = {"data": {"repo1": {"nameWithOwner": "z/good"},
+                            "rateLimit": {"remaining": 100}}}
+        rows, errors = update_cves.github_repository_data(payload, aliases, allow_partial=True)
+        self.assertEqual(rows["repo1"]["nameWithOwner"], "z/good")
+        self.assertIn("repo0", errors)
+        payload["errors"] = [{"type": "INTERNAL", "path": ["repo0", "defaultBranchRef"],
+                              "message": "specific alias failure"}]
+        _, errors = update_cves.github_repository_data(payload, aliases, allow_partial=True)
+        self.assertEqual(errors["repo0"], "specific alias failure")
+        payload["errors"] = [
+            {"type": "INTERNAL", "path": ["repo0"], "message": "alias unavailable"},
+            {"type": "RATE_LIMITED", "message": "quota exhausted"},
+        ]
+        with self.assertRaises(update_cves.GitHubRateLimitError):
+            update_cves.github_repository_data(payload, aliases, allow_partial=True)
+        payload["errors"] = [None]
+        payload["data"]["rateLimit"]["remaining"] = 0
+        with self.assertRaises(update_cves.GitHubRateLimitError):
+            update_cves.github_repository_data(payload, aliases, allow_partial=True)
+        payload["data"]["rateLimit"] = {}
+        payload["errors"] = [None, {"type": "RATE_LIMITED", "message": "quota exhausted"}]
+        with self.assertRaisesRegex(update_cves.GitHubRateLimitError, "quota exhausted"):
+            update_cves.github_repository_data(payload, aliases, allow_partial=True)
+
+    def test_renamed_description_replay_migrates_pending_pair(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        old, new, cve = "researcher/old", "researcher/new", "CVE-2022-25638"
+        old_row = {"cve": cve, "repository": old, "revision": "a" * 40,
+                   "last_replayed_at": "2026-12-12T08:00:00+02:00"}
+        current_row = {"cve": cve, "repository": new, "revision": "b" * 40,
+                       "last_replayed_at": "2026-12-12T07:00:00+00:00", "reason": "canonical row"}
+        pending = {(cve, old): old_row, (cve, new): current_row}
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "description_pending": list(pending.values())}))
+        self.assertEqual(len(update_cves.load_discovery_state()["description_pending"]), 2)
+        repo = {"nameWithOwner": new, "url": f"https://github.com/{new}",
+                "description": None, "pushedAt": "2026-12-13T04:30:00Z"}
+        payload = {"data": {"repo0": repo, "repo1": repo, "rateLimit": {"remaining": 100}}}
+        with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    set(), {}, {}, {}, {}, {new})), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                description_pending=pending, readme_budget_seconds=480)
+        self.assertNotIn((cve, old), pending)
+        self.assertEqual(pending[(cve, new)]["repository"], new)
+        self.assertEqual(pending[(cve, new)]["revision"], "b" * 40)
+        self.assertEqual(pending[(cve, new)]["reason"], "canonical row")
+        self.assertEqual(pending[(cve, new)]["last_replayed_at"], current_row["last_replayed_at"])
+
+        later_old = {**old_row, "last_replayed_at": "2026-12-12T10:00:00+02:00"}
+        pending = {(cve, old): later_old, (cve, new): current_row.copy()}
+        with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    set(), {}, {}, {}, {}, {new})), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                description_pending=pending, readme_budget_seconds=480)
+        self.assertEqual(pending[(cve, new)]["revision"], "b" * 40)
+        self.assertEqual(pending[(cve, new)]["last_replayed_at"], "2026-12-12T08:00:00+00:00")
+
+    def test_renamed_replay_to_blacklisted_repository_clears_stale_work(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        old, new, cve = "researcher/old", "researcher/blocked", "CVE-2022-25638"
+        progress = {old: {"revision": "a" * 40, "trees": {"b" * 40: False}}}
+        pending = {(cve, old): {"cve": cve, "repository": old, "revision": "a" * 40},
+                   (cve, new): {"cve": cve, "repository": new, "revision": "b" * 40}}
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "description_pending": list(pending.values())}))
+        self.assertEqual(len(update_cves.load_discovery_state()["description_pending"]), 2)
+        repo = {"nameWithOwner": new, "url": f"https://github.com/{new}",
+                "description": None, "pushedAt": "2026-12-13T04:30:00Z"}
+        payload = {"data": {"repo0": repo, "rateLimit": {"remaining": 100}}}
+        current = []
+        with patch.object(update_cves, "load_blacklist", return_value={new}), \
+                patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload) as replay, \
+                patch.object(update_cves.GitHubClient, "fetch_readmes") as hydrate, \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                description_pending=pending, readme_tree_progress=progress,
+                readme_budget_seconds=480, completed_readme_current=current)
+        hydrate.assert_not_called()
+        self.assertIn('name: "old"', replay.call_args.kwargs["data"]["query"])
+        self.assertNotIn('name: "blocked"', replay.call_args.kwargs["data"]["query"])
+        self.assertEqual(progress, {})
+        self.assertEqual(pending, {})
+        self.assertEqual(current, [end])
+
+    def test_later_readme_search_keeps_validated_topic_evidence(self):
+        cve, name = "CVE-2026-1234", "owner/poc-0"
+        topic_hit = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                     "description": None, "repositoryTopics": {"nodes": [
+                         {"topic": {"name": "cve-2026-1234"}}, {"topic": {"name": "poc"}}]}}
+        readme_hit = {key: value for key, value in topic_hit.items() if key != "repositoryTopics"}
+        def search(_client, terms):
+            if "in:name,description,topics" in terms:
+                return [topic_hit]
+            if "poc in:readme" in terms:
+                return [readme_hit]
+            return []
+        with patch.object(update_cves, "search_without_range", side_effect=search), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {}, {name: [{"name": "exploit.py", "type": "blob"}]},
+                    {name: "a" * 40}, {})), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            found = update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter={cve})
+        self.assertEqual(found[cve], [f"https://github.com/{name}"])
+
+    def test_description_overlap_keeps_topics_before_candidate_deduplication(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        cve, name = "CVE-2022-25638", "owner/project"
+        topic_hit = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                     "description": cve, "pushedAt": "2026-12-12T20:00:00Z",
+                     "repositoryTopics": {"nodes": [{"topic": {"name": "poc"}}]}}
+        later_hit = {key: value for key, value in topic_hit.items() if key != "repositoryTopics"}
+        calls = []
+        def search(_client, _terms, _qualifier, _start, _end):
+            calls.append(1)
+            return [topic_hit] if len(calls) == 1 else [later_hit]
+        with patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {}, {name: [{"name": f"{cve}-poc.py", "type": "blob"}]},
+                    {name: "a" * 40}, {})), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves.source_artifacts, "approved_artifact_links",
+                             return_value=[f"https://github.com/{name}/blob/{'a' * 40}/{cve}-poc.py"]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            found = update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_descriptions=True, description_window_end=end,
+                description_checkpoint=(end - timedelta(hours=36)).isoformat(),
+                description_processed=set())
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(found[cve],
+                         [f"https://github.com/{name}/blob/{'a' * 40}/{cve}-poc.py"])
 
     def test_saved_tree_progress_replays_after_repository_leaves_search(self):
         end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
@@ -1272,6 +1666,7 @@ class DiscoveryStateTests(unittest.TestCase):
                  "readme_current": end.isoformat(), "readme_tree_progress": progress}
         self.assertFalse(update_cves.readme_coverage_is_contiguous(state))
         repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "description": None,
                 "pushedAt": "2026-12-13T04:30:00Z",
                 "defaultBranchRef": {"target": {"oid": revision}}}
         payload = {"data": {"repo0": repo, "rateLimit": {"remaining": 100}}}
@@ -1303,6 +1698,146 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertEqual(current, [end])
         self.assertEqual(progress, {})
         self.assertTrue(update_cves.readme_coverage_is_contiguous(state))
+
+    def test_completed_tree_scan_survives_later_classification_budget(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        name, cve, revision = "researcher/old-collection", "CVE-2022-25638", "b" * 40
+        old_record = {"revision": "a" * 40, "trees": {"a" * 40: False}}
+        completed_record = {"revision": revision, "trees": {"b" * 40: True}}
+        progress, processed = {name: old_record}, set()
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "description": None, "pushedAt": "2026-12-13T04:30:00Z"}
+        payload = {"data": {"repo0": repo, "rateLimit": {"remaining": 100}}}
+        clock = [0.0]
+        def scan(_repo, _headers, **kwargs):
+            self.assertTrue(kwargs["keep_progress"])
+            kwargs["progress"][name] = completed_record
+            return {cve}
+        def classify(*_args):
+            clock[0] = 1000.0
+            return {cve}
+        with patch.object(update_cves.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: f"Proof of concept for {cve} in {cve}/exploit.py"},
+                    {name: [{"name": cve, "type": "tree"}]}, {name: revision}, {})), \
+                patch.object(update_cves, "readme_nested_source_cves", side_effect=scan), \
+                patch.object(update_cves, "readme_old_cve_candidates", return_value={cve}), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves, "qualifying_repo_cves", side_effect=classify), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            current, failures = [], []
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                readme_processed=processed, readme_tree_progress=progress,
+                readme_budget_seconds=480, failures=failures, completed_readme_current=current)
+        self.assertEqual(current, [])
+        self.assertEqual(progress, {name: completed_record})
+        self.assertEqual(processed, set())
+
+        clock[0] = 0.0
+        with patch.object(update_cves.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: f"Proof of concept for {cve} in {cve}/exploit.py"},
+                    {name: [{"name": cve, "type": "tree"}]}, {name: revision}, {})), \
+                patch.object(update_cves, "readme_nested_source_cves", side_effect=scan), \
+                patch.object(update_cves, "readme_old_cve_candidates", return_value={cve}), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves, "qualifying_repo_cves", return_value={cve}), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            current = []
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, readme_checkpoint=end.isoformat(),
+                readme_processed=processed, readme_tree_progress=progress,
+                readme_budget_seconds=480, completed_readme_current=current)
+        self.assertEqual(progress, {})
+        self.assertEqual(current, [end])
+        self.assertEqual(processed, {f"{name}|{repo['pushedAt']}"})
+
+    def test_renamed_replay_preserves_tree_progress_until_new_name_is_scanned(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        old, new, cve = "researcher/old-collection", "researcher/new-collection", "CVE-2022-25638"
+        revision = "a" * 40
+        record = {"revision": revision, "trees": {"b" * 40: False}}
+        progress = {old: record}
+        repo = {"nameWithOwner": new, "url": f"https://github.com/{new}",
+                "description": None, "pushedAt": "2026-12-13T04:30:00Z",
+                "defaultBranchRef": {"target": {"oid": revision}}}
+        payload = {"data": {"repo0": repo, "rateLimit": {"remaining": 100}}}
+        current, processed = [], set()
+
+        with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    set(), {}, {}, {}, {}, {new})), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
+                readme_processed=processed, readme_tree_progress=progress,
+                readme_budget_seconds=480, completed_readme_current=current)
+        self.assertEqual(progress, {new: record})
+        self.assertEqual(current, [])
+        self.assertEqual(processed, set())
+
+        def scan(row, _headers, **kwargs):
+            self.assertEqual(row["nameWithOwner"], new)
+            self.assertEqual(kwargs["progress"][new], record)
+            kwargs["progress"].pop(new)
+            return {cve}
+
+        with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {new}, {new: f"Proof of concept for {cve} in {cve}/exploit.py"},
+                    {new: [{"name": cve, "type": "tree"}]}, {new: revision}, {})), \
+                patch.object(update_cves, "readme_nested_source_cves", side_effect=scan), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
+                readme_processed=processed, readme_tree_progress=progress,
+                readme_budget_seconds=480, completed_readme_current=current)
+        self.assertEqual(progress, {})
+        self.assertEqual(processed, {f"{new}|{repo['pushedAt']}"})
+        self.assertEqual(current, [end])
+
+    def test_invalid_replay_metadata_keeps_progress_and_current_incomplete(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        name = "researcher/old-collection"
+        progress = {name: {"revision": "a" * 40, "trees": {"b" * 40: False}}}
+        repo = {"nameWithOwner": name, "description": None,
+                "pushedAt": "2026-12-13T04:30:00Z"}
+        payload = {"data": {"repo0": repo, "rateLimit": {"remaining": 100}}}
+        failures, current = [], []
+        with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes") as hydrate, \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
+                readme_tree_progress=progress, readme_budget_seconds=480,
+                failures=failures, completed_readme_current=current)
+        hydrate.assert_not_called()
+        self.assertEqual(len(failures), 1)
+        self.assertIn("replay is invalid", failures[0])
+        self.assertEqual(current, [])
+        self.assertIn(name, progress)
 
     def test_timestamp_search_uses_utc_seconds(self):
         start = datetime(2026, 12, 13, 6, 5, 6, 123456,
@@ -1535,7 +2070,7 @@ class DiscoveryStateTests(unittest.TestCase):
                 raise update_cves.IncompleteSearch("search count changed", 130)
             return []
 
-        with patch.object(update_cves, "search_range", side_effect=search), \
+        with patch.object(update_cves, "search_range_pages", side_effect=search), \
                 patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
                 patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
             update_cves.discover_github_pocs(
@@ -1545,11 +2080,16 @@ class DiscoveryStateTests(unittest.TestCase):
                 completed_readme=completed, completed_readme_current=current)
         self.assertEqual(completed, [end])
         self.assertEqual(current, [end])
-        self.assertTrue(any((high - low).total_seconds() < 300 for low, high in calls))
+        first = end - timedelta(hours=3)
+        self.assertEqual(calls[:3], [
+            (first, first + timedelta(minutes=10, seconds=-1)),
+            (first + timedelta(minutes=5), first + timedelta(minutes=10, seconds=-1)),
+            (first, first + timedelta(minutes=5, seconds=-1)),
+        ])
 
     def test_readme_slice_budget_stops_before_another_request(self):
         start = datetime(2026, 12, 13, 6, tzinfo=timezone.utc)
-        with patch.object(update_cves.time, "monotonic", side_effect=[0, 0, 2]), \
+        with patch.object(update_cves.time, "monotonic", side_effect=[0, 2]), \
                 patch.object(update_cves, "search_range", return_value=[]) as search:
             with self.assertRaises(update_cves.ReadmeBudgetExhausted):
                 list(update_cves.search_readme_window(
