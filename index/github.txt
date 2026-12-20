@@ -17107,7 +17107,6 @@ CVE-2025-24016 - https://github.com/MuhammadWaseem29/CVE-2025-24016
 CVE-2025-24016 - https://github.com/rxerium/CVE-2025-24016
 CVE-2025-24035 - https://github.com/MSeymenD/cve-2025-24035-rds-websocket-dos-test
 CVE-2025-24054 - https://github.com/0x6rss/CVE-2025-24071_PoC
-CVE-2025-24054 - https://github.com/basekilll/CVE-2025-24054_PoC
 CVE-2025-24054 - https://github.com/helidem/CVE-2025-24054_CVE-2025-24071-PoC
 CVE-2025-24054 - https://github.com/Marcejr117/CVE-2025-24071_PoC
 CVE-2025-24054 - https://github.com/moften/CVE-2025-24054
@@ -17118,7 +17117,6 @@ CVE-2025-24071 - https://github.com/0x6rss/CVE-2025-24071_PoC
 CVE-2025-24071 - https://github.com/AC8999/CVE-2025-24071
 CVE-2025-24071 - https://github.com/afkfr0mkeyb0ard/CustomKaliSetup
 CVE-2025-24071 - https://github.com/aleongx/CVE-2025-24071
-CVE-2025-24071 - https://github.com/basekilll/CVE-2025-24054_PoC
 CVE-2025-24071 - https://github.com/cesarbtakeda/Windows-Explorer-CVE-2025-24071
 CVE-2025-24071 - https://github.com/ctabango/CVE-2025-24071_PoCExtra
 CVE-2025-24071 - https://github.com/DeshanFer94/CVE-2025-24071-POC-NTLMHashDisclosure-
@@ -31104,3 +31102,4 @@ CVE-2026-156237 - https://github.com/tyldx/shandong-school-deeplink-jsbridge
 CVE-2026-43499 - https://github.com/molakesizhanfangguangmang/sharp-803sh-temp-root
 CVE-2026-98260 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
 CVE-2026-99491 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
+CVE-2021-44228 - https://github.com/johnyProDev/CVE-2021-44228-Essay
