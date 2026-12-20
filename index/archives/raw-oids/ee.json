@@ -17,18 +17,18 @@
       "oid": "0034fb13cda7263471f957501dc2174c73577522"
     },
     "https://raw.githubusercontent.com/dexteon/cve-2023-21608-poc/312d437f85959258b3b99a43f6ed9e75a902359c/poc.py": {
-      "checked_at": "2026-12-13T04:25:17Z",
+      "checked_at": "2026-12-20T05:06:06Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:25:17Z"
+      "next_check_at": "2026-12-27T05:06:06Z"
     },
     "https://raw.githubusercontent.com/dinosn/cve-2026-21606/3bddaf8b654690886394d7a5c4a2362fdc44e0a4/poc.py": {
       "checked_at": "2026-12-13T04:25:23Z",
       "oid": "41db2c30233828643ecc3bf3863ea1918f2b7638"
     },
     "https://raw.githubusercontent.com/ghost-bx1/cloudflare-exploits-cve-2026-14440-cve-2026-3125-cve-2025-0651/6497e3476a8f47b24b1fd8eeefe774b72cdfb242/CVE-2026-14440/exploit.py": {
-      "checked_at": "2026-12-13T04:26:06Z",
+      "checked_at": "2026-12-20T05:06:08Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:06Z"
+      "next_check_at": "2026-12-27T05:06:08Z"
     },
     "https://raw.githubusercontent.com/sfewer-r7/cve-2026-123007/96ed510e0154b98ed70045944b3256b26e01d00a/simple-trigger-poc.py": {
       "checked_at": "2026-12-13T04:30:10Z",

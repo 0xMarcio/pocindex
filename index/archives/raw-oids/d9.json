@@ -9,14 +9,14 @@
       "oid": "ca4956f7fc01ba6317f30f2b21ecb6310bdc2e7a"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2025-2746/5c7ac249460718acf5b2244870387d6d76d4e8b3/scanner.py": {
-      "checked_at": "2026-12-13T04:27:25Z",
+      "checked_at": "2026-12-20T05:06:16Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:26Z"
+      "next_check_at": "2026-12-27T05:06:16Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-41176/d6354e1c9e6f4ea977dfe3dbc842842b1b4837b9/scanner.py": {
-      "checked_at": "2026-12-13T04:27:55Z",
+      "checked_at": "2026-12-20T05:53:26Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:56Z"
+      "next_check_at": "2026-12-27T05:53:27Z"
     },
     "https://raw.githubusercontent.com/sanaullahamanullah/nemesiis/728dd7202c8f737d7b9e207b2fa7d9b1b2700e55/iisniper.py": {
       "checked_at": "2026-12-13T06:38:49Z",
@@ -27,9 +27,9 @@
       "oid": "79d84ed69483371be56599eec2612219bee2f109"
     },
     "https://raw.githubusercontent.com/shohruhyuldashev/cve-2026-86777-alchemycms-navigation-disclosure/6a5a243594bf82307d48d926b5be2584ca730155/README.md": {
-      "checked_at": "2026-12-13T04:30:15Z",
+      "checked_at": "2026-12-20T06:47:14Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:15Z"
+      "next_check_at": "2026-12-27T06:47:14Z"
     }
   },
   "version": 1

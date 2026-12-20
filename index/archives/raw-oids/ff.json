@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/0xdeadbeefnetwork/php-heap-aslr/11c816fbd71dca376c85fc9fb5051ea4383638f4/exploit.py": {
-      "checked_at": "2026-12-13T04:23:17Z",
+      "checked_at": "2026-12-20T05:06:00Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:18Z"
+      "next_check_at": "2026-12-27T05:06:00Z"
     },
     "https://raw.githubusercontent.com/ghost-bx1/java-exploits/7294a3427f0a6b1d5b749caab377e73cd0240bbe/cve-2026-114938/exploit.py": {
       "checked_at": "2026-12-13T04:26:11Z",
@@ -18,9 +18,9 @@
       "oid": "8b7835a92e803bacb2156e9c1a5004dd8f2eb118"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-35273/0148791e566afa9e011474e76c078f650576b026/scanner.py": {
-      "checked_at": "2026-12-13T04:27:52Z",
+      "checked_at": "2026-12-20T05:53:23Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:52Z"
+      "next_check_at": "2026-12-27T05:53:23Z"
     },
     "https://raw.githubusercontent.com/lysophavin18/cve-2026-119977/31f1bc2553b6b1cfc665529c0c214e6302834f02/exploit.py": {
       "checked_at": "2026-12-13T04:28:49Z",

@@ -13,9 +13,9 @@
       "oid": "e45da6a3a9744f466b475e9f439fd2f33b9fb63d"
     },
     "https://raw.githubusercontent.com/ghost-bx1/cve-2025-24813-apache-tomcat-rce/5046b54b5972c7c967376ab69212e95d76a5c064/poc.py": {
-      "checked_at": "2026-12-13T04:26:06Z",
+      "checked_at": "2026-12-20T05:06:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:07Z"
+      "next_check_at": "2026-12-27T05:06:09Z"
     },
     "https://raw.githubusercontent.com/googlesky/cve-2026-100105/e1f2cbcbf2ed7a72ebb6425ef3efa4141f2df25e/poc.py": {
       "checked_at": "2026-12-13T04:26:47Z",
@@ -26,9 +26,9 @@
       "oid": "6ec8870f11512a9cea0f907cbab9f902b5e64b8a"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-46339/32e2701bef07c6ccab63522171b8ace9dd11960c/scanner.py": {
-      "checked_at": "2026-12-13T04:28:01Z",
+      "checked_at": "2026-12-20T06:46:59Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:02Z"
+      "next_check_at": "2026-12-27T06:47:00Z"
     },
     "https://raw.githubusercontent.com/kelnor/cve-2026-3494_verfication/b719e2e6d97f63f4b3768f7509daffc0abeac908/poc/poc.py": {
       "checked_at": "2026-12-13T04:28:18Z",

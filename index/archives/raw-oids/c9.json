@@ -9,9 +9,9 @@
       "oid": "1d9e3958e301d73dbc0080e7174ab07c22691032"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-20253/cffb993587a3893f9a3a0aaeb2b185ba8ebd0270/scanner.py": {
-      "checked_at": "2026-12-13T04:27:36Z",
+      "checked_at": "2026-12-20T05:53:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:36Z"
+      "next_check_at": "2026-12-27T05:53:09Z"
     },
     "https://raw.githubusercontent.com/llcforge/cve-2026-115560/c060357c97697294037f4b112869c2adf671853d/poc.py": {
       "checked_at": "2026-12-13T04:28:35Z",
@@ -22,9 +22,9 @@
       "oid": "fff34bb44dc1c73947990a71425d1f07cad91b2e"
     },
     "https://raw.githubusercontent.com/zerodayevil/cve-2026-41096-poc/00bc533194ba461338fee3aa3e68bfd7e7069b2c/poc.py": {
-      "checked_at": "2026-12-13T04:31:31Z",
+      "checked_at": "2026-12-20T06:47:17Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:31:31Z"
+      "next_check_at": "2026-12-27T06:47:17Z"
     }
   },
   "version": 1

@@ -5,9 +5,9 @@
       "oid": "97781f0496f5f7496eab346a2046bcf6165580bf"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-41452/daf5c6373b8790cd80ed8d1f8c38099adc5d1692/scanner.py": {
-      "checked_at": "2026-12-13T04:27:56Z",
+      "checked_at": "2026-12-20T05:53:27Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:57Z"
+      "next_check_at": "2026-12-27T05:53:27Z"
     },
     "https://raw.githubusercontent.com/krevetkqqq/cve-2023-41346/684ddedc863297791f19e2f456eca8e304dd8c5c/mock/mock.py": {
       "checked_at": "2026-12-13T04:28:25Z",

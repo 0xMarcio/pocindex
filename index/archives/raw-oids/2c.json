@@ -9,9 +9,9 @@
       "oid": "8f6c3a1764c048d812a65d01ca46d5e6cae302c8"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-21891/14e4de2dc37444e8338c50e3c14b2ed4cce90d89/scanner.py": {
-      "checked_at": "2026-12-13T04:27:38Z",
+      "checked_at": "2026-12-20T05:53:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:38Z"
+      "next_check_at": "2026-12-27T05:53:11Z"
     },
     "https://raw.githubusercontent.com/krevetkqqq/cve-2014-8361/f4e7bcf95bb8b739659ee2cbecc1ca589048cfd5/mock/mock_miniigd.py": {
       "checked_at": "2026-12-13T04:28:22Z",

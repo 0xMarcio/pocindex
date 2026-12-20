@@ -21,9 +21,9 @@
       "oid": "56e8ef856f0ecfe66e1e7c1a38f4a9f8032920e8"
     },
     "https://raw.githubusercontent.com/k52-ai/k52-cve-arsenal/903758cda84b52644e1db22762a12f97c0cab432/CVE-2018-7600/drupal.py": {
-      "checked_at": "2026-12-13T04:28:14Z",
+      "checked_at": "2026-12-20T06:47:07Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:14Z"
+      "next_check_at": "2026-12-27T06:47:07Z"
     },
     "https://raw.githubusercontent.com/krevetkqqq/cve-2023-32311/aaf4ef9fe1a30de9ef920c08bfed7c9ce77fcf14/mock/mock.py": {
       "checked_at": "2026-12-13T04:28:24Z",

@@ -1,19 +1,19 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/ghost-bx1/cve-2026-48356-magento-file-upload-rce/90800d430bf4f4d76b286a372f7c8b5c48517734/poc.py": {
-      "checked_at": "2026-12-13T04:26:08Z",
+      "checked_at": "2026-12-20T05:06:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:08Z"
+      "next_check_at": "2026-12-27T05:06:10Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-20963/19dfca2466ca90c6838b084a9d9bd42b85863d34/scanner.py": {
-      "checked_at": "2026-12-13T04:27:36Z",
+      "checked_at": "2026-12-20T05:53:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:37Z"
+      "next_check_at": "2026-12-27T05:53:09Z"
     },
     "https://raw.githubusercontent.com/lightspeedc/20261022-research-php-cve/ab5e8c2fa5a1eef8a1c64cbea2b6c724b4946d58/index.html": {
-      "checked_at": "2026-12-13T04:28:34Z",
+      "checked_at": "2026-12-20T06:47:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:34Z"
+      "next_check_at": "2026-12-27T06:47:09Z"
     },
     "https://raw.githubusercontent.com/rnw29/cve-2024-21626-runc-lab/d33f0f7f8fe95bd6f54784d8db1cfd049a175a70/container/attack2-auto.sh": {
       "checked_at": "2026-12-13T04:29:54Z",

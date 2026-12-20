@@ -17,18 +17,18 @@
       "oid": "6276196067ba9ac1c389195a2a60c00341d9deb8"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2025-26793/00df85e319b6cd075149c4f18e231bd3f5b10a40/scanner.py": {
-      "checked_at": "2026-12-13T04:27:25Z",
+      "checked_at": "2026-12-20T05:06:15Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:25Z"
+      "next_check_at": "2026-12-27T05:06:16Z"
     },
     "https://raw.githubusercontent.com/tc4dy/cve-2026-64638-poc-exploit/c986f359500030f6e8d533b41fe26396a267c0af/exploit.py": {
       "checked_at": "2026-12-13T04:30:38Z",
       "oid": "ceefdadb439e1e1a867ade7413099f0c5704d905"
     },
     "https://raw.githubusercontent.com/uday952/cve-2026-104711/dcbc623e3a79f1dcfb998b9999d44391b1827fed/exploit.py": {
-      "checked_at": "2026-12-13T04:30:54Z",
+      "checked_at": "2026-12-20T06:47:15Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:54Z"
+      "next_check_at": "2026-12-27T06:47:15Z"
     },
     "https://raw.githubusercontent.com/wayang1337/cve-2025-57819/aff19e2245bed03009b2d1099cd733cda105922a/poc.py": {
       "checked_at": "2026-12-13T04:31:08Z",

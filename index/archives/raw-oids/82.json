@@ -1,14 +1,14 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-16232/259bf86ebfc98d2765abdcd7aadbf8c16b687b29/scanner.py": {
-      "checked_at": "2026-12-13T04:27:31Z",
+      "checked_at": "2026-12-20T05:06:21Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:32Z"
+      "next_check_at": "2026-12-27T05:06:21Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-44262/e17b7e5ba8e98cecf2c6cc86c27b4c0624396fca/scanner.py": {
-      "checked_at": "2026-12-13T04:28:00Z",
+      "checked_at": "2026-12-20T05:53:30Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:00Z"
+      "next_check_at": "2026-12-27T05:53:31Z"
     },
     "https://raw.githubusercontent.com/jstjep00/cve-2024-45490-libexpat-poc/13e6f3d34dc638f39b9a7a35e5853f7ebe5071a3/exploit.py": {
       "checked_at": "2026-12-13T04:28:11Z",

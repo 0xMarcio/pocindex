@@ -840,7 +840,8 @@ class DiscoveryStateTests(unittest.TestCase):
                 return {"data": {"repo0": repo, "rateLimit": {"remaining": 500}}}
             self.assertIn("/git/trees/", url)
             return {"truncated": False, "tree": [
-                {"path": f"{cve}/{cve}.json", "type": "blob"} for cve in cves]}
+                *({"path": cve, "type": "tree", "sha": "b" * 40} for cve in cves),
+                *({"path": f"{cve}/{cve}.json", "type": "blob"} for cve in cves)]}
 
         with patch.object(update_cves, "search_range", return_value=[]), \
                 patch.object(update_cves, "http_json", side_effect=github_json), \
@@ -864,6 +865,7 @@ class DiscoveryStateTests(unittest.TestCase):
                 "root": {"entries": [{"name": cve, "type": "tree"}]},
                 "readmeMd": {"text": f"Proof of concept for {cve} in {cve}/exploit.py."}}
         with patch.object(update_cves, "http_json", return_value={"truncated": False, "tree": [
+                {"path": cve, "type": "tree", "sha": "b" * 40},
                 {"path": f"{cve}/README.md", "type": "blob"},
                 {"path": f"{cve}/exploit.py", "type": "blob"}]}):
             repo["_readme_nested_source_cves"] = update_cves.readme_nested_source_cves(repo, {})
@@ -1112,6 +1114,196 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertEqual(completed, [])
         self.assertEqual(current, [])
 
+    def test_readme_budget_defers_backlog_before_or_during_search(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        checkpoint = (end - timedelta(hours=4)).isoformat()
+        for cutoff_before_request in (True, False):
+            calls, failures, completed, current = [], [], [], []
+            clock = [0.0]
+
+            def search(_client, start, stop, _deadline):
+                calls.append((start, stop))
+                if len(calls) == 1:
+                    if cutoff_before_request:
+                        clock[0] = 361.0
+                    return []
+                raise update_cves.ReadmeBudgetExhausted("backlog request interrupted")
+
+            with self.subTest(before=cutoff_before_request), \
+                    patch.object(update_cves.time, "monotonic", side_effect=lambda: clock[0]), \
+                    patch.object(update_cves, "search_readme_window", side_effect=search), \
+                    patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+                update_cves.discover_github_pocs(
+                    "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                    include_readmes=True, readme_window_end=end,
+                    readme_checkpoint=checkpoint, readme_budget_seconds=360,
+                    failures=failures, completed_readme=completed,
+                    completed_readme_current=current)
+            self.assertEqual(failures, [])
+            self.assertEqual(completed, [])
+            self.assertEqual(current, [end])
+            self.assertEqual(len(calls), 1 if cutoff_before_request else 2)
+
+    def test_readme_tree_scan_receives_only_old_year_cves(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        old, current_id = "CVE-2022-25638", "CVE-2026-1234"
+        name = "researcher/cve-collection"
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "pushedAt": "2026-12-13T06:00:00Z",
+                "defaultBranchRef": {"target": {"oid": "a" * 40}}}
+        roots = [{"name": cve, "type": "tree"} for cve in (old, current_id)]
+        with patch.object(update_cves, "search_readme_window", return_value=[repo]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: f"Research notes for {old} and {current_id}"},
+                    {name: roots}, {name: "a" * 40}, {})), \
+                patch.object(update_cves, "readme_nested_source_cves", return_value=set()) as scan, \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end, window_end=end.date(),
+                readme_checkpoint=end.isoformat(), readme_processed=set())
+        scan.assert_called_once()
+        self.assertEqual(scan.call_args.kwargs["allowed_cves"], {old})
+
+    def test_interrupted_backlog_tree_defers_without_failing_current_hour(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        name, cve = "researcher/old-collection", "CVE-2022-25638"
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "pushedAt": "2026-12-13T03:30:00Z"}
+        calls, failures, completed, current = [], [], [], []
+
+        def search(_client, _start, _stop, _deadline):
+            calls.append(1)
+            return [] if len(calls) == 1 else [repo]
+
+        with patch.object(update_cves, "search_readme_window", side_effect=search), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: f"Proof of concept for {cve}"},
+                    {name: [{"name": cve, "type": "tree"}]}, {name: "a" * 40}, {})), \
+                patch.object(update_cves, "readme_nested_source_cves",
+                             side_effect=update_cves.ReadmeBudgetExhausted("tree interrupted")), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=4)).isoformat(),
+                readme_processed=set(), readme_budget_seconds=360,
+                failures=failures, completed_readme=completed,
+                completed_readme_current=current)
+        self.assertEqual(failures, [])
+        self.assertEqual(completed, [])
+        self.assertEqual(current, [end])
+
+    def test_backlog_search_reserves_time_for_current_hydration(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        name = "researcher/current-reproducer"
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "pushedAt": "2026-12-13T06:30:00Z"}
+        clock = [0.0]
+        calls, failures, completed, current = [], [], [], []
+        processed = set()
+
+        def search(_client, _start, _stop, _deadline):
+            calls.append(1)
+            clock[0] = 185.0
+            return [repo]
+
+        with patch.object(update_cves.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(update_cves, "search_readme_window", side_effect=search), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: "Research notes"}, {name: []}, {name: "a" * 40}, {})), \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=4)).isoformat(),
+                readme_processed=processed, readme_budget_seconds=480,
+                failures=failures, completed_readme=completed,
+                completed_readme_current=current)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(failures, [])
+        self.assertEqual(current, [end])
+        self.assertEqual(completed, [])
+        self.assertEqual(processed, {f"{name}|{repo['pushedAt']}"})
+
+    def test_short_budget_can_complete_an_empty_current_window(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        current = []
+        with patch.object(update_cves, "search_readme_window", return_value=[]) as search, \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=end.isoformat(), readme_budget_seconds=150,
+                completed_readme_current=current)
+        search.assert_called_once()
+        self.assertEqual(current, [end])
+
+    def test_pending_replay_budget_does_not_change_unattempted_timestamp(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        cve, name = "CVE-2022-25638", "researcher/pending-replay"
+        row = {"cve": cve, "repository": name, "revision": "a" * 40,
+               "last_replayed_at": "2026-12-12T07:00:00+00:00"}
+        pending = {(cve, name): row.copy()}
+        failures = []
+        with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json",
+                             side_effect=update_cves.ReadmeBudgetExhausted("replay deferred")) as fetch, \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=end.isoformat(), description_pending=pending,
+                readme_budget_seconds=480, failures=failures)
+        fetch.assert_called_once()
+        self.assertIsNotNone(fetch.call_args.kwargs["deadline"])
+        self.assertEqual(failures, [])
+        self.assertEqual(pending[(cve, name)], row)
+
+    def test_saved_tree_progress_replays_after_repository_leaves_search(self):
+        end = datetime(2026, 12, 13, 8, tzinfo=timezone.utc)
+        name, cve = "researcher/old-collection", "CVE-2022-25638"
+        revision = "a" * 40
+        progress = {name: {"revision": revision, "trees": {"b" * 40: False}}}
+        state = {"readme": (end - timedelta(hours=1)).isoformat(),
+                 "readme_current": end.isoformat(), "readme_tree_progress": progress}
+        self.assertFalse(update_cves.readme_coverage_is_contiguous(state))
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "pushedAt": "2026-12-13T04:30:00Z",
+                "defaultBranchRef": {"target": {"oid": revision}}}
+        payload = {"data": {"repo0": repo, "rateLimit": {"remaining": 100}}}
+        current, processed = [], set()
+
+        def scan(row, _headers, **kwargs):
+            self.assertEqual(row["nameWithOwner"], name)
+            kwargs["progress"].pop(name)
+            return {cve}
+
+        with patch.object(update_cves, "search_readme_window", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=payload) as replay, \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", return_value=(
+                    {name}, {name: f"Proof of concept for {cve} in {cve}/exploit.py"},
+                    {name: [{"name": cve, "type": "tree"}]}, {name: revision}, {})), \
+                patch.object(update_cves, "readme_nested_source_cves", side_effect=scan) as tree_scan, \
+                patch.object(update_cves, "attach_source_artifacts"), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
+                readme_processed=processed, readme_tree_progress=progress,
+                readme_budget_seconds=480, completed_readme_current=current)
+        replay.assert_called_once()
+        tree_scan.assert_called_once()
+        self.assertEqual(processed, {f"{name}|{repo['pushedAt']}"})
+        self.assertEqual(current, [end])
+        self.assertEqual(progress, {})
+        self.assertTrue(update_cves.readme_coverage_is_contiguous(state))
+
     def test_timestamp_search_uses_utc_seconds(self):
         start = datetime(2026, 12, 13, 6, 5, 6, 123456,
                          tzinfo=timezone(timedelta(hours=2)))
@@ -1263,6 +1455,38 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertNotIn("readme", state)
         self.assertIn("readme_retry_from", state)
         self.assertEqual(state["readme_processed"], [key])
+
+    def test_failed_readme_run_persists_tree_checkpoint_for_next_run(self):
+        marker = "2026-12-12T07:00:00Z"
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "refreshed": marker,
+        }))
+        record = {"revision": "a" * 40, "trees": {"b" * 40: False},
+                  "active": {"root": "c" * 40, "pending": ["d" * 40], "visited": ["c" * 40]}}
+
+        def interrupted(_token, **kwargs):
+            kwargs["readme_tree_progress"]["researcher/cve-collection"] = record
+            kwargs["failures"].append("Repository evidence interrupted")
+            return {}
+
+        with patch.object(update_cves, "discover_github_pocs", side_effect=interrupted):
+            self.assertEqual(self.main(readme_only=True), 1)
+        saved = update_cves.load_discovery_state()
+        self.assertEqual(saved["readme_tree_progress"], {"researcher/cve-collection": record})
+        self.assertEqual(saved["refreshed"], marker)
+
+        def resumed(_token, **kwargs):
+            self.assertEqual(kwargs["readme_tree_progress"], saved["readme_tree_progress"])
+            kwargs["readme_tree_progress"].clear()
+            kwargs["completed_readme"].append(kwargs["readme_window_end"])
+            kwargs["completed_readme_current"].append(kwargs["readme_window_end"])
+            return {}
+
+        with patch.object(update_cves, "discover_github_pocs", side_effect=resumed):
+            self.assertEqual(self.main(readme_only=True), 0)
+        recovered = update_cves.load_discovery_state()
+        self.assertNotIn("readme_tree_progress", recovered)
+        self.assertEqual(recovered["refreshed"], marker)
 
     def test_readme_current_window_hydration_failure_is_not_completed(self):
         end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
@@ -2058,10 +2282,16 @@ class DiscoveryStateTests(unittest.TestCase):
         state = {"readme": "2026-12-13T16:46:00+00:00",
                  "readme_current": "2026-12-13T21:00:00+00:00"}
         self.assertFalse(update_cves.readme_coverage_is_contiguous(state))
-        state["readme"] = "2026-12-13T18:00:00+00:00"
+        cutoff = datetime.fromisoformat(state["readme_current"]) - timedelta(hours=1) - update_cves.README_OVERLAP
+        state["readme"] = (cutoff - timedelta(seconds=1)).isoformat()
+        self.assertFalse(update_cves.readme_coverage_is_contiguous(state))
+        state["readme"] = cutoff.isoformat()
         self.assertTrue(update_cves.readme_coverage_is_contiguous(state))
-        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/hot_cves.yml").read_text()
-        self.assertIn("readme_coverage_is_contiguous(state)", workflow)
+        from record_full_refresh import record
+        with patch.object(update_cves, "load_discovery_state", return_value=state), \
+                patch.object(update_cves, "write_discovery_state") as save:
+            self.assertTrue(record(datetime(2026, 12, 13, 21, 0, tzinfo=timezone.utc)))
+            save.assert_called_once()
 
     def test_unavailable_head_for_scoped_exclusion_does_not_complete_year(self):
         cve = "CVE-2026-31431"

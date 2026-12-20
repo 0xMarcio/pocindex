@@ -9,9 +9,9 @@
       "oid": "ea0d3f4a3796f3bbf8f5aef3c9a082000d057a86"
     },
     "https://raw.githubusercontent.com/simayang01/cve-2026-98260-vivo-x-fold6-poc/11bdca738cdc351a80d30804454e13cd5a03ab3c/poc_prim.c": {
-      "checked_at": "2026-12-13T04:30:17Z",
+      "checked_at": "2026-12-20T06:47:14Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:17Z"
+      "next_check_at": "2026-12-27T06:47:14Z"
     },
     "https://raw.githubusercontent.com/zeetee1235/cve-2026-126497/bdb3c1b0f44f64ccd5e641a2be4bf1d6b984d9ca/preload_vtable.c": {
       "checked_at": "2026-12-13T04:31:29Z",

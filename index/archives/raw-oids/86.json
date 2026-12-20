@@ -13,14 +13,14 @@
       "oid": "d382d2ad5f4790b5ada2824e7aecf62b85c95aaa"
     },
     "https://raw.githubusercontent.com/hunt-benito/one-salt-to-forge-them-all-cve-2026-114612-forged-admin-session-in-litellm/2bb82965a4e91d357b8a877c4eead03cf6620c3f/poc.py": {
-      "checked_at": "2026-12-13T04:27:07Z",
+      "checked_at": "2026-12-20T05:06:14Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:07Z"
+      "next_check_at": "2026-12-27T05:06:14Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-33478/0cc5689512d1d3a941b34899f54d1b671cc8e509/scanner.py": {
-      "checked_at": "2026-12-13T04:27:49Z",
+      "checked_at": "2026-12-20T05:53:21Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:49Z"
+      "next_check_at": "2026-12-27T05:53:21Z"
     },
     "https://raw.githubusercontent.com/llcforge/cve-2026-119618/e882a16327d702ecf39123b2f2c902cd5613bff5/h2.py": {
       "checked_at": "2026-12-13T04:28:36Z",

@@ -1,23 +1,23 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/0xcyp1337/cve-2026-10196/0d7583eef857a42d32252123e1dfa27a534b60e8/CVE-2026-10196.py": {
-      "checked_at": "2026-12-13T04:23:16Z",
+      "checked_at": "2026-12-20T05:05:59Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:16Z"
+      "next_check_at": "2026-12-27T05:05:59Z"
     },
     "https://raw.githubusercontent.com/google/security-research/0908c055e277d7e8fc21cc1c11fc06947e93d933/pocs/linux/kernelctf/CVE-2026-43501_cos/exploit/cos-121-18867.294.112/exploit.c": {
       "checked_at": "2026-12-13T04:26:19Z",
       "oid": "42b39b6614a7ec387981633fb3c4b9b44a26dc8a"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-24423/83493c9ddee4b05d6b79598f6d866012ca9a3fa1/scanner.py": {
-      "checked_at": "2026-12-13T04:27:39Z",
+      "checked_at": "2026-12-20T05:53:12Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:40Z"
+      "next_check_at": "2026-12-27T05:53:12Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-4810/5294674d0233b9daf15b48112022bda4890e8cb0/scanner.py": {
-      "checked_at": "2026-12-13T04:28:03Z",
+      "checked_at": "2026-12-20T06:47:01Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:03Z"
+      "next_check_at": "2026-12-27T06:47:01Z"
     },
     "https://raw.githubusercontent.com/sol4ce503/cve-2026-53362-ipv6-frag-escape/204c9b72b8501abb39a742b93782f9820e8202a1/cve-2026-53362.c": {
       "checked_at": "2026-12-13T04:30:22Z",

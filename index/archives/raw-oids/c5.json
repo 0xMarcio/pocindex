@@ -9,9 +9,9 @@
       "oid": "d2a81d8c1f7f2fe7ad0d6401068c5ce0c66a1ca3"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-46442/da386e8377f20b6e9c488bb9d700d4be91548ae5/scanner.py": {
-      "checked_at": "2026-12-13T04:28:02Z",
+      "checked_at": "2026-12-20T06:47:00Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:02Z"
+      "next_check_at": "2026-12-27T06:47:00Z"
     },
     "https://raw.githubusercontent.com/nostraxiten/php2shell/d5f481f2a2d1a923db4efe11af2419f1fc45f8e9/PHP2shell.py": {
       "checked_at": "2026-12-13T04:29:18Z",

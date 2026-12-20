@@ -13,9 +13,9 @@
       "oid": "b477652c6447c6706211b2e70580dd4e9ca5e75b"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2025-2747/247874fd12808ae2bcfc39df09dce13bb8111dce/scanner.py": {
-      "checked_at": "2026-12-13T04:27:26Z",
+      "checked_at": "2026-12-20T05:06:16Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:26Z"
+      "next_check_at": "2026-12-27T05:06:16Z"
     }
   },
   "version": 1

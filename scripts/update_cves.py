@@ -8,9 +8,12 @@ import http.client
 import hashlib
 import json
 import os
+import queue
 import re
+import signal
 import subprocess
 import sys
+import threading
 import time
 from collections import defaultdict
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, as_completed, wait
@@ -118,7 +121,7 @@ README_PATHS = {
     "readmeText": "README.txt", "readmeLowerText": "readme.txt",
 }
 README_FIELDS = "\n".join(
-    f'{field}: object(expression: "HEAD:{path}") {{ ... on Blob {{ text }} }}'
+    f'{field}: object(expression: "HEAD:{path}") {{ __typename ... on Blob {{ text isBinary isTruncated }} }}'
     for field, path in README_PATHS.items()
 )
 
@@ -291,9 +294,31 @@ def readme_text(repo: dict[str, Any]) -> str:
     parts: list[str] = []
     for key in README_PATHS:
         value = repo.get(key)
-        if isinstance(value, dict) and isinstance(value.get("text"), str):
+        if (isinstance(value, dict) and value.get("isBinary") is not True
+                and isinstance(value.get("text"), str)):
             parts.append(value["text"])
     return "\n".join(stable_unique(parts))
+
+
+def readme_objects_complete(repo: dict[str, Any], *, require_fields: bool = False) -> bool:
+    """Reject partial GraphQL README content before it becomes PoC evidence."""
+    for field in README_PATHS:
+        if require_fields and field not in repo:
+            return False
+        value = repo.get(field)
+        if value is None:
+            continue
+        if not isinstance(value, dict):
+            return False
+        kind = value.get("__typename")
+        if kind == "Blob":
+            if not isinstance(value.get("isBinary"), bool) or not isinstance(value.get("isTruncated"), bool):
+                return False
+            if not value["isBinary"] and (value["isTruncated"] or not isinstance(value.get("text"), str)):
+                return False
+        elif kind not in {"Tree", "Commit"} or value.get("text") is not None:
+            return False
+    return True
 
 
 def topic_names(repo: dict[str, Any]) -> list[str]:
@@ -631,35 +656,160 @@ def readme_source_path_cves(repo: dict[str, Any]) -> set[str]:
     }
 
 
-def readme_nested_source_cves(repo: dict[str, Any], headers: dict[str, str]) -> set[str]:
-    """Check CVE-named root directories with one pinned recursive tree lookup."""
+def readme_nested_source_cves(
+    repo: dict[str, Any], headers: dict[str, str], *, deadline: float | None = None,
+    allowed_cves: set[str] | None = None,
+    progress: dict[str, Any] | None = None,
+) -> set[str]:
+    """Check CVE-named root directories at one pinned repository revision."""
     name = str(repo.get("nameWithOwner") or "")
+    readme_ids = extract_cves(readme_text(repo))
+    if allowed_cves is not None:
+        readme_ids &= allowed_cves
     directories = {
-        str(entry.get("name")): extract_cves(normalise_identity(str(entry.get("name"))))
+        str(entry.get("name")): extract_cves(normalise_identity(str(entry.get("name")))) & readme_ids
         for entry in ((repo.get("root") or {}).get("entries") or [])
-        if entry.get("type") == "tree" and extract_cves(normalise_identity(str(entry.get("name") or "")))
+        if entry.get("type") == "tree"
+        and extract_cves(normalise_identity(str(entry.get("name") or ""))) & readme_ids
     }
     if not directories:
         return set()
     revision = source_artifacts.repository_revision(repo)
     if not source_artifacts.valid_revision(revision):
         commit = http_json(f"https://api.github.com/repos/{quote(name, safe='/')}/commits/HEAD",
-                           headers=headers)
+                           headers=headers, deadline=deadline)
         revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
         if not source_artifacts.valid_revision(revision):
             raise RuntimeError(f"GitHub repository HEAD is unavailable for {name}")
         repo["revision"] = revision
-    payload = http_json(f"https://api.github.com/repos/{quote(name, safe='/')}/git/trees/{revision}?recursive=1",
-                        headers=headers)
-    if (not isinstance(payload, dict) or payload.get("truncated") is not False
-            or not isinstance(payload.get("tree"), list)):
-        raise RuntimeError(f"GitHub recursive tree is incomplete for {name}")
-    return {
-        cve for entry in payload["tree"] if isinstance(entry, dict)
-        for path in [str(entry.get("path") or "")]
-        if entry.get("type") == "blob" and CODE_FILE_RE.search(path)
-        for cve in directories.get(path.split("/", 1)[0], set())
-    }
+    base = f"https://api.github.com/repos/{quote(name, safe='/')}/git/trees/"
+
+    def budget_expired(_signum: int, _frame: Any) -> None:
+        raise ReadmeBudgetExhausted("README repository evidence time budget reached")
+
+    def tree(oid: str, *, recursive: bool) -> dict[str, Any]:
+        url = base + oid + ("?recursive=1" if recursive else "")
+        remaining = deadline - time.monotonic() if deadline is not None else None
+        if remaining is not None and remaining <= 0:
+            raise ReadmeBudgetExhausted("README repository evidence time budget reached")
+        previous = None
+        try:
+            if remaining is not None:
+                # The process timer also covers a stalled response header.
+                if signal.getitimer(signal.ITIMER_REAL)[0]:
+                    raise RuntimeError("README tree scan found an active process timer")
+                previous = signal.getsignal(signal.SIGALRM)
+                signal.signal(signal.SIGALRM, budget_expired)
+                signal.setitimer(signal.ITIMER_REAL, remaining)
+            payload = http_json(url, headers=headers,
+                                timeout=min(45, remaining) if remaining is not None else 45,
+                                deadline=deadline)
+        finally:
+            if previous is not None:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+                signal.signal(signal.SIGALRM, previous)
+        if (not isinstance(payload, dict) or not isinstance(payload.get("truncated"), bool)
+                or not isinstance(payload.get("tree"), list)):
+            raise RuntimeError(f"GitHub tree response is incomplete for {name}")
+        if not payload["truncated"]:
+            seen = set()
+            for entry in payload["tree"]:
+                if (not isinstance(entry, dict) or not isinstance(entry.get("path"), str)
+                        or not source_artifacts.valid_path(entry["path"])
+                        or not recursive and "/" in entry["path"]
+                        or not isinstance(entry.get("type"), str)
+                        or entry["type"] not in {"blob", "tree", "commit"}
+                        or entry["path"] in seen
+                        or entry["type"] == "tree" and (not isinstance(entry.get("sha"), str)
+                            or not source_artifacts.valid_revision(entry["sha"]))):
+                    raise RuntimeError(f"GitHub tree contains invalid entries for {name}")
+                seen.add(entry["path"])
+        return payload
+
+    cached = progress.get(name.lower()) if progress is not None else None
+    whole = {"truncated": True} if isinstance(cached, dict) and cached.get("revision") == revision \
+        else tree(revision, recursive=True)
+
+    def relevant_roots(listing: dict[str, Any]) -> set[str]:
+        return {entry["path"] for entry in listing["tree"]
+                if entry["type"] == "tree" and "/" not in entry["path"]
+                and extract_cves(normalise_identity(entry["path"])) & readme_ids}
+
+    if not whole["truncated"]:
+        if directories.keys() != relevant_roots(whole):
+            raise RuntimeError(f"GitHub root tree disagrees with README hydration for {name}")
+        if progress is not None:
+            progress.pop(name.lower(), None)
+        return {
+            cve for entry in whole["tree"] if entry["type"] == "blob" and CODE_FILE_RE.search(entry["path"])
+            for cve in directories.get(entry["path"].split("/", 1)[0], set())
+        }
+
+    record = None
+    if progress is not None:
+        record = progress.get(name.lower())
+        if not isinstance(record, dict) or record.get("revision") != revision:
+            record = {"revision": revision, "trees": {}}
+            progress[name.lower()] = record
+    root = tree(revision, recursive=False)
+    if root["truncated"]:
+        raise RuntimeError(f"GitHub root tree is incomplete for {name}")
+    if directories.keys() != relevant_roots(root):
+        raise RuntimeError(f"GitHub root tree disagrees with README hydration for {name}")
+    entries = {entry["path"]: entry for entry in root["tree"]}
+
+    def has_source(oid: str) -> bool:
+        if record is not None and oid in record["trees"]:
+            return record["trees"][oid]
+        active = record.get("active") if record is not None else None
+        if not active or active["root"] != oid:
+            listing = tree(oid, recursive=True)
+            if not listing["truncated"]:
+                found = any(entry["type"] == "blob" and CODE_FILE_RE.search(entry["path"])
+                            for entry in listing["tree"])
+                if record is not None:
+                    record["trees"][oid] = found
+                    record.pop("active", None)
+                return found
+            active = {"root": oid, "pending": [oid], "visited": []}
+            if record is not None:
+                record["active"] = active
+        pending = active["pending"]
+        visited = set(active["visited"])
+        while pending:
+            current = pending[-1]
+            if current in visited:
+                pending.pop()
+                continue
+            listing = tree(current, recursive=False)
+            if listing["truncated"]:
+                raise RuntimeError(f"GitHub directory tree is incomplete for {name}")
+            if any(entry["type"] == "blob" and CODE_FILE_RE.search(entry["path"])
+                   for entry in listing["tree"]):
+                if record is not None:
+                    record["trees"][oid] = True
+                    record.pop("active", None)
+                return True
+            pending.pop()
+            visited.add(current)
+            active["visited"].append(current)
+            pending.extend(entry["sha"] for entry in listing["tree"]
+                           if entry["type"] == "tree" and entry["sha"] not in visited)
+        if record is not None:
+            record["trees"][oid] = False
+            record.pop("active", None)
+        return False
+
+    found = set()
+    for path, cves in sorted(directories.items()):
+        entry = entries.get(path)
+        if not entry or entry["type"] != "tree":
+            raise RuntimeError(f"GitHub root tree disagrees with README hydration for {name}")
+        if has_source(entry["sha"]):
+            found.update(cves)
+    if progress is not None:
+        progress.pop(name.lower(), None)
+    return found
 
 
 def readme_old_cve_candidates(repo: dict[str, Any], newest_old_year: int) -> set[str]:
@@ -858,7 +1008,58 @@ def http_json(
     *,
     headers: dict[str, str] | None = None,
     data: dict[str, Any] | None = None,
-    timeout: int = 45,
+    timeout: float = 45,
+    deadline: float | None = None,
+    allow_not_found: bool = False,
+) -> Any:
+    options = {"headers": headers, "data": data, "timeout": timeout,
+               "deadline": deadline, "allow_not_found": allow_not_found}
+    if deadline is None:
+        return _http_json(url, **options)
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise ReadmeBudgetExhausted("README request time budget reached")
+    if threading.current_thread() is not threading.main_thread():
+        result: queue.Queue[tuple[bool, Any]] = queue.Queue(maxsize=1)
+
+        def request_worker() -> None:
+            try:
+                result.put((True, _http_json(url, **options)))
+            except Exception as exc:
+                result.put((False, exc))
+
+        threading.Thread(target=request_worker, daemon=True).start()
+        try:
+            success, value = result.get(timeout=remaining)
+        except queue.Empty as exc:
+            raise ReadmeBudgetExhausted("README request time budget reached") from exc
+        if success:
+            return value
+        raise value
+
+    def budget_expired(_signum: int, _frame: Any) -> None:
+        raise ReadmeBudgetExhausted("README request time budget reached")
+
+    previous = None
+    try:
+        if not signal.getitimer(signal.ITIMER_REAL)[0]:
+            previous = signal.getsignal(signal.SIGALRM)
+            signal.signal(signal.SIGALRM, budget_expired)
+            signal.setitimer(signal.ITIMER_REAL, remaining)
+        return _http_json(url, **options)
+    finally:
+        if previous is not None:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous)
+
+
+def _http_json(
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    data: dict[str, Any] | None = None,
+    timeout: float = 45,
+    deadline: float | None = None,
     allow_not_found: bool = False,
 ) -> Any:
     request_headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
@@ -871,10 +1072,21 @@ def http_json(
         method = "POST"
 
     for attempt in range(3):
+        remaining = deadline - time.monotonic() if deadline is not None else None
+        if remaining is not None and remaining <= 0:
+            raise ReadmeBudgetExhausted("README request time budget reached")
         req = request.Request(url, data=body, headers=request_headers, method=method)
         try:
-            with request.urlopen(req, timeout=timeout) as response:
-                return json.load(response)
+            with request.urlopen(req, timeout=min(timeout, remaining) if remaining is not None else timeout) as response:
+                chunks = []
+                while True:
+                    if deadline is not None and time.monotonic() >= deadline:
+                        raise ReadmeBudgetExhausted("README response time budget reached")
+                    chunk = response.read1(65536) if hasattr(response, "read1") else response.read(65536)
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                return json.loads(b"".join(chunks).decode("utf-8-sig"))
         except error.HTTPError as exc:
             if allow_not_found and exc.code == 404:
                 return None
@@ -884,11 +1096,22 @@ def http_json(
             error.URLError,
             TimeoutError,
             json.JSONDecodeError,
+            UnicodeDecodeError,
             http.client.HTTPException,
-        ):
+            ConnectionError,
+        ) as exc:
+            timed_out = isinstance(exc, TimeoutError) or (
+                isinstance(exc, error.URLError) and isinstance(exc.reason, TimeoutError))
+            if deadline is not None and remaining is not None and remaining <= timeout and timed_out:
+                raise ReadmeBudgetExhausted("README request time budget reached") from exc
             if attempt == 2:
+                if isinstance(exc, (json.JSONDecodeError, UnicodeDecodeError)):
+                    raise RuntimeError(f"Invalid JSON response from {url}") from exc
+                if isinstance(exc, ConnectionError):
+                    raise RuntimeError(f"Connection failed for {url}: {exc}") from exc
                 raise
-        time.sleep(2 ** attempt)
+        time.sleep(min(2 ** attempt, max(0, deadline - time.monotonic()))
+                   if deadline is not None else 2 ** attempt)
     raise RuntimeError(f"Unable to fetch {url}")
 
 
@@ -943,14 +1166,18 @@ class GitHubClient:
         self.rest_queries: set[str] = set()
         self.rest_not_before = 0.0
         self.stopped = False
+        self.request_deadline: float | None = None
 
     def rest_search_page(self, query_text: str, page: int) -> dict[str, Any]:
-        time.sleep(max(0, self.rest_not_before - time.monotonic()))
+        delay = max(0, self.rest_not_before - time.monotonic())
+        if self.request_deadline is not None and time.monotonic() + delay >= self.request_deadline:
+            raise ReadmeBudgetExhausted("README search time budget reached")
+        time.sleep(delay)
         self.rest_not_before = time.monotonic() + 2.1
         url = "https://api.github.com/search/repositories?" + urlencode({
             "q": query_text, "per_page": 100, "page": page, "sort": "updated", "order": "desc",
         })
-        payload = http_json(url, headers=self.headers)
+        payload = http_json(url, headers=self.headers, deadline=self.request_deadline)
         total, items = payload.get("total_count"), payload.get("items")
         if (not isinstance(payload.get("incomplete_results"), bool) or not isinstance(total, int)
                 or not isinstance(items, list) or any(not isinstance(row, dict) or not row.get("full_name") for row in items)):
@@ -976,6 +1203,7 @@ class GitHubClient:
                 GITHUB_GRAPHQL_URL,
                 headers=self.headers,
                 data={"query": GITHUB_SEARCH_QUERY, "variables": {"query": query_text, "cursor": cursor}},
+                deadline=self.request_deadline,
             )
         except error.HTTPError as exc:
             if exc.code not in {500, 502, 503, 504}:
@@ -1018,7 +1246,8 @@ class GitHubClient:
     def fetch_readmes(
         self,
         full_names: list[str],
-    ) -> tuple[set[str], dict[str, str], dict[str, list[dict[str, str]]], dict[str, str | None]]:
+    ) -> tuple[set[str], dict[str, str], dict[str, list[dict[str, str]]],
+               dict[str, str | None], dict[str, str]]:
         if self.stopped:
             raise GitHubRateLimitError("GitHub requests stopped for this run")
         fields = """
@@ -1042,11 +1271,51 @@ class GitHubClient:
             )
             names.append(full_name)
         if not aliases:
-            return set(), {}, {}, {}
+            return set(), {}, {}, {}, {}
         query_text = "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"
         try:
-            payload = http_json(GITHUB_GRAPHQL_URL, headers=self.headers, data={"query": query_text})
-            data = github_repository_data(payload, {f"repo{index}" for index in range(len(names))})
+            payload = http_json(GITHUB_GRAPHQL_URL, headers=self.headers,
+                                data={"query": query_text}, deadline=self.request_deadline)
+            if not isinstance(payload, dict):
+                raise RuntimeError("GitHub README lookup returned incomplete response data")
+            if (not isinstance(payload.get("errors", []), list)
+                    or any(not isinstance(item, dict) for item in payload.get("errors", []))):
+                raise RuntimeError("GitHub README lookup returned incomplete response data")
+            if any(isinstance(item, dict) and item.get("type") == "RATE_LIMITED"
+                   for item in payload.get("errors") or []):
+                raise GitHubRateLimitError("GitHub README lookup reached the rate limit")
+            field_errors: dict[str, list[str]] = {}
+            other_errors = []
+            def describe_error(problem: dict[str, Any]) -> str:
+                kind = str(problem.get("type") or "ERROR")[:40]
+                message = " ".join(str(problem.get("message") or "request failed").split())[:180]
+                return f"{kind}: {message}"
+
+            if not isinstance(payload.get("data"), dict):
+                detail = (describe_error(payload["errors"][0]) if payload.get("errors") else
+                          "incomplete response data")
+                raise RuntimeError(f"GitHub README lookup failed: {detail}")
+            for problem in payload.get("errors") or []:
+                path = problem.get("path")
+                if (isinstance(path, list) and len(path) >= 2 and path[0] in {
+                        f"repo{index}" for index in range(len(names))}
+                        and isinstance(path[1], str)
+                        and path[1] in {"root", "defaultBranchRef", *README_PATHS}
+                        and problem.get("type") != "RATE_LIMITED"):
+                    field_errors.setdefault(path[0], []).append(
+                        f"GitHub README field {path[1]} failed for {names[int(path[0][4:])]}: "
+                        f"{describe_error(problem)}")
+                else:
+                    other_errors.append(problem)
+            if field_errors:
+                payload = {**payload, "errors": other_errors}
+            try:
+                data = github_repository_data(payload, {f"repo{index}" for index in range(len(names))})
+            except (RuntimeError, GitHubRateLimitError) as exc:
+                if field_errors:
+                    detail = "; ".join(message for messages in field_errors.values() for message in messages)
+                    raise type(exc)(f"{exc}; {detail}") from exc
+                raise
         except Exception as problem:
             if github_request_blocked(problem):
                 self.stopped = True
@@ -1054,27 +1323,86 @@ class GitHubClient:
         result: dict[str, str] = {}
         roots: dict[str, list[dict[str, str]]] = {}
         revisions: dict[str, str | None] = {}
+        errors: dict[str, str] = {}
         existing: set[str] = set()
         for index, full_name in enumerate(names):
             repo = data.get(f"repo{index}")
-            if repo is None or repository_is_nonpublic(repo):
+            if f"repo{index}" in field_errors and repo is None:
+                errors[full_name] = "; ".join(field_errors[f"repo{index}"])
+                existing.add(full_name)
+                continue
+            if repo is None:
+                continue
+            if not isinstance(repo, dict):
+                existing.add(full_name)
+                errors[full_name] = f"GitHub README lookup returned invalid repository data for {full_name}"
+                continue
+            if repository_is_nonpublic(repo):
                 continue
             existing.add(full_name)
-            branch = repo.get("defaultBranchRef")
-            revision = str(((branch or {}).get("target") or {}).get("oid") or "")
+            if f"repo{index}" in field_errors:
+                errors[full_name] = "; ".join(field_errors[f"repo{index}"])
+                continue
+            if "defaultBranchRef" not in repo:
+                errors[full_name] = f"GitHub README lookup omitted the branch for {full_name}"
+                continue
+            branch = repo["defaultBranchRef"]
+            if branch is not None and not isinstance(branch, dict):
+                errors[full_name] = f"GitHub repository HEAD is unavailable for {full_name}"
+                continue
+            target = (branch or {}).get("target")
+            if branch is not None and not isinstance(target, dict):
+                errors[full_name] = f"GitHub repository HEAD is unavailable for {full_name}"
+                continue
+            revision = str((target or {}).get("oid") or "")
             if branch is not None and not source_artifacts.valid_revision(revision):
-                raise RuntimeError(f"GitHub repository HEAD is unavailable for {full_name}")
+                errors[full_name] = f"GitHub repository HEAD is unavailable for {full_name}"
+                continue
+            root = repo.get("root")
+            if root is not None and not isinstance(root, dict):
+                errors[full_name] = f"GitHub README root tree is invalid for {full_name}"
+                continue
+            if branch is None and root is not None:
+                errors[full_name] = f"GitHub README root exists without a branch for {full_name}"
+                continue
+            if branch is not None and (not isinstance(root, dict)
+                                       or not isinstance(root.get("entries"), list)):
+                errors[full_name] = f"GitHub README lookup omitted the root tree for {full_name}"
+                continue
+            entries = (root or {}).get("entries") or []
+            if any(not isinstance(entry, dict) or not isinstance(entry.get("name"), str)
+                   or not source_artifacts.valid_path(entry["name"]) or "/" in entry["name"]
+                   or not isinstance(entry.get("type"), str)
+                   or entry["type"] not in {"blob", "tree", "commit"}
+                   for entry in entries) or len({entry["name"] for entry in entries}) != len(entries):
+                errors[full_name] = f"GitHub README root tree is invalid for {full_name}"
+                continue
+            root_types = {entry["name"]: entry["type"] for entry in entries}
+            def readme_incomplete(field: str, path: str) -> bool:
+                if field not in repo:
+                    return True
+                value = repo[field]
+                if branch is None:
+                    return value is not None
+                if path not in root_types:
+                    return value is not None
+                if not isinstance(value, dict):
+                    return True
+                if root_types[path] != "blob":
+                    return value.get("__typename") != {"tree": "Tree", "commit": "Commit"}[root_types[path]]
+                return value.get("__typename") != "Blob" or not readme_objects_complete({field: value})
+
+            if any(readme_incomplete(field, path) for field, path in README_PATHS.items()):
+                errors[full_name] = f"GitHub README content is incomplete for {full_name}"
+                continue
             revisions[full_name] = revision or None
             text = readme_text(repo)
             if text:
                 result[full_name] = text
-            entries = ((repo.get("root") or {}).get("entries") or [])
             roots[full_name] = [
-                {"name": str(entry.get("name") or ""), "type": str(entry.get("type") or "")}
-                for entry in entries
-                if entry.get("name")
+                {"name": entry["name"], "type": entry["type"]} for entry in entries
             ]
-        return existing, result, roots, revisions
+        return existing, result, roots, revisions, errors
 
 
 def split_date_range(start: date, end: date) -> tuple[tuple[date, date], tuple[date, date]]:
@@ -1323,6 +1651,7 @@ def discover_github_pocs(
     readme_window_end: datetime | None = None,
     readme_checkpoint: str | None = None,
     readme_processed: set[str] | None = None,
+    readme_tree_progress: dict[str, Any] | None = None,
     readme_budget_seconds: int | None = None,
     completed_readme: list[datetime] | None = None,
     completed_readme_current: list[datetime] | None = None,
@@ -1377,8 +1706,25 @@ def discover_github_pocs(
                                                        -pending_readme_counts[name], name))[:16]
     readme_only = include_readmes and not (
         target_years or include_created or include_pushed_names or include_descriptions or cve_filter)
+    if readme_only and readme_tree_progress is not None:
+        for name in list(readme_tree_progress):
+            if is_blacklisted_repo(name, blacklist):
+                readme_tree_progress.pop(name, None)
+    pending_tree_names = set(readme_tree_progress or {}) if readme_only else set()
     readme_deadline = (time.monotonic() + readme_budget_seconds
                        if readme_only and readme_budget_seconds is not None else None)
+    commit_reserve = min(60, readme_budget_seconds / 6) if readme_deadline is not None else 0
+    tree_reserve = min(60, readme_budget_seconds / 6) if readme_deadline is not None else 0
+    hydrate_reserve = min(90, readme_budget_seconds / 4) if readme_deadline is not None else 0
+    backlog_reserve = min(90, readme_budget_seconds / 4) if readme_deadline is not None else 0
+    readme_tree_deadline = readme_deadline - commit_reserve if readme_deadline is not None else None
+    readme_hydration_deadline = (readme_tree_deadline - tree_reserve
+                                 if readme_tree_deadline is not None else None)
+    readme_current_search_deadline = (readme_hydration_deadline - hydrate_reserve
+                                      if readme_hydration_deadline is not None else None)
+    readme_backlog_search_deadline = (readme_current_search_deadline - backlog_reserve
+                                      if readme_current_search_deadline is not None else None)
+    client.request_deadline = readme_current_search_deadline
     if cve_filter:
         target_years = sorted({int(cve_id.split("-")[1]) for cve_id in cve_filter})
 
@@ -1653,14 +1999,17 @@ def discover_github_pocs(
             readme_current_index = -1
             windows.insert(0, (current_start, readme_end, readme_current_index))
             for position, (scan_start, scan_end, index) in enumerate(windows):
-                if readme_deadline is not None and time.monotonic() >= readme_deadline:
+                search_deadline = (readme_current_search_deadline if index == readme_current_index
+                                   else readme_backlog_search_deadline)
+                client.request_deadline = search_deadline
+                if search_deadline is not None and time.monotonic() >= search_deadline:
                     readme_failed_windows.update(row[2] for row in windows[position:])
                     if position == 0:
                         readme_failed_windows.update(current_covered)
                     break
                 try:
-                    for repo in search_readme_window(client, scan_start, scan_end, readme_deadline):
-                        if readme_deadline is not None and time.monotonic() >= readme_deadline:
+                    for repo in search_readme_window(client, scan_start, scan_end, search_deadline):
+                        if search_deadline is not None and time.monotonic() >= search_deadline:
                             raise ReadmeBudgetExhausted("README discovery time budget reached")
                         name = str(repo.get("nameWithOwner") or "")
                         if not name or repository_is_nonpublic(repo) or is_blacklisted_repo(name, blacklist):
@@ -1690,7 +2039,8 @@ def discover_github_pocs(
                 except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
                     if failures is None:
                         raise
-                    failures.append(f"GitHub old-year README pushed {scan_start}..{scan_end}: {exc}")
+                    if not isinstance(exc, ReadmeBudgetExhausted):
+                        failures.append(f"GitHub old-year README pushed {scan_start}..{scan_end}: {exc}")
                     readme_failed_windows.add(index)
                     if index == readme_current_index:
                         readme_failed_windows.update(current_covered)
@@ -1699,6 +2049,7 @@ def discover_github_pocs(
                             client.stopped = True
                         readme_failed_windows.update(row[2] for row in windows[position + 1:])
                         break
+            client.request_deadline = readme_hydration_deadline
             if readme_only:
                 unprocessed = [name for name, key in readme_repo_keys.items()
                                if key not in (readme_processed or set()) or name in pending_readme_names]
@@ -1706,6 +2057,10 @@ def discover_github_pocs(
                     (name for name in unprocessed if readme_current_index in readme_repo_windows[name]),
                     key=lambda name: (readme_repo_keys[name].rsplit("|", 1)[-1], name), reverse=True)
                 backlog_names = sorted(set(unprocessed) - set(current_names))
+                current_names = ([name for name in current_names if name in pending_tree_names]
+                                 + [name for name in current_names if name not in pending_tree_names])
+                backlog_names = ([name for name in backlog_names if name in pending_tree_names]
+                                 + [name for name in backlog_names if name not in pending_tree_names])
                 selected_order = (current_names[:README_CURRENT_CANDIDATE_LIMIT]
                                   + backlog_names[:README_BACKLOG_CANDIDATE_LIMIT])
                 selected = set(selected_order)
@@ -1730,15 +2085,14 @@ def discover_github_pocs(
                     and (not cve_filter or row["cve"] in cve_filter)}
     pending_names = source_artifacts.pending_reviewed_names(cves=pending_cves, blacklist=blacklist)
     if readme_only and description_pending_rows:
-        replayed_at = (readme_scan_end or datetime.now(timezone.utc)).isoformat()
-        for (_, name), row in description_pending_rows.items():
-            if name in pending_readme_priority:
-                row["last_replayed_at"] = replayed_at
         pending_names.extend(name for name in pending_readme_priority if name not in pending_names)
+    if readme_only:
+        pending_names.extend(name for name in sorted(pending_tree_names) if name not in pending_names)
     pending_repo_cves = {name.lower(): source_artifacts.reviewed_cves(name) & pending_cves
                          for name in pending_names}
     missing = [name for name in pending_names if name.lower() not in {n.lower() for n in repositories}
-               and (pending_repo_cves[name.lower()] or readme_only and name in pending_readme_names)
+               and (pending_repo_cves[name.lower()] or readme_only and
+                    (name in pending_readme_names or name.lower() in pending_tree_names))
                and not is_blacklisted_repo(name, blacklist)]
     if missing:
         aliases = []
@@ -1748,23 +2102,36 @@ def discover_github_pocs(
                            "{ nameWithOwner url description isFork isPrivate visibility pushedAt defaultBranchRef { target { oid } } }")
         try:
             payload = http_json(GITHUB_GRAPHQL_URL, headers=client.headers,
-                                data={"query": "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"})
+                                data={"query": "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"},
+                                deadline=client.request_deadline)
             replay = github_repository_data(payload, {f"repo{index}" for index in range(len(missing))})
             for index in range(len(missing)):
-                if replay.get(f"repo{index}") is not None:
-                    repo = replay[f"repo{index}"]
-                    remember(repo)
-                    if readme_only and missing[index].lower() in pending_readme_names:
-                        name = str(repo.get("nameWithOwner") or "").lower()
-                        readme_repo_windows[name].add(-2)
-                        readme_repo_keys[name] = f"{name}|{repo.get('pushedAt') or ''}"
-                        readme_priority_order[name] = -1
+                repo = replay.get(f"repo{index}")
+                if repo is not None and not isinstance(repo, dict):
+                    raise RuntimeError(f"GitHub repository replay is invalid for {missing[index]}")
+                if repo is None or repository_is_nonpublic(repo):
+                    if readme_tree_progress is not None:
+                        readme_tree_progress.pop(missing[index].lower(), None)
+                    continue
+                canonical = repo.get("nameWithOwner")
+                if not isinstance(canonical, str) or not re.fullmatch(r"[^/]+/[^/]+", canonical):
+                    raise RuntimeError(f"GitHub repository replay is invalid for {missing[index]}")
+                remember(repo)
+                if readme_only and (missing[index].lower() in pending_readme_names
+                                    or missing[index].lower() in pending_tree_names):
+                    name = canonical.lower()
+                    if name != missing[index].lower() and readme_tree_progress is not None:
+                        readme_tree_progress.pop(missing[index].lower(), None)
+                    readme_repo_windows[name].add(-2)
+                    readme_repo_keys[name] = f"{name}|{repo.get('pushedAt') or ''}"
+                    readme_priority_order[name] = -1
             if artifact_cache_write and not readme_only:
                 source_artifacts.mark_pending_checked(missing)
         except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
             if failures is None:
                 raise
-            failures.append(f"Reviewed repository refresh: {exc}")
+            if not isinstance(exc, ReadmeBudgetExhausted):
+                failures.append(f"Reviewed repository refresh: {exc}")
             if github_request_blocked(exc):
                 client.stopped = True
             failed_years.update(int(cve.split("-")[1]) for name in missing
@@ -1786,7 +2153,8 @@ def discover_github_pocs(
             while next_batch < len(batches) and len(futures) < 4 and not client.stopped:
                 # A GraphQL request can retry three times. Leave time to save
                 # accepted links and checkpoints before the workflow deadline.
-                if readme_deadline is not None and time.monotonic() >= readme_deadline - 150:
+                if (readme_hydration_deadline is not None
+                        and time.monotonic() >= readme_hydration_deadline):
                     break
                 batch = batches[next_batch]
                 futures[executor.submit(client.fetch_readmes, batch)] = batch
@@ -1801,9 +2169,11 @@ def discover_github_pocs(
                     hydration = future.result()
                     existing, readmes, roots = hydration[:3]
                     revisions = hydration[3] if len(hydration) > 3 else {}
+                    hydration_errors = hydration[4] if len(hydration) > 4 else {}
                 except Exception as exc:
                     if failures is not None:
-                        failures.append(f"README batch starting with {batch[0]}: {exc}")
+                        if not isinstance(exc, ReadmeBudgetExhausted):
+                            failures.append(f"README batch starting with {batch[0]}: {exc}")
                         if github_request_blocked(exc):
                             client.stopped = True
                             for pending in futures:
@@ -1828,6 +2198,19 @@ def discover_github_pocs(
                         pending.cancel()
                     raise RuntimeError(f"README batch starting with {batch[0]} failed: {exc}") from exc
                 existing_names.update(existing)
+                for full_name, problem in hydration_errors.items():
+                    if failures is None:
+                        raise RuntimeError(problem)
+                    failures.append(problem)
+                    unavailable_names.add(full_name)
+                    lower_name = full_name.lower()
+                    failed_years.update(searched_repo_years.get(lower_name, set()) & set(target_years))
+                    failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(lower_name, set())
+                                        if int(cve.split("-")[1]) in target_years)
+                    created_failed = created_failed or lower_name in created_repo_cves
+                    pushed_failed = pushed_failed or lower_name in pushed_repo_cves
+                    description_failed = description_failed or lower_name in description_repo_cves
+                    readme_failed_windows.update(readme_repo_windows.get(lower_name, set()))
                 for full_name, text in readmes.items():
                     repositories[full_name]["readmeMd"] = {"text": text}
                 for full_name, entries in roots.items():
@@ -1835,8 +2218,8 @@ def discover_github_pocs(
                 for full_name, revision in revisions.items():
                     repositories[full_name]["defaultBranchRef"] = (
                         {"target": {"oid": revision}} if revision else None)
-                completed += len(batch)
-                if completed % 500 < len(batch):
+                completed += len(roots)
+                if len(roots) and completed % 500 < len(roots):
                     print(f"Fetched README data for {completed} of {len(names)} repositories")
             submit_batches()
         for batch in batches[next_batch:]:
@@ -1878,7 +2261,7 @@ def discover_github_pocs(
             description_failed = description_failed or repo_name in description_repo_cves
             readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
             continue
-        if readme_deadline is not None and time.monotonic() >= readme_deadline - 60:
+        if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
             readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
             continue
         try:
@@ -1892,8 +2275,13 @@ def discover_github_pocs(
                     if cve in old_readme_cves
                 }
                 repo["_readme_cve_dirs"] = root_cve_dirs
+                if not root_cve_dirs and readme_tree_progress is not None:
+                    readme_tree_progress.pop(repo_name, None)
                 repo["_readme_nested_source_cves"] = (
-                    readme_nested_source_cves(repo, client.headers) if root_cve_dirs else set())
+                    readme_nested_source_cves(repo, client.headers,
+                                             deadline=readme_tree_deadline,
+                                             allowed_cves=old_readme_cves, progress=readme_tree_progress)
+                    if root_cve_dirs else set())
                 readme_repo_cves[repo_name] = readme_old_cve_candidates(repo, end.year - 2)
                 for pair in list(description_pending_rows):
                     if pair[1] == repo_name and pair[0] in root_cve_dirs \
@@ -1958,12 +2346,18 @@ def discover_github_pocs(
                     }
             if readme_only and readme_processed is not None:
                 readme_processed.add(readme_repo_keys[repo_name])
+            if readme_only and repo_name in pending_readme_names:
+                replayed_at = (readme_scan_end or datetime.now(timezone.utc)).isoformat()
+                for (_, name), row in description_pending_rows.items():
+                    if name == repo_name:
+                        row["last_replayed_at"] = replayed_at
             if repo_name in pushed_repo_cves:
                 pushed_success_keys.update(pushed_repo_keys[repo_name])
         except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
             if failures is None:
                 raise
-            failures.append(f"Repository evidence for {repo.get('nameWithOwner')}: {exc}")
+            if not isinstance(exc, ReadmeBudgetExhausted):
+                failures.append(f"Repository evidence for {repo.get('nameWithOwner')}: {exc}")
             if github_request_blocked(exc):
                 client.stopped = True
             failed_years.update(searched_repo_years.get(repo_name, set()) & set(target_years))
@@ -3148,6 +3542,23 @@ def load_discovery_state() -> dict[str, Any]:
         not isinstance(key, str) or "|" not in key for key in state.get("readme_processed", [])
     ):
         raise ValueError("Invalid GitHub README discovery progress")
+    tree_progress = state.get("readme_tree_progress", {})
+    if not isinstance(tree_progress, dict):
+        raise ValueError("Invalid GitHub README tree progress")
+    for name, row in tree_progress.items():
+        if (not isinstance(name, str) or not re.fullmatch(r"[^/]+/[^/]+", name)
+                or not isinstance(row, dict) or not source_artifacts.valid_revision(str(row.get("revision") or ""))
+                or not isinstance(row.get("trees"), dict) or any(
+                    not isinstance(oid, str) or not source_artifacts.valid_revision(oid) or not isinstance(found, bool)
+                    for oid, found in row["trees"].items())):
+            raise ValueError("Invalid GitHub README tree progress")
+        active = row.get("active")
+        if active is not None and (not isinstance(active, dict)
+                or not source_artifacts.valid_revision(str(active.get("root") or ""))
+                or any(not isinstance(active.get(key), list) or any(
+                    not isinstance(oid, str) or not source_artifacts.valid_revision(oid)
+                    for oid in active[key]) for key in ("pending", "visited"))):
+            raise ValueError("Invalid GitHub README tree progress")
     description_pending = state.get("description_pending", [])
     if not isinstance(description_pending, list):
         raise ValueError("Invalid GitHub description review queue")
@@ -3176,6 +3587,8 @@ def load_discovery_state() -> dict[str, Any]:
 
 def readme_coverage_is_contiguous(state: dict[str, Any]) -> bool:
     """Whether the durable backlog reaches the repeated current README window."""
+    if state.get("readme_tree_progress"):
+        return False
     try:
         backlog = datetime.fromisoformat(str(state["readme"]))
         current = datetime.fromisoformat(str(state["readme_current"]))
@@ -3296,6 +3709,7 @@ def main() -> int:
     completed_readme: list[datetime] = []
     completed_readme_current: list[datetime] = []
     readme_processed = set(discovery_state.get("readme_processed", [])) if discovery_state else set()
+    readme_tree_progress = discovery_state.get("readme_tree_progress", {}) if discovery_state else {}
     readme_only = getattr(args, "readme_only", False)
     include_readmes = (readme_only or not getattr(args, "skip_readmes", False)) and not (
         backfill or cve_filter or args.all_years)
@@ -3379,6 +3793,7 @@ def main() -> int:
             readme_checkpoint=(discovery_state.get("readme") or discovery_state.get("readme_retry_from")
                                or (discovery_now - timedelta(days=1)).isoformat()) if discovery_state else None,
             readme_processed=readme_processed,
+            readme_tree_progress=readme_tree_progress,
             readme_budget_seconds=getattr(args, "readme_budget_seconds", 360) if readme_only else None,
             completed_readme=completed_readme,
             completed_readme_current=completed_readme_current,
@@ -3556,6 +3971,10 @@ def main() -> int:
                 discovery_state["readme_processed"] = sorted(readme_processed)
             else:
                 discovery_state.pop("readme_processed", None)
+            if readme_tree_progress:
+                discovery_state["readme_tree_progress"] = readme_tree_progress
+            else:
+                discovery_state.pop("readme_tree_progress", None)
             discovery_state["description_pending"] = list(description_pending.values())
         write_discovery_state(discovery_state)
 

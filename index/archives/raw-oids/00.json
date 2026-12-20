@@ -9,9 +9,9 @@
       "oid": "9893a0f32a7d126d4aaa4c3d16bf0fd380d310a0"
     },
     "https://raw.githubusercontent.com/kikozz/cve-2024-21338/f2e2b75ca6a30bef6e8c79e9d901a1ffada5b6a8/README.md": {
-      "checked_at": "2026-12-13T04:28:19Z",
+      "checked_at": "2026-12-20T06:47:08Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:19Z"
+      "next_check_at": "2026-12-27T06:47:08Z"
     },
     "https://raw.githubusercontent.com/umarrehmansiddiqui/cve-2026-0073/65d415b757c11ba9bc928843675f02a53485f8e0/adb_bypass.py": {
       "checked_at": "2026-12-13T04:30:57Z",

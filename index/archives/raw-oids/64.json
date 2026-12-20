@@ -9,9 +9,9 @@
       "oid": "125d4de3d8d4dbf1f2823c7c734d58fc0689e168"
     },
     "https://raw.githubusercontent.com/ghost-bx1/cve-2026-98432-linux-tcp-uaf/fb805b0e3cb4f02dd8082048ebc8a28f8c6c086a/poc.py": {
-      "checked_at": "2026-12-13T04:26:09Z",
+      "checked_at": "2026-12-20T05:06:11Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:09Z"
+      "next_check_at": "2026-12-27T05:06:11Z"
     }
   },
   "version": 1

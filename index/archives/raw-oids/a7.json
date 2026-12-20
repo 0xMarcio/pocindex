@@ -17,14 +17,14 @@
       "oid": "3f462cf7b714a397659624f93df6b253a8d8d269"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-1830/e50cf3e0300b3339a741e54a821fa3be5e780beb/scanner.py": {
-      "checked_at": "2026-12-13T04:27:33Z",
+      "checked_at": "2026-12-20T05:06:22Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:33Z"
+      "next_check_at": "2026-12-27T05:06:22Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-6433/06ed8df8ae7f93a6cf0a406ed97565fb10271e69/scanner.py": {
-      "checked_at": "2026-12-13T04:28:05Z",
+      "checked_at": "2026-12-20T06:47:03Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:05Z"
+      "next_check_at": "2026-12-27T06:47:03Z"
     },
     "https://raw.githubusercontent.com/k2nguts/akaunting-3.3.0-stored-xss/d815ff1236a82e68efa121890ef4a4e87df0c908/poc.py": {
       "checked_at": "2026-12-13T04:28:12Z",
