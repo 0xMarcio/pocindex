@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/alinaclark672377250/cve-2025-24813/9397c81618aebe63fa8de510a38acd253bc7e524/README.md": {
-      "checked_at": "2026-12-13T04:23:58Z",
+      "checked_at": "2026-12-20T05:06:02Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:58Z"
+      "next_check_at": "2026-12-27T05:06:02Z"
     },
     "https://raw.githubusercontent.com/completetech-security/netscaler-cve-2026-88778-check/1cf42c55fc7bf6220e07c2929e44f3d91108d870/netscaler_cve_2026_88778_check.py": {
       "checked_at": "2026-12-13T04:24:44Z",
@@ -14,9 +14,9 @@
       "oid": "4338dbcf70b025379b09c121def0463d265dd0d1"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-18051/4a299eb3664514906dcc1e459a043836d139a335/scanner.py": {
-      "checked_at": "2026-12-13T04:27:32Z",
+      "checked_at": "2026-12-20T05:06:22Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:33Z"
+      "next_check_at": "2026-12-27T05:06:22Z"
     },
     "https://raw.githubusercontent.com/murrez/cve-2026-12793/66bbc69fee28dec6e99b96920a7616714403b5dc/poc.py": {
       "checked_at": "2026-12-13T04:29:08Z",

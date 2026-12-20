@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/bianchislr/cve-2018-17463-lab/4a904860fd50fb9728d8e9a8f17c0568762fede1/exploit.js": {
-      "checked_at": "2026-12-13T04:24:20Z",
+      "checked_at": "2026-12-20T05:06:03Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:24:20Z"
+      "next_check_at": "2026-12-27T05:06:03Z"
     },
     "https://raw.githubusercontent.com/mkway/cve-2026-3304/a175d1ce1b2c4f96cda815e70a26ee370c8aaeea/exploit/curl_poc.sh": {
       "checked_at": "2026-12-13T04:29:01Z",

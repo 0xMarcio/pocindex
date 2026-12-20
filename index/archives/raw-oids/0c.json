@@ -9,18 +9,18 @@
       "oid": "9fd3839564fa5406f7c4ef793b52cc19f73f06a4"
     },
     "https://raw.githubusercontent.com/elitexspam/def4cer/71e2b5751245c65d17383ada37d0cf2a6438dffe/message.py": {
-      "checked_at": "2026-12-13T04:25:36Z",
+      "checked_at": "2026-12-20T05:06:07Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:25:36Z"
+      "next_check_at": "2026-12-27T05:06:07Z"
     },
     "https://raw.githubusercontent.com/google/security-research/33c35b8e9eb143658f1112b5e8b1c93a38df519f/pocs/linux/kernelctf/CVE-2024-26582_lts/exploit/lts-6.1.77/exploit.c": {
       "checked_at": "2026-12-13T04:26:24Z",
       "oid": "9156cca733a8f9de6f7639d74f291511ab875698"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-15733/36051fd2a8ab443f02e9d9f6198e52cc1429ef06/scanner.py": {
-      "checked_at": "2026-12-13T04:27:30Z",
+      "checked_at": "2026-12-20T05:06:20Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:31Z"
+      "next_check_at": "2026-12-27T05:06:21Z"
     },
     "https://raw.githubusercontent.com/kevinisgoated24-spec/ps5-14.20-jailbreak-research/ea65e0b2cfdf1c4cb25ffe052e071342f379a17d/exploit/fontface_serve.html": {
       "checked_at": "2026-12-13T04:28:18Z",

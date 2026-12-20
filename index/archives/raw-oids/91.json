@@ -5,9 +5,9 @@
       "oid": "801d3bed35f608407497a0259f64dc26e51b7b0d"
     },
     "https://raw.githubusercontent.com/alinaclark672377250/cve-2025-31131/6ee6f10d1211c91ae405d04571dafef5a2fa5de1/exploit.py": {
-      "checked_at": "2026-12-13T04:23:58Z",
+      "checked_at": "2026-12-20T05:06:02Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:59Z"
+      "next_check_at": "2026-12-27T05:06:02Z"
     },
     "https://raw.githubusercontent.com/cushz/cve-2026-118238/6c8ed2b9c89aad1faeaa2dbc7e32716789b93ebc/harness/build_and_run.sh": {
       "checked_at": "2026-12-13T04:24:57Z",
@@ -26,9 +26,9 @@
       "oid": "1fe2878f8b9233181f4597ec7c154aba6b67cee5"
     },
     "https://raw.githubusercontent.com/ghost-bx1/cve-2026-68982-airflow-celery-rce/f2ae66e9a52ef06a31887866660df8cd79a6ee48/exploit.py": {
-      "checked_at": "2026-12-13T04:26:08Z",
+      "checked_at": "2026-12-20T05:06:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:09Z"
+      "next_check_at": "2026-12-27T05:06:10Z"
     },
     "https://raw.githubusercontent.com/google/security-research/8f0bc69ef2ad89edae4a8df8ca752e458fc23c3d/pocs/linux/kernelctf/CVE-2024-26924_mitigation/exploit/mitigation-v3-6.1.55/exploit.c": {
       "checked_at": "2026-12-13T04:26:35Z",

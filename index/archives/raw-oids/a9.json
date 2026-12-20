@@ -9,18 +9,18 @@
       "oid": "4e2f4d07bfa62737f8ae4e9dda1126fbb15ab583"
     },
     "https://raw.githubusercontent.com/gacce/testrun35http/ccfb62fea536d1c23f27245ef5b4f8728a7cb00f/pasted_poc.py": {
-      "checked_at": "2026-12-13T04:26:01Z",
+      "checked_at": "2026-12-20T05:06:08Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:01Z"
+      "next_check_at": "2026-12-27T05:06:08Z"
     },
     "https://raw.githubusercontent.com/google/security-research/a79461ab7a0dd016f09ca98375d4b65ca05fdbf3/pocs/linux/kernelctf/CVE-2026-23278_cos/exploit/cos-121-18867.381.30/exploit.cpp": {
       "checked_at": "2026-12-13T04:26:39Z",
       "oid": "3e7255b6d434756cda3cea0eeb8783091e686abe"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-15826/a5ecd21667604ad58c9cb634a362d5a23b33beec/scanner.py": {
-      "checked_at": "2026-12-13T04:27:31Z",
+      "checked_at": "2026-12-20T05:06:21Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:31Z"
+      "next_check_at": "2026-12-27T05:06:21Z"
     },
     "https://raw.githubusercontent.com/themalwareguardian/cve-2025-4275/d808800e2431ed27a65315fc947937144603596a/02%20Exploitation%20Flow%20Analysis/PoC/02_Create_NVRAM_Variables/Script02_1_inject_variables.c": {
       "checked_at": "2026-12-13T04:30:47Z",

@@ -5,9 +5,9 @@
       "oid": "711203e63906aab30cb5a6c1e5d1ae0c1f7c5c42"
     },
     "https://raw.githubusercontent.com/alinaclark672377250/cve-2025-53770/affcc61d0ec46a2bce8079d644b205616e6b65ab/README.md": {
-      "checked_at": "2026-12-13T04:23:59Z",
+      "checked_at": "2026-12-20T05:06:02Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:59Z"
+      "next_check_at": "2026-12-27T05:06:03Z"
     },
     "https://raw.githubusercontent.com/jburgess-r7/cve-2026-97229-poc/b640022435a460276311adf48b9d1768a06a1448/poc.py": {
       "checked_at": "2026-12-13T04:27:22Z",

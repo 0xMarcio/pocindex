@@ -5,9 +5,9 @@
       "oid": "0afd26074719e61893c4527bc51766dae8da085d"
     },
     "https://raw.githubusercontent.com/ghost-bx1/authenticatorflaw-cve-2026-80097/a95b0c93d589ce6640c1a7dd03935a71ceb5aa1f/exploit.py": {
-      "checked_at": "2026-12-13T04:26:05Z",
+      "checked_at": "2026-12-20T05:06:08Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:06Z"
+      "next_check_at": "2026-12-27T05:06:08Z"
     },
     "https://raw.githubusercontent.com/google/security-research/65f1302c157dcaee9c7f9dde1c13d251d1181d5e/pocs/linux/kernelctf/CVE-2024-26921_lts_cos/exploit/cos-97-16919.450.26/exploit.c": {
       "checked_at": "2026-12-13T04:26:29Z",

@@ -13,9 +13,9 @@
       "oid": "392aca41e941e7d80315d11bd4caa80f55859790"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-15409/75bc1ec55a154f9763b0ac6a2424815b25c56b1e/scanner.py": {
-      "checked_at": "2026-12-13T04:27:30Z",
+      "checked_at": "2026-12-20T05:06:20Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:30Z"
+      "next_check_at": "2026-12-27T05:06:20Z"
     },
     "https://raw.githubusercontent.com/k52-ai/cve-2018-7600/90f6493de118a883291eaedc2664f9b1b26c6130/drupal.py": {
       "checked_at": "2026-12-13T04:28:13Z",

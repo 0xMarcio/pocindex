@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/0xcyp1337/cve-2026-19598-/9a3a16b103ff6f2a212c1f4bc6e7f63a892e16ac/CVE-2026-19598.py": {
-      "checked_at": "2026-12-13T04:23:17Z",
+      "checked_at": "2026-12-20T05:05:59Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:17Z"
+      "next_check_at": "2026-12-27T05:06:00Z"
     },
     "https://raw.githubusercontent.com/c5z54/cve-2026-62911-poc/3a5e55c654b82a33929bfd64e9aed9ef5d38d5dc/poc.py": {
       "checked_at": "2026-12-13T04:24:25Z",
@@ -14,9 +14,9 @@
       "oid": "74f50685d768bf265214d2cc17b717cbc50e8b98"
     },
     "https://raw.githubusercontent.com/guanyu-zhou/work1-api/0ff3c904fbc614d016994847d5319b99637c8ac0/app.py": {
-      "checked_at": "2026-12-13T04:26:50Z",
+      "checked_at": "2026-12-20T05:06:13Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:51Z"
+      "next_check_at": "2026-12-27T05:06:13Z"
     },
     "https://raw.githubusercontent.com/hackspeak/cve-2026-67279/73eda7339159ac0b79679ddd1088d8cedc110eec/CVE-2026-86060.py": {
       "checked_at": "2026-12-13T04:26:57Z",

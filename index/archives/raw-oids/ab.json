@@ -9,9 +9,9 @@
       "oid": "327b2e18f7de7d647ab30736e1bb142825f7a218"
     },
     "https://raw.githubusercontent.com/diyiqiuye/cve-2025-21479-fx5p/d4a35f4a1d1dada94aee1e4b8c324b8936197cef/src/cheese.c": {
-      "checked_at": "2026-12-13T04:25:26Z",
+      "checked_at": "2026-12-20T05:06:06Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:25:27Z"
+      "next_check_at": "2026-12-27T05:06:07Z"
     },
     "https://raw.githubusercontent.com/dundun93/cve_2025_1974_poc/e744f68d5ed07e3dbea6f5197b9cfa777734ad47/cve_2025_1974_poc.py": {
       "checked_at": "2026-12-13T04:25:31Z",

@@ -5,18 +5,18 @@
       "oid": "0da219aa001a853bc8f8afcbe22fbb5081d24c9e"
     },
     "https://raw.githubusercontent.com/dexteon/cve-2021-21017-poc/8fc617ce62b4f763b371078790a4f4f375fbba85/poc.py": {
-      "checked_at": "2026-12-13T04:25:16Z",
+      "checked_at": "2026-12-20T05:06:05Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:25:16Z"
+      "next_check_at": "2026-12-27T05:06:06Z"
     },
     "https://raw.githubusercontent.com/google/security-research/571b5d0c0ebca97a526a0cf33d9cfcc69e2f9288/pocs/linux/kernelctf/CVE-2024-58239_mitigation/exploit/mitigation-v4-6.6/exploit.c": {
       "checked_at": "2026-12-13T04:26:28Z",
       "oid": "47de51c7007e69821b2a4582f90d7b8edec26bef"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-147791/f6d2bf8931cd9b4ef1d2f2da4f023f33df2b5b49/scanner.py": {
-      "checked_at": "2026-12-13T04:27:28Z",
+      "checked_at": "2026-12-20T05:06:18Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:28Z"
+      "next_check_at": "2026-12-27T05:06:18Z"
     },
     "https://raw.githubusercontent.com/saku0512/cve-2026-54088-poc/dd41b1aec1ca5d1db65fe02379674d305d2a29ac/exploit.py": {
       "checked_at": "2026-12-13T04:30:02Z",

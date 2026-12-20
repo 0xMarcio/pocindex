@@ -5,9 +5,9 @@
       "oid": "d5953bb4b4ff4dcf17d5468d6e5f2d7aa8a710f0"
     },
     "https://raw.githubusercontent.com/dexteon/cve-2018-4990-poc/5d1c5a8a07e1b62872842c0823209c21436a7f80/poc.py": {
-      "checked_at": "2026-12-13T04:25:16Z",
+      "checked_at": "2026-12-20T05:06:05Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:25:16Z"
+      "next_check_at": "2026-12-27T05:06:05Z"
     },
     "https://raw.githubusercontent.com/ex-cal1bur/cve-2026-88965/b8ec044073aa25a9b764902a748354251a17b593/CVE-2026-88965.sh": {
       "checked_at": "2026-12-13T04:25:47Z",

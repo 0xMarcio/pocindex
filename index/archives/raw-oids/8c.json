@@ -5,9 +5,9 @@
       "oid": "6dbebdcf04f8ec31bc5bd8f17f1989f54946e39d"
     },
     "https://raw.githubusercontent.com/hitechcloud-vietnam/cve-2026-67401/029afb77036989c1620441bf01b689c5f0f205df/poc_full_chain.py": {
-      "checked_at": "2026-12-13T04:27:03Z",
+      "checked_at": "2026-12-20T05:06:14Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:04Z"
+      "next_check_at": "2026-12-27T05:06:14Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-33453/e5dc55c5d935c14856f1fa4ea02b39472d209f62/scanner.py": {
       "checked_at": "2026-12-13T04:27:49Z",

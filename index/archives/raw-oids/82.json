@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-16232/259bf86ebfc98d2765abdcd7aadbf8c16b687b29/scanner.py": {
-      "checked_at": "2026-12-13T04:27:31Z",
+      "checked_at": "2026-12-20T05:06:21Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:32Z"
+      "next_check_at": "2026-12-27T05:06:21Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-44262/e17b7e5ba8e98cecf2c6cc86c27b4c0624396fca/scanner.py": {
       "checked_at": "2026-12-13T04:28:00Z",

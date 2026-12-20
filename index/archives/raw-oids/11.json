@@ -9,9 +9,9 @@
       "oid": "f2aee37a41ea67954d6d1b5e2b5420b2a006aabc"
     },
     "https://raw.githubusercontent.com/ghost-bx1/cve-2026-110264-gitlab-regex-rce/c2725c557cfd23d75fcaa448b84138bdc4c48364/exploit.py": {
-      "checked_at": "2026-12-13T04:26:08Z",
+      "checked_at": "2026-12-20T05:06:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:08Z"
+      "next_check_at": "2026-12-27T05:06:10Z"
     },
     "https://raw.githubusercontent.com/mustafasaydam/cve-2026-99288---noisytcp-exploit/ae53e4c1620bd3092f7b639addda7024672d77b7/noisytcp.c": {
       "checked_at": "2026-12-13T04:29:11Z",

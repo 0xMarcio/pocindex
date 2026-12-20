@@ -13,18 +13,18 @@
       "oid": "b528db2c97d38ff1daaac581f736c45a57e26b98"
     },
     "https://raw.githubusercontent.com/ghost-bx1/cve-2026-115252-wordpress-php-injection-rce/2275645537b030401823ad7d8a085427f507349b/exploit.py": {
-      "checked_at": "2026-12-13T04:26:08Z",
+      "checked_at": "2026-12-20T05:06:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:08Z"
+      "next_check_at": "2026-12-27T05:06:10Z"
     },
     "https://raw.githubusercontent.com/google/security-research/e50943960e90d577a3c3861bddbcb77c5db20082/pocs/linux/kernelctf/CVE-2024-26923_lts_cos/exploit/cos-109-17800.147.54/exploit.c": {
       "checked_at": "2026-12-13T04:26:45Z",
       "oid": "b2380f165ecc4c10e0fd23d9822a6d2d3269dce0"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-149309/b07f290d030655d668b8536d8023bd232562cdc4/scanner.py": {
-      "checked_at": "2026-12-13T04:27:29Z",
+      "checked_at": "2026-12-20T05:06:19Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:29Z"
+      "next_check_at": "2026-12-27T05:06:20Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-28411/b35d675fa595fcdc2f84db905d5ea9223fb84bae/scanner.py": {
       "checked_at": "2026-12-13T04:27:43Z",

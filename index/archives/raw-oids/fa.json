@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/0xcyp1337/cve-2026-81780/c78861aaef0d68b136e48ebef71fe4c40212a542/CVE-2026-81780.py": {
-      "checked_at": "2026-12-13T04:23:17Z",
+      "checked_at": "2026-12-20T05:06:00Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:17Z"
+      "next_check_at": "2026-12-27T05:06:00Z"
     },
     "https://raw.githubusercontent.com/anekazek/cve-2026-47627/8ddd39fb1b173ba35891a44644e00863d7f68845/scripts/generate_model.py": {
       "checked_at": "2026-12-13T04:24:02Z",
