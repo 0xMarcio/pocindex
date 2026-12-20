@@ -21,7 +21,7 @@ import re
 import sys
 import tarfile
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import CancelledError, ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -44,7 +44,9 @@ from update_cves import (
     qualifying_repo_cves,
     repository_is_nonpublic,
     README_FIELDS,
-    readme_objects_complete,
+    readme_repository_complete,
+    readme_root_types,
+    valid_search_repository,
     attach_source_artifacts,
     append_inventory,
     replace_section,
@@ -135,6 +137,7 @@ def describe(client: GitHubClient, names: list[str]) -> dict[str, dict]:
             GITHUB_GRAPHQL_URL,
             headers=client.headers,
             data={"query": "query { " + aliases + " rateLimit { remaining resetAt } }"},
+            should_stop=lambda: client.stopped,
         )
         data = github_repository_data(payload, {f"r{index}" for index in range(len(names))})
     except Exception as problem:
@@ -144,10 +147,27 @@ def describe(client: GitHubClient, names: list[str]) -> dict[str, dict]:
     described: dict[str, dict] = {}
     for index, name in enumerate(names):
         repo = data.get(f"r{index}")
-        if repo and not repository_is_nonpublic(repo):
-            if not readme_objects_complete(repo, require_fields=True):
-                raise RuntimeError(f"GitHub README content is incomplete for {name}")
-            described[name] = repo
+        if repo is None:
+            continue
+        if not isinstance(repo, dict):
+            raise RuntimeError(f"GitHub repository metadata is incomplete for {name}")
+        if repository_is_nonpublic(repo):
+            continue
+        if not valid_search_repository(repo, require_topics=True):
+            raise RuntimeError(f"GitHub repository metadata is incomplete for {name}")
+        root_types = readme_root_types(repo)
+        if root_types is None:
+            raise RuntimeError(f"GitHub README content is incomplete for {name}")
+        try:
+            client.recover_readme_blobs(name, repo, root_types)
+        except Exception as problem:
+            if github_request_blocked(problem):
+                client.stopped = True
+                raise
+            raise RuntimeError(f"GitHub README content is incomplete for {name}: {problem}") from problem
+        if not readme_repository_complete(repo):
+            raise RuntimeError(f"GitHub README content is incomplete for {name}")
+        described[name] = repo
     return described
 
 
@@ -190,17 +210,24 @@ def main() -> int:
     batches = [names[i : i + BATCH] for i in range(0, len(names), BATCH)]
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {executor.submit(describe, client, batch): batch for batch in batches}
+        cancellation_requested = False
+        def cancel_pending() -> None:
+            nonlocal cancellation_requested
+            if not cancellation_requested:
+                cancellation_requested = True
+                for pending_future in futures:
+                    pending_future.cancel()
         for future in as_completed(futures):
             batch = futures[future]
             try:
                 described = future.result()
+            except CancelledError:
+                continue
             except Exception as problem:
                 failures.append(f"Repository batch starting at {batch[0]} failed: {problem}")
                 if github_request_blocked(problem):
                     client.stopped = True
-                    for pending_future in futures:
-                        pending_future.cancel()
-                    break
+                    cancel_pending()
                 continue
             for full_name in batch:
                 judged += 1
@@ -208,14 +235,13 @@ def main() -> int:
                 if repo is None:
                     continue
                 try:
-                    attach_source_artifacts(repo, client.headers, blacklist, cves=pending[full_name], persist=not args.dry_run)
+                    attach_source_artifacts(repo, client.headers, blacklist, cves=pending[full_name],
+                                            persist=not args.dry_run, should_stop=lambda: client.stopped)
                 except Exception as problem:
                     failures.append(f"Source artifacts for {full_name} failed: {problem}")
                     if github_request_blocked(problem):
                         client.stopped = True
-                        for pending_future in futures:
-                            pending_future.cancel()
-                        break
+                        cancel_pending()
                     continue
                 excluded = source_artifacts.excluded_cves(
                     full_name, source_artifacts.repository_revision(repo)
@@ -237,8 +263,8 @@ def main() -> int:
                         kept += 1
             if judged % 2000 < BATCH:
                 print(f"  judged {judged:,} of {len(names):,}")
-            if client.stopped:
-                break
+    if client.stopped and not failures:
+        failures.append("GitHub repository requests stopped before ingestion completed")
 
     created, unavailable = ensure_cve_entries(
         accepted,

@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import http.client
 import hashlib
 import json
@@ -44,6 +46,7 @@ README_BACKLOG_HOURS = 3
 README_OVERLAP = timedelta(hours=2)
 README_CURRENT_CANDIDATE_LIMIT = 1200
 README_BACKLOG_CANDIDATE_LIMIT = 900
+SEARCH_INSTABILITY_SPLIT_LIMIT = 64
 PUSHED_NAME_CANDIDATE_LIMIT = 64
 DESCRIPTION_CANDIDATE_LIMIT = 32
 RECORD_RETRY_INTERVAL = timedelta(minutes=30)
@@ -121,7 +124,7 @@ README_PATHS = {
     "readmeText": "README.txt", "readmeLowerText": "readme.txt",
 }
 README_FIELDS = "\n".join(
-    f'{field}: object(expression: "HEAD:{path}") {{ __typename ... on Blob {{ text isBinary isTruncated }} }}'
+    f'{field}: object(expression: "HEAD:{path}") {{ __typename ... on Blob {{ oid text isBinary isTruncated }} }}'
     for field, path in README_PATHS.items()
 )
 
@@ -321,6 +324,53 @@ def readme_objects_complete(repo: dict[str, Any], *, require_fields: bool = Fals
     return True
 
 
+def readme_root_types(repo: dict[str, Any]) -> dict[str, str] | None:
+    if "defaultBranchRef" not in repo:
+        return None
+    branch = repo["defaultBranchRef"]
+    if branch is not None and (not isinstance(branch, dict)
+            or not isinstance(branch.get("target"), dict)
+            or not source_artifacts.valid_revision(str(branch["target"].get("oid") or ""))):
+        return None
+    root = repo.get("root")
+    if branch is None:
+        if root is not None:
+            return None
+        entries = []
+    elif not isinstance(root, dict) or not isinstance(root.get("entries"), list):
+        return None
+    else:
+        entries = root["entries"]
+    if (any(not isinstance(entry, dict) or not isinstance(entry.get("name"), str)
+            or not source_artifacts.valid_path(entry["name"]) or "/" in entry["name"]
+            or not isinstance(entry.get("type"), str)
+            or entry["type"] not in {"blob", "tree", "commit"} for entry in entries)
+            or len({entry["name"] for entry in entries}) != len(entries)):
+        return None
+    return {entry["name"]: entry["type"] for entry in entries}
+
+
+def readme_repository_complete(repo: dict[str, Any]) -> bool:
+    root_types = readme_root_types(repo)
+    if root_types is None:
+        return False
+    branch = repo["defaultBranchRef"]
+    for field, path in README_PATHS.items():
+        if field not in repo:
+            return False
+        value = repo[field]
+        if branch is None or path not in root_types:
+            if value is not None:
+                return False
+        elif not isinstance(value, dict):
+            return False
+        elif value.get("__typename") != {"blob": "Blob", "tree": "Tree", "commit": "Commit"}[root_types[path]]:
+            return False
+        elif not readme_objects_complete({field: value}):
+            return False
+    return True
+
+
 def topic_names(repo: dict[str, Any]) -> list[str]:
     topics = repo.get("repositoryTopics") or {}
     names: list[str] = []
@@ -427,12 +477,12 @@ def truncated_ids(cve_ids: Collection[str]) -> set[str]:
     for cve_id in cve_ids:
         _, year, number = cve_id.split("-")
         numbers[year].add(number)
-    return {
-        f"CVE-{year}-{number}"
-        for year, values in numbers.items()
-        for number in values
-        if any(other.startswith(number) for other in values - {number})
-    }
+    truncated = set()
+    for year, values in numbers.items():
+        ordered = sorted(values)
+        truncated.update(f"CVE-{year}-{number}" for number, next_number in zip(ordered, ordered[1:])
+                         if next_number.startswith(number))
+    return truncated
 
 
 README_CODE_RE = re.compile(
@@ -660,6 +710,7 @@ def readme_nested_source_cves(
     repo: dict[str, Any], headers: dict[str, str], *, deadline: float | None = None,
     allowed_cves: set[str] | None = None,
     progress: dict[str, Any] | None = None,
+    keep_progress: bool = False,
 ) -> set[str]:
     """Check CVE-named root directories at one pinned repository revision."""
     name = str(repo.get("nameWithOwner") or "")
@@ -738,12 +789,20 @@ def readme_nested_source_cves(
     if not whole["truncated"]:
         if directories.keys() != relevant_roots(whole):
             raise RuntimeError(f"GitHub root tree disagrees with README hydration for {name}")
-        if progress is not None:
-            progress.pop(name.lower(), None)
-        return {
+        found = {
             cve for entry in whole["tree"] if entry["type"] == "blob" and CODE_FILE_RE.search(entry["path"])
             for cve in directories.get(entry["path"].split("/", 1)[0], set())
         }
+        if progress is not None:
+            if keep_progress:
+                source_dirs = {entry["path"].split("/", 1)[0] for entry in whole["tree"]
+                               if entry["type"] == "blob" and CODE_FILE_RE.search(entry["path"])}
+                progress[name.lower()] = {"revision": revision, "trees": {
+                    entry["sha"]: entry["path"] in source_dirs
+                    for entry in whole["tree"] if entry["type"] == "tree" and entry["path"] in directories}}
+            else:
+                progress.pop(name.lower(), None)
+        return found
 
     record = None
     if progress is not None:
@@ -807,7 +866,7 @@ def readme_nested_source_cves(
             raise RuntimeError(f"GitHub root tree disagrees with README hydration for {name}")
         if has_source(entry["sha"]):
             found.update(cves)
-    if progress is not None:
+    if progress is not None and not keep_progress:
         progress.pop(name.lower(), None)
     return found
 
@@ -1011,9 +1070,11 @@ def http_json(
     timeout: float = 45,
     deadline: float | None = None,
     allow_not_found: bool = False,
+    should_stop: Callable[[], bool] | None = None,
 ) -> Any:
     options = {"headers": headers, "data": data, "timeout": timeout,
-               "deadline": deadline, "allow_not_found": allow_not_found}
+               "deadline": deadline, "allow_not_found": allow_not_found,
+               "should_stop": should_stop}
     if deadline is None:
         return _http_json(url, **options)
     remaining = deadline - time.monotonic()
@@ -1061,6 +1122,7 @@ def _http_json(
     timeout: float = 45,
     deadline: float | None = None,
     allow_not_found: bool = False,
+    should_stop: Callable[[], bool] | None = None,
 ) -> Any:
     request_headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
     request_headers.update(headers or {})
@@ -1072,6 +1134,8 @@ def _http_json(
         method = "POST"
 
     for attempt in range(3):
+        if should_stop is not None and should_stop():
+            raise GitHubRateLimitError("GitHub requests stopped for this run")
         remaining = deadline - time.monotonic() if deadline is not None else None
         if remaining is not None and remaining <= 0:
             raise ReadmeBudgetExhausted("README request time budget reached")
@@ -1110,16 +1174,39 @@ def _http_json(
                 if isinstance(exc, ConnectionError):
                     raise RuntimeError(f"Connection failed for {url}: {exc}") from exc
                 raise
+        if should_stop is not None and should_stop():
+            raise GitHubRateLimitError("GitHub requests stopped for this run")
         time.sleep(min(2 ** attempt, max(0, deadline - time.monotonic()))
                    if deadline is not None else 2 ** attempt)
     raise RuntimeError(f"Unable to fetch {url}")
 
 
-def github_repository_data(payload: dict[str, Any], aliases: Collection[str]) -> dict[str, Any]:
-    data = payload.get("data") or {}
-    for error in payload.get("errors") or []:
-        if error.get("type") == "RATE_LIMITED":
-            raise GitHubRateLimitError(str(error.get("message") or "GitHub rate limit reached"))
+def github_repository_data(payload: dict[str, Any], aliases: Collection[str],
+                           *, allow_partial: bool = False) -> Any:
+    if not isinstance(payload, dict):
+        raise RuntimeError("GitHub repository lookup returned incomplete response data")
+    data = payload.get("data")
+    rate = data.get("rateLimit") if isinstance(data, dict) else None
+    if isinstance(rate, dict) and type(rate.get("remaining")) is int and rate["remaining"] < 5:
+        raise GitHubRateLimitError(f"GitHub GraphQL quota is nearly exhausted; resets at {rate.get('resetAt')}")
+    problems = payload.get("errors") or []
+    if not isinstance(problems, list):
+        raise RuntimeError("GitHub repository lookup returned incomplete response data")
+    for problem in problems:
+        if not isinstance(problem, dict):
+            continue
+        if problem.get("type") == "RATE_LIMITED":
+            raise GitHubRateLimitError(str(problem.get("message") or "GitHub rate limit reached"))
+        if (problem.get("type") in {"FORBIDDEN", "UNAUTHORIZED"}
+                and (not isinstance(problem.get("path"), list)
+                     or not problem["path"] or problem["path"][0] == "rateLimit")):
+            raise GitHubRequestBlockedError(str(problem.get("message") or "GitHub request forbidden"))
+    if any(not isinstance(problem, dict) for problem in problems):
+        raise RuntimeError("GitHub repository lookup returned incomplete response data")
+    if not isinstance(data, dict):
+        raise RuntimeError("GitHub repository lookup returned incomplete response data")
+    alias_errors: dict[str, str] = {}
+    for error in problems:
         path = error.get("path") or []
         if (
             error.get("type") == "NOT_FOUND"
@@ -1129,13 +1216,19 @@ def github_repository_data(payload: dict[str, Any], aliases: Collection[str]) ->
             and data[path[0]] is None
         ):
             continue
+        if allow_partial and isinstance(path, list) and path and path[0] in aliases:
+            alias_errors[path[0]] = str(error.get("message") or error)
+            continue
         raise RuntimeError(f"GitHub repository lookup failed: {error.get('message') or error}")
-    if any(alias not in data for alias in aliases):
-        raise RuntimeError("GitHub repository lookup returned incomplete response data")
+    for alias in aliases:
+        if alias not in data:
+            if not allow_partial:
+                raise RuntimeError("GitHub repository lookup returned incomplete response data")
+            alias_errors.setdefault(alias, "GitHub repository lookup omitted this alias")
     rate = data.get("rateLimit") or {}
     if int(rate.get("remaining") or 0) < 5:
         raise GitHubRateLimitError(f"GitHub GraphQL quota is nearly exhausted; resets at {rate.get('resetAt')}")
-    return data
+    return (data, alias_errors) if allow_partial else data
 
 
 class IncompleteSearch(RuntimeError):
@@ -1144,7 +1237,11 @@ class IncompleteSearch(RuntimeError):
         self.count = count
 
 
-class GitHubRateLimitError(RuntimeError):
+class GitHubRequestBlockedError(RuntimeError):
+    pass
+
+
+class GitHubRateLimitError(GitHubRequestBlockedError):
     pass
 
 
@@ -1153,9 +1250,43 @@ class ReadmeBudgetExhausted(RuntimeError):
 
 
 def github_request_blocked(problem: Exception) -> bool:
-    return isinstance(problem, GitHubRateLimitError) or (
+    return isinstance(problem, GitHubRequestBlockedError) or (
         isinstance(problem, error.HTTPError) and problem.code in {401, 403, 429}
     )
+
+
+def valid_search_repository(repo: Any, *, require_topics: bool = False) -> bool:
+    if not isinstance(repo, dict) or "description" not in repo:
+        return False
+    name = repo.get("nameWithOwner")
+    url = repo.get("url")
+    if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", name)
+            or not isinstance(url, str)
+            or not (repo["description"] is None or isinstance(repo["description"], str))):
+        return False
+    if require_topics or "repositoryTopics" in repo:
+        topics = repo.get("repositoryTopics")
+        if (not isinstance(topics, dict) or not isinstance(topics.get("nodes"), list)
+                or any(not isinstance(node, dict) or not isinstance(node.get("topic"), dict)
+                       or not isinstance(node["topic"].get("name"), str)
+                       or not node["topic"]["name"]
+                       or any(ch.isspace() for ch in node["topic"]["name"])
+                       for node in topics["nodes"])):
+            return False
+    try:
+        parsed = urlparse(url)
+        return (parsed.scheme == "https" and parsed.hostname == "github.com"
+                and parsed.username is None and parsed.password is None and parsed.port is None
+                and not parsed.params and not parsed.query and not parsed.fragment
+                and url.startswith("https://github.com/")
+                and url.isascii()
+                and url.lower() == f"https://github.com/{name.lower()}")
+    except ValueError:
+        return False
+
+
+def search_requires_topics(query_text: str) -> bool:
+    return bool(re.search(r"\bin:[^ ]*\btopics\b", query_text))
 
 
 class GitHubClient:
@@ -1167,35 +1298,56 @@ class GitHubClient:
         self.rest_not_before = 0.0
         self.stopped = False
         self.request_deadline: float | None = None
+        self.instability_splits = 0
 
     def rest_search_page(self, query_text: str, page: int) -> dict[str, Any]:
+        if self.stopped:
+            raise GitHubRateLimitError("GitHub requests stopped for this run")
         delay = max(0, self.rest_not_before - time.monotonic())
         if self.request_deadline is not None and time.monotonic() + delay >= self.request_deadline:
             raise ReadmeBudgetExhausted("README search time budget reached")
         time.sleep(delay)
+        if self.stopped:
+            raise GitHubRateLimitError("GitHub requests stopped for this run")
         self.rest_not_before = time.monotonic() + 2.1
         url = "https://api.github.com/search/repositories?" + urlencode({
             "q": query_text, "per_page": 100, "page": page, "sort": "updated", "order": "desc",
         })
-        payload = http_json(url, headers=self.headers, deadline=self.request_deadline)
+        payload = http_json(url, headers=self.headers, deadline=self.request_deadline,
+                            should_stop=lambda: self.stopped)
+        if not isinstance(payload, dict):
+            raise IncompleteSearch("GitHub REST search returned incomplete response data")
         total, items = payload.get("total_count"), payload.get("items")
-        if (not isinstance(payload.get("incomplete_results"), bool) or not isinstance(total, int)
-                or not isinstance(items, list) or any(not isinstance(row, dict) or not row.get("full_name") for row in items)):
-            raise RuntimeError("GitHub REST search returned incomplete response data")
+        if (not isinstance(payload.get("incomplete_results"), bool) or type(total) is not int or total < 0
+                or not isinstance(items, list) or any(not isinstance(row, dict) for row in items)):
+            raise IncompleteSearch("GitHub REST search returned incomplete response data")
         if payload["incomplete_results"] or len(items) > min(100, max(0, total - (page - 1) * 100)):
             raise IncompleteSearch("GitHub REST search returned incomplete response data", total)
+        needs_topics = search_requires_topics(query_text)
+        if any("description" not in row or "full_name" not in row
+               or (needs_topics or "topics" in row) and (
+                   not isinstance(row.get("topics"), list)
+                   or any(not isinstance(topic, str) or not topic
+                          or any(ch.isspace() for ch in topic) for topic in row["topics"]))
+               for row in items):
+            raise IncompleteSearch("GitHub REST search returned incomplete repository data", total)
         nodes = [{
             "nameWithOwner": row["full_name"], "url": row.get("html_url"),
             "description": row.get("description"), "isFork": row.get("fork"),
             "isArchived": row.get("archived"), "isPrivate": row.get("private"),
             "visibility": row.get("visibility"), "pushedAt": row.get("pushed_at"),
-            "repositoryTopics": {"nodes": [{"topic": {"name": topic}} for topic in row.get("topics") or []]},
+            **({"repositoryTopics": {"nodes": [{"topic": {"name": topic}} for topic in row["topics"]]}}
+               if "topics" in row else {}),
         } for row in items]
+        if any(not valid_search_repository(node, require_topics=needs_topics) for node in nodes):
+            raise IncompleteSearch("GitHub REST search returned incomplete repository data", total)
         more = page * 100 < total
         return {"repositoryCount": total, "nodes": nodes,
                 "pageInfo": {"hasNextPage": more, "endCursor": f"rest:{page + 1}" if more else None}}
 
     def search_page(self, query_text: str, cursor: str | None = None) -> dict[str, Any]:
+        if self.stopped:
+            raise GitHubRateLimitError("GitHub requests stopped for this run")
         if query_text in self.rest_queries:
             return self.rest_search_page(query_text, int(cursor.split(":")[1]) if cursor else 1)
         try:
@@ -1204,6 +1356,7 @@ class GitHubClient:
                 headers=self.headers,
                 data={"query": GITHUB_SEARCH_QUERY, "variables": {"query": query_text, "cursor": cursor}},
                 deadline=self.request_deadline,
+                should_stop=lambda: self.stopped,
             )
         except error.HTTPError as exc:
             if exc.code not in {500, 502, 503, 504}:
@@ -1214,40 +1367,113 @@ class GitHubClient:
             print(f"GitHub GraphQL search HTTP {exc.code}; retrying complete query through REST")
             self.rest_queries.add(query_text)
             return self.rest_search_page(query_text, 1)
-        data = payload.get("data") or {}
+        if not isinstance(payload, dict):
+            self.rest_queries.add(query_text)
+            return self.rest_search_page(query_text, 1)
+        data = payload.get("data")
+        rate = data.get("rateLimit") if isinstance(data, dict) else None
+        if isinstance(rate, dict) and type(rate.get("remaining")) is int and rate["remaining"] < 5:
+            self.stopped = True
+            raise GitHubRateLimitError(f"GitHub GraphQL quota is nearly exhausted; resets at {rate.get('resetAt')}")
+        problems = payload.get("errors") or []
+        if not isinstance(problems, list):
+            self.rest_queries.add(query_text)
+            return self.rest_search_page(query_text, 1)
+        known_problems = [item for item in problems if isinstance(item, dict)]
+        messages = "; ".join(str(item.get("message")) for item in known_problems)
+        if any(item.get("type") == "RATE_LIMITED" for item in known_problems):
+            self.stopped = True
+            raise GitHubRateLimitError(f"GitHub search failed: {messages or 'rate limit reached'}")
+        if any(item.get("type") in {"FORBIDDEN", "UNAUTHORIZED"}
+               and (not isinstance(item.get("path"), list)
+                    or not item["path"] or item["path"][0] != "search")
+               for item in known_problems):
+            self.stopped = True
+            raise GitHubRequestBlockedError(f"GitHub search failed: {messages or 'request forbidden'}")
+        if len(known_problems) != len(problems):
+            self.rest_queries.add(query_text)
+            return self.rest_search_page(query_text, 1)
+        if not isinstance(data, dict):
+            self.rest_queries.add(query_text)
+            return self.rest_search_page(query_text, 1)
         search = data.get("search")
-        if payload.get("errors") or not search:
-            messages = "; ".join(str(item.get("message")) for item in payload.get("errors") or [])
-            if any(item.get("type") == "RATE_LIMITED" for item in payload.get("errors") or []):
-                raise GitHubRateLimitError(f"GitHub search failed: {messages}")
-            if payload.get("errors") and all(item.get("type") == "INTERNAL"
+        if problems or not isinstance(search, dict):
+            if problems and all(item.get("type") == "INTERNAL"
                     or not item.get("type") and "timeout" in str(item.get("message", "")).lower()
-                    for item in payload["errors"]):
+                    or isinstance(item.get("path"), list) and bool(item["path"])
+                    and item["path"][0] == "search"
+                    for item in problems):
                 self.rest_queries.add(query_text)
                 return self.rest_search_page(query_text, 1)
             raise RuntimeError(f"GitHub search failed: {messages or 'missing response data'}")
         page = search.get("pageInfo") or {}
+        if not isinstance(page, dict):
+            self.rest_queries.add(query_text)
+            return self.rest_search_page(query_text, 1)
         if isinstance(search.get("nodes"), list) and any(node is None for node in search["nodes"]):
             self.rest_queries.add(query_text)
             return self.rest_search_page(query_text, 1)
         if (
-            not isinstance(search.get("repositoryCount"), int)
+            type(search.get("repositoryCount")) is not int
+            or search["repositoryCount"] < 0
             or not isinstance(search.get("nodes"), list)
             or not isinstance(page.get("hasNextPage"), bool)
             or (page["hasNextPage"] and not page.get("endCursor"))
-            or any(not isinstance(node, dict) for node in search["nodes"])
+            or any(not valid_search_repository(node, require_topics=search_requires_topics(query_text))
+                   for node in search["nodes"])
         ):
-            raise RuntimeError("GitHub search returned incomplete response data")
+            self.rest_queries.add(query_text)
+            return self.rest_search_page(query_text, 1)
         rate = data.get("rateLimit") or {}
         if int(rate.get("remaining") or 0) < 5:
+            self.stopped = True
             raise GitHubRateLimitError(f"GitHub GraphQL quota is nearly exhausted; resets at {rate.get('resetAt')}")
         return search
+
+    def fetch_blob_text(self, full_name: str, oid: str) -> str:
+        if not isinstance(oid, str) or not source_artifacts.valid_revision(oid):
+            raise RuntimeError(f"GitHub README blob ID is invalid for {full_name}")
+        url = f"https://api.github.com/repos/{quote(full_name, safe='/')}/git/blobs/{oid}"
+        try:
+            payload = http_json(url, headers=self.headers, deadline=self.request_deadline,
+                                should_stop=lambda: self.stopped)
+        except Exception as problem:
+            if github_request_blocked(problem):
+                self.stopped = True
+            raise
+        if (not isinstance(payload, dict) or payload.get("sha") != oid
+                or payload.get("encoding") != "base64"
+                or type(payload.get("size")) is not int or payload["size"] < 0
+                or not isinstance(payload.get("content"), str)):
+            raise RuntimeError(f"GitHub README blob response is invalid for {full_name}")
+        try:
+            content = base64.b64decode(re.sub(r"\s+", "", payload["content"]), validate=True)
+            if (len(content) != payload["size"]
+                    or source_artifacts.git_blob_oid(content, oid) != oid):
+                raise RuntimeError(f"GitHub README blob content does not match {oid} for {full_name}")
+            return content.decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError) as exc:
+            raise RuntimeError(f"GitHub README blob content is invalid for {full_name}") from exc
+
+    def recover_readme_blobs(self, full_name: str, repo: dict[str, Any],
+                             root_types: dict[str, str] | None = None) -> None:
+        for field, path in README_PATHS.items():
+            if root_types is not None and root_types.get(path) != "blob":
+                continue
+            value = repo.get(field)
+            if (isinstance(value, dict) and value.get("__typename") == "Blob"
+                    and value.get("isBinary") is False
+                    and (value.get("isTruncated") is True or not isinstance(value.get("text"), str))):
+                value["text"] = self.fetch_blob_text(full_name, value.get("oid"))
+                value["isTruncated"] = False
 
     def fetch_readmes(
         self,
         full_names: list[str],
     ) -> tuple[set[str], dict[str, str], dict[str, list[dict[str, str]]],
-               dict[str, str | None], dict[str, str]]:
+               dict[str, str | None], dict[str, str]] | tuple[
+                   set[str], dict[str, str], dict[str, list[dict[str, str]]],
+                   dict[str, str | None], dict[str, str], set[str]]:
         if self.stopped:
             raise GitHubRateLimitError("GitHub requests stopped for this run")
         fields = """
@@ -1275,7 +1501,8 @@ class GitHubClient:
         query_text = "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"
         try:
             payload = http_json(GITHUB_GRAPHQL_URL, headers=self.headers,
-                                data={"query": query_text}, deadline=self.request_deadline)
+                                data={"query": query_text}, deadline=self.request_deadline,
+                                should_stop=lambda: self.stopped)
             if not isinstance(payload, dict):
                 raise RuntimeError("GitHub README lookup returned incomplete response data")
             if (not isinstance(payload.get("errors", []), list)
@@ -1284,6 +1511,10 @@ class GitHubClient:
             if any(isinstance(item, dict) and item.get("type") == "RATE_LIMITED"
                    for item in payload.get("errors") or []):
                 raise GitHubRateLimitError("GitHub README lookup reached the rate limit")
+            for problem in payload.get("errors") or []:
+                if (problem.get("type") in {"FORBIDDEN", "UNAUTHORIZED"}
+                        and not problem.get("path")):
+                    raise GitHubRequestBlockedError(str(problem.get("message") or "GitHub README lookup forbidden"))
             field_errors: dict[str, list[str]] = {}
             other_errors = []
             def describe_error(problem: dict[str, Any]) -> str:
@@ -1325,6 +1556,7 @@ class GitHubClient:
         revisions: dict[str, str | None] = {}
         errors: dict[str, str] = {}
         existing: set[str] = set()
+        deferred: set[str] = set()
         for index, full_name in enumerate(names):
             repo = data.get(f"repo{index}")
             if f"repo{index}" in field_errors and repo is None:
@@ -1378,21 +1610,18 @@ class GitHubClient:
                 errors[full_name] = f"GitHub README root tree is invalid for {full_name}"
                 continue
             root_types = {entry["name"]: entry["type"] for entry in entries}
-            def readme_incomplete(field: str, path: str) -> bool:
-                if field not in repo:
-                    return True
-                value = repo[field]
-                if branch is None:
-                    return value is not None
-                if path not in root_types:
-                    return value is not None
-                if not isinstance(value, dict):
-                    return True
-                if root_types[path] != "blob":
-                    return value.get("__typename") != {"tree": "Tree", "commit": "Commit"}[root_types[path]]
-                return value.get("__typename") != "Blob" or not readme_objects_complete({field: value})
-
-            if any(readme_incomplete(field, path) for field, path in README_PATHS.items()):
+            try:
+                self.recover_readme_blobs(full_name, repo, root_types)
+            except ReadmeBudgetExhausted:
+                deferred.update(names[index:])
+                break
+            except Exception as problem:
+                if github_request_blocked(problem):
+                    self.stopped = True
+                    raise
+                errors[full_name] = f"GitHub README content is incomplete for {full_name}: {problem}"
+                continue
+            if not readme_repository_complete(repo):
                 errors[full_name] = f"GitHub README content is incomplete for {full_name}"
                 continue
             revisions[full_name] = revision or None
@@ -1402,6 +1631,8 @@ class GitHubClient:
             roots[full_name] = [
                 {"name": entry["name"], "type": entry["type"]} for entry in entries
             ]
+        if deferred:
+            return existing, result, roots, revisions, errors, deferred
         return existing, result, roots, revisions, errors
 
 
@@ -1458,13 +1689,15 @@ def search_range(
         return
     except IncompleteSearch as exc:
         if isinstance(start, datetime):
-            if exc.count <= 1000 or (end - start).total_seconds() < 60:
+            if (end - start).total_seconds() < 60:
                 raise
         elif start == end:
-            if exc.count <= 1000:
-                raise
             start = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
             end = start + timedelta(days=1, seconds=-1)
+        if exc.count <= 1000:
+            client.instability_splits += 1
+            if client.instability_splits > SEARCH_INSTABILITY_SPLIT_LIMIT:
+                raise IncompleteSearch("GitHub search remained unstable after bounded splits", exc.count) from exc
     if isinstance(start, datetime):
         midpoint = start + timedelta(seconds=int((end - start).total_seconds()) // 2)
         ranges = ((start, midpoint), (midpoint + timedelta(seconds=1), end))
@@ -1475,7 +1708,10 @@ def search_range(
         try:
             yield from search_range(client, search_terms, qualifier, *bounds)
         except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
-            if github_request_blocked(exc):
+            if isinstance(exc, ReadmeBudgetExhausted) and failure is not None:
+                raise failure from exc
+            if (isinstance(exc, (IncompleteSearch, ReadmeBudgetExhausted))
+                    or github_request_blocked(exc)):
                 raise
             failure = failure or exc
     if failure is not None:
@@ -1488,10 +1724,14 @@ def search_range_pages(
     qualifier: str,
     start: date,
     end: date,
+    first_page: dict[str, Any] | None = None,
 ) -> Iterator[dict[str, Any]]:
     query_text = build_search_query(search_terms, qualifier, start, end)
-    first_page = client.search_page(query_text)
-    count = int(first_page.get("repositoryCount") or 0)
+    if first_page is None:
+        first_page = client.search_page(query_text)
+    count = first_page.get("repositoryCount")
+    if type(count) is not int or count < 0:
+        raise IncompleteSearch(f"GitHub search returned an invalid count for {query_text}")
 
     if count > 1000:
         raise IncompleteSearch(f"GitHub search returned more than 1000 repositories for {query_text}", count)
@@ -1516,11 +1756,13 @@ def search_range_pages(
         cursors.add(cursor)
         page = client.search_page(query_text, cursor)
         if not started_rest and query_text in client.rest_queries:
-            # A mid-page GraphQL failure restarts at REST page one. Verify that
+            # A mid-page GraphQL failure returns REST page one. Verify that
             # result on its own; GraphQL nodes cannot fill missing REST rows.
-            yield from search_range_pages(client, search_terms, qualifier, start, end)
+            yield from search_range_pages(client, search_terms, qualifier, start, end, page)
             return
-        page_count = int(page.get("repositoryCount") or 0)
+        page_count = page.get("repositoryCount")
+        if type(page_count) is not int or page_count < 0:
+            raise IncompleteSearch(f"GitHub search returned an invalid count for {query_text}")
         if page_count != count:
             if query_text not in client.rest_queries:
                 print(f"GitHub GraphQL search count changed from {count} to {page_count}; retrying complete query through REST")
@@ -1529,13 +1771,14 @@ def search_range_pages(
                 return
             raise IncompleteSearch(f"GitHub search count changed from {count} to {page_count} for {query_text}",
                                    max(count, page_count))
-    if len(received) < count:
+    if len(received) != count or len(rows) != count:
+        detail = f"{len(rows)} rows, {len(received)} distinct of {count} expected"
         if query_text not in client.rest_queries:
-            print(f"GitHub GraphQL returned only {len(received)} of {count}; retrying complete query through REST")
+            print(f"GitHub GraphQL returned {detail}; retrying complete query through REST")
             client.rest_queries.add(query_text)
             yield from search_range_pages(client, search_terms, qualifier, start, end)
             return
-        raise IncompleteSearch(f"GitHub search returned only {len(received)} of {count} repositories", count)
+        raise IncompleteSearch(f"GitHub search returned {detail} repositories", count)
     yield from rows
 
 
@@ -1544,33 +1787,24 @@ def search_readme_window(client: GitHubClient, start: datetime, end: datetime,
     """Use small, complete snapshots so a busy hour cannot drift across pages."""
     terms = "CVE- in:readme"
 
-    def scan(low: datetime, high: datetime) -> Iterator[dict[str, Any]]:
-        if deadline is not None and time.monotonic() >= deadline:
-            raise ReadmeBudgetExhausted("README discovery time budget reached")
-        try:
-            yield from search_range(client, terms, "pushed", low, high)
-        except IncompleteSearch:
-            if (high - low).total_seconds() < 60:
-                raise
-            midpoint = low + timedelta(seconds=int((high - low).total_seconds()) // 2)
-            yield from scan(low, midpoint)
-            yield from scan(midpoint + timedelta(seconds=1), high)
-
     cursor = start.replace(microsecond=0)
     limit = end.replace(microsecond=0)
     while cursor <= limit:
         if deadline is not None and time.monotonic() >= deadline:
             raise ReadmeBudgetExhausted("README discovery time budget reached")
         slice_end = min(limit, cursor + timedelta(minutes=10, seconds=-1))
-        yield from scan(cursor, slice_end)
+        yield from search_range(client, terms, "pushed", cursor, slice_end)
         cursor = slice_end + timedelta(seconds=1)
 
 
-def search_without_range(client: GitHubClient, search_terms: str) -> Iterator[dict[str, Any]]:
+def search_without_range(client: GitHubClient, search_terms: str,
+                         first_page: dict[str, Any] | None = None) -> Iterator[dict[str, Any]]:
     query_text = f"{search_terms} is:public fork:false"
-    page = client.search_page(query_text)
+    page = first_page if first_page is not None else client.search_page(query_text)
     started_rest = query_text in client.rest_queries
-    count = int(page.get("repositoryCount") or 0)
+    count = page.get("repositoryCount")
+    if type(count) is not int or count < 0:
+        raise IncompleteSearch(f"GitHub search returned an invalid count for {query_text}")
     if count > 1000:
         yield from search_range(client, search_terms, "created", date(2008, 1, 1), datetime.now(timezone.utc).date())
         return
@@ -1578,7 +1812,9 @@ def search_without_range(client: GitHubClient, search_terms: str) -> Iterator[di
     received: set[str] = set()
     rows: list[dict[str, Any]] = []
     while True:
-        page_count = int(page.get("repositoryCount") or 0)
+        page_count = page.get("repositoryCount")
+        if type(page_count) is not int or page_count < 0:
+            raise IncompleteSearch(f"GitHub search returned an invalid count for {query_text}")
         if page_count != count:
             raise RuntimeError(f"GitHub search count changed from {count} to {page_count} for {query_text}")
         for repo in page.get("nodes") or []:
@@ -1594,17 +1830,18 @@ def search_without_range(client: GitHubClient, search_terms: str) -> Iterator[di
         cursors.add(cursor)
         page = client.search_page(query_text, cursor)
         if not started_rest and query_text in client.rest_queries:
-            # A mid-page GraphQL failure restarts at REST page one. Verify that
+            # A mid-page GraphQL failure returns REST page one. Verify that
             # result on its own; GraphQL nodes cannot fill missing REST rows.
-            yield from search_without_range(client, search_terms)
+            yield from search_without_range(client, search_terms, page)
             return
-    if len(received) < count:
+    if len(received) != count or len(rows) != count:
+        detail = f"{len(rows)} rows, {len(received)} distinct of {count} expected"
         if query_text not in client.rest_queries:
-            print(f"GitHub GraphQL returned only {len(received)} of {count}; retrying complete query through REST")
+            print(f"GitHub GraphQL returned {detail}; retrying complete query through REST")
             client.rest_queries.add(query_text)
             yield from search_without_range(client, search_terms)
             return
-        raise RuntimeError(f"GitHub search returned only {len(received)} of {count} repositories")
+        raise IncompleteSearch(f"GitHub search returned {detail} repositories", count)
     yield from rows
 
 
@@ -1664,6 +1901,7 @@ def discover_github_pocs(
         if row.get("revision_scoped"):
             scoped_exclusions[row["repository"].lower()].add(row["cve"])
     repositories: dict[str, dict[str, Any]] = {}
+    repository_topics: dict[str, Any] = {}
     created_repo_cves: dict[str, set[str]] = defaultdict(set)
     pushed_repo_cves: dict[str, set[str]] = defaultdict(set)
     description_repo_cves: dict[str, set[str]] = defaultdict(set)
@@ -1692,12 +1930,15 @@ def discover_github_pocs(
     description_success_keys: set[str] = set()
     description_pending_rows = description_pending if description_pending is not None else {}
     pending_readme_counts: dict[str, int] = defaultdict(int)
-    pending_readme_replayed: dict[str, str] = {}
+    pending_readme_replayed: dict[str, datetime] = {}
+    oldest_replay = datetime.min.replace(tzinfo=timezone.utc)
     for pair, row in description_pending_rows.items():
         _, name = pair
         pending_readme_counts[name] += 1
-        pending_readme_replayed[name] = max(pending_readme_replayed.get(name, ""),
-                                            str(row.get("last_replayed_at") or ""))
+        replayed = row.get("last_replayed_at")
+        stamp = (datetime.fromisoformat(str(replayed)).astimezone(timezone.utc)
+                 if replayed else oldest_replay)
+        pending_readme_replayed[name] = max(pending_readme_replayed.get(name, oldest_replay), stamp)
     pending_readme_names = set(pending_readme_counts)
     processed_readme_names = {key.rsplit("|", 1)[0] for key in (readme_processed or set())}
     pending_readme_priority = sorted(pending_readme_counts,
@@ -1728,9 +1969,19 @@ def discover_github_pocs(
     if cve_filter:
         target_years = sorted({int(cve_id.split("-")[1]) for cve_id in cve_filter})
 
+    def preserve_topics(repo: dict[str, Any]) -> dict[str, Any]:
+        full_name = str(repo.get("nameWithOwner") or "")
+        lower_name = full_name.lower()
+        if "repositoryTopics" in repo:
+            repository_topics[lower_name] = repo["repositoryTopics"]
+        elif lower_name in repository_topics:
+            repo = {**repo, "repositoryTopics": repository_topics[lower_name]}
+        return repo
+
     def remember(repo: dict[str, Any]) -> None:
         full_name = str(repo.get("nameWithOwner") or "")
         if full_name and not repository_is_nonpublic(repo) and not is_blacklisted_repo(full_name, blacklist):
+            repo = preserve_topics(repo)
             repositories[full_name] = repo
 
     def collect(repo: dict[str, Any], year: int, allowed_cves: set[str] | None = None) -> set[str]:
@@ -1738,6 +1989,8 @@ def discover_github_pocs(
         if not url.startswith("https://github.com/"):
             return set()
         cves = qualifying_repo_cves(repo, year, blacklist)
+        if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
+            raise ReadmeBudgetExhausted("README classification time budget reached")
         if allowed_cves is not None:
             cves &= allowed_cves
         name = str(repo.get("nameWithOwner") or "").lower()
@@ -1751,6 +2004,8 @@ def discover_github_pocs(
                     raise RuntimeError(f"GitHub repository HEAD is unavailable for {name}")
                 repo["revision"] = revision
                 cves = qualifying_repo_cves(repo, year, blacklist)
+                if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
+                    raise ReadmeBudgetExhausted("README classification time budget reached")
                 if allowed_cves is not None:
                     cves &= allowed_cves
         if name in description_repo_cves:
@@ -1883,7 +2138,7 @@ def discover_github_pocs(
                         if not pushed_at:
                             raise RuntimeError(f"GitHub pushed timestamp is unavailable for {name}")
                         key = f"{name.lower()}|{pushed_at}"
-                        candidates[key] = (repo, cves, name.lower())
+                        candidates[key] = (preserve_topics(repo), cves, name.lower())
                         if pushed_in_recent_window(pushed_at, pushed_end):
                             recent_keys.add(key)
                 except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
@@ -1940,7 +2195,7 @@ def discover_github_pocs(
                         if not pushed_at:
                             raise RuntimeError(f"GitHub pushed timestamp is unavailable for {name}")
                         key = f"{name.lower()}|{pushed_at}"
-                        candidates[key] = (repo, cves, name.lower())
+                        candidates[key] = (preserve_topics(repo), cves, name.lower())
                         if pushed_in_recent_window(pushed_at, description_end):
                             recent_keys.add(key)
                 except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
@@ -2051,17 +2306,24 @@ def discover_github_pocs(
                         break
             client.request_deadline = readme_hydration_deadline
             if readme_only:
+                for name, key in readme_repo_keys.items():
+                    if (key in (readme_processed or set()) and name in pending_readme_names
+                            and name not in pending_tree_names):
+                        readme_repo_windows[name] = {-2}
                 unprocessed = [name for name, key in readme_repo_keys.items()
                                if key not in (readme_processed or set()) or name in pending_readme_names]
+                replay_candidates = {name for name in unprocessed if readme_repo_windows[name] == {-2}}
+                replay_names = ([name for name in pending_readme_priority if name in replay_candidates]
+                                + sorted(replay_candidates - set(pending_readme_priority)))[:16]
                 current_names = sorted(
                     (name for name in unprocessed if readme_current_index in readme_repo_windows[name]),
                     key=lambda name: (readme_repo_keys[name].rsplit("|", 1)[-1], name), reverse=True)
-                backlog_names = sorted(set(unprocessed) - set(current_names))
+                backlog_names = sorted(set(unprocessed) - set(current_names) - set(replay_names))
                 current_names = ([name for name in current_names if name in pending_tree_names]
                                  + [name for name in current_names if name not in pending_tree_names])
                 backlog_names = ([name for name in backlog_names if name in pending_tree_names]
                                  + [name for name in backlog_names if name not in pending_tree_names])
-                selected_order = (current_names[:README_CURRENT_CANDIDATE_LIMIT]
+                selected_order = (replay_names + current_names[:README_CURRENT_CANDIDATE_LIMIT]
                                   + backlog_names[:README_BACKLOG_CANDIDATE_LIMIT])
                 selected = set(selected_order)
                 readme_priority_order = {name: index for index, name in enumerate(selected_order)}
@@ -2072,7 +2334,7 @@ def discover_github_pocs(
                     readme_failed_windows.update(readme_repo_windows[name])
                 repositories = {name: repo for name, repo in repositories.items()
                                 if name.lower() in selected}
-                print(f"README candidates: current {len(current_names)} "
+                print(f"README candidates: replay {len(replay_names)}, current {len(current_names)} "
                       f"({min(len(current_names), README_CURRENT_CANDIDATE_LIMIT)} selected), "
                       f"backlog {len(backlog_names)} "
                       f"({min(len(backlog_names), README_BACKLOG_CANDIDATE_LIMIT)} selected)")
@@ -2094,7 +2356,7 @@ def discover_github_pocs(
                and (pending_repo_cves[name.lower()] or readme_only and
                     (name in pending_readme_names or name.lower() in pending_tree_names))
                and not is_blacklisted_repo(name, blacklist)]
-    if missing:
+    if missing and not client.stopped:
         aliases = []
         for index, full_name in enumerate(missing):
             owner, name = full_name.split("/", 1)
@@ -2103,28 +2365,75 @@ def discover_github_pocs(
         try:
             payload = http_json(GITHUB_GRAPHQL_URL, headers=client.headers,
                                 data={"query": "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"},
-                                deadline=client.request_deadline)
-            replay = github_repository_data(payload, {f"repo{index}" for index in range(len(missing))})
+                                deadline=client.request_deadline,
+                                should_stop=lambda: client.stopped)
+            replay, alias_errors = github_repository_data(
+                payload, {f"repo{index}" for index in range(len(missing))}, allow_partial=True)
+
+            def replay_failure(name: str, message: str) -> None:
+                if failures is None:
+                    raise RuntimeError(message)
+                failures.append(message)
+                failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves[name.lower()]
+                                    if int(cve.split("-")[1]) in target_years)
+                if readme_only and name.lower() in pending_tree_names and readme_current_index is not None:
+                    readme_failed_windows.add(readme_current_index)
+
             for index in range(len(missing)):
+                if f"repo{index}" in alias_errors:
+                    replay_failure(missing[index], f"GitHub repository replay failed for {missing[index]}: "
+                                   f"{alias_errors[f'repo{index}']}")
+                    continue
                 repo = replay.get(f"repo{index}")
                 if repo is not None and not isinstance(repo, dict):
-                    raise RuntimeError(f"GitHub repository replay is invalid for {missing[index]}")
+                    replay_failure(missing[index], f"GitHub repository replay is invalid for {missing[index]}")
+                    continue
                 if repo is None or repository_is_nonpublic(repo):
                     if readme_tree_progress is not None:
                         readme_tree_progress.pop(missing[index].lower(), None)
                     continue
                 canonical = repo.get("nameWithOwner")
-                if not isinstance(canonical, str) or not re.fullmatch(r"[^/]+/[^/]+", canonical):
-                    raise RuntimeError(f"GitHub repository replay is invalid for {missing[index]}")
+                if not valid_search_repository(repo):
+                    replay_failure(missing[index], f"GitHub repository replay is invalid for {missing[index]}")
+                    continue
+                old_name, new_name = missing[index].lower(), canonical.lower()
+                if is_blacklisted_repo(canonical, blacklist):
+                    if readme_tree_progress is not None:
+                        readme_tree_progress.pop(old_name, None)
+                        readme_tree_progress.pop(new_name, None)
+                    for pair in list(description_pending_rows):
+                        if pair[1] in {old_name, new_name}:
+                            description_pending_rows.pop(pair)
+                    continue
+                if old_name != new_name:
+                    for pair, row in list(description_pending_rows.items()):
+                        if pair[1] != old_name:
+                            continue
+                        moved = {**row, "repository": canonical}
+                        target = (pair[0], new_name)
+                        if target in description_pending_rows:
+                            current = description_pending_rows[target]
+                            moved = {**moved, **current, "repository": canonical}
+                            replayed = [datetime.fromisoformat(str(value)).astimezone(timezone.utc)
+                                        for value in (row.get("last_replayed_at"), current.get("last_replayed_at"))
+                                        if value]
+                            if replayed:
+                                moved["last_replayed_at"] = max(replayed).isoformat()
+                        description_pending_rows[target] = moved
+                        description_pending_rows.pop(pair)
+                    if old_name in pending_readme_names:
+                        pending_readme_names.discard(old_name)
+                        pending_readme_names.add(new_name)
                 remember(repo)
-                if readme_only and (missing[index].lower() in pending_readme_names
-                                    or missing[index].lower() in pending_tree_names):
-                    name = canonical.lower()
-                    if name != missing[index].lower() and readme_tree_progress is not None:
-                        readme_tree_progress.pop(missing[index].lower(), None)
-                    readme_repo_windows[name].add(-2)
-                    readme_repo_keys[name] = f"{name}|{repo.get('pushedAt') or ''}"
-                    readme_priority_order[name] = -1
+                if readme_only and (new_name in pending_readme_names or old_name in pending_tree_names):
+                    if new_name != old_name and readme_tree_progress is not None:
+                        previous_progress = readme_tree_progress.pop(old_name, None)
+                        if previous_progress is not None:
+                            readme_tree_progress.setdefault(new_name, previous_progress)
+                    readme_repo_windows[new_name].add(
+                        readme_current_index if old_name in pending_tree_names else -2)
+                    readme_repo_keys[new_name] = f"{new_name}|{repo.get('pushedAt') or ''}"
+                    readme_priority_order[new_name] = -1
             if artifact_cache_write and not readme_only:
                 source_artifacts.mark_pending_checked(missing)
         except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
@@ -2134,6 +2443,9 @@ def discover_github_pocs(
                 failures.append(f"Reviewed repository refresh: {exc}")
             if github_request_blocked(exc):
                 client.stopped = True
+            if (readme_only and readme_current_index is not None
+                    and any(name.lower() in pending_tree_names for name in missing)):
+                readme_failed_windows.add(readme_current_index)
             failed_years.update(int(cve.split("-")[1]) for name in missing
                                 for cve in pending_repo_cves[name.lower()]
                                 if int(cve.split("-")[1]) in target_years)
@@ -2170,6 +2482,7 @@ def discover_github_pocs(
                     existing, readmes, roots = hydration[:3]
                     revisions = hydration[3] if len(hydration) > 3 else {}
                     hydration_errors = hydration[4] if len(hydration) > 4 else {}
+                    deferred_names = hydration[5] if len(hydration) > 5 else set()
                 except Exception as exc:
                     if failures is not None:
                         if not isinstance(exc, ReadmeBudgetExhausted):
@@ -2198,6 +2511,16 @@ def discover_github_pocs(
                         pending.cancel()
                     raise RuntimeError(f"README batch starting with {batch[0]} failed: {exc}") from exc
                 existing_names.update(existing)
+                for full_name in deferred_names:
+                    unavailable_names.add(full_name)
+                    lower_name = full_name.lower()
+                    failed_years.update(searched_repo_years.get(lower_name, set()) & set(target_years))
+                    failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(lower_name, set())
+                                        if int(cve.split("-")[1]) in target_years)
+                    created_failed = created_failed or lower_name in created_repo_cves
+                    pushed_failed = pushed_failed or lower_name in pushed_repo_cves
+                    description_failed = description_failed or lower_name in description_repo_cves
+                    readme_failed_windows.update(readme_repo_windows.get(lower_name, set()))
                 for full_name, problem in hydration_errors.items():
                     if failures is None:
                         raise RuntimeError(problem)
@@ -2264,6 +2587,10 @@ def discover_github_pocs(
         if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
             readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
             continue
+        prior_tree_progress = (readme_tree_progress.get(repo_name)
+                               if readme_tree_progress is not None else None)
+        prior_pending_rows = {pair: row.copy() for pair, row in description_pending_rows.items()
+                              if pair[1] == repo_name}
         try:
             if repo_name in readme_repo_windows:
                 old_readme_cves = {cve for cve in extract_cves(readme_text(repo))
@@ -2280,9 +2607,12 @@ def discover_github_pocs(
                 repo["_readme_nested_source_cves"] = (
                     readme_nested_source_cves(repo, client.headers,
                                              deadline=readme_tree_deadline,
-                                             allowed_cves=old_readme_cves, progress=readme_tree_progress)
+                                             allowed_cves=old_readme_cves, progress=readme_tree_progress,
+                                             keep_progress=readme_only)
                     if root_cve_dirs else set())
                 readme_repo_cves[repo_name] = readme_old_cve_candidates(repo, end.year - 2)
+                if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
+                    raise ReadmeBudgetExhausted("README classification time budget reached")
                 for pair in list(description_pending_rows):
                     if pair[1] == repo_name and pair[0] in root_cve_dirs \
                             and pair[0] not in readme_repo_cves[repo_name]:
@@ -2344,8 +2674,13 @@ def discover_github_pocs(
                     description_pending_rows[(cve, name)] = {
                         "cve": cve, "repository": str(repo.get("nameWithOwner")), "revision": revision,
                     }
-            if readme_only and readme_processed is not None:
-                readme_processed.add(readme_repo_keys[repo_name])
+            if readme_only:
+                if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
+                    raise ReadmeBudgetExhausted("README classification time budget reached")
+                if readme_tree_progress is not None:
+                    readme_tree_progress.pop(repo_name, None)
+                if readme_processed is not None:
+                    readme_processed.add(readme_repo_keys[repo_name])
             if readme_only and repo_name in pending_readme_names:
                 replayed_at = (readme_scan_end or datetime.now(timezone.utc)).isoformat()
                 for (_, name), row in description_pending_rows.items():
@@ -2354,6 +2689,13 @@ def discover_github_pocs(
             if repo_name in pushed_repo_cves:
                 pushed_success_keys.update(pushed_repo_keys[repo_name])
         except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+            for pair in list(description_pending_rows):
+                if pair[1] == repo_name:
+                    description_pending_rows.pop(pair)
+            description_pending_rows.update(prior_pending_rows)
+            if (prior_tree_progress is not None and readme_tree_progress is not None
+                    and repo_name not in readme_tree_progress):
+                readme_tree_progress[repo_name] = prior_tree_progress
             if failures is None:
                 raise
             if not isinstance(exc, ReadmeBudgetExhausted):
@@ -2438,6 +2780,7 @@ def discover_github_descriptions(token: str, **kwargs: Any) -> dict[str, list[st
 def attach_source_artifacts(
     repo: dict[str, Any], headers: dict[str, str], blacklist: Collection[str],
     *, cves: set[str] | None = None, persist: bool = True,
+    should_stop: Callable[[], bool] | None = None,
 ) -> None:
     """Add locally verified nested evidence without weakening the ordinary gate."""
     name = str(repo.get("nameWithOwner") or "")
@@ -2451,10 +2794,13 @@ def attach_source_artifacts(
     wanted = known if cves is None else known & cves
     if not wanted:
         return
+    def fetch(url: str, **kwargs: Any) -> Any:
+        return (http_json(url, **kwargs) if should_stop is None
+                else http_json(url, should_stop=should_stop, **kwargs))
     repo["_source_artifacts"] = source_artifacts.inspect_repository(
         # A caller selecting one CVE (such as Trending) must not overwrite
         # unfinished inspection of the other reviewed CVEs in this repository.
-        repo, known, readme_text(repo), http_json, headers, persist=persist,
+        repo, known, readme_text(repo), fetch, headers, persist=persist,
         budget=source_artifacts.automatic_budget(),
     )
 

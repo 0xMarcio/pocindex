@@ -4,7 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -1026,6 +1026,43 @@ class DiscoveryFailureTests(unittest.TestCase):
                 seen.extend(update_cves.search_range(client, 'CVE-2024', 'pushed', date(2026, 10, 20), date(2026, 10, 29)))
         self.assertEqual(seen, [fresh])
 
+    def test_failed_newer_search_partition_still_checks_older(self):
+        client = update_cves.GitHubClient("test")
+        older = {"nameWithOwner": "owner/CVE-2024-1234-poc"}
+        calls = []
+
+        def search(query, cursor=None):
+            calls.append(query)
+            if "2026-10-20..2026-10-29" in query:
+                return {"repositoryCount": 1500}
+            if "2026-10-25..2026-10-29" in query:
+                raise TimeoutError("newer partition unavailable")
+            return {"repositoryCount": 1, "nodes": [older], "pageInfo": {"hasNextPage": False}}
+
+        seen = []
+        with patch.object(client, "search_page", side_effect=search):
+            with self.assertRaisesRegex(TimeoutError, "newer partition unavailable"):
+                seen.extend(update_cves.search_range(client, "CVE-2024", "pushed",
+                                                     date(2026, 10, 20), date(2026, 10, 29)))
+        self.assertEqual(seen, [older])
+        self.assertTrue(any("2026-10-20..2026-10-24" in query for query in calls))
+
+    def test_sibling_budget_does_not_hide_earlier_transport_failure(self):
+        client = update_cves.GitHubClient("test")
+        calls = []
+        def search(query, cursor=None):
+            calls.append(query)
+            if "2026-10-20..2026-10-29" in query:
+                return {"repositoryCount": 1500}
+            if "2026-10-25..2026-10-29" in query:
+                raise TimeoutError("newer partition unavailable")
+            raise update_cves.ReadmeBudgetExhausted("older partition budget reached")
+        with patch.object(client, "search_page", side_effect=search):
+            with self.assertRaisesRegex(TimeoutError, "newer partition unavailable"):
+                list(update_cves.search_range(client, "CVE-2024", "pushed",
+                                              date(2026, 10, 20), date(2026, 10, 29)))
+        self.assertEqual(len(calls), 3)
+
     def test_short_search_is_retried_in_smaller_complete_windows(self):
         client = update_cves.GitHubClient('test')
         calls = []
@@ -1039,6 +1076,105 @@ class DiscoveryFailureTests(unittest.TestCase):
             rows = list(update_cves.search_range(client, 'CVE-2024', 'pushed', date(2026, 10, 20), date(2026, 10, 21)))
         self.assertCountEqual([r['nameWithOwner'] for r in rows], ['owner/older', 'owner/newer'])
         self.assertEqual(len(calls), 3)
+
+    def test_irreducible_low_count_search_stops_before_older_sibling(self):
+        client = update_cves.GitHubClient("test")
+        start = datetime(2026, 10, 20, tzinfo=timezone.utc)
+        calls = []
+
+        def pages(_client, _terms, _qualifier, low, high):
+            calls.append((low, high))
+            raise update_cves.IncompleteSearch("unstable count", 2)
+
+        with patch.object(update_cves, "search_range_pages", side_effect=pages):
+            with self.assertRaisesRegex(update_cves.IncompleteSearch, "unstable count"):
+                list(update_cves.search_range(client, "CVE-2026", "pushed",
+                                              start, start + timedelta(seconds=179)))
+        self.assertEqual(len(calls), 3)
+        self.assertTrue(all(low >= start + timedelta(seconds=90) for low, _ in calls[1:]))
+
+    def test_single_day_low_count_split_recovers_both_utc_halves(self):
+        client = update_cves.GitHubClient("test")
+        day = date(2026, 10, 20)
+        calls = []
+
+        def pages(_client, _terms, _qualifier, low, high):
+            calls.append((low, high))
+            if low == high == day:
+                raise update_cves.IncompleteSearch("unstable count", 2)
+            return [{"nameWithOwner": f"owner/{low.hour}"}]
+
+        with patch.object(update_cves, "search_range_pages", side_effect=pages):
+            rows = list(update_cves.search_range(client, "CVE-2026", "pushed", day, day))
+        midnight = datetime(2026, 10, 20, tzinfo=timezone.utc)
+        self.assertEqual(calls, [
+            (day, day),
+            (midnight + timedelta(hours=12), midnight + timedelta(days=1, seconds=-1)),
+            (midnight, midnight + timedelta(hours=12, seconds=-1)),
+        ])
+        self.assertEqual([row["nameWithOwner"] for row in rows], ["owner/12", "owner/0"])
+
+    def test_low_count_instability_has_shared_split_budget(self):
+        client = update_cves.GitHubClient("test")
+        client.instability_splits = update_cves.SEARCH_INSTABILITY_SPLIT_LIMIT
+        start = datetime(2026, 10, 20, tzinfo=timezone.utc)
+        with patch.object(update_cves, "search_range_pages",
+                          side_effect=update_cves.IncompleteSearch("unstable count", 2)) as pages:
+            with self.assertRaisesRegex(update_cves.IncompleteSearch, "bounded splits"):
+                list(update_cves.search_range(client, "CVE-2026", "pushed",
+                                              start, start + timedelta(minutes=10)))
+        pages.assert_called_once()
+
+    def test_search_metadata_validation_restarts_graphql_and_rejects_bad_rest(self):
+        good = self.rest_repo(0)
+        cases = [
+            {"nameWithOwner": "owner/poc-0", "description": None},
+            {"nameWithOwner": "owner/poc-0", "url": "https://github.com/other/poc-0", "description": None},
+            {"nameWithOwner": "owner/poc-0", "url": "https://evil.example/owner/poc-0", "description": None},
+            {"nameWithOwner": "owner/poc-0", "url": "https://github.com/owner/poc-0"},
+        ]
+        for node in cases:
+            graphql = {"data": {"search": {"repositoryCount": 1, "nodes": [node],
+                       "pageInfo": {"hasNextPage": False}}, "rateLimit": {"remaining": 100}}}
+            rest = {"total_count": 1, "incomplete_results": False, "items": [good]}
+            with self.subTest(node=node), patch.object(update_cves, "http_json", side_effect=[graphql, rest]), \
+                    patch.object(update_cves.time, "sleep"):
+                page = update_cves.GitHubClient("test").search_page("CVE-2026")
+            self.assertEqual(page["nodes"][0]["url"], good["html_url"])
+        bad_rest = {"total_count": 1, "incomplete_results": False,
+                    "items": [{**good, "html_url": "https://github.com/other/poc-0"}]}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, bad_rest]), \
+                patch.object(update_cves.time, "sleep"):
+            with self.assertRaises(update_cves.IncompleteSearch):
+                update_cves.GitHubClient("test").search_page("CVE-2026")
+
+    def test_boolean_and_negative_search_counts_are_incomplete(self):
+        good = self.rest_repo(0)
+        for bad in (True, -1):
+            graphql = {"data": {"search": {"repositoryCount": bad, "nodes": [],
+                       "pageInfo": {"hasNextPage": False}}, "rateLimit": {"remaining": 100}}}
+            rest = {"total_count": 1, "incomplete_results": False, "items": [good]}
+            with self.subTest(graphql_count=bad), patch.object(update_cves, "http_json",
+                                                               side_effect=[graphql, rest]), \
+                    patch.object(update_cves.time, "sleep"):
+                self.assertEqual(update_cves.GitHubClient("test").search_page("CVE-2026")["repositoryCount"], 1)
+            bad_rest = {**rest, "total_count": bad}
+            with self.subTest(rest_count=bad), patch.object(update_cves, "http_json",
+                                                            side_effect=[graphql, bad_rest]), \
+                    patch.object(update_cves.time, "sleep"):
+                with self.assertRaises(update_cves.IncompleteSearch):
+                    update_cves.GitHubClient("test").search_page("CVE-2026")
+
+    def test_graphql_block_never_falls_through_to_rest(self):
+        for kind, expected in (("RATE_LIMITED", update_cves.GitHubRateLimitError),
+                               ("FORBIDDEN", update_cves.GitHubRequestBlockedError)):
+            payload = {"errors": [{"type": kind, "message": "request blocked"}]}
+            with self.subTest(kind=kind), patch.object(update_cves, "http_json", return_value=payload) as fetch:
+                client = update_cves.GitHubClient("test")
+                with self.assertRaises(expected):
+                    client.search_page("CVE-2026")
+            fetch.assert_called_once()
+            self.assertTrue(client.stopped)
 
     def test_one_day_overflow_uses_nonoverlapping_timestamp_windows(self):
         client = update_cves.GitHubClient('test')
@@ -1118,9 +1254,23 @@ class DiscoveryFailureTests(unittest.TestCase):
             page = {'repositoryCount': 2, 'nodes': [{'nameWithOwner': 'owner/poc'}, {'nameWithOwner': 'OWNER/POC'}],
                     'pageInfo': {'hasNextPage': False}}
             with self.subTest(ranged=ranged), patch.object(client, 'search_page', return_value=page):
-                with self.assertRaisesRegex(RuntimeError, 'only 1 of 2'):
-                    list(update_cves.search_range(client, 'CVE-2026', 'pushed', date(2026, 10, 20), date(2026, 10, 20))
+                with self.assertRaises(update_cves.IncompleteSearch) as caught:
+                    list(update_cves.search_range_pages(client, 'CVE-2026', 'pushed', date(2026, 10, 20), date(2026, 10, 20))
                          if ranged else update_cves.search_without_range(client, 'CVE-2026'))
+                self.assertEqual(caught.exception.count, 2)
+
+    def test_extra_duplicate_row_does_not_count_as_complete_search(self):
+        client = update_cves.GitHubClient("test")
+        query = update_cves.build_search_query("CVE-2026", "pushed", date(2026, 10, 20), date(2026, 10, 20))
+        client.rest_queries.add(query)
+        page = {"repositoryCount": 2,
+                "nodes": [{"nameWithOwner": "owner/one"}, {"nameWithOwner": "owner/two"},
+                          {"nameWithOwner": "OWNER/ONE"}],
+                "pageInfo": {"hasNextPage": False}}
+        with patch.object(client, "search_page", return_value=page):
+            with self.assertRaises(update_cves.IncompleteSearch):
+                list(update_cves.search_range_pages(client, "CVE-2026", "pushed",
+                                                    date(2026, 10, 20), date(2026, 10, 20)))
 
     def test_graphql_timeout_and_null_nodes_restart_complete_rest_query(self):
         rest = {'total_count': 1, 'incomplete_results': False, 'items': [self.rest_repo(0)]}
@@ -1147,10 +1297,11 @@ class DiscoveryFailureTests(unittest.TestCase):
     @staticmethod
     def rest_repo(number: int) -> dict:
         return {"full_name": f"owner/poc-{number}", "html_url": f"https://github.com/owner/poc-{number}",
-                "private": False, "fork": False, "topics": ["poc"]}
+                "description": None, "private": False, "fork": False, "topics": ["poc"]}
 
     def test_short_graphql_results_retry_complete_rest_search(self) -> None:
-        partial = {"data": {"search": {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/poc-0"}],
+        partial = {"data": {"search": {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/poc-0",
+                   "url": "https://github.com/owner/poc-0", "description": None}],
                    "pageInfo": {"hasNextPage": False}}, "rateLimit": {"remaining": 100}}}
         rest = {"total_count": 2, "incomplete_results": False, "items": [self.rest_repo(n) for n in range(2)]}
         for ranged in (False, True):
@@ -1182,24 +1333,23 @@ class DiscoveryFailureTests(unittest.TestCase):
             pages = [first, second, first, second] if ranged else [first, second]
             with self.subTest(ranged=ranged), patch.object(client, "search_page", side_effect=pages):
                 with self.assertRaisesRegex(RuntimeError, "count changed from 2 to 1"):
-                    list(update_cves.search_range(client, "CVE-2026", "created", date(2026, 12, 12),
+                    list(update_cves.search_range_pages(client, "CVE-2026", "created", date(2026, 12, 12),
                                                   date(2026, 12, 12)) if ranged else
                          update_cves.search_without_range(client, "CVE-2026"))
 
     def test_server_failure_restarts_query_without_translating_graphql_cursor(self) -> None:
-        first = {"data": {"search": {"repositoryCount": 3, "nodes": [{"nameWithOwner": "owner/graphql-only"}],
+        first = {"data": {"search": {"repositoryCount": 3, "nodes": [{"nameWithOwner": "owner/graphql-only",
+                 "url": "https://github.com/owner/graphql-only", "description": None}],
                  "pageInfo": {"hasNextPage": True, "endCursor": "graphql-cursor"}}, "rateLimit": {"remaining": 100}}}
         failure = update_cves.error.HTTPError("url", 502, "bad gateway", {}, None)
-        partial = {"total_count": 3, "incomplete_results": False,
-                   "items": [self.rest_repo(n) for n in range(2)]}
         rest = {"total_count": 3, "incomplete_results": False,
                 "items": [self.rest_repo(n) for n in range(3)]}
         client = update_cves.GitHubClient("test")
-        with patch.object(update_cves, "http_json", side_effect=[first, failure, partial, rest]) as fetch, \
+        with patch.object(update_cves, "http_json", side_effect=[first, failure, rest]) as fetch, \
                 patch.object(update_cves.time, "sleep"):
             rows = list(update_cves.search_without_range(client, "CVE-2026"))
         self.assertEqual([row["nameWithOwner"] for row in rows], [f"owner/poc-{n}" for n in range(3)])
-        self.assertEqual(fetch.call_count, 4)
+        self.assertEqual(fetch.call_count, 3)
         self.assertIn("page=1", fetch.call_args.args[0])
         self.assertNotIn("graphql-cursor", fetch.call_args.args[0])
         self.assertEqual(rows[-1]["repositoryTopics"]["nodes"], [{"topic": {"name": "poc"}}])
@@ -1228,8 +1378,9 @@ class DiscoveryFailureTests(unittest.TestCase):
         short = {"total_count": 2, "incomplete_results": False, "items": [self.rest_repo(0)]}
         with patch.object(update_cves, "http_json", side_effect=[failure, short]), \
                 patch.object(update_cves.time, "sleep"):
-            with self.assertRaisesRegex(RuntimeError, "only 1 of 2"):
+            with self.assertRaises(update_cves.IncompleteSearch) as caught:
                 list(update_cves.search_without_range(update_cves.GitHubClient("test"), "CVE-2026"))
+            self.assertEqual(caught.exception.count, 2)
 
     def test_authentication_failure_does_not_trigger_rest_fallback(self) -> None:
         failure = update_cves.error.HTTPError("url", 403, "forbidden", {}, None)
@@ -1246,6 +1397,153 @@ class DiscoveryFailureTests(unittest.TestCase):
         with patch.object(update_cves, "http_json", return_value=payload):
             with self.assertRaisesRegex(RuntimeError, "Search unavailable"):
                 update_cves.GitHubClient("test").search_page("CVE-2026")
+
+    def test_scoped_search_error_recovers_through_rest_without_stopping_client(self) -> None:
+        partial = {"data": {"search": None, "rateLimit": {"remaining": 100}},
+                   "errors": [{"type": "FORBIDDEN", "path": ["search", "nodes", 0],
+                               "message": "repository field unavailable"}]}
+        rest = {"total_count": 1, "incomplete_results": False, "items": [self.rest_repo(0)]}
+        client = update_cves.GitHubClient("test")
+        with patch.object(update_cves, "http_json", side_effect=[partial, rest]) as fetch, \
+                patch.object(update_cves.time, "sleep"):
+            rows = list(update_cves.search_without_range(client, '"CVE-2026" in:name,description,topics'))
+        self.assertEqual([row["nameWithOwner"] for row in rows], ["owner/poc-0"])
+        self.assertEqual(fetch.call_count, 2)
+        self.assertFalse(client.stopped)
+
+    def test_missing_topic_metadata_is_retried_and_never_accepted_as_empty(self) -> None:
+        row = {"nameWithOwner": "owner/poc-0", "url": "https://github.com/owner/poc-0",
+               "description": None}
+        graphql = {"data": {"search": {"repositoryCount": 1, "nodes": [row],
+                   "pageInfo": {"hasNextPage": False}}, "rateLimit": {"remaining": 100}}}
+        rest = {"total_count": 1, "incomplete_results": False, "items": [self.rest_repo(0)]}
+        rest["items"][0]["topics"] = ["cve-2026-1234", "poc"]
+        client = update_cves.GitHubClient("test")
+        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]) as fetch, \
+                patch.object(update_cves.time, "sleep"):
+            rows = list(update_cves.search_without_range(client, '"CVE-2026" in:name,description,topics'))
+        self.assertEqual(rows[0]["repositoryTopics"]["nodes"][0]["topic"]["name"], "cve-2026-1234")
+        rows[0]["root"] = {"entries": [{"name": "exploit.py", "type": "blob"}]}
+        self.assertEqual(update_cves.qualifying_repo_cves(rows[0], 2026, []), {"CVE-2026-1234"})
+        self.assertEqual(fetch.call_count, 2)
+
+        rest["items"] = [{key: value for key, value in self.rest_repo(0).items() if key != "topics"}]
+        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]), \
+                patch.object(update_cves.time, "sleep"):
+            with self.assertRaisesRegex(update_cves.IncompleteSearch, "repository data"):
+                list(update_cves.search_without_range(
+                    update_cves.GitHubClient("test"), '"CVE-2026" in:name,description,topics'))
+
+    def test_malformed_optional_topics_fail_closed_on_both_search_apis(self) -> None:
+        row = {"nameWithOwner": "owner/poc-0", "url": "https://github.com/owner/poc-0",
+               "description": None, "repositoryTopics": {"nodes": [42]}}
+        self.assertFalse(update_cves.valid_search_repository(row))
+        graphql = {"data": {"search": {"repositoryCount": 1, "nodes": [row],
+                   "pageInfo": {"hasNextPage": False}}, "rateLimit": {"remaining": 100}}}
+        rest = {"total_count": 1, "incomplete_results": False, "items": [self.rest_repo(0)]}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]) as fetch, \
+                patch.object(update_cves.time, "sleep"):
+            page = update_cves.GitHubClient("test").search_page("CVE- in:readme")
+        self.assertEqual(page["nodes"][0]["nameWithOwner"], "owner/poc-0")
+        self.assertEqual(fetch.call_count, 2)
+
+        rest["items"][0]["topics"] = 42
+        with patch.object(update_cves, "http_json", return_value=rest), \
+                patch.object(update_cves.time, "sleep"):
+            with self.assertRaisesRegex(update_cves.IncompleteSearch, "repository data"):
+                update_cves.GitHubClient("test").rest_search_page("CVE- in:readme", 1)
+
+        rest["items"][0].pop("topics")
+        with patch.object(update_cves, "http_json", return_value=rest), \
+                patch.object(update_cves.time, "sleep"):
+            page = update_cves.GitHubClient("test").rest_search_page("CVE- in:readme", 1)
+        self.assertNotIn("repositoryTopics", page["nodes"][0])
+
+        row["repositoryTopics"] = {"nodes": [{"topic": {"name": "cve-2026-1234\npoc"}}]}
+        self.assertFalse(update_cves.valid_search_repository(row))
+        rest["items"][0]["topics"] = ["cve-2026-1234\npoc"]
+        with patch.object(update_cves, "http_json", return_value=rest), \
+                patch.object(update_cves.time, "sleep"):
+            with self.assertRaisesRegex(update_cves.IncompleteSearch, "repository data"):
+                update_cves.GitHubClient("test").rest_search_page("CVE- in:readme", 1)
+
+    def test_quota_guard_precedes_malformed_search_fallback(self) -> None:
+        payload = {"data": {"search": {"repositoryCount": 1, "nodes": [
+            {"nameWithOwner": "owner/poc-0", "url": "https://github.com/owner/poc-0"}],
+            "pageInfo": {"hasNextPage": False}}, "rateLimit": {"remaining": 0}}}
+        client = update_cves.GitHubClient("test")
+        with patch.object(update_cves, "http_json", return_value=payload) as fetch:
+            with self.assertRaises(update_cves.GitHubRateLimitError):
+                client.search_page("CVE-2026")
+        self.assertTrue(client.stopped)
+        fetch.assert_called_once()
+
+        payload["data"]["rateLimit"] = {}
+        payload["errors"] = [None, {"type": "RATE_LIMITED", "message": "quota exhausted"}]
+        client = update_cves.GitHubClient("test")
+        with patch.object(update_cves, "http_json", return_value=payload) as fetch:
+            with self.assertRaisesRegex(update_cves.GitHubRateLimitError, "quota exhausted"):
+                client.search_page("CVE-2026")
+        self.assertTrue(client.stopped)
+        fetch.assert_called_once()
+
+        payload["data"]["rateLimit"] = {"remaining": 0}
+        payload["errors"] = [None]
+        client = update_cves.GitHubClient("test")
+        with patch.object(update_cves, "http_json", return_value=payload) as fetch:
+            with self.assertRaises(update_cves.GitHubRateLimitError):
+                client.search_page("CVE-2026")
+        self.assertTrue(client.stopped)
+        fetch.assert_called_once()
+
+    def test_rate_limit_field_permission_error_stops_without_rest_fallback(self) -> None:
+        payload = {"data": {"search": None, "rateLimit": {"remaining": 100}},
+                   "errors": [{"type": "FORBIDDEN", "path": ["rateLimit"],
+                               "message": "quota unavailable"}]}
+        client = update_cves.GitHubClient("test")
+        with patch.object(update_cves, "http_json", return_value=payload) as fetch:
+            with self.assertRaises(update_cves.GitHubRequestBlockedError):
+                client.search_page("CVE-2026")
+        self.assertTrue(client.stopped)
+        fetch.assert_called_once()
+
+    def test_search_repository_url_matches_collection_rules(self) -> None:
+        row = {"nameWithOwner": "owner/repo", "url": "https://github.com/owner/repo",
+               "description": None}
+        self.assertTrue(update_cves.valid_search_repository(row))
+        for url in ("https://GITHUB.COM/owner/repo", "https://github.com/owner/repo;extra",
+                    "https://github.com/owner/repo;", "https://github.com/owner/rep\no",
+                    "https://github.com/owner/repo?ref=other"):
+            with self.subTest(url=url):
+                self.assertFalse(update_cves.valid_search_repository({**row, "url": url}))
+        self.assertFalse(update_cves.valid_search_repository({
+            **row, "nameWithOwner": "owner/kit", "url": "https://github.com/owner/Kit"}))
+
+    def test_short_result_diagnostic_reports_raw_and_distinct_rows(self) -> None:
+        query = "CVE-2026 is:public fork:false"
+        client = update_cves.GitHubClient("test")
+        client.rest_queries.add(query)
+        rest = {"total_count": 2, "incomplete_results": False,
+                "items": [self.rest_repo(0), self.rest_repo(0)]}
+        with patch.object(update_cves, "http_json", return_value=rest), \
+                patch.object(update_cves.time, "sleep"):
+            with self.assertRaisesRegex(update_cves.IncompleteSearch,
+                                        "2 rows, 1 distinct of 2 expected"):
+                list(update_cves.search_without_range(client, "CVE-2026"))
+
+        graphql = {"data": {"search": {"repositoryCount": 2,
+                   "nodes": [{"nameWithOwner": f"owner/poc-{n}",
+                              "url": f"https://github.com/owner/poc-{n}",
+                              "description": None} for n in (0, 0, 1)],
+                   "pageInfo": {"hasNextPage": False}}, "rateLimit": {"remaining": 100}}}
+        complete_rest = {"total_count": 2, "incomplete_results": False,
+                         "items": [self.rest_repo(0), self.rest_repo(1)]}
+        with patch.object(update_cves, "http_json", side_effect=[graphql, complete_rest]), \
+                patch.object(update_cves.time, "sleep"), patch("builtins.print") as printed:
+            rows = list(update_cves.search_without_range(update_cves.GitHubClient("test"), "CVE-2026"))
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(any("3 rows, 2 distinct of 2 expected" in str(call)
+                            for call in printed.call_args_list))
 
     def test_readme_batch_failure_aborts_discovery(self) -> None:
         repo = {
