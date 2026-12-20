@@ -31102,3 +31102,5 @@ CVE-2026-99491 - https://github.com/aeroheaven/cve-2026-99491-kernel-elevate
 CVE-2026-143466 - https://github.com/FuckYourAndroid/UAR-Android-CVE-2026-143466
 CVE-2026-156237 - https://github.com/tyldx/shandong-school-deeplink-jsbridge
 CVE-2026-43499 - https://github.com/molakesizhanfangguangmang/sharp-803sh-temp-root
+CVE-2026-98260 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
+CVE-2026-99491 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
