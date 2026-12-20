@@ -17,18 +17,18 @@
       "oid": "f27f49cd3cd6a7d7c500c18e70d7dd913311ed84"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-28409/9c49e8e21ffe7b77f578175db2416be70defd29c/scanner.py": {
-      "checked_at": "2026-12-13T04:27:43Z",
+      "checked_at": "2026-12-20T05:53:15Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:43Z"
+      "next_check_at": "2026-12-27T05:53:15Z"
     },
     "https://raw.githubusercontent.com/krevetkqqq/cve-2025-0890/5263119fb71c4d0005e5c1794180e5534c0bb513/poc/poc.py": {
       "checked_at": "2026-12-13T04:28:28Z",
       "oid": "a86d780bd546a01553adaa5fcc6c4f57ba626927"
     },
     "https://raw.githubusercontent.com/kyros0324/cve2026/438892dcac76d194dd56ea2f872415adad2043f5/poc_109618.py": {
-      "checked_at": "2026-12-13T04:28:29Z",
+      "checked_at": "2026-12-20T06:47:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:30Z"
+      "next_check_at": "2026-12-27T06:47:09Z"
     },
     "https://raw.githubusercontent.com/shxve/ohclock/631b1e9d51b8f728b152096e22bf25af7d5f6614/exploit.c": {
       "checked_at": "2026-12-13T04:30:16Z",

@@ -1,18 +1,18 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/alinaclark672377250/vitejs-exploit/b037e6a79dd452d1aa5e33dd8583e6360be95891/exploit.py": {
-      "checked_at": "2026-12-13T04:23:59Z",
+      "checked_at": "2026-12-20T05:06:03Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:59Z"
+      "next_check_at": "2026-12-27T05:06:03Z"
     },
     "https://raw.githubusercontent.com/gsmchen/cve-2026-99491-samsung-s25-poc/f2fe7cc4226aa0282fc18d4e4b59438e25a42443/src/exp.c": {
       "checked_at": "2026-12-13T23:14:38Z",
       "oid": "88e78c8545b5a9f2a3cd16c5c0071062dc15ab49"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-41042/d302773c92677a5ca4ffee4303b7d61ac69ca91c/scanner.py": {
-      "checked_at": "2026-12-13T04:27:55Z",
+      "checked_at": "2026-12-20T05:53:26Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:55Z"
+      "next_check_at": "2026-12-27T05:53:26Z"
     },
     "https://raw.githubusercontent.com/x0xr00t/sl0ppy-riftscan-cve-2026-42945/0aea06abd30c7524a94ed328784e245035b943de/sl0ppy-nginx_riftscan_2026.rb": {
       "checked_at": "2026-12-13T04:31:14Z",

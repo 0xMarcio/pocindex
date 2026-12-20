@@ -21,9 +21,9 @@
       "oid": "e44d2ff67b42925c4da89699dfd6bfe6bd89a94d"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-34910/1ea95a247fb405c02752863f7eef3d1393ea79e0/scanner.py": {
-      "checked_at": "2026-12-13T04:27:51Z",
+      "checked_at": "2026-12-20T05:53:23Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:52Z"
+      "next_check_at": "2026-12-27T05:53:23Z"
     },
     "https://raw.githubusercontent.com/justmumu/cve-2025-67898/88d94d455ba643e323d20a087ad8e09803f63c20/exploit.py": {
       "checked_at": "2026-12-13T04:28:11Z",

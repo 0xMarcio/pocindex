@@ -21,9 +21,9 @@
       "oid": "846ca84c890fa2a174bdf895485f6a439009e182"
     },
     "https://raw.githubusercontent.com/kikiuuw/cve-2025-68921/1c43f7284351b6061bee545da9f35ca1c137e534/CVE-2025-68921/PoC.cpp": {
-      "checked_at": "2026-12-13T04:28:18Z",
+      "checked_at": "2026-12-20T06:47:07Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:19Z"
+      "next_check_at": "2026-12-27T06:47:08Z"
     },
     "https://raw.githubusercontent.com/llcforge/cve-2026-14914/332f5f26c9d8a280eebdf40f52dd99bf8dffa833/poc.py": {
       "checked_at": "2026-12-13T04:28:40Z",

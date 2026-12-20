@@ -13,9 +13,9 @@
       "oid": "eb3759dfa7c76b26bfaca8bd171058b07bdda125"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-9082/dd15c2af83306b9bd62897276a79634fbd202942/scanner.py": {
-      "checked_at": "2026-12-13T04:28:07Z",
+      "checked_at": "2026-12-20T06:47:05Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:07Z"
+      "next_check_at": "2026-12-27T06:47:05Z"
     }
   },
   "version": 1

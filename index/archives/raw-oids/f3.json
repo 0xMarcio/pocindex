@@ -13,14 +13,14 @@
       "oid": "89a9e24d7e9c931ba2c62f93514469c2e29367f1"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-41179/4dc35d1cba3cc286e3a7906789c804a29a0facbd/scanner.py": {
-      "checked_at": "2026-12-13T04:27:56Z",
+      "checked_at": "2026-12-20T05:53:27Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:56Z"
+      "next_check_at": "2026-12-27T05:53:27Z"
     },
     "https://raw.githubusercontent.com/kpgc10kai/timerroot/c15112ad55e6425be549d5959acd8c7e40d05344/app/src/main/java/com/kpgc/timerroot/UserService.java": {
-      "checked_at": "2026-12-13T04:28:21Z",
+      "checked_at": "2026-12-20T06:47:08Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:22Z"
+      "next_check_at": "2026-12-27T06:47:09Z"
     },
     "https://raw.githubusercontent.com/themalwareguardian/cve-2018-14847/aa6122a1ed39eb669191ccddc0a59ccdc8d89a48/Exploit/Exploit_CVE_2018_14847.py": {
       "checked_at": "2026-12-13T04:30:45Z",

@@ -5,9 +5,9 @@
       "oid": "b5dee45f1ab801386030285b096d191fff64afd6"
     },
     "https://raw.githubusercontent.com/0xcyp1337/cve-2026-57811/0bdb1abed4f09ac244a68a0190ce00badb8acc4f/CVE-2026-57811.py": {
-      "checked_at": "2026-12-13T04:23:17Z",
+      "checked_at": "2026-12-20T05:06:00Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:23:17Z"
+      "next_check_at": "2026-12-27T05:06:00Z"
     },
     "https://raw.githubusercontent.com/abraxas/cve-2026-96512/90c702380883b42619827f16c92aa908a0bb0e74/CVE-2026-96512-Abraxas-Labs.py": {
       "checked_at": "2026-12-13T04:23:43Z",
@@ -26,9 +26,9 @@
       "oid": "5ff8b65dbaa6ecc34743310ee3033c971c71f28f"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-18937/449c9c17d8da217a23bd1d728eaf76fb70fcd65d/scanner.py": {
-      "checked_at": "2026-12-13T04:27:34Z",
+      "checked_at": "2026-12-20T05:06:23Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:34Z"
+      "next_check_at": "2026-12-27T05:06:23Z"
     },
     "https://raw.githubusercontent.com/k3ystr0k3r/cve-2022-22965/9dedcd2ad3e8e22504e1277edd2ddb58795db0ee/exploit.py": {
       "checked_at": "2026-12-13T04:28:12Z",

@@ -21,9 +21,9 @@
       "oid": "046f896f8a416868aeae601642f0f059f05c0048"
     },
     "https://raw.githubusercontent.com/industri4l-h3ll-xpl0it3rs/cve-2026-39987-marimo-rce/dae095d153b813d85d6e40e28e00ae835f06d2f4/CVE-2026-39987.py": {
-      "checked_at": "2026-12-13T04:27:16Z",
+      "checked_at": "2026-12-20T05:06:15Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:16Z"
+      "next_check_at": "2026-12-27T05:06:15Z"
     },
     "https://raw.githubusercontent.com/psikoma/php2shell-cve-2026-109618-109619/1ff5c9257f4cd96a7e94260436df36dc43f31139/upstream_poc.py": {
       "checked_at": "2026-12-13T04:29:34Z",

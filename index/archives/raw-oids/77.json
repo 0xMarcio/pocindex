@@ -13,14 +13,14 @@
       "oid": "f306f76b80047071abe74aefc8179621e795a130"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-40280/c9d27fe8be89902e2c3e010f8fdff73417b50c2f/scanner.py": {
-      "checked_at": "2026-12-13T04:27:54Z",
+      "checked_at": "2026-12-20T05:53:25Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:54Z"
+      "next_check_at": "2026-12-27T05:53:25Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-46670/7a00ecf0be5ee0868b520921ef0a096aba542e07/scanner.py": {
-      "checked_at": "2026-12-13T04:28:02Z",
+      "checked_at": "2026-12-20T06:47:00Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:02Z"
+      "next_check_at": "2026-12-27T06:47:00Z"
     },
     "https://raw.githubusercontent.com/r4ch1d0/cve-2018-14667_lab_poc/c261c73779ab63ce093a8df09cdb1617e163c438/exploit/src/main/java/Main.java": {
       "checked_at": "2026-12-13T04:29:42Z",

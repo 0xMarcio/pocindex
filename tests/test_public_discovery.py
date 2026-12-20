@@ -26,8 +26,11 @@ NAME = 'researcher/' + CVE
 def repo(**fields):
     return {'nameWithOwner': NAME, 'url': 'https://github.com/' + NAME, 'description': 'Proof of concept',
             'isFork': False, 'defaultBranchRef': {'target': {'oid': 'a' * 40}},
-            'root': {'entries': [{'name': 'exploit.py', 'type': 'blob'}]},
-            'readmeMd': {'text': 'Proof of concept for ' + CVE}, **fields}
+            'root': {'entries': [{'name': 'exploit.py', 'type': 'blob'},
+                                 {'name': 'README.md', 'type': 'blob'}]},
+            **{field: None for field in update_cves.README_PATHS},
+            'readmeMd': {'__typename': 'Blob', 'text': 'Proof of concept for ' + CVE,
+                         'isBinary': False, 'isTruncated': False}, **fields}
 
 
 class PublicDiscoveryTests(unittest.TestCase):
@@ -37,11 +40,12 @@ class PublicDiscoveryTests(unittest.TestCase):
                          defaultBranchRef={'target': {'oid': revision}})
         payload = {'data': {'repo0': candidate, 'rateLimit': {'remaining': 100}}}
         with patch.object(update_cves, 'http_json', return_value=payload):
-            existing, readmes, roots, revisions = update_cves.GitHubClient('test').fetch_readmes([NAME])
+            existing, readmes, roots, revisions, errors = update_cves.GitHubClient('test').fetch_readmes([NAME])
         self.assertEqual(existing, {NAME})
         self.assertEqual(revisions[NAME], revision)
         self.assertEqual(readmes[NAME], candidate['readmeMd']['text'])
         self.assertEqual(roots[NAME], candidate['root']['entries'])
+        self.assertEqual(errors, {})
 
     def test_explicit_nonpublic_repositories_never_qualify(self):
         for fields in ({'isPrivate': True}, {'private': True}, {'visibility': 'PRIVATE'}, {'visibility': 'INTERNAL'}):

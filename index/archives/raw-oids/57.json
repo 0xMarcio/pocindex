@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-25895/ecbc0a756fa1c527d4bafe9a1dbaf97fcdc24ef7/scanner.py": {
-      "checked_at": "2026-12-13T04:27:40Z",
+      "checked_at": "2026-12-20T05:53:12Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:40Z"
+      "next_check_at": "2026-12-27T05:53:13Z"
     },
     "https://raw.githubusercontent.com/llcforge/cve-2026-116442/1fbd3dba1fe705cec2672945736585745f509ec1/poc.py": {
       "checked_at": "2026-12-13T04:28:35Z",

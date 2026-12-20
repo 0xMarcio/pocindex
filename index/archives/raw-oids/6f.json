@@ -9,9 +9,9 @@
       "oid": "ab78587fdad3bf8f16342d19c4e280a42ce0c7d0"
     },
     "https://raw.githubusercontent.com/ghost-bx1/cve-2025-32433-erlang-ssh-preauth-rce/dcb4b1fa2fa1e04fc7746a05b0ad7e5bfbc2d76c/poc.py": {
-      "checked_at": "2026-12-13T04:26:07Z",
+      "checked_at": "2026-12-20T05:06:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:08Z"
+      "next_check_at": "2026-12-27T05:06:09Z"
     },
     "https://raw.githubusercontent.com/google/security-research/1a21bff5a66b8f40f16c4a3577d212ff9890709f/pocs/linux/kernelctf/CVE-2026-53361_lts/exploit/lts-6.12.93/exploit.cc": {
       "checked_at": "2026-12-13T04:26:20Z",
@@ -26,9 +26,9 @@
       "oid": "26346c29b5db4234ea893a1e0d6954eb4a3a7bd8"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-148486/0f0a831d4ac4d641c7c4a2f2faad0ca981377509/scanner.py": {
-      "checked_at": "2026-12-13T04:27:28Z",
+      "checked_at": "2026-12-20T05:06:18Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:28Z"
+      "next_check_at": "2026-12-27T05:06:19Z"
     },
     "https://raw.githubusercontent.com/keelanbrady1011/cve-2024-36401/04ba0c6ffe69e1a20ba7c14bf97124ca590cd5b6/geoshell.py": {
       "checked_at": "2026-12-13T04:28:17Z",

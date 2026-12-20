@@ -9,9 +9,9 @@
       "oid": "f6e6f43c7285e734fd4ad8964d2288ed3cbf2cfd"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-24898/34194766b0211c99d62909a0acdc852592802c06/scanner.py": {
-      "checked_at": "2026-12-13T04:27:40Z",
+      "checked_at": "2026-12-20T05:53:12Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:40Z"
+      "next_check_at": "2026-12-27T05:53:12Z"
     },
     "https://raw.githubusercontent.com/kuzeyardabulut/cve-2025-8045/5597a3fc1538c10a8a5fdafbdb72e199184bdeb2/exploit.c": {
       "checked_at": "2026-12-13T04:28:29Z",

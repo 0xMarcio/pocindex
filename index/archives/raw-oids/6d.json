@@ -13,9 +13,9 @@
       "oid": "7d3c57a1ac6933b90d23970ddb44562aa963aaf7"
     },
     "https://raw.githubusercontent.com/evenomn/cve-2026-132825/5035615d554f245da48e856dc04e86af5bca2d08/poc/bigshot.c": {
-      "checked_at": "2026-12-13T04:25:47Z",
+      "checked_at": "2026-12-20T05:06:07Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:25:47Z"
+      "next_check_at": "2026-12-27T05:06:07Z"
     },
     "https://raw.githubusercontent.com/ghs053020-stack/cve-2024-21626/7f235f1d250629c3bb794665e73de79e6f5473c2/exploit/solve.py": {
       "checked_at": "2026-12-13T04:26:14Z",

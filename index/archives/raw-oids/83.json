@@ -21,9 +21,9 @@
       "oid": "a96fcebb8d8aefbbd95eecab5d90528b9d2e7bb0"
     },
     "https://raw.githubusercontent.com/sakidekin/cve-2026-41940-poc/b49e5350e07b5cf298bf350430ec7bcfb9ab54b4/exp.py": {
-      "checked_at": "2026-12-13T04:30:01Z",
+      "checked_at": "2026-12-20T06:47:13Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:02Z"
+      "next_check_at": "2026-12-27T06:47:13Z"
     }
   },
   "version": 1

@@ -25347,9 +25347,7 @@ CVE-2024-8856 - https://github.com/ubaii/CVE-2024-8856
 CVE-2024-9047 - https://github.com/mr-won/CVE-2024-9047
 CVE-2025-0282 - https://github.com/Hexastrike/Ivanti-Secure-Connect-Logs-Parser
 CVE-2025-10184 - https://github.com/yuuouu/OnePush-CVE-2025-10184
-CVE-2025-24054 - https://github.com/xigney/CVE-2025-24054_PoC
 CVE-2025-24071 - https://github.com/Cesar-http/Windows-Explorer-CVE-2025-24071
-CVE-2025-24071 - https://github.com/xigney/CVE-2025-24054_PoC
 CVE-2025-24793 - https://github.com/kadamnayan/snowflake-connector-docker
 CVE-2025-24893 - https://github.com/0xVoodoo/PoCs
 CVE-2025-2598 - https://github.com/SpongeBob-369/CVE-2025-2598
@@ -31101,3 +31099,6 @@ CVE-2026-66748 - https://github.com/arielmazor/CVE-2026-66748
 CVE-2026-114461 - https://github.com/shinyColumn/CVE-2026-114461
 CVE-2026-127227 - https://github.com/BlackHatExploitation/CVE-2026-127227
 CVE-2026-99491 - https://github.com/aeroheaven/cve-2026-99491-kernel-elevate
+CVE-2026-143466 - https://github.com/FuckYourAndroid/UAR-Android-CVE-2026-143466
+CVE-2026-156237 - https://github.com/tyldx/shandong-school-deeplink-jsbridge
+CVE-2026-43499 - https://github.com/molakesizhanfangguangmang/sharp-803sh-temp-root

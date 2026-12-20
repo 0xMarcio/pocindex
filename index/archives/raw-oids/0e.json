@@ -1,9 +1,9 @@
 {
   "entries": {
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-45247/7ff821d6ef11476bc14a50a8f45e48e1eef189c5/scanner.py": {
-      "checked_at": "2026-12-13T04:28:01Z",
+      "checked_at": "2026-12-20T05:53:31Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:01Z"
+      "next_check_at": "2026-12-27T05:53:31Z"
     },
     "https://raw.githubusercontent.com/masriyan/cve-2026-85097/d268979af8344de6e36b28331fca0d2d931d02be/bricksforge_checker.py": {
       "checked_at": "2026-12-13T04:28:56Z",

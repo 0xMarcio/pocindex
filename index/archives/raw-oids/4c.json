@@ -9,24 +9,24 @@
       "oid": "e86046680a88e7579021058ed4647b8f08fe486e"
     },
     "https://raw.githubusercontent.com/ghost-bx1/tomcatrace-cve-2024-50379/4105ed831e0f7838be13ad1aa9ad7ce008f475bb/exploit.py": {
-      "checked_at": "2026-12-13T04:26:13Z",
+      "checked_at": "2026-12-20T05:06:13Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:13Z"
+      "next_check_at": "2026-12-27T05:06:13Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-40887/8e75275e6d2052a040e07deb7be632f9c01c5ecf/scanner.py": {
-      "checked_at": "2026-12-13T04:27:55Z",
+      "checked_at": "2026-12-20T05:53:26Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:55Z"
+      "next_check_at": "2026-12-27T05:53:26Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-41948/128b112a8e5508a5cecfa2365c4a21b1636f6948/scanner.py": {
-      "checked_at": "2026-12-13T04:27:58Z",
+      "checked_at": "2026-12-20T05:53:29Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:58Z"
+      "next_check_at": "2026-12-27T05:53:29Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-8037/b82a613e92156b5a1ed117236a42d76ac067a20a/scanner.py": {
-      "checked_at": "2026-12-13T04:28:06Z",
+      "checked_at": "2026-12-20T06:47:04Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:06Z"
+      "next_check_at": "2026-12-27T06:47:04Z"
     },
     "https://raw.githubusercontent.com/orumanayurpanjayat-ux/samtimer/68b632520a84a69ca9f4e7966c3280c99bdc076e/app/src/main/cpp/timer.c": {
       "checked_at": "2026-12-13T04:29:24Z",

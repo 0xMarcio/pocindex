@@ -14,9 +14,9 @@
       "next_check_at": "2026-12-20T04:25:39Z"
     },
     "https://raw.githubusercontent.com/k52-ai/cve-2020-36847/8b99bd60f2893bbc0a9a2638a75e7a085829fe92/cve-2020-36847.py": {
-      "checked_at": "2026-12-13T04:28:13Z",
+      "checked_at": "2026-12-20T06:47:06Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:13Z"
+      "next_check_at": "2026-12-27T06:47:06Z"
     }
   },
   "version": 1

@@ -5,9 +5,9 @@
       "oid": "630c32a1d0c0f967dc0f7ba822f1145c53bb8796"
     },
     "https://raw.githubusercontent.com/ghost-bx1/cve-2025-29927-nextjs-middleware-bypass/a30356fb3eb0db4b62e5584e3698675fc1a1c08b/poc.py": {
-      "checked_at": "2026-12-13T04:26:07Z",
+      "checked_at": "2026-12-20T05:06:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:26:07Z"
+      "next_check_at": "2026-12-27T05:06:09Z"
     },
     "https://raw.githubusercontent.com/glizzy5oblin/rev0ke/00bc139a54292a8ba5f06f52fe84f6fe96250e77/poc/CVE-2026-43689/poc_cve_2026_43689.c": {
       "checked_at": "2026-12-13T04:26:15Z",
@@ -18,9 +18,9 @@
       "oid": "88cc1938e95a29df4b9b4ea3d773721075e1a735"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-149132/1fd9cc7f56ed2500995ebb140c62b76e14a1fcfb/scanner.py": {
-      "checked_at": "2026-12-13T04:27:28Z",
+      "checked_at": "2026-12-20T05:06:19Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:29Z"
+      "next_check_at": "2026-12-27T05:06:19Z"
     },
     "https://raw.githubusercontent.com/llcforge/cve-2026-124020/733d68d0b2ce6b17a1dad7fcec0c05c64cfe6701/poc.py": {
       "checked_at": "2026-12-13T04:28:38Z",
@@ -35,9 +35,9 @@
       "oid": "745d6fd86db787c634ae6a3e4c62734b20cfc934"
     },
     "https://raw.githubusercontent.com/uday952/cve-2026-104711-poc-new-variant/08477ee27b53753f9ab1f2737bd4facc41a6fe27/exploit.py": {
-      "checked_at": "2026-12-13T04:30:54Z",
+      "checked_at": "2026-12-20T06:47:15Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:54Z"
+      "next_check_at": "2026-12-27T06:47:15Z"
     }
   },
   "version": 1
