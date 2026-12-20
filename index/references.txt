@@ -52997,7 +52997,6 @@ CVE-2021-32555 - https://bugs.launchpad.net/ubuntu/+source/apport/+bug/1917904
 CVE-2021-32556 - https://bugs.launchpad.net/ubuntu/+source/apport/+bug/1917904
 CVE-2021-32557 - https://bugs.launchpad.net/ubuntu/+source/apport/+bug/1917904
 CVE-2021-32558 - http://packetstormsecurity.com/files/163639/Asterisk-Project-Security-Advisory-AST-2021-008.html
-CVE-2021-3256 - https://github.com/poropro/kuaifan/issues/3
 CVE-2021-32563 - http://www.openwall.com/lists/oss-security/2023/01/05/1
 CVE-2021-32563 - http://www.openwall.com/lists/oss-security/2023/01/05/2
 CVE-2021-32568 - https://huntr.dev/bounties/04fc04b3-2dc1-4cad-a090-e403cd66b5ad
@@ -115495,11 +115494,9 @@ CVE-2026-69181 - https://github.com/advisories/GHSA-rj59-9f77-mvg5
 CVE-2026-58116 - https://gist.github.com/henrrrychau/08d76ec672f42136bbc1449c4f2973f8
 CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51)/Root_RCE/Volans%20NGFW%20(nf51)_rce.md
 CVE-2017-12980 - https://github.com/splitbrain/dokuwiki/issues/2081
-CVE-2017-5226 - https://github.com/projectatomic/bubblewrap/issues/142
 CVE-2021-41497 - https://github.com/RaRe-Technologies/bounter/issues/47
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
-CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
 CVE-2025-29568 - https://github.com/secloverwang/-Vulnerability-recurrence/issues/1
 CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
 CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11
