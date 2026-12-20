@@ -31103,3 +31103,4 @@ CVE-2026-43499 - https://github.com/molakesizhanfangguangmang/sharp-803sh-temp-r
 CVE-2026-98260 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
 CVE-2026-99491 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
 CVE-2021-44228 - https://github.com/johnyProDev/CVE-2021-44228-Essay
+CVE-2025-48572 - https://github.com/StevenCCCCC/CVE-2025-48572-vulnerability-exp

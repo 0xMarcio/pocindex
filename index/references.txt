@@ -117208,7 +117208,6 @@ CVE-2017-15931 - https://github.com/radare/radare2/issues/8731
 CVE-2018-14015 - https://github.com/radare/radare2/issues/10465
 CVE-2018-14387 - https://github.com/robiso/wondercms/issues/64
 CVE-2020-22312 - https://github.com/wlx65003/HZNUOJ/issues/17
-CVE-2022-24278 - https://github.com/neocotic/convert-svg/issues/86
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132
 CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
