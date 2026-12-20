@@ -181,6 +181,62 @@ class GitHubResponseTests(unittest.TestCase):
         self.assertFalse(described["owner/repo"]["readmeMd"]["isTruncated"])
         self.assertIn(f"/git/blobs/{oid}", fetch.call_args.args[0])
 
+    def test_collection_importer_recovers_sparse_invalid_utf8(self):
+        content = b"PoC for CVE-2026-1234\nnotes\xffhere"
+        oid = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+        candidate = {"nameWithOwner": "owner/repo", "url": "https://github.com/owner/repo",
+                     "description": None, "repositoryTopics": {"nodes": []},
+                     "defaultBranchRef": {"target": {"oid": "a" * 40}},
+                     "root": {"entries": [{"name": "README.md", "type": "blob"},
+                                          {"name": "exploit.py", "type": "blob"}]},
+                     **{field: None for field in update_cves.README_PATHS},
+                     "readmeMd": {"__typename": "Blob", "oid": oid, "text": None,
+                                  "isBinary": False, "isTruncated": True}}
+        graphql = {"data": {"r0": candidate, "rateLimit": {"remaining": 100}}}
+        blob = {"sha": oid, "encoding": "base64", "size": len(content),
+                "content": base64.b64encode(content).decode()}
+        with patch.object(sync_pocingithub, "http_json", return_value=graphql), \
+                patch.object(update_cves, "http_json", return_value=blob), \
+                redirect_stdout(io.StringIO()):
+            described = sync_pocingithub.describe(update_cves.GitHubClient("test"), ["owner/repo"])
+        self.assertIn("CVE-2026-1234", update_cves.readme_text(described["owner/repo"]))
+        self.assertTrue(described["owner/repo"]["readmeMd"]["_invalid_utf8_markers"])
+
+    def test_collection_importer_does_not_repair_invalid_blob_fields(self):
+        content = b"Proof of concept for CVE-2026-1234."
+        oid = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+        for change in ("missing binary", "numeric binary", "missing truncation",
+                       "numeric truncation", "missing text", "malformed text"):
+            candidate = {"nameWithOwner": "owner/repo", "url": "https://github.com/owner/repo",
+                         "description": None, "repositoryTopics": {"nodes": []},
+                         "defaultBranchRef": {"target": {"oid": "a" * 40}},
+                         "root": {"entries": [{"name": "README.md", "type": "blob"}]},
+                         **{field: None for field in update_cves.README_PATHS},
+                         "readmeMd": {"__typename": "Blob", "oid": oid, "text": None,
+                                      "isBinary": False, "isTruncated": True}}
+            value = candidate["readmeMd"]
+            if change == "missing binary":
+                del value["isBinary"]
+            elif change == "numeric binary":
+                value["isBinary"] = 0
+            elif change == "missing truncation":
+                del value["isTruncated"]
+            elif change == "numeric truncation":
+                value["isTruncated"] = 1
+            elif change == "missing text":
+                del value["text"]
+            else:
+                value["text"] = []
+            original = value.copy()
+            graphql = {"data": {"r0": candidate, "rateLimit": {"remaining": 100}}}
+            with self.subTest(change=change), patch.object(
+                    sync_pocingithub, "http_json", return_value=graphql), patch.object(
+                    update_cves, "http_json") as blob_fetch:
+                with self.assertRaisesRegex(RuntimeError, "README content is incomplete"):
+                    sync_pocingithub.describe(update_cves.GitHubClient("test"), ["owner/repo"])
+            blob_fetch.assert_not_called()
+            self.assertEqual(value, original)
+
     def test_collection_importer_rejects_recovered_readme_missing_from_root(self):
         content = b"Proof of concept for CVE-2026-1234."
         oid = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
