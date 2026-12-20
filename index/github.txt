@@ -31108,3 +31108,9 @@ CVE-2026-26128 - https://github.com/lanyz1/TGSEC-Qtzuu
 CVE-2026-31431 - https://github.com/lanyz1/TGSEC-Qtzuu
 CVE-2026-146888 - https://github.com/dinosn/CVE-2026-146888
 CVE-2026-155121 - https://github.com/dinosn/CVE-2026-155121
+CVE-2016-5195 - https://github.com/vluxdev/lenovo-a1000g-mt8317-A412_01_09_130907-kernel-3.4.0-root-cve-2016-5195
+CVE-2019-0708 - https://github.com/fathimashaima-cyber/BlueKeep-VAPT
+CVE-2020-19248 - https://github.com/six5coins/pbootcms-1x-ssti-research
+CVE-2025-24054 - https://github.com/ravensec-co-uk/CVE-2025-24054_PoC
+CVE-2026-105519 - https://github.com/um3b0shi/CVE-2026-105519
+CVE-2026-99491 - https://github.com/MaheshSharan/Vivo-T3Ultra-CVE-2026-99491
