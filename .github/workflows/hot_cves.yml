@@ -94,9 +94,11 @@ jobs:
         run: python3 scripts/sync_pocingithub.py --input index/trending.json
 
       - name: Record the last complete hourly refresh
+        id: refresh
         if: steps.pending.outcome == 'success' && steps.discovery.outcome == 'success' && steps.readme_discovery.outcome == 'success' && steps.repository_metadata.outcome == 'success' && steps.trending.outcome == 'success' && steps.ingest.outcome == 'success'
         run: |
           python3 - <<'PY'
+          import os
           import sys
           from datetime import datetime, timezone
 
@@ -105,7 +107,9 @@ jobs:
 
           state = update_cves.load_discovery_state()
           if not update_cves.readme_coverage_is_contiguous(state):
-              print('::notice title=Complete refresh marker retained::README discovery still has an unscanned gap')
+              print('::notice title=Full refresh incomplete::README discovery still has an unscanned gap')
+              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+                  print('coverage_gap=true', file=output)
               raise SystemExit(0)
           state['refreshed'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
           update_cves.write_discovery_state(state)
@@ -178,11 +182,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run archive_pocs.yml --ref main
 
-      - name: Report incomplete refresh
-        if: >-
-          ${{ !cancelled() && (steps.pending.outcome == 'failure' || steps.discovery.outcome == 'failure' ||
-          steps.readme_discovery.outcome == 'failure' || steps.repository_metadata.outcome == 'failure' ||
-          steps.trending.outcome == 'failure' || steps.ingest.outcome == 'failure') }}
+      - name: Report hourly refresh status
+        if: ${{ !cancelled() }}
         env:
           OUTCOMES: >-
             pending=${{ steps.pending.outcome }}
@@ -191,14 +192,23 @@ jobs:
             repository_metadata=${{ steps.repository_metadata.outcome }}
             trending=${{ steps.trending.outcome }}
             ingest=${{ steps.ingest.outcome }}
+            refresh=${{ steps.refresh.outcome }}
+          COVERAGE_GAP: ${{ steps.refresh.outputs.coverage_gap }}
           PUSHED: ${{ steps.commit.outputs.pushed }}
         run: |
           failed=$(tr ' ' '\n' <<< "$OUTCOMES" | sed -n 's/=failure$//p' | paste -sd ' ' -)
+          if [ -n "$failed" ]; then
+            reason="Failed: ${failed}. See the failed step logs."
+          elif [ "$COVERAGE_GAP" = true ]; then
+            reason="README coverage has a gap. No new full refresh time was recorded."
+          else
+            exit 0
+          fi
           if [ "$PUSHED" = true ]; then
             published="What this run did produce was pushed."
           else
             published="Nothing new was pushed."
           fi
-          echo "::error title=Incomplete hourly refresh::Failed: ${failed}. ${published} Each failed step's log says what it deferred."
-          echo "**Incomplete hourly refresh.** Failed: ${failed}. ${published}" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=Incomplete hourly refresh::${reason} ${published}"
+          echo "**Incomplete hourly refresh.** ${reason} ${published}" >> "$GITHUB_STEP_SUMMARY"
           exit 1

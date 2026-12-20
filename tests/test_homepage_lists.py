@@ -270,7 +270,7 @@ class HomepageListTests(unittest.TestCase):
         self.assertNotIn('class="refresh-status"', page)
         self.assertEqual(browser(feed)["initial"]["built"], "index built 10 hours ago")
         self.assertEqual(browser({**feed, "refreshed": "2026-10-06T22:00:00Z"})["initial"]["built"],
-                         "index refreshed 11 hours ago")
+                         "built 10h ago · last full refresh 11h ago")
 
 
 if __name__ == "__main__":
