@@ -23437,7 +23437,6 @@ CVE-2025-64512 - https://github.com/stoic-crawler/CVE-2025-64512
 CVE-2025-64516 - https://github.com/ArdNoir/CVE-2025-64516-POC
 CVE-2025-64714 - https://github.com/Medaz-Sploit/CVE-2025-64714-privatebin-2.0.2-PoC
 CVE-2025-64720 - https://github.com/dantsco/CVE-2025-64720-PoC
-CVE-2025-65018 - https://github.com/Neo-Neo6/CVE-2025-65018-Heap-buffer-overflow-in-libpng-ps4-ps5-
 CVE-2025-65018 - https://github.com/bohemian-miser/CVE-2025-65018_Exploit_Challenge
 CVE-2025-65099 - https://github.com/b-faller/cve-2025-65099
 CVE-2025-65264 - https://github.com/cwjchoi01/CVE-2025-65264
