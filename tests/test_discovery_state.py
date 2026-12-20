@@ -3348,6 +3348,8 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertTrue(update_cves.readme_coverage_is_contiguous(state))
         from record_full_refresh import record
         with patch.object(update_cves, "load_discovery_state", return_value=state), \
+                patch('record_full_refresh.sync_repo_metadata.outstanding_repository_metadata',
+                      return_value=set()), \
                 patch.object(update_cves, "write_discovery_state") as save:
             self.assertTrue(record(datetime(2026, 12, 13, 21, 0, tzinfo=timezone.utc)))
             save.assert_called_once()

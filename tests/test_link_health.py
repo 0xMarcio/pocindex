@@ -33,8 +33,155 @@ class LinkHealthTests(unittest.TestCase):
         self.patch = patch.object(health, 'STATE', self.state)
         self.patch.start()
         self.addCleanup(self.patch.stop)
+        state_patch = patch.object(metadata, 'STATE', self.index / 'repo_metadata_state.json')
+        state_patch.start()
+        self.addCleanup(state_patch.stop)
+        summary_patch = patch.dict(metadata.os.environ, {'GITHUB_STEP_SUMMARY': ''})
+        summary_patch.start()
+        self.addCleanup(summary_patch.stop)
         health.load.cache_clear()
         self.addCleanup(health.load.cache_clear)
+
+    def test_daily_audit_commits_verified_retry_state(self):
+        workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/audit_poc_links.yml').read_text()
+        staged = workflow.split('git add --all --', 1)[1].split('if git diff --cached', 1)[0]
+        self.assertIn('.github/repo_metadata_state.json', staged)
+
+    def test_audit_keeps_archive_only_repository_metadata_without_pruning_snapshot(self):
+        archive = ('https://web.archive.org/web/20261220000000/'
+                   'https://github.com/owner/archived/blob/main/poc.py')
+        raw_archive = ('https://web.archive.org/web/20261220000000/'
+                       'https://raw.githubusercontent.com/owner/raw-only/main/poc.py')
+        path = self.cves / '2026/CVE-2026-1234.md'
+        path.write_text(f'#### Github\n- {archive}\n- {raw_archive}\n')
+        with patch.object(audit, 'CVES', self.cves):
+            prunable, referenced = audit.collect_repositories()
+        self.assertEqual(prunable, {})
+        self.assertEqual(referenced, {'owner/archived', 'owner/raw-only'})
+        cache = self.index / 'repo_meta.json'
+        cache.write_text('{"owner/archived":[1,"2026-12-19"],"owner/raw-only":[2,"2026-12-19"]}')
+        with patch.object(audit, 'REPO_META', cache):
+            self.assertEqual(audit.save_metadata({}, referenced, dry_run=False), 2)
+        self.assertEqual(json.loads(cache.read_text()), {'owner/archived': [1, '2026-12-19'],
+                                                        'owner/raw-only': [2, '2026-12-19']})
+
+    def test_audit_verified_reading_clears_obsolete_metadata_retry(self):
+        state = self.index / 'repo_metadata_state.json'
+        state.write_text(json.dumps({'cursor': 'owner/older', 'retries': {
+            'owner/recovered': {'attempts': 1, 'after': '9999-01-01T00:00:00+00:00',
+                                'unverified': True},
+            'owner/remaining': {'attempts': 1, 'after': '9999-01-01T00:00:00+00:00',
+                                'unverified': True}}}))
+        cache = self.index / 'repo_meta.json'
+        cache.write_text('{}')
+        with patch.object(audit, 'REPO_META', cache):
+            self.assertEqual(audit.save_metadata({'owner/recovered': [2, '2026-12-20']},
+                                                 {'owner/recovered', 'owner/remaining'}, dry_run=False), 1)
+        self.assertEqual(json.loads(cache.read_text()), {'owner/recovered': [2, '2026-12-20']})
+        saved = json.loads(state.read_text())
+        self.assertEqual(saved['cursor'], 'owner/older')
+        self.assertEqual(set(saved['retries']), {'owner/remaining'})
+
+    def test_audit_rejects_replacement_metadata_for_generated_archive_source(self):
+        name, cve = 'owner/archived', 'CVE-2026-1234'
+        source = f'https://github.com/{name}/blob/main/poc.py'
+        archive = f'https://web.archive.org/web/20261220000000/{source}'
+        entries = [{'cve': cve, 'poc': [archive]}]
+        ledger = {'old': {'cve': cve, 'url': source, 'repo': 12,
+                          'gone_reason': 'unavailable'}}
+        cache = self.index / 'repo_meta.json'
+        cache.write_text(json.dumps({name: [1, '2026-12-19']}))
+        state = self.index / 'repo_metadata_state.json'
+        state.write_text(json.dumps({'retries': {name: {
+            'attempts': 1, 'after': '9999-01-01T00:00:00+00:00', 'unverified': True}}}))
+        health.record(missing={name})
+
+        def replacement(_client, selected, *, recovery, suppressed):
+            self.assertEqual(selected, [name])
+            recovery[name] = {'databaseId': 99, 'isPrivate': False,
+                              'visibility': 'PUBLIC'}
+            return set(), {name: [990, '2026-12-20']}, set()
+
+        with patch.multiple(audit, CVES=self.cves, REPO_META=cache), \
+                patch.object(build_site, 'build_cve_list', return_value=(entries, 1)), \
+                patch('releases.load_ledger', return_value=ledger), \
+                patch.object(audit, 'load_state', return_value={}), \
+                patch.object(audit, 'save_state'), \
+                patch.object(audit, 'survey', side_effect=replacement), \
+                patch.object(audit, 'prune_entries', return_value=(0, 0, set())), \
+                patch.object(audit, 'prune_inventory', return_value=0), \
+                patch.object(audit, 'restore_recovered', return_value=0), \
+                patch.object(audit, 'prune_unavailable', return_value=(0, 0)), \
+                patch.object(audit, 'refresh_kev', return_value=1), \
+                patch.object(audit, 'sync_kev_badges', return_value=(0, 0)), \
+                patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
+                patch.object(sys, 'argv', ['audit_poc_links', '--limit', '1']):
+            self.assertEqual(audit.main(), 1)
+        self.assertEqual(json.loads(cache.read_text()), {})
+        self.assertIn(name, json.loads(state.read_text())['retries'])
+        self.assertTrue(health.unavailable(source))
+
+    def test_audit_rechecks_identity_when_archive_appears_after_survey(self):
+        name, cve = 'owner/new-archive', 'CVE-2026-1234'
+        source = f'https://github.com/{name}/blob/main/poc.py'
+        archive_url = f'https://web.archive.org/web/20261220000000/{source}'
+        path = self.cves / '2026/CVE-2026-1234.md'
+        path.write_text(f'#### Github\n- {source}\n')
+        published = [[{'cve': cve, 'poc': [source]}]]
+        cache = self.index / 'repo_meta.json'
+        cache.write_text(json.dumps({name: [1, '2026-12-19']}))
+
+        def replacement(_client, selected, *, recovery, suppressed):
+            self.assertEqual(selected, [name])
+            recovery[name] = {'databaseId': 99, 'isPrivate': False,
+                              'visibility': 'PUBLIC'}
+            return set(), {name: [99, '2026-12-20']}, set()
+
+        with patch.multiple(audit, CVES=self.cves, REPO_META=cache), \
+                patch.object(build_site, 'build_cve_list', side_effect=lambda _: (published[0], 1)), \
+                patch('releases.load_ledger', return_value={'old': {
+                    'cve': cve, 'url': source, 'repo': 12}}), \
+                patch('archive_pocs.load_records', return_value={}), \
+                patch.object(audit, 'load_state', return_value={}), \
+                patch.object(audit, 'save_state'), \
+                patch.object(audit, 'survey', side_effect=replacement), \
+                patch.object(audit, 'prune_entries', return_value=(0, 0, set())), \
+                patch.object(audit, 'prune_inventory', return_value=0), \
+                patch.object(audit, 'restore_recovered', side_effect=lambda *args, **kwargs:
+                             published.__setitem__(0, [{'cve': cve, 'poc': [archive_url]}])), \
+                patch.object(audit, 'prune_unavailable', return_value=(0, 0)), \
+                patch.object(audit, 'refresh_kev', return_value=1), \
+                patch.object(audit, 'sync_kev_badges', return_value=(0, 0)), \
+                patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
+                patch.object(sys, 'argv', ['audit_poc_links', '--limit', '1']):
+            self.assertEqual(audit.main(), 1)
+        self.assertEqual(json.loads(cache.read_text()), {})
+        self.assertTrue(json.loads((self.index / 'repo_metadata_state.json').read_text())['retries'][name]['unverified'])
+
+    def test_audit_retains_generated_archive_metadata_during_inconclusive_check(self):
+        name, cve = 'owner/archived', 'CVE-2026-1234'
+        source = f'https://github.com/{name}/blob/main/poc.py'
+        archive = f'https://web.archive.org/web/20261220000000/{source}'
+        cache = self.index / 'repo_meta.json'
+        cache.write_text(json.dumps({name: [1, '2026-12-19']}))
+        with patch.multiple(audit, CVES=self.cves, REPO_META=cache), \
+                patch.object(build_site, 'build_cve_list', return_value=([{
+                    'cve': cve, 'poc': [archive]}], 1)), \
+                patch('releases.load_ledger', return_value={}), \
+                patch.object(audit, 'load_state', return_value={}), \
+                patch.object(audit, 'save_state'), \
+                patch.object(audit, 'survey', return_value=(set(), {}, set())) as survey, \
+                patch.object(audit, 'prune_entries', return_value=(0, 0, set())), \
+                patch.object(audit, 'prune_inventory', return_value=0), \
+                patch.object(audit, 'restore_recovered', return_value=0), \
+                patch.object(audit, 'prune_unavailable', return_value=(0, 0)), \
+                patch.object(audit, 'refresh_kev', return_value=1), \
+                patch.object(audit, 'sync_kev_badges', return_value=(0, 0)), \
+                patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
+                patch.object(sys, 'argv', ['audit_poc_links', '--limit', '1']):
+            self.assertEqual(audit.main(), 1)
+        self.assertEqual(survey.call_args.args[1], [name])
+        self.assertEqual(json.loads(cache.read_text()), {name: [1, '2026-12-19']})
 
     def test_repository_failures_cover_aliases_children_and_raw_files(self):
         health.record(missing={'owner/gone'})
@@ -152,6 +299,7 @@ class LinkHealthTests(unittest.TestCase):
             stack.enter_context(patch.dict('os.environ', {'GITHUB_TOKEN': 'test'}))
             stack.enter_context(patch.object(audit, 'collect_repositories',
                                return_value=({'owner/new': []}, {'owner/new'})))
+            stack.enter_context(patch.object(build_site, 'build_cve_list', return_value=([], 0)))
             stack.enter_context(patch.object(audit, 'load_state', return_value={}))
             stack.enter_context(patch('releases.load_ledger', return_value={}))
             stack.enter_context(patch.object(audit, 'http_json', return_value=payload))
@@ -458,12 +606,12 @@ class LinkHealthTests(unittest.TestCase):
         with patch.multiple(metadata, METADATA=cache, STATE=state), \
                 patch.multiple(build_site, build_cve_list=lambda _: (entries, 1),
                                build_trending=lambda _: [], build_landed=lambda *a: []), \
-                patch.object(metadata, 'survey', return_value=({}, {'owner/gone'}, {'owner/flaky'})), \
+                patch.object(metadata, 'survey', return_value=({}, {'owner/gone'}, {'owner/flaky'}, set())), \
                 patch.object(health, 'check_url', return_value=False), \
                 patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                 patch.object(audit, 'prune_unavailable') as prune, \
                 patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
-            self.assertEqual(metadata.main(), 0)
+            self.assertEqual(metadata.main(), 1)
             prune.assert_called_once()
         self.assertTrue(health.unavailable(url))
         self.assertEqual(json.loads(cache.read_text()), {'owner/flaky': [0, '2026-10-21']})
@@ -474,6 +622,23 @@ class LinkHealthTests(unittest.TestCase):
         self.assertEqual(metadata.scope([], {}, [], '', 10, {'owner/gone'})[0], [])
         self.assertEqual(metadata.scope([], {}, [{'url': 'https://github.com/owner/flaky'}], '', 10,
                                         {'owner/gone', 'owner/flaky'})[0], ['owner/flaky'])
+
+    def test_confirmed_missing_repository_does_not_leave_metadata_unknown(self):
+        url = 'https://github.com/owner/gone'
+        entries = [{'poc': [url]}]
+        cache, state = self.index/'repo_meta.json', self.root/'metadata_state.json'
+        cache.write_text('{"owner/gone":[10,"2026-10-21"]}')
+        with patch.multiple(metadata, METADATA=cache, STATE=state), \
+                patch.multiple(build_site, build_cve_list=lambda _: (entries, 1),
+                               build_trending=lambda _: [], build_landed=lambda *a: []), \
+                patch.object(metadata, 'survey', return_value=({}, {'owner/gone'}, set(), set())), \
+                patch.object(health, 'check_url', return_value=False), \
+                patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
+                patch.object(audit, 'prune_unavailable'), \
+                patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
+            self.assertEqual(metadata.main(), 0)
+        self.assertTrue(health.unavailable(url))
+        self.assertFalse(json.loads(state.read_text())['retries']['owner/gone']['unverified'])
 
     def test_corrupt_state_fails_instead_of_republishing_everything(self):
         self.state.write_text('{"repositories":[]}')

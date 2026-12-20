@@ -340,7 +340,8 @@ def best_snapshot(row: dict) -> dict | None:
 def publishable_snapshots(row: dict) -> list[dict]:
     if row.get('repository_replaced'):
         return []
-    snapshots = verified_snapshots(row)
+    snapshots = [snap for snap in verified_snapshots(row)
+                 if not link_health.unavailable(snap['url'])]
     if not pinned_file(row.get('original', '')):
         return snapshots
     return [snap for snap in snapshots if snapshot_proven(row, snap, row)]
@@ -369,9 +370,13 @@ def snapshot_proven(row: dict, snap: dict, target: dict) -> bool:
 
 
 def proven_snapshot(row: dict, target: dict) -> dict | None:
+    if row.get('repository_replaced'):
+        return None
+    snapshots = [snap for snap in verified_snapshots(row)
+                 if not link_health.unavailable(snap['url'])]
     if not pinned_file(target.get('original', row.get('original', ''))):
-        return best_snapshot(row)
-    return max((snap for snap in verified_snapshots(row) if snapshot_proven(row, snap, target)),
+        return max(snapshots, key=lambda snap: snap['timestamp'], default=None)
+    return max((snap for snap in snapshots if snapshot_proven(row, snap, target)),
                key=lambda snap: snap['timestamp'], default=None)
 
 
@@ -381,7 +386,11 @@ def rejected_replay(row: dict, target: dict) -> bool:
 
 
 def replayable_snapshot(row: dict, target: dict) -> dict | None:
-    snap = best_snapshot(row)
+    if row.get('repository_replaced'):
+        return None
+    snap = max((snap for snap in verified_snapshots(row)
+                if not link_health.unavailable(snap['url'])),
+               key=lambda snap: snap['timestamp'], default=None)
     if (not snap or snap.get('timestamp') == row.get('expired_capture')
             or proven_snapshot(row, target) or rejected_replay(row, target)):
         return None
@@ -567,7 +576,7 @@ def published_snapshots(records: dict | None = None, allowed: set | None = None,
         if len(selected_oids) > 1:
             continue
         captured = best_publishable_snapshot(row, raw_oids)
-        if captured and selected_oids:
+        if selected_oids:
             selected_oid = next(iter(selected_oids))
             captured = proven_snapshot(row, {'original': row['original'],
                                              'expected_blobs': [selected_oid], 'strict_blobs': True})
@@ -631,7 +640,7 @@ def archived_fallbacks(records: dict | None = None, blacklist=(), exclusions=())
     manifests = load_source_manifests()
     records, _ = reassociate_verified_sources(
         records, pinned_release_targets(release_rows, manifests, raw_oids))
-    rows = [(row, snap) for row in records.values() if (snap := best_publishable_snapshot(row, raw_oids))]
+    rows = [(row, best_publishable_snapshot(row, raw_oids)) for row in records.values()]
     if not rows:
         return result
     eligible = defaultdict(dict)
@@ -662,8 +671,8 @@ def archived_fallbacks(records: dict | None = None, blacklist=(), exclusions=())
             if selection and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', str(selection.get('oid', ''))):
                 source_snap = proven_snapshot(row, {'original': row['original'],
                                                     'expected_blobs': [selection['oid']], 'strict_blobs': True})
-                if not source_snap:
-                    continue
+            if not source_snap:
+                continue
             cves = selection.get('cves', row.get('cves', [])) if selection else row.get('cves', [])
             for cve, pair in eligible.get(identity(source), {}).items():
                 if (cve, identity(row['original'])) in companions:
