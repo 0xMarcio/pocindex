@@ -31119,3 +31119,7 @@ CVE-2026-143945 - https://github.com/fasih-420/ParseFall
 CVE-2026-151113 - https://github.com/everythingBlackkk/CVE-2026-151113-POC
 CVE-2026-43499 - https://github.com/FatBrother1/k40-kernelsu-repo
 CVE-2026-79724 - https://github.com/zenniskayy2k4/CVE-2026-79724
+CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-pagecache
+CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-2
+CVE-2026-152070 - https://github.com/Christbowel/CVE-2026-152070-152079-POC
+CVE-2026-152079 - https://github.com/Christbowel/CVE-2026-152070-152079-POC
