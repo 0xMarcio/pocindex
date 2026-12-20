@@ -45,7 +45,6 @@ DISCOVERY_STATE_FILE = INDEX / "github_discovery_state.json"
 DISCOVERY_WINDOW_DAYS = 7
 README_BACKLOG_HOURS = 3
 README_OVERLAP = timedelta(hours=2)
-README_CURRENT_CANDIDATE_LIMIT = 1200
 README_BACKLOG_CANDIDATE_LIMIT = 900
 SEARCH_INSTABILITY_SPLIT_LIMIT = 64
 PUSHED_NAME_CANDIDATE_LIMIT = 64
@@ -2084,6 +2083,8 @@ def discover_github_pocs(
     readme_repo_windows: dict[str, set[int]] = defaultdict(set)
     readme_repo_keys: dict[str, str] = {}
     readme_priority_order: dict[str, int] = {}
+    readme_lane: dict[str, int] = {}
+    deferred_readme_backlog: set[str] = set()
     readme_backlog_ends: list[datetime] = []
     readme_failed_windows: set[int] = set()
     readme_scan_end: datetime | None = None
@@ -2492,24 +2493,31 @@ def discover_github_pocs(
                 current_names = sorted(
                     (name for name in unprocessed if readme_current_index in readme_repo_windows[name]),
                     key=lambda name: (readme_repo_keys[name].rsplit("|", 1)[-1], name), reverse=True)
-                backlog_names = sorted(set(unprocessed) - set(current_names) - set(replay_names))
-                current_names = ([name for name in current_names if name in pending_tree_names]
-                                 + [name for name in current_names if name not in pending_tree_names])
-                backlog_names = ([name for name in backlog_names if name in pending_tree_names]
-                                 + [name for name in backlog_names if name not in pending_tree_names])
-                selected_order = (replay_names + current_names[:README_CURRENT_CANDIDATE_LIMIT]
+                backlog_names = sorted(set(unprocessed) - set(current_names) - replay_candidates)
+                pending_order = {name: index for index, name in enumerate(pending_readme_priority)}
+
+                def prioritized(names: list[str]) -> list[str]:
+                    original_order = {name: index for index, name in enumerate(names)}
+                    return sorted(names, key=lambda name: (name not in pending_tree_names,
+                                  name not in pending_order, pending_order.get(name, 0),
+                                  original_order[name]))
+
+                current_names = prioritized(current_names)
+                backlog_names = prioritized(backlog_names)
+                selected_order = (current_names + replay_names
                                   + backlog_names[:README_BACKLOG_CANDIDATE_LIMIT])
                 selected = set(selected_order)
                 readme_priority_order = {name: index for index, name in enumerate(selected_order)}
-                for name in pending_readme_priority:
-                    if name in selected:
-                        readme_priority_order[name] = -1
+                readme_lane = ({name: 0 for name in current_names}
+                               | {name: 1 for name in replay_names}
+                               | {name: 2 for name in backlog_names[:README_BACKLOG_CANDIDATE_LIMIT]})
+                deferred_readme_backlog = set(backlog_names[README_BACKLOG_CANDIDATE_LIMIT:])
                 for name in set(unprocessed) - selected:
                     readme_failed_windows.update(readme_repo_windows[name])
                 repositories = {name: repo for name, repo in repositories.items()
                                 if name.lower() in selected}
                 print(f"README candidates: replay {len(replay_names)}, current {len(current_names)} "
-                      f"({min(len(current_names), README_CURRENT_CANDIDATE_LIMIT)} selected), "
+                      f"({len(current_names)} selected), "
                       f"backlog {len(backlog_names)} "
                       f"({min(len(backlog_names), README_BACKLOG_CANDIDATE_LIMIT)} selected)")
 
@@ -2527,366 +2535,396 @@ def discover_github_pocs(
     pending_repo_cves = {name.lower(): source_artifacts.reviewed_cves(name) & pending_cves
                          for name in pending_names}
     missing = [name for name in pending_names if name.lower() not in {n.lower() for n in repositories}
+               and name.lower() not in deferred_readme_backlog
                and (pending_repo_cves[name.lower()] or readme_only and
                     (name in pending_readme_names or name.lower() in pending_tree_names))
                and not is_blacklisted_repo(name, blacklist)]
-    if missing and not client.stopped:
-        aliases = []
-        for index, full_name in enumerate(missing):
-            owner, name = full_name.split("/", 1)
-            aliases.append(f"repo{index}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) "
-                           "{ nameWithOwner url description isFork isPrivate visibility pushedAt defaultBranchRef { target { oid } } }")
-        try:
-            payload = http_json(GITHUB_GRAPHQL_URL, headers=client.headers,
-                                data={"query": "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"},
-                                deadline=client.request_deadline,
-                                should_stop=lambda: client.stopped)
-            replay, alias_errors = github_repository_data(
-                payload, {f"repo{index}" for index in range(len(missing))}, allow_partial=True)
+    def refresh_missing_repositories() -> None:
+        if not missing:
+            return
+        if (readme_only and readme_hydration_deadline is not None
+                and time.monotonic() >= readme_hydration_deadline):
+            return
+        if not client.stopped:
+            aliases = []
+            for index, full_name in enumerate(missing):
+                owner, name = full_name.split("/", 1)
+                aliases.append(f"repo{index}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) "
+                               "{ nameWithOwner url description isFork isPrivate visibility pushedAt defaultBranchRef { target { oid } } }")
+            try:
+                payload = http_json(GITHUB_GRAPHQL_URL, headers=client.headers,
+                                    data={"query": "query { " + " ".join(aliases) + " rateLimit { remaining resetAt } }"},
+                                    deadline=client.request_deadline,
+                                    should_stop=lambda: client.stopped)
+                replay, alias_errors = github_repository_data(
+                    payload, {f"repo{index}" for index in range(len(missing))}, allow_partial=True)
 
-            def replay_failure(name: str, message: str) -> None:
-                if failures is None:
-                    raise RuntimeError(message)
-                failures.append(message)
-                failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves[name.lower()]
-                                    if int(cve.split("-")[1]) in target_years)
-                if readme_only and name.lower() in pending_tree_names and readme_current_index is not None:
-                    readme_failed_windows.add(readme_current_index)
+                def replay_failure(name: str, message: str) -> None:
+                    if failures is None:
+                        raise RuntimeError(message)
+                    failures.append(message)
+                    failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves[name.lower()]
+                                        if int(cve.split("-")[1]) in target_years)
+                    if readme_only and name.lower() in pending_tree_names and readme_current_index is not None:
+                        readme_failed_windows.add(readme_current_index)
 
-            for index in range(len(missing)):
-                if f"repo{index}" in alias_errors:
-                    replay_failure(missing[index], f"GitHub repository replay failed for {missing[index]}: "
-                                   f"{alias_errors[f'repo{index}']}")
-                    continue
-                repo = replay.get(f"repo{index}")
-                if repo is not None and not isinstance(repo, dict):
-                    replay_failure(missing[index], f"GitHub repository replay is invalid for {missing[index]}")
-                    continue
-                if repo is None or repository_is_nonpublic(repo):
-                    if readme_tree_progress is not None:
-                        readme_tree_progress.pop(missing[index].lower(), None)
-                    continue
-                canonical = repo.get("nameWithOwner")
-                if not valid_search_repository(repo):
-                    replay_failure(missing[index], f"GitHub repository replay is invalid for {missing[index]}")
-                    continue
-                old_name, new_name = missing[index].lower(), canonical.lower()
-                if is_blacklisted_repo(canonical, blacklist):
-                    if readme_tree_progress is not None:
-                        readme_tree_progress.pop(old_name, None)
-                        readme_tree_progress.pop(new_name, None)
-                    for pair in list(description_pending_rows):
-                        if pair[1] in {old_name, new_name}:
+                for index in range(len(missing)):
+                    if f"repo{index}" in alias_errors:
+                        replay_failure(missing[index], f"GitHub repository replay failed for {missing[index]}: "
+                                       f"{alias_errors[f'repo{index}']}")
+                        continue
+                    repo = replay.get(f"repo{index}")
+                    if repo is not None and not isinstance(repo, dict):
+                        replay_failure(missing[index], f"GitHub repository replay is invalid for {missing[index]}")
+                        continue
+                    if repo is None or repository_is_nonpublic(repo):
+                        if readme_tree_progress is not None:
+                            readme_tree_progress.pop(missing[index].lower(), None)
+                        continue
+                    canonical = repo.get("nameWithOwner")
+                    if not valid_search_repository(repo):
+                        replay_failure(missing[index], f"GitHub repository replay is invalid for {missing[index]}")
+                        continue
+                    old_name, new_name = missing[index].lower(), canonical.lower()
+                    if is_blacklisted_repo(canonical, blacklist):
+                        if readme_tree_progress is not None:
+                            readme_tree_progress.pop(old_name, None)
+                            readme_tree_progress.pop(new_name, None)
+                        for pair in list(description_pending_rows):
+                            if pair[1] in {old_name, new_name}:
+                                description_pending_rows.pop(pair)
+                        continue
+                    if old_name != new_name:
+                        for pair, row in list(description_pending_rows.items()):
+                            if pair[1] != old_name:
+                                continue
+                            moved = {**row, "repository": canonical}
+                            target = (pair[0], new_name)
+                            if target in description_pending_rows:
+                                current = description_pending_rows[target]
+                                moved = {**moved, **current, "repository": canonical}
+                                replayed = [datetime.fromisoformat(str(value)).astimezone(timezone.utc)
+                                            for value in (row.get("last_replayed_at"), current.get("last_replayed_at"))
+                                            if value]
+                                if replayed:
+                                    moved["last_replayed_at"] = max(replayed).isoformat()
+                            description_pending_rows[target] = moved
                             description_pending_rows.pop(pair)
-                    continue
-                if old_name != new_name:
-                    for pair, row in list(description_pending_rows.items()):
-                        if pair[1] != old_name:
-                            continue
-                        moved = {**row, "repository": canonical}
-                        target = (pair[0], new_name)
-                        if target in description_pending_rows:
-                            current = description_pending_rows[target]
-                            moved = {**moved, **current, "repository": canonical}
-                            replayed = [datetime.fromisoformat(str(value)).astimezone(timezone.utc)
-                                        for value in (row.get("last_replayed_at"), current.get("last_replayed_at"))
-                                        if value]
-                            if replayed:
-                                moved["last_replayed_at"] = max(replayed).isoformat()
-                        description_pending_rows[target] = moved
-                        description_pending_rows.pop(pair)
-                    if old_name in pending_readme_names:
-                        pending_readme_names.discard(old_name)
-                        pending_readme_names.add(new_name)
-                remember(repo)
-                if readme_only and (new_name in pending_readme_names or old_name in pending_tree_names):
-                    if new_name != old_name and readme_tree_progress is not None:
+                        if old_name in pending_readme_names:
+                            pending_readme_names.discard(old_name)
+                            pending_readme_names.add(new_name)
+                    if readme_only and new_name != old_name and readme_tree_progress is not None:
                         previous_progress = readme_tree_progress.pop(old_name, None)
                         if previous_progress is not None:
                             readme_tree_progress.setdefault(new_name, previous_progress)
-                    readme_repo_windows[new_name].add(
-                        readme_current_index if old_name in pending_tree_names else -2)
-                    readme_repo_keys[new_name] = f"{new_name}|{repo.get('pushedAt') or ''}"
-                    readme_priority_order[new_name] = -1
-            if artifact_cache_write and not readme_only:
-                source_artifacts.mark_pending_checked(missing)
-        except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
-            if failures is None:
-                raise
-            if not isinstance(exc, ReadmeBudgetExhausted):
-                failures.append(f"Reviewed repository refresh: {exc}")
-            if github_request_blocked(exc):
-                client.stopped = True
-            if (readme_only and readme_current_index is not None
-                    and any(name.lower() in pending_tree_names for name in missing)):
-                readme_failed_windows.add(readme_current_index)
-            failed_years.update(int(cve.split("-")[1]) for name in missing
-                                for cve in pending_repo_cves[name.lower()]
-                                if int(cve.split("-")[1]) in target_years)
-
-    names = (sorted(repositories, key=lambda name: readme_priority_order.get(name.lower(), 10**9))
-             if readme_only else sorted(repositories))
-    batches = [names[offset : offset + 10] for offset in range(0, len(names), 10)]
-    completed = 0
-    existing_names: set[str] = set()
-    unavailable_names: set[str] = set()
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        futures = {}
-        next_batch = 0
-
-        def submit_batches() -> None:
-            nonlocal next_batch
-            while next_batch < len(batches) and len(futures) < 4 and not client.stopped:
-                # A GraphQL request can retry three times. Leave time to save
-                # accepted links and checkpoints before the workflow deadline.
-                if (readme_hydration_deadline is not None
-                        and time.monotonic() >= readme_hydration_deadline):
-                    break
-                batch = batches[next_batch]
-                futures[executor.submit(client.fetch_readmes, batch)] = batch
-                next_batch += 1
-
-        submit_batches()
-        while futures:
-            done, _ = wait(tuple(futures), return_when=FIRST_COMPLETED)
-            for future in done:
-                batch = futures.pop(future)
-                try:
-                    hydration = future.result()
-                    existing, readmes, roots = hydration[:3]
-                    revisions = hydration[3] if len(hydration) > 3 else {}
-                    hydration_errors = hydration[4] if len(hydration) > 4 else {}
-                    deferred_names = hydration[5] if len(hydration) > 5 else set()
-                except Exception as exc:
-                    if failures is not None:
-                        if not isinstance(exc, ReadmeBudgetExhausted):
-                            failures.append(f"README batch starting with {batch[0]}: {exc}")
-                        if github_request_blocked(exc):
-                            client.stopped = True
-                            for pending in futures:
-                                pending.cancel()
-                        failed_years.update(year for name in batch
-                                            for year in searched_repo_years.get(name.lower(), set())
-                                            if year in target_years)
-                        failed_years.update(int(cve.split("-")[1]) for name in batch
-                                            for cve in pending_repo_cves.get(name.lower(), set())
-                                            if int(cve.split("-")[1]) in target_years)
-                        unavailable_names.update(batch)
-                        if any(name.lower() in created_repo_cves for name in batch):
-                            created_failed = True
-                        if any(name.lower() in pushed_repo_cves for name in batch):
-                            pushed_failed = True
-                        if any(name.lower() in description_repo_cves for name in batch):
-                            description_failed = True
-                        readme_failed_windows.update(index for name in batch
-                                                     for index in readme_repo_windows.get(name.lower(), set()))
+                    if readme_only and new_name in deferred_readme_backlog:
                         continue
-                    for pending in futures:
-                        pending.cancel()
-                    raise RuntimeError(f"README batch starting with {batch[0]} failed: {exc}") from exc
-                existing_names.update(existing)
-                for full_name in deferred_names:
-                    unavailable_names.add(full_name)
-                    lower_name = full_name.lower()
-                    failed_years.update(searched_repo_years.get(lower_name, set()) & set(target_years))
-                    failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(lower_name, set())
-                                        if int(cve.split("-")[1]) in target_years)
-                    created_failed = created_failed or lower_name in created_repo_cves
-                    pushed_failed = pushed_failed or lower_name in pushed_repo_cves
-                    description_failed = description_failed or lower_name in description_repo_cves
-                    readme_failed_windows.update(readme_repo_windows.get(lower_name, set()))
-                for full_name, problem in hydration_errors.items():
-                    if failures is None:
-                        raise RuntimeError(problem)
-                    failures.append(problem)
-                    unavailable_names.add(full_name)
-                    lower_name = full_name.lower()
-                    failed_years.update(searched_repo_years.get(lower_name, set()) & set(target_years))
-                    failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(lower_name, set())
-                                        if int(cve.split("-")[1]) in target_years)
-                    created_failed = created_failed or lower_name in created_repo_cves
-                    pushed_failed = pushed_failed or lower_name in pushed_repo_cves
-                    description_failed = description_failed or lower_name in description_repo_cves
-                    readme_failed_windows.update(readme_repo_windows.get(lower_name, set()))
-                for full_name, text in readmes.items():
-                    repositories[full_name]["readmeMd"] = {"text": text}
-                for full_name, entries in roots.items():
-                    repositories[full_name]["root"] = {"entries": entries}
-                for full_name, revision in revisions.items():
-                    repositories[full_name]["defaultBranchRef"] = (
-                        {"target": {"oid": revision}} if revision else None)
-                completed += len(roots)
-                if len(roots) and completed % 500 < len(roots):
-                    print(f"Fetched README data for {completed} of {len(names)} repositories")
+                    remember(repo)
+                    if readme_only and (new_name in pending_readme_names or old_name in pending_tree_names):
+                        if not readme_repo_windows[new_name] - {-2}:
+                            if old_name in pending_tree_names:
+                                readme_repo_windows[new_name].discard(-2)
+                                readme_repo_windows[new_name].add(readme_current_index)
+                            else:
+                                readme_repo_windows[new_name].add(-2)
+                        readme_repo_keys[new_name] = f"{new_name}|{repo.get('pushedAt') or ''}"
+                        readme_priority_order[new_name] = readme_priority_order.get(
+                            new_name, readme_priority_order.get(old_name, -1))
+                        readme_lane.setdefault(new_name, 1)
+                if artifact_cache_write and not readme_only:
+                    source_artifacts.mark_pending_checked(missing)
+            except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+                if failures is None:
+                    raise
+                if not isinstance(exc, ReadmeBudgetExhausted):
+                    failures.append(f"Reviewed repository refresh: {exc}")
+                if github_request_blocked(exc):
+                    client.stopped = True
+                if (readme_only and readme_current_index is not None
+                        and any(name.lower() in pending_tree_names for name in missing)):
+                    readme_failed_windows.add(readme_current_index)
+                failed_years.update(int(cve.split("-")[1]) for name in missing
+                                    for cve in pending_repo_cves[name.lower()]
+                                    if int(cve.split("-")[1]) in target_years)
+
+    def process_phase(phase_names: list[str]) -> None:
+        nonlocal created_failed, pushed_failed, description_failed
+        names = (sorted(phase_names, key=lambda name: readme_priority_order.get(name.lower(), 10**9))
+                 if readme_only else sorted(phase_names))
+        lanes = ([name for name in names if readme_lane.get(name.lower(), 1) == lane]
+                 for lane in (0, 1, 2)) if readme_only else [names]
+        batches = [lane_names[offset : offset + 10] for lane_names in lanes
+                   for offset in range(0, len(lane_names), 10)]
+        completed = 0
+        existing_names: set[str] = set()
+        unavailable_names: set[str] = set()
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = {}
+            next_batch = 0
+
+            def submit_batches() -> None:
+                nonlocal next_batch
+                while next_batch < len(batches) and len(futures) < 4 and not client.stopped:
+                    # A GraphQL request can retry three times. Leave time to save
+                    # accepted links and checkpoints before the workflow deadline.
+                    if (readme_hydration_deadline is not None
+                            and time.monotonic() >= readme_hydration_deadline):
+                        break
+                    batch = batches[next_batch]
+                    futures[executor.submit(client.fetch_readmes, batch)] = batch
+                    next_batch += 1
+
             submit_batches()
-        for batch in batches[next_batch:]:
-            unavailable_names.update(batch)
-            failed_years.update(year for name in batch
-                                for year in searched_repo_years.get(name.lower(), set())
-                                if year in target_years)
-            failed_years.update(int(cve.split("-")[1]) for name in batch
-                                for cve in pending_repo_cves.get(name.lower(), set())
-                                if int(cve.split("-")[1]) in target_years)
-            if any(name.lower() in created_repo_cves for name in batch):
-                created_failed = True
-            if any(name.lower() in pushed_repo_cves for name in batch):
-                pushed_failed = True
-            if any(name.lower() in description_repo_cves for name in batch):
+            while futures:
+                done, _ = wait(tuple(futures), return_when=FIRST_COMPLETED)
+                for future in done:
+                    batch = futures.pop(future)
+                    try:
+                        hydration = future.result()
+                        existing, readmes, roots = hydration[:3]
+                        revisions = hydration[3] if len(hydration) > 3 else {}
+                        hydration_errors = hydration[4] if len(hydration) > 4 else {}
+                        deferred_names = hydration[5] if len(hydration) > 5 else set()
+                    except Exception as exc:
+                        if failures is not None:
+                            if not isinstance(exc, ReadmeBudgetExhausted):
+                                failures.append(f"README batch starting with {batch[0]}: {exc}")
+                            if github_request_blocked(exc):
+                                client.stopped = True
+                                for pending in futures:
+                                    pending.cancel()
+                            failed_years.update(year for name in batch
+                                                for year in searched_repo_years.get(name.lower(), set())
+                                                if year in target_years)
+                            failed_years.update(int(cve.split("-")[1]) for name in batch
+                                                for cve in pending_repo_cves.get(name.lower(), set())
+                                                if int(cve.split("-")[1]) in target_years)
+                            unavailable_names.update(batch)
+                            if any(name.lower() in created_repo_cves for name in batch):
+                                created_failed = True
+                            if any(name.lower() in pushed_repo_cves for name in batch):
+                                pushed_failed = True
+                            if any(name.lower() in description_repo_cves for name in batch):
+                                description_failed = True
+                            readme_failed_windows.update(index for name in batch
+                                                         for index in readme_repo_windows.get(name.lower(), set()))
+                            continue
+                        for pending in futures:
+                            pending.cancel()
+                        raise RuntimeError(f"README batch starting with {batch[0]} failed: {exc}") from exc
+                    existing_names.update(existing)
+                    for full_name in deferred_names:
+                        unavailable_names.add(full_name)
+                        lower_name = full_name.lower()
+                        failed_years.update(searched_repo_years.get(lower_name, set()) & set(target_years))
+                        failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(lower_name, set())
+                                            if int(cve.split("-")[1]) in target_years)
+                        created_failed = created_failed or lower_name in created_repo_cves
+                        pushed_failed = pushed_failed or lower_name in pushed_repo_cves
+                        description_failed = description_failed or lower_name in description_repo_cves
+                        readme_failed_windows.update(readme_repo_windows.get(lower_name, set()))
+                    for full_name, problem in hydration_errors.items():
+                        if failures is None:
+                            raise RuntimeError(problem)
+                        failures.append(problem)
+                        unavailable_names.add(full_name)
+                        lower_name = full_name.lower()
+                        failed_years.update(searched_repo_years.get(lower_name, set()) & set(target_years))
+                        failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(lower_name, set())
+                                            if int(cve.split("-")[1]) in target_years)
+                        created_failed = created_failed or lower_name in created_repo_cves
+                        pushed_failed = pushed_failed or lower_name in pushed_repo_cves
+                        description_failed = description_failed or lower_name in description_repo_cves
+                        readme_failed_windows.update(readme_repo_windows.get(lower_name, set()))
+                    for full_name, text in readmes.items():
+                        repositories[full_name]["readmeMd"] = {"text": text}
+                    for full_name, entries in roots.items():
+                        repositories[full_name]["root"] = {"entries": entries}
+                    for full_name, revision in revisions.items():
+                        repositories[full_name]["defaultBranchRef"] = (
+                            {"target": {"oid": revision}} if revision else None)
+                    completed += len(roots)
+                    if len(roots) and completed % 500 < len(roots):
+                        print(f"Fetched README data for {completed} of {len(names)} repositories")
+                submit_batches()
+            for batch in batches[next_batch:]:
+                unavailable_names.update(batch)
+                failed_years.update(year for name in batch
+                                    for year in searched_repo_years.get(name.lower(), set())
+                                    if year in target_years)
+                failed_years.update(int(cve.split("-")[1]) for name in batch
+                                    for cve in pending_repo_cves.get(name.lower(), set())
+                                    if int(cve.split("-")[1]) in target_years)
+                if any(name.lower() in created_repo_cves for name in batch):
+                    created_failed = True
+                if any(name.lower() in pushed_repo_cves for name in batch):
+                    pushed_failed = True
+                if any(name.lower() in description_repo_cves for name in batch):
+                    description_failed = True
+                readme_failed_windows.update(index for name in batch
+                                             for index in readme_repo_windows.get(name.lower(), set()))
+            if next_batch < len(batches):
+                print(f"README hydration deferred {sum(map(len, batches[next_batch:]))} repositories")
+
+        removed = set(phase_names) - existing_names - unavailable_names
+        for full_name in removed | unavailable_names:
+            del repositories[full_name]
+        if removed:
+            print(f"Discarded {len(removed)} repositories removed during discovery")
+            if any(name.lower() in description_repo_cves for name in removed):
                 description_failed = True
-            readme_failed_windows.update(index for name in batch
-                                         for index in readme_repo_windows.get(name.lower(), set()))
-        if next_batch < len(batches):
-            print(f"README hydration deferred {sum(map(len, batches[next_batch:]))} repositories")
 
-    removed = set(repositories) - existing_names - unavailable_names
-    for full_name in removed | unavailable_names:
-        del repositories[full_name]
-    if removed:
-        print(f"Discarded {len(removed)} repositories removed during discovery")
-        if any(name.lower() in description_repo_cves for name in removed):
-            description_failed = True
-
-    pending_order = {name: index for index, name in enumerate(pending_names)}
-    for repo in sorted(repositories.values(), key=lambda r: (
-            readme_priority_order.get(str(r.get("nameWithOwner", "")).lower(), 10**9)
-            if readme_only else pending_order.get(str(r.get("nameWithOwner", "")).lower(), len(pending_order)))):
-        repo_name = str(repo.get("nameWithOwner") or "").lower()
-        if client.stopped:
-            failed_years.update(searched_repo_years.get(repo_name, set()) & set(target_years))
-            created_failed = created_failed or repo_name in created_repo_cves
-            pushed_failed = pushed_failed or repo_name in pushed_repo_cves
-            description_failed = description_failed or repo_name in description_repo_cves
-            readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
-            continue
-        if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
-            readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
-            continue
-        prior_tree_progress = (readme_tree_progress.get(repo_name)
-                               if readme_tree_progress is not None else None)
-        prior_pending_rows = {pair: row.copy() for pair, row in description_pending_rows.items()
-                              if pair[1] == repo_name}
-        try:
-            if repo_name in readme_repo_windows:
-                old_readme_cves = {cve for cve in extract_cves(readme_text(repo))
-                                   if int(cve.split("-")[1]) <= end.year - 2}
-                root_cve_dirs = {
-                    cve for entry in ((repo.get("root") or {}).get("entries") or [])
-                    if entry.get("type") == "tree"
-                    for cve in extract_cves(normalise_identity(str(entry.get("name") or "")))
-                    if cve in old_readme_cves
-                }
-                repo["_readme_cve_dirs"] = root_cve_dirs
-                if not root_cve_dirs and readme_tree_progress is not None:
-                    readme_tree_progress.pop(repo_name, None)
-                repo["_readme_nested_source_cves"] = (
-                    readme_nested_source_cves(repo, client.headers,
-                                             deadline=readme_tree_deadline,
-                                             allowed_cves=old_readme_cves, progress=readme_tree_progress,
-                                             keep_progress=readme_only)
-                    if root_cve_dirs else set())
-                readme_repo_cves[repo_name] = readme_old_cve_candidates(repo, end.year - 2)
-                if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
-                    raise ReadmeBudgetExhausted("README classification time budget reached")
-                for pair in list(description_pending_rows):
-                    if pair[1] == repo_name and pair[0] in root_cve_dirs \
-                            and pair[0] not in readme_repo_cves[repo_name]:
-                        description_pending_rows.pop(pair)
-            extra_cves = (created_repo_cves.get(repo_name, set()) | pushed_repo_cves.get(repo_name, set())
-                          | description_repo_cves.get(repo_name, set()) | readme_repo_cves.get(repo_name, set())
-                          | pending_repo_cves.get(repo_name, set()))
-            repo_years = sorted(set(target_years) | {int(cve.split("-")[1]) for cve in extra_cves})
-            wanted = {c for c in (source_artifacts.identity_cves(str(repo.get("nameWithOwner") or ""))
-                                | source_artifacts.reviewed_cves(str(repo.get("nameWithOwner") or "")))
-                      if int(c.split("-")[1]) in repo_years and (not cve_filter or c in cve_filter)}
-            if repo_name in description_repo_cves:
-                wanted &= description_repo_cves[repo_name]
-            if repo_name in description_repo_cves and not source_artifacts.repository_revision(repo):
-                commit = http_json(f"https://api.github.com/repos/{quote(repo_name, safe='/')}/commits/HEAD",
-                                   headers=client.headers)
-                revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
-                if not source_artifacts.valid_revision(revision):
-                    raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
-                repo["defaultBranchRef"] = {"target": {"oid": revision}}
-            attach_source_artifacts(repo, client.headers, blacklist, cves=wanted, persist=artifact_cache_write)
-            collected: set[str] = set()
-            for year in repo_years:
-                collected.update(collect(repo, year, extra_cves if year not in target_years else None))
-            if repo_name in description_repo_cves:
-                revision = source_artifacts.repository_revision(repo)
-                if not source_artifacts.valid_revision(revision):
-                    raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
-                excluded = source_artifacts.excluded_cves(repo_name, revision)
-                for cve in excluded:
-                    description_pending_rows.pop((cve, repo_name), None)
-                unresolved = description_repo_cves[repo_name] - collected - excluded
-                new_rows = {(cve, repo_name) for cve in unresolved
-                            if description_candidate_plausible(repo, cve)}
-                for cve in collected:
-                    description_pending_rows.pop((cve, repo_name), None)
-                for cve, name in sorted(new_rows):
-                    description_pending_rows[(cve, name)] = {
-                        "cve": cve, "repository": str(repo.get("nameWithOwner")), "revision": revision,
+        pending_order = {name: index for index, name in enumerate(pending_names)}
+        for repo in sorted((repositories[name] for name in phase_names if name in repositories),
+                           key=lambda r: ((readme_lane.get(str(r.get("nameWithOwner", "")).lower(), 1),
+                                           readme_priority_order.get(str(r.get("nameWithOwner", "")).lower(), 10**9))
+                                          if readme_only else
+                                          pending_order.get(str(r.get("nameWithOwner", "")).lower(), len(pending_order)))):
+            repo_name = str(repo.get("nameWithOwner") or "").lower()
+            if client.stopped:
+                failed_years.update(searched_repo_years.get(repo_name, set()) & set(target_years))
+                created_failed = created_failed or repo_name in created_repo_cves
+                pushed_failed = pushed_failed or repo_name in pushed_repo_cves
+                description_failed = description_failed or repo_name in description_repo_cves
+                readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
+                continue
+            if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
+                readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
+                continue
+            prior_tree_progress = (readme_tree_progress.get(repo_name)
+                                   if readme_tree_progress is not None else None)
+            prior_pending_rows = {pair: row.copy() for pair, row in description_pending_rows.items()
+                                  if pair[1] == repo_name}
+            try:
+                if repo_name in readme_repo_windows:
+                    old_readme_cves = {cve for cve in extract_cves(readme_text(repo))
+                                       if int(cve.split("-")[1]) <= end.year - 2}
+                    root_cve_dirs = {
+                        cve for entry in ((repo.get("root") or {}).get("entries") or [])
+                        if entry.get("type") == "tree"
+                        for cve in extract_cves(normalise_identity(str(entry.get("name") or "")))
+                        if cve in old_readme_cves
                     }
-                description_success_keys.update(description_repo_keys[repo_name])
-            if readme_repo_cves.get(repo_name):
-                revision = source_artifacts.repository_revision(repo)
-                if not source_artifacts.valid_revision(revision):
+                    repo["_readme_cve_dirs"] = root_cve_dirs
+                    if not root_cve_dirs and readme_tree_progress is not None:
+                        readme_tree_progress.pop(repo_name, None)
+                    repo["_readme_nested_source_cves"] = (
+                        readme_nested_source_cves(repo, client.headers,
+                                                 deadline=readme_tree_deadline,
+                                                 allowed_cves=old_readme_cves, progress=readme_tree_progress,
+                                                 keep_progress=readme_only)
+                        if root_cve_dirs else set())
+                    readme_repo_cves[repo_name] = readme_old_cve_candidates(repo, end.year - 2)
+                    if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
+                        raise ReadmeBudgetExhausted("README classification time budget reached")
+                    for pair in list(description_pending_rows):
+                        if pair[1] == repo_name and pair[0] in root_cve_dirs \
+                                and pair[0] not in readme_repo_cves[repo_name]:
+                            description_pending_rows.pop(pair)
+                extra_cves = (created_repo_cves.get(repo_name, set()) | pushed_repo_cves.get(repo_name, set())
+                              | description_repo_cves.get(repo_name, set()) | readme_repo_cves.get(repo_name, set())
+                              | pending_repo_cves.get(repo_name, set()))
+                repo_years = sorted(set(target_years) | {int(cve.split("-")[1]) for cve in extra_cves})
+                wanted = {c for c in (source_artifacts.identity_cves(str(repo.get("nameWithOwner") or ""))
+                                    | source_artifacts.reviewed_cves(str(repo.get("nameWithOwner") or "")))
+                          if int(c.split("-")[1]) in repo_years and (not cve_filter or c in cve_filter)}
+                if repo_name in description_repo_cves:
+                    wanted &= description_repo_cves[repo_name]
+                if repo_name in description_repo_cves and not source_artifacts.repository_revision(repo):
                     commit = http_json(f"https://api.github.com/repos/{quote(repo_name, safe='/')}/commits/HEAD",
                                        headers=client.headers)
                     revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
                     if not source_artifacts.valid_revision(revision):
                         raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
-                    repo["revision"] = revision
-                excluded = source_artifacts.excluded_cves(repo_name, revision)
-                for cve in collected | excluded:
-                    description_pending_rows.pop((cve, repo_name), None)
-                unresolved = readme_repo_cves[repo_name] - collected - excluded
-                source_paths = readme_source_path_cves(repo)
-                new_rows = {(cve, repo_name) for cve in unresolved
-                            if cve in source_paths or description_candidate_plausible(repo, cve)}
-                for cve, name in sorted(new_rows):
-                    description_pending_rows[(cve, name)] = {
-                        "cve": cve, "repository": str(repo.get("nameWithOwner")), "revision": revision,
-                    }
-            if readme_only:
-                if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
-                    raise ReadmeBudgetExhausted("README classification time budget reached")
-                if readme_tree_progress is not None:
-                    readme_tree_progress.pop(repo_name, None)
-                if readme_processed is not None:
-                    readme_processed.add(readme_repo_keys[repo_name])
-            if readme_only and repo_name in pending_readme_names:
-                replayed_at = (readme_scan_end or datetime.now(timezone.utc)).isoformat()
-                for (_, name), row in description_pending_rows.items():
-                    if name == repo_name:
-                        row["last_replayed_at"] = replayed_at
-            if repo_name in pushed_repo_cves:
-                pushed_success_keys.update(pushed_repo_keys[repo_name])
-        except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
-            for pair in list(description_pending_rows):
-                if pair[1] == repo_name:
-                    description_pending_rows.pop(pair)
-            description_pending_rows.update(prior_pending_rows)
-            if (prior_tree_progress is not None and readme_tree_progress is not None
-                    and repo_name not in readme_tree_progress):
-                readme_tree_progress[repo_name] = prior_tree_progress
-            if failures is None:
-                raise
-            if not isinstance(exc, ReadmeBudgetExhausted):
-                failures.append(f"Repository evidence for {repo.get('nameWithOwner')}: {exc}")
-            if github_request_blocked(exc):
-                client.stopped = True
-            failed_years.update(searched_repo_years.get(repo_name, set()) & set(target_years))
-            failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(repo_name, set())
-                                if int(cve.split("-")[1]) in target_years)
-            if repo_name in created_repo_cves:
-                created_failed = True
-            if repo_name in pushed_repo_cves:
-                pushed_failed = True
-            if repo_name in description_repo_cves:
-                description_failed = True
-            readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
-            continue
+                    repo["defaultBranchRef"] = {"target": {"oid": revision}}
+                attach_source_artifacts(repo, client.headers, blacklist, cves=wanted, persist=artifact_cache_write)
+                collected: set[str] = set()
+                for year in repo_years:
+                    collected.update(collect(repo, year, extra_cves if year not in target_years else None))
+                if repo_name in description_repo_cves:
+                    revision = source_artifacts.repository_revision(repo)
+                    if not source_artifacts.valid_revision(revision):
+                        raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
+                    excluded = source_artifacts.excluded_cves(repo_name, revision)
+                    for cve in excluded:
+                        description_pending_rows.pop((cve, repo_name), None)
+                    unresolved = description_repo_cves[repo_name] - collected - excluded
+                    new_rows = {(cve, repo_name) for cve in unresolved
+                                if description_candidate_plausible(repo, cve)}
+                    for cve in collected:
+                        description_pending_rows.pop((cve, repo_name), None)
+                    for cve, name in sorted(new_rows):
+                        description_pending_rows[(cve, name)] = {
+                            "cve": cve, "repository": str(repo.get("nameWithOwner")), "revision": revision,
+                        }
+                    description_success_keys.update(description_repo_keys[repo_name])
+                if readme_repo_cves.get(repo_name):
+                    revision = source_artifacts.repository_revision(repo)
+                    if not source_artifacts.valid_revision(revision):
+                        commit = http_json(f"https://api.github.com/repos/{quote(repo_name, safe='/')}/commits/HEAD",
+                                           headers=client.headers)
+                        revision = str(commit.get("sha") or "") if isinstance(commit, dict) else ""
+                        if not source_artifacts.valid_revision(revision):
+                            raise RuntimeError(f"GitHub repository HEAD is unavailable for {repo_name}")
+                        repo["revision"] = revision
+                    excluded = source_artifacts.excluded_cves(repo_name, revision)
+                    for cve in collected | excluded:
+                        description_pending_rows.pop((cve, repo_name), None)
+                    unresolved = readme_repo_cves[repo_name] - collected - excluded
+                    source_paths = readme_source_path_cves(repo)
+                    new_rows = {(cve, repo_name) for cve in unresolved
+                                if cve in source_paths or description_candidate_plausible(repo, cve)}
+                    for cve, name in sorted(new_rows):
+                        description_pending_rows[(cve, name)] = {
+                            "cve": cve, "repository": str(repo.get("nameWithOwner")), "revision": revision,
+                        }
+                if readme_only:
+                    if readme_tree_deadline is not None and time.monotonic() >= readme_tree_deadline:
+                        raise ReadmeBudgetExhausted("README classification time budget reached")
+                    if readme_tree_progress is not None:
+                        readme_tree_progress.pop(repo_name, None)
+                    if readme_processed is not None:
+                        readme_processed.add(readme_repo_keys[repo_name])
+                if readme_only and repo_name in pending_readme_names:
+                    replayed_at = (readme_scan_end or datetime.now(timezone.utc)).isoformat()
+                    for (_, name), row in description_pending_rows.items():
+                        if name == repo_name:
+                            row["last_replayed_at"] = replayed_at
+                if repo_name in pushed_repo_cves:
+                    pushed_success_keys.update(pushed_repo_keys[repo_name])
+            except (RuntimeError, error.URLError, TimeoutError, http.client.HTTPException) as exc:
+                for pair in list(description_pending_rows):
+                    if pair[1] == repo_name:
+                        description_pending_rows.pop(pair)
+                description_pending_rows.update(prior_pending_rows)
+                if (prior_tree_progress is not None and readme_tree_progress is not None
+                        and repo_name not in readme_tree_progress):
+                    readme_tree_progress[repo_name] = prior_tree_progress
+                if failures is None:
+                    raise
+                if not isinstance(exc, ReadmeBudgetExhausted):
+                    failures.append(f"Repository evidence for {repo.get('nameWithOwner')}: {exc}")
+                if github_request_blocked(exc):
+                    client.stopped = True
+                failed_years.update(searched_repo_years.get(repo_name, set()) & set(target_years))
+                failed_years.update(int(cve.split("-")[1]) for cve in pending_repo_cves.get(repo_name, set())
+                                    if int(cve.split("-")[1]) in target_years)
+                if repo_name in created_repo_cves:
+                    created_failed = True
+                if repo_name in pushed_repo_cves:
+                    pushed_failed = True
+                if repo_name in description_repo_cves:
+                    description_failed = True
+                readme_failed_windows.update(readme_repo_windows.get(repo_name, set()))
+                continue
+    if readme_only:
+        process_phase([name for name in repositories if readme_lane.get(name.lower(), 1) == 0])
+        refresh_missing_repositories()
+        process_phase([name for name in repositories if readme_lane.get(name.lower(), 1) != 0])
+    else:
+        refresh_missing_repositories()
+        process_phase(list(repositories))
+
     if created_repo_cves and artifact_cache_write:
         present_created = {name.lower() for name in repositories if name.lower() in created_repo_cves}
         reviewed = {cve for name in present_created for cve in source_artifacts.reviewed_cves(name)}
@@ -4050,6 +4088,8 @@ def load_discovery_state() -> dict[str, Any]:
             created = datetime.fromisoformat(state[key])
             if created.tzinfo is None or created.utcoffset() is None:
                 raise ValueError("Invalid GitHub created discovery checkpoint")
+    if type(state.get("readme_retry_migrated", False)) is not bool:
+        raise ValueError("Invalid GitHub README retry migration state")
     if not isinstance(state.get("pushed_processed", []), list) or any(
         not isinstance(key, str) or "|" not in key for key in state.get("pushed_processed", [])
     ):
@@ -4107,7 +4147,7 @@ def load_discovery_state() -> dict[str, Any]:
 
 def readme_coverage_is_contiguous(state: dict[str, Any]) -> bool:
     """Whether the durable backlog reaches the repeated current README window."""
-    if state.get("readme_tree_progress"):
+    if state.get("readme_tree_progress") or state.get("readme_retry_from"):
         return False
     try:
         backlog = datetime.fromisoformat(str(state["readme"]))
@@ -4117,6 +4157,43 @@ def readme_coverage_is_contiguous(state: dict[str, Any]) -> bool:
     if backlog.tzinfo is None or current.tzinfo is None:
         return False
     return backlog >= current - timedelta(hours=1) - README_OVERLAP
+
+
+def readme_outstanding_from(state: dict[str, Any]) -> datetime | None:
+    checkpoints = [datetime.fromisoformat(state[key]).astimezone(timezone.utc)
+                   for key in ("readme", "readme_retry_from") if state.get(key)]
+    return min(checkpoints) if checkpoints else None
+
+
+def advance_readme_checkpoints(state: dict[str, Any], completed_backlog: list[datetime],
+                               completed_current: list[datetime], now: datetime) -> None:
+    prior = (datetime.fromisoformat(state["readme"]).astimezone(timezone.utc)
+             if state.get("readme") else None)
+    retrying = bool(state.get("readme_retry_from"))
+    if completed_backlog:
+        end = completed_backlog[-1]
+        if prior is None or not retrying or end >= prior:
+            state["readme"] = max(end, prior or end).isoformat()
+            state.pop("readme_retry_from", None)
+        else:
+            state["readme_retry_from"] = end.isoformat()
+    elif "readme" not in state:
+        state.setdefault("readme_retry_from", (now - timedelta(days=1)).isoformat())
+    if completed_current:
+        end = completed_current[-1]
+        state["readme_current"] = end.isoformat()
+        frontier = readme_outstanding_from(state)
+        if frontier is not None and frontier >= end - timedelta(hours=1) - README_OVERLAP:
+            state["readme"] = max(end, prior or end).isoformat()
+            state.pop("readme_retry_from", None)
+    else:
+        current_start = now - timedelta(hours=1) - README_OVERLAP
+        readme_frontier = (datetime.fromisoformat(state["readme"]).astimezone(timezone.utc)
+                           if state.get("readme") else None)
+        if readme_frontier is not None and current_start < readme_frontier:
+            retry_from = readme_outstanding_from(state)
+            if retry_from is None or current_start < retry_from:
+                state["readme_retry_from"] = current_start.isoformat()
 
 
 def select_rotating_year(current_year: int, recent_years: int, checkpoints: dict[str, str]) -> int:
@@ -4233,6 +4310,23 @@ def main() -> int:
     readme_only = getattr(args, "readme_only", False)
     include_readmes = (readme_only or not getattr(args, "skip_readmes", False)) and not (
         backfill or cve_filter or args.all_years)
+    if (include_readmes and not args.skip_github and discovery_state is not None
+            and not discovery_state.get("readme_retry_migrated", False)):
+        # Older runs could advance the backlog past a failed current window.
+        # Revisit the unconfirmed range once before using the new retry state.
+        readme_frontier = readme_outstanding_from(discovery_state)
+        if readme_frontier is not None and not discovery_state.get("readme_retry_from"):
+            last_current = discovery_state.get("readme_current")
+            if last_current:
+                last_current_at = datetime.fromisoformat(last_current).astimezone(timezone.utc)
+                missed_start = (last_current_at - timedelta(hours=1) - README_OVERLAP
+                                if (readme_frontier > last_current_at
+                                    or discovery_now - last_current_at > timedelta(hours=1)) else None)
+            else:
+                missed_start = readme_frontier - timedelta(days=1)
+            if missed_start is not None and missed_start < readme_frontier:
+                discovery_state["readme_retry_from"] = missed_start.isoformat()
+        discovery_state["readme_retry_migrated"] = True
     description_processed = set(discovery_state.get("description_processed", [])) if discovery_state else set()
     reviewed_description_revisions = {
         (review["cve"], review["repository"].lower(), review["revision"])
@@ -4310,8 +4404,9 @@ def main() -> int:
             completed_pushed=completed_pushed,
             include_readmes=include_readmes,
             readme_window_end=discovery_now,
-            readme_checkpoint=(discovery_state.get("readme") or discovery_state.get("readme_retry_from")
-                               or (discovery_now - timedelta(days=1)).isoformat()) if discovery_state else None,
+            readme_checkpoint=((readme_outstanding_from(discovery_state)
+                                or discovery_now - timedelta(days=1)).isoformat()
+                               if discovery_state else None),
             readme_processed=readme_processed,
             readme_tree_progress=readme_tree_progress,
             readme_budget_seconds=getattr(args, "readme_budget_seconds", 360) if readme_only else None,
@@ -4466,16 +4561,9 @@ def main() -> int:
                 discovery_state.pop("description_processed", None)
             discovery_state["description_pending"] = list(description_pending.values())
         if include_readmes and not args.skip_github:
-            if completed_readme:
-                discovery_state["readme"] = completed_readme[-1].isoformat()
-                discovery_state.pop("readme_retry_from", None)
-            elif "readme" not in discovery_state:
-                discovery_state.setdefault("readme_retry_from", (discovery_now - timedelta(days=1)).isoformat())
-            if completed_readme_current:
-                discovery_state["readme_current"] = completed_readme_current[-1].isoformat()
+            advance_readme_checkpoints(discovery_state, completed_readme, completed_readme_current, discovery_now)
             if readme_processed:
-                floor = datetime.fromisoformat(discovery_state.get("readme")
-                                                or discovery_state["readme_retry_from"]) - README_OVERLAP - timedelta(hours=1)
+                floor = readme_outstanding_from(discovery_state) - README_OVERLAP - timedelta(hours=1)
 
                 def progress_is_recent(key: str) -> bool:
                     stamp = key.rsplit("|", 1)[-1]
@@ -4498,12 +4586,18 @@ def main() -> int:
             discovery_state["description_pending"] = list(description_pending.values())
         write_discovery_state(discovery_state)
 
-    if readme_only and discovery_state is not None:
+    reported_discovery_state = discovery_state.copy() if discovery_state is not None else None
+    if args.dry_run and include_readmes and not args.skip_github and reported_discovery_state is not None:
+        advance_readme_checkpoints(reported_discovery_state, completed_readme, completed_readme_current,
+                                   discovery_now)
+    if readme_only and reported_discovery_state is not None:
         def lag(key: str) -> str:
-            value = discovery_state.get(key)
-            if not value:
+            value = (readme_outstanding_from(reported_discovery_state) if key == "readme" else
+                     datetime.fromisoformat(reported_discovery_state[key])
+                     if reported_discovery_state.get(key) else None)
+            if value is None:
                 return "unknown"
-            hours = max(0, (discovery_now - datetime.fromisoformat(value)).total_seconds() / 3600)
+            hours = max(0, (discovery_now - value).total_seconds() / 3600)
             return f"{hours:.1f}h"
 
         review_count = len(description_pending)
@@ -4511,8 +4605,7 @@ def main() -> int:
                    f"backlog lag {lag('readme')}, "
                    f"{len(readme_processed)} saved repository revisions, "
                    f"shared review queue {review_count} pairs, "
-                   f"run caps {README_CURRENT_CANDIDATE_LIMIT} current + "
-                   f"{README_BACKLOG_CANDIDATE_LIMIT} backlog repositories")
+                   f"time-bounded current + {README_BACKLOG_CANDIDATE_LIMIT} backlog repositories")
         print(summary)
         if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(summary_path, "a", encoding="utf-8") as handle:
@@ -4530,13 +4623,10 @@ def main() -> int:
     if include_readmes and not args.skip_github \
             and (not completed_readme_current or completed_readme_current[-1] < discovery_now):
         failures.append("GitHub old-year README current window has not completed")
-    if include_readmes and not args.skip_github \
-            and (not completed_readme or completed_readme[-1] < discovery_now):
-        backlog_from = (completed_readme[-1] if completed_readme else
-                        datetime.fromisoformat(discovery_state.get("readme")
-                                                or discovery_state.get("readme_retry_from")
-                                                or (discovery_now - timedelta(days=1)).isoformat()))
-        print(f"::notice::GitHub old-year README backlog remains from {backlog_from.isoformat()}")
+    if include_readmes and not args.skip_github:
+        backlog_from = readme_outstanding_from(reported_discovery_state) or discovery_now - timedelta(days=1)
+        if backlog_from < discovery_now:
+            print(f"::notice::GitHub old-year README backlog remains from {backlog_from.isoformat()}")
 
     print(
         f"Created: {len(stats.created)} | Updated: {len(stats.updated)} | "
