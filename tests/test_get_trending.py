@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import importlib.util
 import io
 import json
@@ -28,6 +29,16 @@ NOW = datetime.now(timezone.utc)
 CVE = f"CVE-{NOW.year}-21589"
 ALIAS = re.compile(r'(r\d+): repository\(owner: "[^"]*", name: "([^"]*)"\)')
 EMPTY = {"readmeMd": {"text": "Soon"}, "root": {"entries": [{"name": "README.md", "type": "blob"}]}}
+
+
+class IncompleteBody(io.BytesIO):
+    def read(self, size=-1):
+        raise http.client.IncompleteRead(b"", 504104)
+
+
+class ResetBody(io.BytesIO):
+    def read(self, size=-1):
+        raise ConnectionResetError("connection reset during response body")
 
 
 def stamp(days: float) -> str:
@@ -1464,6 +1475,43 @@ class GraphQLTests(unittest.TestCase):
             for index, name in enumerate(["owner/missing", "owner/healthy"])
         ) + " }"
 
+    def test_incomplete_body_and_disconnect_retry_the_same_query(self) -> None:
+        payload = {"data": {"r0": None, "r1": {"name": "healthy"}}}
+        for first in (IncompleteBody(), ResetBody(), http.client.RemoteDisconnected("connection closed")):
+            with self.subTest(first=type(first).__name__), \
+                    patch.object(trending, "DEADLINE", None), \
+                    patch.object(trending.time, "sleep"), \
+                    patch.object(trending.request, "urlopen", side_effect=[
+                        first, io.BytesIO(json.dumps(payload).encode())]) as fetch:
+                self.assertEqual(trending.graphql(self.query(), "test"), payload["data"])
+            self.assertEqual(fetch.call_count, 2)
+            self.assertEqual(fetch.call_args_list[0].args[0].data,
+                             fetch.call_args_list[1].args[0].data)
+
+    def test_incomplete_body_exhaustion_and_budget_remain_failures(self) -> None:
+        with patch.object(trending, "DEADLINE", None), patch.object(trending.time, "sleep"), \
+                patch.object(trending.request, "urlopen", side_effect=lambda *_args, **_kwargs: IncompleteBody()) as fetch:
+            with self.assertRaises(http.client.IncompleteRead) as caught:
+                trending.graphql(self.query(), "test")
+        self.assertEqual((caught.exception.partial, caught.exception.expected), (b"", 504104))
+        self.assertEqual(fetch.call_count, 3)
+
+        with patch.object(trending.time, "monotonic", return_value=100), \
+                patch.object(trending, "DEADLINE", 103), \
+                patch.object(trending.request, "urlopen", return_value=IncompleteBody()) as fetch:
+            with self.assertRaisesRegex(trending.OutOfTime, "a GitHub GraphQL retry needs a 4s wait"):
+                trending.graphql(self.query(), "test")
+        fetch.assert_called_once()
+
+    def test_malformed_status_and_permanent_http_error_are_not_retried(self) -> None:
+        for problem in (http.client.BadStatusLine("garbage"),
+                        HTTPError(trending.GRAPHQL_URL, 422, "invalid", {}, None)):
+            with self.subTest(problem=type(problem).__name__), patch.object(trending, "DEADLINE", None), \
+                    patch.object(trending.request, "urlopen", side_effect=problem) as fetch:
+                with self.assertRaises(type(problem)):
+                    trending.graphql(self.query(), "test")
+            fetch.assert_called_once()
+
     def test_partial_operational_failures_retry_then_abort(self) -> None:
         for error in (
             {"type": "INTERNAL", "path": ["r0"]},
@@ -1525,6 +1573,54 @@ class SearchTests(unittest.TestCase):
             return io.BytesIO(json.dumps(next(queue)).encode())
 
         return urls, urlopen
+
+    def test_incomplete_body_and_disconnect_retry_the_same_page(self) -> None:
+        first_page = {"total_count": 101, "incomplete_results": False,
+                      "items": [{"full_name": f"owner/reproducer-{index}"} for index in range(100)]}
+        last_page = {"total_count": 101, "incomplete_results": False,
+                     "items": [{"full_name": "owner/reproducer-100"}]}
+        for first in (IncompleteBody(), ResetBody(), http.client.RemoteDisconnected("connection closed")):
+            with self.subTest(first=type(first).__name__), \
+                    patch.object(trending, "DEADLINE", None), \
+                    patch.object(trending, "github_token", return_value="test"), \
+                    patch.object(trending.request, "urlopen", side_effect=[
+                        io.BytesIO(json.dumps(first_page).encode()), first,
+                        io.BytesIO(json.dumps(last_page).encode())]) as fetch:
+                self.assertEqual(trending.search("CVE in:name", limit=200),
+                                 (101, first_page["items"] + last_page["items"]))
+            self.assertEqual([parse_qs(urlparse(call.args[0].full_url).query)["page"][0]
+                              for call in fetch.call_args_list], ["1", "2", "2"])
+            self.assertEqual(fetch.call_args_list[1].args[0].full_url,
+                             fetch.call_args_list[2].args[0].full_url)
+
+    def test_incomplete_body_exhaustion_and_budget_remain_failures(self) -> None:
+        with patch.object(trending, "DEADLINE", None), \
+                patch.object(trending, "github_token", return_value="test"), \
+                patch.object(trending.request, "urlopen", side_effect=lambda *_args, **_kwargs: IncompleteBody()) as fetch:
+            with self.assertRaises(http.client.IncompleteRead) as caught:
+                trending.search("CVE in:name")
+        self.assertEqual((caught.exception.partial, caught.exception.expected), (b"", 504104))
+        self.assertEqual(fetch.call_count, 3)
+
+        with patch.object(trending.time, "monotonic", return_value=100), \
+                patch.object(trending, "DEADLINE", 103), \
+                patch.object(trending, "SEARCH_NOT_BEFORE", 0.0), \
+                patch.object(trending, "github_token", return_value="test"), \
+                patch.object(trending.request, "urlopen", return_value=IncompleteBody()) as fetch:
+            with self.assertRaisesRegex(trending.OutOfTime, "a GitHub search retry needs a 5s wait"):
+                trending.search("CVE in:name")
+        fetch.assert_called_once()
+
+    def test_malformed_status_and_permanent_http_error_are_not_retried(self) -> None:
+        for problem in (http.client.BadStatusLine("garbage"),
+                        HTTPError(trending.SEARCH_URL, 422, "invalid", {}, None)):
+            with self.subTest(problem=type(problem).__name__), \
+                    patch.object(trending, "DEADLINE", None), \
+                    patch.object(trending, "github_token", return_value="test"), \
+                    patch.object(trending.request, "urlopen", side_effect=problem) as fetch:
+                with self.assertRaises(type(problem)):
+                    trending.search("CVE in:name")
+            fetch.assert_called_once()
 
     def test_reads_every_page_in_rest_sort_order(self) -> None:
         urls, urlopen = self.replies(

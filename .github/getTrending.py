@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -164,7 +165,8 @@ def search(query: str, *, limit: int = SEARCH_LIMIT,
                             delay = max(delay, 60 * 2 ** attempt)
                     except (TypeError, ValueError):
                         delay = max(delay, 60)
-            except (error.URLError, TimeoutError, json.JSONDecodeError):
+            except (error.URLError, TimeoutError, json.JSONDecodeError,
+                    http.client.IncompleteRead, ConnectionResetError):
                 if attempt == 2:
                     raise
             else:
@@ -736,7 +738,8 @@ def graphql(query: str, token: str) -> dict:
         except error.HTTPError as exc:
             if exc.code not in {403, 429, 500, 502, 503, 504} or attempt == 2:
                 raise
-        except (error.URLError, TimeoutError, json.JSONDecodeError):
+        except (error.URLError, TimeoutError, json.JSONDecodeError,
+                http.client.IncompleteRead, ConnectionResetError):
             if attempt == 2:
                 raise
         else:
