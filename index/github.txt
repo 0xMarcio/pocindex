@@ -31123,3 +31123,7 @@ CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-pagecache
 CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-2
 CVE-2026-152070 - https://github.com/Christbowel/CVE-2026-152070-152079-POC
 CVE-2026-152079 - https://github.com/Christbowel/CVE-2026-152070-152079-POC
+CVE-2018-8611 - https://github.com/0xNullShadow/CVE-2018-8611-PoC
+CVE-2026-143204 - https://github.com/mingyu0401/CVE-2026-143204-WinPad
+CVE-2026-155441 - https://github.com/gh5sty/CVE-2026-155441-
+CVE-2026-23744 - https://github.com/dua2z3rr/CVE-2026-23744-PoC
