@@ -31128,3 +31128,5 @@ CVE-2026-155441 - https://github.com/gh5sty/CVE-2026-155441-
 CVE-2026-23744 - https://github.com/dua2z3rr/CVE-2026-23744-PoC
 CVE-2026-125812 - https://github.com/alsoftspoken/CVE-2026-125812
 CVE-2026-43499 - https://github.com/krant0r/rmx2063-temp-root
+CVE-2026-156125 - https://github.com/googlesky/CVE-2026-156125
+CVE-2019-2215 - https://github.com/cnwc/lg-g6-h870s-temp-root
