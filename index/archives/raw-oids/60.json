@@ -22,9 +22,9 @@
       "oid": "ac54b57561cf0bfdcbbe2e578c226aa375f4e84d"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-39987/73174b9c648c45af0f5043fddced5e32960d0f43/scanner.py": {
-      "checked_at": "2026-12-13T04:27:54Z",
+      "checked_at": "2026-12-20T05:53:25Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:54Z"
+      "next_check_at": "2026-12-27T05:53:25Z"
     },
     "https://raw.githubusercontent.com/krevetkqqq/cve-2024-40891/e514de41b2395f02e6a93a5240c781591ed24c4a/mock/mock.py": {
       "checked_at": "2026-12-13T04:28:27Z",

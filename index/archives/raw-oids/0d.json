@@ -13,9 +13,9 @@
       "oid": "5c71f35e1adcac0bb9430d5f524aae7b747a437b"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-21877/ccb4a3aef286613751a7bba8652a41f06caf217b/scanner.py": {
-      "checked_at": "2026-12-13T04:27:38Z",
+      "checked_at": "2026-12-20T05:53:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:38Z"
+      "next_check_at": "2026-12-27T05:53:10Z"
     },
     "https://raw.githubusercontent.com/paradoxis/cve-2026-57239/54616c605d521e6cb83a4841247fcf53b1e9a1c6/src/main.rs": {
       "checked_at": "2026-12-13T04:29:28Z",

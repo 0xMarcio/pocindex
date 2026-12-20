@@ -13,9 +13,9 @@
       "oid": "d8c714f25d4ec1855e651a12b3677c45b44cc0ff"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-19089/54fc236957dce0f6a45614ff911fb67876c4ffc7/scanner.py": {
-      "checked_at": "2026-12-13T04:27:34Z",
+      "checked_at": "2026-12-20T05:53:07Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:35Z"
+      "next_check_at": "2026-12-27T05:53:07Z"
     },
     "https://raw.githubusercontent.com/tc4dy/cve-2026-123633-poc-toolkit/065227c8d13063c8157f110c0ec678f5541b21ba/exploit/exploit.py": {
       "checked_at": "2026-12-13T04:30:32Z",

@@ -10,9 +10,9 @@
       "next_check_at": "2026-12-27T05:06:17Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-34400/43a9e1edbc16ba1748b29aefb6f6d8afbc2a8b3c/scanner.py": {
-      "checked_at": "2026-12-13T04:27:50Z",
+      "checked_at": "2026-12-20T05:53:21Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:50Z"
+      "next_check_at": "2026-12-27T05:53:22Z"
     },
     "https://raw.githubusercontent.com/turtlearm/ksmbrace/6ee8aa508102aae79800ea5f01cd67e525e4a55d/exploit.py": {
       "checked_at": "2026-12-13T04:30:52Z",

@@ -17,9 +17,9 @@
       "oid": "979de7b8f022331f2c3166d33afcb8127069c3ac"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-39808/54316892c99dff79033aa00d41ea1c94a3cb544e/scanner.py": {
-      "checked_at": "2026-12-13T04:27:54Z",
+      "checked_at": "2026-12-20T05:53:25Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:54Z"
+      "next_check_at": "2026-12-27T05:53:25Z"
     },
     "https://raw.githubusercontent.com/jonbondani/cve-2025-5548/f37b52b3a32034380337ddd84a32a32e7b86d401/exploits/01Python3Connection.py": {
       "checked_at": "2026-12-13T04:28:09Z",

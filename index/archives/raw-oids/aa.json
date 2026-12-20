@@ -13,9 +13,9 @@
       "oid": "f0717e6e2ec5e687512e21cda0ac19be9c6bb682"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-3300/7724ae5253872fab6ce3ff4f9f7695638f1001cd/scanner.py": {
-      "checked_at": "2026-12-13T04:27:47Z",
+      "checked_at": "2026-12-20T05:53:18Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:47Z"
+      "next_check_at": "2026-12-27T05:53:19Z"
     },
     "https://raw.githubusercontent.com/zhengjunyi23-source/lab1-secure-api/467c8f486d20339a83cdad7f81a12f5c0522360f/cve-2020-1938-fix/poc.py": {
       "checked_at": "2026-12-13T04:31:32Z",

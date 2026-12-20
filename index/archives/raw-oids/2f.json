@@ -15,9 +15,9 @@
       "next_check_at": "2026-12-27T05:06:15Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-24207/32cb875a9942a27eb1dd5219ff6cadc0ff6748e2/scanner.py": {
-      "checked_at": "2026-12-13T04:27:39Z",
+      "checked_at": "2026-12-20T05:53:12Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:39Z"
+      "next_check_at": "2026-12-27T05:53:12Z"
     },
     "https://raw.githubusercontent.com/rafabd1/cve-2026-18730-poc/90ffff12964700a731c2456585f7a918591a52e0/poc.py": {
       "checked_at": "2026-12-13T04:29:43Z",

@@ -13,9 +13,9 @@
       "oid": "171a689997df4fe66159c1cfa95428470f6b0d36"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-32475/5e544e0842bd7395324c2583b17c40d37e86f26f/scanner.py": {
-      "checked_at": "2026-12-13T04:27:46Z",
+      "checked_at": "2026-12-20T05:53:18Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:46Z"
+      "next_check_at": "2026-12-27T05:53:18Z"
     },
     "https://raw.githubusercontent.com/kjry8sb/cve-2026-19219/fe4aee889fe2a7663974b9e5cf12caa460ad8158/exploit.py": {
       "checked_at": "2026-12-13T04:28:19Z",

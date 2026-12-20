@@ -23,9 +23,9 @@
       "oid": "d382d2ad5f4790b5ada2824e7aecf62b85c95aaa"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-3891/cda4343c1d83f2cef4dce13dd4d7217bd19ecaf9/scanner.py": {
-      "checked_at": "2026-12-13T04:27:53Z",
+      "checked_at": "2026-12-20T05:53:24Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:53Z"
+      "next_check_at": "2026-12-27T05:53:24Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-6279/8f751970feff7136fc9265c8f91f316d753078c6/scanner.py": {
       "checked_at": "2026-12-13T04:28:04Z",

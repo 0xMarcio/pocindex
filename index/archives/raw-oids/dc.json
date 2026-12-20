@@ -5,9 +5,9 @@
       "oid": "cdedc9293343bf6eef817ec4eb5d49833e86b289"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-22778/d928f1f057e293b26ae9513345846aabb38642bc/scanner.py": {
-      "checked_at": "2026-12-13T04:27:39Z",
+      "checked_at": "2026-12-20T05:53:11Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:39Z"
+      "next_check_at": "2026-12-27T05:53:11Z"
     },
     "https://raw.githubusercontent.com/neohob/odinroot/da384034f3d49565da69410525641a5d10c1eb53/odinx.c": {
       "checked_at": "2026-12-13T04:29:15Z",

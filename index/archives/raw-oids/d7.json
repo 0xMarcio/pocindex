@@ -27,9 +27,9 @@
       "next_check_at": "2026-12-27T05:06:22Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-3055/6525fd98f1b9db39e6281a9cbdb3d0c9698c7def/scanner.py": {
-      "checked_at": "2026-12-13T04:27:45Z",
+      "checked_at": "2026-12-20T05:53:17Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:45Z"
+      "next_check_at": "2026-12-27T05:53:17Z"
     },
     "https://raw.githubusercontent.com/maalfer/cve-2026-123158/92100fb419092e018d84a32442c118ecb1328ce4/exploit.py": {
       "checked_at": "2026-12-13T04:28:52Z",

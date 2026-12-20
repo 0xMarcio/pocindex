@@ -14,9 +14,9 @@
       "oid": "c17a40b14ac090c2591c2a1d1b8d410e20731863"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-41679/fa64574cd70c84c9407d78568eaa1aa51bf32312/scanner.py": {
-      "checked_at": "2026-12-13T04:27:57Z",
+      "checked_at": "2026-12-20T05:53:28Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:57Z"
+      "next_check_at": "2026-12-27T05:53:28Z"
     },
     "https://raw.githubusercontent.com/remiboudreau/cve-2024-4367/6ab1f844b10e82ddc88a0f5e437e6d0bfdff9425/generate-poc-pdf.py": {
       "checked_at": "2026-12-13T04:29:48Z",

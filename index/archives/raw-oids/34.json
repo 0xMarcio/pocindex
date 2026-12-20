@@ -18,9 +18,9 @@
       "next_check_at": "2026-12-27T05:06:18Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-21858/a4000ffd0fd776a349a70a79fa03acc8f8a7778f/scanner.py": {
-      "checked_at": "2026-12-13T04:27:37Z",
+      "checked_at": "2026-12-20T05:53:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:37Z"
+      "next_check_at": "2026-12-27T05:53:10Z"
     },
     "https://raw.githubusercontent.com/madebyrokit/cve-2026-40976-poc/29ea3125747aae6feed6df9e538adac76adf9b1e/poc.py": {
       "checked_at": "2026-12-13T04:28:52Z",

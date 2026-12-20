@@ -9,9 +9,9 @@
       "oid": "f4602973ce7b36bc0c775ace205d7768d40c3f78"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-33340/b2937eacdb896f353d4107ea5e352be348d54645/scanner.py": {
-      "checked_at": "2026-12-13T04:27:48Z",
+      "checked_at": "2026-12-20T05:53:20Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:48Z"
+      "next_check_at": "2026-12-27T05:53:20Z"
     },
     "https://raw.githubusercontent.com/m0zartt/cve-2024-6782-calibre-analysis/6581c9817c5b32f405cb51afb02d844517b29fec/calibre.py": {
       "checked_at": "2026-12-13T04:28:50Z",

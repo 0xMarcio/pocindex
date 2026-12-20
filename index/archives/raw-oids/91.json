@@ -39,9 +39,9 @@
       "oid": "dd49fcfe4469fb1ba172c834d02f3917731419e6"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-25512/02e165fc71a17eb9519f5c30d076a895e3826da8/scanner.py": {
-      "checked_at": "2026-12-13T04:27:40Z",
+      "checked_at": "2026-12-20T05:53:12Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:40Z"
+      "next_check_at": "2026-12-27T05:53:12Z"
     },
     "https://raw.githubusercontent.com/malking-maker/sungon/add6587b8f386a73bd52e7670269fcf3aca8d7fd/README.md": {
       "checked_at": "2026-12-13T04:28:53Z",

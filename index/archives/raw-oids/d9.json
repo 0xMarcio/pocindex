@@ -14,9 +14,9 @@
       "next_check_at": "2026-12-27T05:06:16Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-41176/d6354e1c9e6f4ea977dfe3dbc842842b1b4837b9/scanner.py": {
-      "checked_at": "2026-12-13T04:27:55Z",
+      "checked_at": "2026-12-20T05:53:26Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:56Z"
+      "next_check_at": "2026-12-27T05:53:27Z"
     },
     "https://raw.githubusercontent.com/sanaullahamanullah/nemesiis/728dd7202c8f737d7b9e207b2fa7d9b1b2700e55/iisniper.py": {
       "checked_at": "2026-12-13T06:38:49Z",

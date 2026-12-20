@@ -10,9 +10,9 @@
       "next_check_at": "2026-12-27T05:06:18Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-28496/c9ef1b2b1b61ca8e69099195c050147b46a30bbc/scanner.py": {
-      "checked_at": "2026-12-13T04:27:43Z",
+      "checked_at": "2026-12-20T05:53:16Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:44Z"
+      "next_check_at": "2026-12-27T05:53:16Z"
     },
     "https://raw.githubusercontent.com/tahucryptsi/poc-cve-2026-126187-rsc-usecache-rce/527010e9d5d9af0ef0d369deba2caefa54cb9c62/poc.py": {
       "checked_at": "2026-12-13T04:30:29Z",

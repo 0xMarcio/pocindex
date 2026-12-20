@@ -26,14 +26,14 @@
       "next_check_at": "2026-12-27T05:06:16Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-2113/a54ae81c34a824fb1660d1f5f394ecc9e45bdd39/scanner.py": {
-      "checked_at": "2026-12-13T04:27:37Z",
+      "checked_at": "2026-12-20T05:53:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:37Z"
+      "next_check_at": "2026-12-27T05:53:10Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-39339/35a183d10d65a3fd11ac0145adc97752925325dd/scanner.py": {
-      "checked_at": "2026-12-13T04:27:53Z",
+      "checked_at": "2026-12-20T05:53:24Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:54Z"
+      "next_check_at": "2026-12-27T05:53:25Z"
     },
     "https://raw.githubusercontent.com/jonathanribeirosilva/cve-bot-ptbr/845d80f85ae0a3f2e7b957a0cd4557dfbd9021ea/exploits.py": {
       "checked_at": "2026-12-13T04:28:08Z",

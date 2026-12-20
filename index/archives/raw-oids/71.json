@@ -5,9 +5,9 @@
       "oid": "7acd673b988abca36a74442132ca01a5752e2690"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-41327/8f9e4f99af11d0051372a8e7453630a232e263a3/scanner.py": {
-      "checked_at": "2026-12-13T04:27:56Z",
+      "checked_at": "2026-12-20T05:53:27Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:56Z"
+      "next_check_at": "2026-12-27T05:53:27Z"
     },
     "https://raw.githubusercontent.com/kjry8sb/php2shell-wordpress-rce-fullchain/63fcf3d44fceec756208abdec800905af70eb892/exploit.py": {
       "checked_at": "2026-12-13T04:28:20Z",

@@ -13,9 +13,9 @@
       "oid": "6f5eeb2e4e3e30134dd7755be35113d09c98e28c"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-19598/a524e6ce143e1914f1a49cc1e049d44c0ec6ea48/scanner.py": {
-      "checked_at": "2026-12-13T04:27:35Z",
+      "checked_at": "2026-12-20T05:53:08Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:35Z"
+      "next_check_at": "2026-12-27T05:53:08Z"
     },
     "https://raw.githubusercontent.com/louzaonet/php2shell_hunt/7831eae21c88fc4df72ef8bd37dcd7568d8f108a/php2shell_hunt.py": {
       "checked_at": "2026-12-13T04:28:44Z",

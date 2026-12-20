@@ -9,9 +9,9 @@
       "oid": "54db1cedb12a57c38c02abadd48a27dd8faf59c9"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-42589/e13b59a97e4d039273173258ac24493644a74537/scanner.py": {
-      "checked_at": "2026-12-13T04:27:59Z",
+      "checked_at": "2026-12-20T05:53:30Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:59Z"
+      "next_check_at": "2026-12-27T05:53:30Z"
     },
     "https://raw.githubusercontent.com/longg66/cve-2025-21479_iqooneo7speed/1b45301fc76028a54f14342b368a13e74e660264/source/cheese.c": {
       "checked_at": "2026-12-13T04:28:42Z",

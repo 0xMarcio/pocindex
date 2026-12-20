@@ -14,9 +14,9 @@
       "next_check_at": "2026-12-27T05:06:21Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-27604/10cb21552611a03bab0b21aaff3cfaecdafa718f/scanner.py": {
-      "checked_at": "2026-12-13T04:27:42Z",
+      "checked_at": "2026-12-20T05:53:15Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:43Z"
+      "next_check_at": "2026-12-27T05:53:15Z"
     },
     "https://raw.githubusercontent.com/kn9annihilator/php2shell-rce-chain/ef1bfdefce1571b75b78c669c65cf071b5b4056a/exploit/php2shell_poc.py": {
       "checked_at": "2026-12-13T04:28:20Z",

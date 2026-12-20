@@ -5,9 +5,9 @@
       "oid": "7d24d7c7f9ab57c55e96779932fab08afb216c17"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-26216/f563a7ceb565971e5411a7ca62947bfa19b1d8f7/scanner.py": {
-      "checked_at": "2026-12-13T04:27:41Z",
+      "checked_at": "2026-12-20T05:53:13Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:27:41Z"
+      "next_check_at": "2026-12-27T05:53:13Z"
     },
     "https://raw.githubusercontent.com/lutfifakee-project/cve-2026-31431/d7e9380383cfa78a31add3bb817a928779018162/exploit.py": {
       "checked_at": "2026-12-13T04:28:47Z",
