@@ -117592,3 +117592,4 @@ CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
 CVE-2025-8502 - https://github.com/freshfish-hust/my-cves/issues/1
 CVE-2026-10225 - https://github.com/raisulislamg4/student_management_system_by_php/issues/2
 CVE-2026-10228 - https://github.com/raisulislamg4/student_management_system_by_php/issues/5
+CVE-2026-156237 - https://github.com/tyldx/shandong-school-deeplink-jsbridge/blob/1.0/REPORT.md
