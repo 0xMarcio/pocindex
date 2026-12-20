@@ -31097,7 +31097,6 @@ CVE-2026-66748 - https://github.com/arielmazor/CVE-2026-66748
 CVE-2026-114461 - https://github.com/shinyColumn/CVE-2026-114461
 CVE-2026-127227 - https://github.com/BlackHatExploitation/CVE-2026-127227
 CVE-2026-99491 - https://github.com/aeroheaven/cve-2026-99491-kernel-elevate
-CVE-2026-143466 - https://github.com/FuckYourAndroid/UAR-Android-CVE-2026-143466
 CVE-2026-156237 - https://github.com/tyldx/shandong-school-deeplink-jsbridge
 CVE-2026-43499 - https://github.com/molakesizhanfangguangmang/sharp-803sh-temp-root
 CVE-2026-98260 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
@@ -31114,3 +31113,9 @@ CVE-2020-19248 - https://github.com/six5coins/pbootcms-1x-ssti-research
 CVE-2025-24054 - https://github.com/ravensec-co-uk/CVE-2025-24054_PoC
 CVE-2026-105519 - https://github.com/um3b0shi/CVE-2026-105519
 CVE-2026-99491 - https://github.com/MaheshSharan/Vivo-T3Ultra-CVE-2026-99491
+CVE-2026-143204 - https://github.com/FuckYourAndroid/CVE-2026-143204
+CVE-2026-143466 - https://github.com/FuckYourAndroid/CVE-2026-143466
+CVE-2026-143945 - https://github.com/fasih-420/ParseFall
+CVE-2026-151113 - https://github.com/everythingBlackkk/CVE-2026-151113-POC
+CVE-2026-43499 - https://github.com/FatBrother1/k40-kernelsu-repo
+CVE-2026-79724 - https://github.com/zenniskayy2k4/CVE-2026-79724
