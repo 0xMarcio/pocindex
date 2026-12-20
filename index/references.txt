@@ -30049,7 +30049,6 @@ CVE-2017-16352 - https://www.exploit-db.com/exploits/43111/
 CVE-2017-16353 - https://www.exploit-db.com/exploits/43111/
 CVE-2017-16356 - http://packetstormsecurity.com/files/146422/Joomla-Kubik-Rubik-SIGE-3.2.3-Cross-Site-Scripting.html
 CVE-2017-16356 - https://www.exploit-db.com/exploits/44104/
-CVE-2017-16358 - https://github.com/radare/radare2/issues/8748
 CVE-2017-16510 - https://blog.ircmaxell.com/2017/10/disclosure-wordpress-wpdb-sql-injection-technical.html
 CVE-2017-16513 - https://www.7elements.co.uk/resources/technical-advisories/ipswitch-ws_ftp-professional-local-buffer-overflow-seh-overwrite/
 CVE-2017-16513 - https://www.exploit-db.com/exploits/43115/
@@ -31798,7 +31797,6 @@ CVE-2017-6192 - https://www.exploit-db.com/exploits/41668/
 CVE-2017-6192 - https://www.exploit-db.com/exploits/41669/
 CVE-2017-6193 - https://www.exploit-db.com/exploits/41668/
 CVE-2017-6193 - https://www.exploit-db.com/exploits/41669/
-CVE-2017-6194 - https://github.com/radare/radare2/issues/6829
 CVE-2017-6195 - https://www.siberas.de/assets/papers/ssa-1705_IPSWITCH_SQLinjection.txt
 CVE-2017-6196 - https://bugs.ghostscript.com/show_bug.cgi?id=697596
 CVE-2017-6199 - https://sandstorm.io/news/2017-03-02-security-review
@@ -32932,7 +32930,6 @@ CVE-2017-9750 - https://www.exploit-db.com/exploits/42198/
 CVE-2017-9756 - https://www.exploit-db.com/exploits/42204/
 CVE-2017-9757 - https://www.exploit-db.com/exploits/42149/
 CVE-2017-9759 - https://www.vulnerability-lab.com/get_content.php?id=2073
-CVE-2017-9762 - https://github.com/radare/radare2/issues/7726
 CVE-2017-9764 - https://github.com/phantom0301/vulns/blob/master/Metinfo.md
 CVE-2017-9766 - https://bugs.wireshark.org/bugzilla/show_bug.cgi?id=13811
 CVE-2017-9767 - http://packetstormsecurity.com/files/143746/Quali-CloudShell-7.1.0.6508-Patch-6-Cross-Site-Scripting.html
@@ -84695,7 +84692,6 @@ CVE-2020-21729 - https://github.com/CoCoCoCoCoColi/CVE/issues/3
 CVE-2021-44352 - https://github.com/zhlu32/cve-my/blob/main/tenda/Tenda-ac15-buffer-overflow.md
 CVE-2021-44864 - https://github.com/zhlu32/cve-my/blob/main/tplink/wr886n/Tplink-wr886n-V3-Ping-DOS.md
 CVE-2022-30469 - https://github.com/blockisec/PoCs/blob/main/filerun/CVE-2022-30469.md
-CVE-2022-3774 - https://github.com/r0x5r/poc/blob/main/idor
 CVE-2023-23063 - https://github.com/ahmedalroky/Disclosures/tree/cellinx
 CVE-2023-37049 - https://github.com/QianGeG/CVE/issues/1
 CVE-2023-4542 - https://github.com/PumpkinBridge/CVE-2023-4542/blob/main/rce.md
@@ -99226,7 +99222,6 @@ CVE-2017-9598 - https://medium.com/%40chronic_9612/advisory-44-credit-union-apps
 CVE-2017-9599 - https://medium.com/%40chronic_9612/advisory-44-credit-union-apps-for-ios-may-allow-login-credential-exposure-4d2f380b85c5
 CVE-2017-9600 - https://medium.com/%40chronic_9612/advisory-44-credit-union-apps-for-ios-may-allow-login-credential-exposure-4d2f380b85c5
 CVE-2017-9601 - https://medium.com/%40chronic_9612/advisory-44-credit-union-apps-for-ios-may-allow-login-credential-exposure-4d2f380b85c5
-CVE-2017-9763 - https://github.com/radare/radare2/issues/7723
 CVE-2017-9771 - https://github.com/XiaoZhis/ProjectSend/issues/3
 CVE-2017-9783 - https://github.com/ignacionelson/ProjectSend/pull/448/commits/6c3710430be26feb5371cb0377e5355d6f9a27ca
 CVE-2017-9786 - https://github.com/ignacionelson/ProjectSend/pull/448/commits/6c3710430be26feb5371cb0377e5355d6f9a27ca
@@ -117204,8 +117199,6 @@ CVE-2017-11680 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-12979 - https://github.com/splitbrain/dokuwiki/issues/2080
-CVE-2017-15931 - https://github.com/radare/radare2/issues/8731
-CVE-2018-14015 - https://github.com/radare/radare2/issues/10465
 CVE-2018-14387 - https://github.com/robiso/wondercms/issues/64
 CVE-2020-22312 - https://github.com/wlx65003/HZNUOJ/issues/17
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
@@ -117582,3 +117575,23 @@ CVE-2026-155973 - https://github.com/opaquevector/advisories/blob/main/2026/help
 CVE-2026-155974 - https://github.com/recyvan/cve/issues/1
 CVE-2026-155978 - https://github.com/jac40577-art/EasyAdmin/blob/main/EasyAdmin%20NginxUI%20Configuration%20Read%20Function%20Arbitrary%20File%20Read%20Vulnerability.md
 CVE-2026-155987 - https://github.com/elunez/eladmin/issues/945
+CVE-2017-16016 - https://github.com/punkave/sanitize-html/issues/100
+CVE-2017-7571 - https://github.com/ladybirdweb/faveo-helpdesk/issues/446
+CVE-2018-14017 - https://github.com/radare/radare2/issues/10498
+CVE-2018-19661 - https://github.com/erikd/libsndfile/issues/429
+CVE-2018-19662 - https://github.com/erikd/libsndfile/issues/429
+CVE-2019-15701 - https://github.com/BloodHoundAD/BloodHound/issues/267
+CVE-2020-23534 - https://github.com/gopeak/masterlab/issues/254
+CVE-2021-46089 - https://github.com/jeecgboot/jeecg-boot/issues/3331
+CVE-2023-39662 - https://github.com/jerryjliu/llama_index/issues/7054
+CVE-2023-42278 - https://github.com/dromara/hutool/issues/3289
+CVE-2023-47249 - https://github.com/InternationalColorConsortium/DemoIccMAX/issues/54
+CVE-2024-27532 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3130
+CVE-2024-57099 - https://github.com/ClassCMS/ClassCMS/issues/6
+CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
+CVE-2025-4195 - https://github.com/ARPANET-cybersecurity/vuldb/issues/6
+CVE-2025-5137 - https://github.com/CyberPunk-Infernity/Advisory/issues/2
+CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
+CVE-2025-8502 - https://github.com/freshfish-hust/my-cves/issues/1
+CVE-2026-10225 - https://github.com/raisulislamg4/student_management_system_by_php/issues/2
+CVE-2026-10228 - https://github.com/raisulislamg4/student_management_system_by_php/issues/5

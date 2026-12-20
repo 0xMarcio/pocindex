@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-18T11:52:10.510799+00:00",
-  "cursor": "vidrez/log4j-rce-poc",
-  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/Tenda/W30E/fromNatlimit.md",
-  "reference_cursor": "https://github.com/ppp-src/CVE/issues/30",
-  "repository_recovery_cursor": "jonathan1010/cve-2026-4631"
+  "checked": "2026-12-20T12:07:07.430415+00:00",
+  "cursor": "0z09e/cve-2020-14295",
+  "recovery_cursor": "https://github.com/zevorn/rt-claw/issues/139",
+  "reference_cursor": "https://github.com/splitbrain/dokuwiki/issues/765",
+  "repository_recovery_cursor": "hunt-benito/pgadmin-ai-assistant-sql-injection-cve-2026-17351-lexer-differential-bypass"
 }
