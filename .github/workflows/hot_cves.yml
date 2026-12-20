@@ -23,11 +23,13 @@ jobs:
         run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Checkout repository
+        id: checkout
         uses: actions/checkout@v7
         with:
           ref: main
 
       - name: Set up Python
+        id: python
         uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -95,38 +97,26 @@ jobs:
 
       - name: Record the last complete hourly refresh
         id: refresh
+        continue-on-error: true
         if: steps.pending.outcome == 'success' && steps.discovery.outcome == 'success' && steps.readme_discovery.outcome == 'success' && steps.repository_metadata.outcome == 'success' && steps.trending.outcome == 'success' && steps.ingest.outcome == 'success'
-        run: |
-          python3 - <<'PY'
-          import os
-          import sys
-          from datetime import datetime, timezone
-
-          sys.path.insert(0, 'scripts')
-          import update_cves
-
-          state = update_cves.load_discovery_state()
-          if not update_cves.readme_coverage_is_contiguous(state):
-              print('::notice title=Full refresh incomplete::README discovery still has an unscanned gap')
-              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
-                  print('coverage_gap=true', file=output)
-              raise SystemExit(0)
-          state['refreshed'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-          update_cves.write_discovery_state(state)
-          PY
+        run: python3 scripts/record_full_refresh.py
 
       - name: Record published artifact releases
+        id: releases
         run: python3 scripts/releases.py --record
 
       - name: Redraw the banner and recount the index
+        id: hero
         run: |
           python3 .github/hero.py
 
       - name: Refresh README counts
+        id: counts
         run: python3 .github/getTrending.py --counts-only
 
       - name: Check for changes and commit
         id: commit
+        if: success() && !cancelled() && steps.checkout.outcome == 'success'
         run: |
           git config user.name 'CVE-BOT'
           git config user.email 'bot@pocindex.io'
@@ -157,8 +147,10 @@ jobs:
           fi
 
           git commit -m "Trending CVEs update $(date -u +'%Y-%m-%d %H:%M') :robot:"
+          echo "committed=true" >> "$GITHUB_OUTPUT"
 
           for attempt in 1 2 3; do
+            echo "push_target=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             if git push origin HEAD:main; then
               echo "pushed=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -171,21 +163,25 @@ jobs:
 
       # GITHUB_TOKEN pushes do not trigger push workflows.
       - name: Rebuild and deploy the site
-        if: steps.commit.outputs.pushed == 'true'
+        id: deploy_site
+        if: always() && !cancelled() && steps.commit.outputs.pushed == 'true'
         uses: ./.github/actions/deploy-site
         with:
           token: ${{ github.token }}
 
       - name: Continue the archive queue
-        if: ${{ !cancelled() }}
+        id: archive_dispatch
+        if: always() && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run archive_pocs.yml --ref main
+        run: gh workflow run archive_pocs.yml -R "$GITHUB_REPOSITORY" --ref main
 
       - name: Report hourly refresh status
-        if: ${{ !cancelled() }}
+        if: always()
         env:
-          OUTCOMES: >-
+          STEP_OUTCOMES: >-
+            checkout=${{ steps.checkout.outcome }}
+            python=${{ steps.python.outcome }}
             pending=${{ steps.pending.outcome }}
             discovery=${{ steps.discovery.outcome }}
             readme_discovery=${{ steps.readme_discovery.outcome }}
@@ -193,22 +189,23 @@ jobs:
             trending=${{ steps.trending.outcome }}
             ingest=${{ steps.ingest.outcome }}
             refresh=${{ steps.refresh.outcome }}
+            releases=${{ steps.releases.outcome }}
+            hero=${{ steps.hero.outcome }}
+            counts=${{ steps.counts.outcome }}
+            commit=${{ steps.commit.outcome }}
+            deploy_site=${{ steps.deploy_site.outcome }}
+            archive_dispatch=${{ steps.archive_dispatch.outcome }}
           COVERAGE_GAP: ${{ steps.refresh.outputs.coverage_gap }}
+          RECORDED: ${{ steps.refresh.outputs.recorded }}
+          COMMITTED: ${{ steps.commit.outputs.committed }}
           PUSHED: ${{ steps.commit.outputs.pushed }}
+          PUSH_TARGET: ${{ steps.commit.outputs.push_target }}
         run: |
-          failed=$(tr ' ' '\n' <<< "$OUTCOMES" | sed -n 's/=failure$//p' | paste -sd ' ' -)
-          if [ -n "$failed" ]; then
-            reason="Failed: ${failed}. See the failed step logs."
-          elif [ "$COVERAGE_GAP" = true ]; then
-            reason="README coverage has a gap. No new full refresh time was recorded."
+          if [ -f scripts/report_refresh_status.py ] && command -v python3 >/dev/null; then
+            python3 scripts/report_refresh_status.py
           else
-            exit 0
+            reason="Checkout or Python setup failed; hourly stages could not be reported from the repository. ${STEP_OUTCOMES}"
+            echo "::error title=Incomplete hourly refresh::${reason}"
+            echo "**Incomplete hourly refresh.** ${reason}" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
-          if [ "$PUSHED" = true ]; then
-            published="What this run did produce was pushed."
-          else
-            published="Nothing new was pushed."
-          fi
-          echo "::error title=Incomplete hourly refresh::${reason} ${published}"
-          echo "**Incomplete hourly refresh.** ${reason} ${published}" >> "$GITHUB_STEP_SUMMARY"
-          exit 1

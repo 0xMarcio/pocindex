@@ -2282,10 +2282,16 @@ class DiscoveryStateTests(unittest.TestCase):
         state = {"readme": "2026-12-13T16:46:00+00:00",
                  "readme_current": "2026-12-13T21:00:00+00:00"}
         self.assertFalse(update_cves.readme_coverage_is_contiguous(state))
-        state["readme"] = "2026-12-13T18:00:00+00:00"
+        cutoff = datetime.fromisoformat(state["readme_current"]) - timedelta(hours=1) - update_cves.README_OVERLAP
+        state["readme"] = (cutoff - timedelta(seconds=1)).isoformat()
+        self.assertFalse(update_cves.readme_coverage_is_contiguous(state))
+        state["readme"] = cutoff.isoformat()
         self.assertTrue(update_cves.readme_coverage_is_contiguous(state))
-        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/hot_cves.yml").read_text()
-        self.assertIn("readme_coverage_is_contiguous(state)", workflow)
+        from record_full_refresh import record
+        with patch.object(update_cves, "load_discovery_state", return_value=state), \
+                patch.object(update_cves, "write_discovery_state") as save:
+            self.assertTrue(record(datetime(2026, 12, 13, 21, 0, tzinfo=timezone.utc)))
+            save.assert_called_once()
 
     def test_unavailable_head_for_scoped_exclusion_does_not_complete_year(self):
         cve = "CVE-2026-31431"
