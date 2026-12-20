@@ -7,9 +7,10 @@ import re
 import sys
 import tempfile
 import unittest
-from contextlib import ExitStack
+from contextlib import ExitStack, redirect_stdout
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from threading import Barrier
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -941,37 +942,38 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertIn('name: "pending-16"', queries[0])
         self.assertNotIn('name: "pending-15"', queries[0])
 
-    def test_readme_candidate_cap_saves_progress_without_acknowledging_bucket(self):
+    def test_readme_current_hydrates_more_than_old_count_ceiling(self):
         end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
-        names = ["researcher/a-lab", "researcher/b-lab"]
+        names = [f"researcher/repo-{index:04d}" for index in range(1201)]
         repos = [{"nameWithOwner": name, "url": f"https://github.com/{name}",
-                  "pushedAt": "2026-12-13T06:00:00Z"} for name in names]
+                  "pushedAt": (end - timedelta(hours=3) + timedelta(seconds=index * 8)).isoformat()}
+                 for index, name in enumerate(names)]
         processed, completed, current, hydrated = set(), [], [], []
+
+        def search(_client, _terms, _qualifier, low, high):
+            found = [repo for repo in repos if low <= datetime.fromisoformat(repo["pushedAt"]) <= high]
+            self.assertLess(len(found), 1000)
+            return found
 
         def readmes(_client, batch):
             hydrated.extend(batch)
             return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
 
-        with patch.object(update_cves, "README_CURRENT_CANDIDATE_LIMIT", 1), \
-                patch.object(update_cves, "search_range", return_value=repos), \
+        with patch.object(update_cves, "search_range", side_effect=search), \
                 patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
                 patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
                 patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
-            for attempt in range(2):
-                update_cves.discover_github_pocs(
-                    "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
-                    include_readmes=True, readme_window_end=end,
-                    readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
-                    readme_processed=processed, completed_readme=completed,
-                    completed_readme_current=current)
-                if attempt == 0:
-                    self.assertEqual(completed, [])
-                    self.assertEqual(current, [])
-                    self.assertEqual(len(processed), 1)
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
+                readme_budget_seconds=480,
+                readme_processed=processed, completed_readme=completed,
+                completed_readme_current=current)
         self.assertEqual(set(hydrated), set(names))
         self.assertEqual(completed, [end])
         self.assertEqual(current, [end])
-        self.assertEqual(len(processed), 2)
+        self.assertEqual(len(processed), len(names))
 
     def test_readme_backlog_cap_does_not_consume_current_capacity(self):
         end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
@@ -991,8 +993,7 @@ class DiscoveryStateTests(unittest.TestCase):
             hydrated.extend(batch)
             return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
 
-        with patch.object(update_cves, "README_CURRENT_CANDIDATE_LIMIT", 1), \
-                patch.object(update_cves, "README_BACKLOG_CANDIDATE_LIMIT", 0), \
+        with patch.object(update_cves, "README_BACKLOG_CANDIDATE_LIMIT", 0), \
                 patch.object(update_cves, "search_range", side_effect=search), \
                 patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
                 patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
@@ -1006,6 +1007,524 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertEqual(hydrated, [recent])
         self.assertEqual(current, [end])
         self.assertEqual(completed, [])
+
+    def test_failed_current_candidate_ages_out_and_recovers_from_saved_retry(self):
+        first = datetime(2026, 12, 13, 12, tzinfo=timezone.utc)
+        pushed = first - timedelta(hours=2, minutes=45)
+        name = "researcher/missed-current"
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "pushedAt": pushed.isoformat()}
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "readme": (first - timedelta(hours=1)).isoformat(),
+            "readme_current": (first - timedelta(hours=1)).isoformat(),
+        }))
+        searches, fetched = [], []
+
+        def search(_client, _terms, _qualifier, low, high):
+            searches.append((low, high))
+            return [repo] if low <= pushed <= high else []
+
+        def readmes(_client, batch):
+            fetched.extend(batch)
+            if len(fetched) == 1:
+                raise RuntimeError("README response was interrupted")
+            return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
+
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock, \
+                patch.dict("os.environ", {"GITHUB_TOKEN": "test"}), \
+                patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+            clock.now.return_value = first
+            self.assertEqual(self.main(readme_only=True, readme_budget_seconds=480), 1)
+            saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+            self.assertEqual(saved["readme_retry_from"], (first - timedelta(hours=3)).isoformat())
+            self.assertNotIn(f"{name}|{pushed.isoformat()}", saved.get("readme_processed", []))
+            self.assertFalse(update_cves.readme_coverage_is_contiguous(saved))
+            searches.clear()
+            clock.now.return_value = first + timedelta(hours=1)
+            self.assertEqual(self.main(readme_only=True, readme_budget_seconds=480), 0)
+        self.assertEqual(fetched, [name, name])
+        self.assertTrue(any(low <= pushed <= high for low, high in searches))
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+        self.assertNotIn("readme_retry_from", saved)
+        self.assertEqual(saved["readme"], (first + timedelta(hours=1)).isoformat())
+        self.assertTrue(update_cves.readme_coverage_is_contiguous(saved))
+
+    def test_legacy_failed_current_window_seeds_retry_before_search(self):
+        end = datetime(2026, 12, 13, 13, tzinfo=timezone.utc)
+        pushed = end - timedelta(hours=4, minutes=15)
+        name = "researcher/legacy-gap"
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "pushedAt": pushed.isoformat()}
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "readme": (end - timedelta(hours=1)).isoformat(),
+            "readme_current": (end - timedelta(hours=2)).isoformat(),
+        }))
+        searches, fetched = [], []
+
+        def search(_client, _terms, _qualifier, low, high):
+            searches.append((low, high))
+            return [repo] if low <= pushed <= high else []
+
+        def readmes(_client, batch):
+            fetched.extend(batch)
+            return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
+
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock, \
+                patch.dict("os.environ", {"GITHUB_TOKEN": "test"}), \
+                patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+            clock.now.return_value = end
+            self.assertEqual(self.main(readme_only=True, readme_budget_seconds=480), 0)
+        self.assertTrue(any(low <= pushed <= high for low, high in searches))
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+        self.assertNotIn("readme_retry_from", saved)
+        self.assertEqual(fetched, [name])
+        self.assertTrue(update_cves.readme_coverage_is_contiguous(saved))
+
+    def test_healthy_readme_checkpoint_does_not_seed_legacy_retry(self):
+        end = datetime(2026, 12, 13, 12, tzinfo=timezone.utc)
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "readme": (end - timedelta(hours=1)).isoformat(),
+            "readme_current": (end - timedelta(hours=1)).isoformat(),
+        }))
+
+        checkpoints = []
+
+        def discovery(_token, **kwargs):
+            checkpoints.append(kwargs["readme_checkpoint"])
+            kwargs["completed_readme"].append(kwargs["readme_window_end"])
+            kwargs["completed_readme_current"].append(kwargs["readme_window_end"])
+            return {}
+
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock, \
+                patch.object(update_cves, "discover_github_pocs", side_effect=discovery):
+            clock.now.return_value = end
+            self.assertEqual(self.main(readme_only=True), 0)
+            saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+            self.assertTrue(saved["readme_retry_migrated"])
+            self.assertNotIn("readme_retry_from", saved)
+            clock.now.return_value = end + timedelta(hours=2)
+            self.assertEqual(self.main(readme_only=True), 0)
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+        self.assertNotIn("readme_retry_from", saved)
+        self.assertEqual(checkpoints, [(end - timedelta(hours=1)).isoformat(), end.isoformat()])
+
+    def test_advanced_legacy_backlog_replays_failed_current_within_an_hour(self):
+        end = datetime(2026, 12, 13, 12, tzinfo=timezone.utc)
+        pushed = end - timedelta(hours=3, minutes=10)
+        name = "researcher/early-gap"
+        repo = {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                "pushedAt": pushed.isoformat()}
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "readme": (end - timedelta(minutes=15)).isoformat(),
+            "readme_current": (end - timedelta(hours=1)).isoformat(),
+        }))
+        fetched = []
+
+        def search(_client, _terms, _qualifier, low, high):
+            return [repo] if low <= pushed <= high else []
+
+        def readmes(_client, batch):
+            fetched.extend(batch)
+            return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
+
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock, \
+                patch.dict("os.environ", {"GITHUB_TOKEN": "test"}), \
+                patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+            clock.now.return_value = end
+            self.assertEqual(self.main(readme_only=True, readme_budget_seconds=480), 0)
+        self.assertEqual(fetched, [name])
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+        self.assertTrue(saved["readme_retry_migrated"])
+        self.assertNotIn("readme_retry_from", saved)
+        self.assertTrue(update_cves.readme_coverage_is_contiguous(saved))
+
+    def test_pending_only_does_not_migrate_readme_retry(self):
+        end = datetime(2026, 12, 13, 13, tzinfo=timezone.utc)
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "readme": (end - timedelta(hours=1)).isoformat(),
+            "readme_current": (end - timedelta(hours=2)).isoformat(),
+        }))
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = end
+            self.assertEqual(self.main(pending_only=True, skip_github=True, skip_cvelist=True), 0)
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+        self.assertNotIn("readme_retry_migrated", saved)
+        self.assertNotIn("readme_retry_from", saved)
+
+    def test_missing_current_checkpoint_rewinds_legacy_backlog(self):
+        end = datetime(2026, 12, 13, 13, tzinfo=timezone.utc)
+        frontier = end - timedelta(hours=1)
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "readme": frontier.isoformat(),
+        }))
+
+        def discovery(_token, **kwargs):
+            self.assertEqual(kwargs["readme_checkpoint"], (frontier - timedelta(days=1)).isoformat())
+            kwargs["completed_readme"].append(frontier - timedelta(hours=21))
+            kwargs["completed_readme_current"].append(end)
+            return {}
+
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock, \
+                patch.object(update_cves, "discover_github_pocs", side_effect=discovery):
+            clock.now.return_value = end
+            self.assertEqual(self.main(readme_only=True), 0)
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+        self.assertTrue(saved["readme_retry_migrated"])
+        self.assertEqual(saved["readme_retry_from"], (frontier - timedelta(hours=21)).isoformat())
+        self.assertFalse(update_cves.readme_coverage_is_contiguous(saved))
+
+    def test_partial_retry_reports_earliest_outstanding_readme_hour(self):
+        end = datetime(2026, 12, 13, 13, tzinfo=timezone.utc)
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "readme": (end - timedelta(hours=1)).isoformat(),
+            "readme_retry_from": (end - timedelta(hours=5)).isoformat(),
+            "readme_current": (end - timedelta(hours=1)).isoformat(),
+        }))
+
+        def discovery(_token, **kwargs):
+            self.assertEqual(kwargs["readme_checkpoint"], (end - timedelta(hours=5)).isoformat())
+            kwargs["completed_readme"].append(end - timedelta(hours=4))
+            kwargs["completed_readme_current"].append(end)
+            return {}
+
+        output = io.StringIO()
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock, \
+                patch.object(update_cves, "discover_github_pocs", side_effect=discovery), \
+                redirect_stdout(output):
+            clock.now.return_value = end
+            self.assertEqual(self.main(readme_only=True), 0)
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+        self.assertEqual(saved["readme_retry_from"], (end - timedelta(hours=4)).isoformat())
+        self.assertFalse(update_cves.readme_coverage_is_contiguous(saved))
+        self.assertIn("backlog lag 4.0h", output.getvalue())
+        self.assertIn(f"backlog remains from {(end - timedelta(hours=4)).isoformat()}", output.getvalue())
+
+    def test_readme_dry_run_reports_projected_backlog_without_writing_state(self):
+        end = datetime(2026, 12, 13, 12, tzinfo=timezone.utc)
+        original = {"years": {}, "pending": {}, "readme": (end - timedelta(hours=1)).isoformat(),
+                    "readme_current": (end - timedelta(hours=1)).isoformat(),
+                    "readme_retry_migrated": True}
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps(original))
+
+        def discovery(_token, **kwargs):
+            kwargs["completed_readme"].append(end)
+            kwargs["completed_readme_current"].append(end)
+            return {}
+
+        output = io.StringIO()
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock, \
+                patch.object(update_cves, "discover_github_pocs", side_effect=discovery), \
+                redirect_stdout(output):
+            clock.now.return_value = end
+            self.assertEqual(self.main(readme_only=True, dry_run=True), 0)
+        self.assertEqual(json.loads(update_cves.DISCOVERY_STATE_FILE.read_text()), original)
+        self.assertIn("backlog lag 0.0h", output.getvalue())
+        self.assertNotIn("README backlog remains", output.getvalue())
+
+    def test_new_current_failure_keeps_older_retry_boundary(self):
+        end = datetime(2026, 12, 13, 13, tzinfo=timezone.utc)
+        earliest = end - timedelta(hours=4)
+        update_cves.DISCOVERY_STATE_FILE.write_text(json.dumps({
+            "years": {}, "pending": {}, "readme": (end - timedelta(hours=1)).isoformat(),
+            "readme_retry_from": earliest.isoformat(),
+            "readme_current": (end - timedelta(hours=1)).isoformat(),
+        }))
+
+        def discovery(_token, **kwargs):
+            self.assertEqual(kwargs["readme_checkpoint"], earliest.isoformat())
+            return {}
+
+        with patch.object(update_cves, "datetime", wraps=datetime) as clock, \
+                patch.object(update_cves, "discover_github_pocs", side_effect=discovery):
+            clock.now.return_value = end
+            self.assertEqual(self.main(readme_only=True), 1)
+        saved = json.loads(update_cves.DISCOVERY_STATE_FILE.read_text())
+        self.assertEqual(saved["readme_retry_from"], earliest.isoformat())
+        self.assertFalse(update_cves.readme_coverage_is_contiguous(saved))
+
+    def test_pending_backlog_does_not_displace_current_hydration_batches(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        current_pushed = end - timedelta(hours=1)
+        backlog_pushed = end - timedelta(hours=4)
+        current = [f"researcher/current-{index:02d}" for index in range(40)]
+        backlog = "researcher/pending-backlog"
+        repos = {name: {"nameWithOwner": name, "url": f"https://github.com/{name}",
+                        "pushedAt": current_pushed.isoformat()} for name in current}
+        repos[backlog] = {"nameWithOwner": backlog, "url": f"https://github.com/{backlog}",
+                          "pushedAt": backlog_pushed.isoformat()}
+        def search(_client, _terms, _qualifier, low, high):
+            if low <= current_pushed <= high:
+                return [repos[name] for name in current]
+            return [repos[backlog]] if low <= backlog_pushed <= high else []
+
+        for pending_name in (backlog, "researcher/old-backlog"):
+            for backlog_cap in (0, 1):
+                pending = {("CVE-2024-12345", pending_name): {
+                    "cve": "CVE-2024-12345", "repository": pending_name, "revision": "a" * 40,
+                }}
+                batches, completed_current = [], []
+                first_four = Barrier(4)
+
+                def readmes(_client, batch):
+                    batches.append(batch)
+                    if len(batches) <= 4:
+                        first_four.wait(timeout=5)
+                    return set(batch), {name: "Research notes" for name in batch}, \
+                        {name: [] for name in batch}
+
+                replay = {"data": {"repo0": {**repos[backlog], "description": None},
+                                   "rateLimit": {"remaining": 500}}}
+                with self.subTest(backlog_cap=backlog_cap, pending_name=pending_name), \
+                        patch.object(update_cves, "README_BACKLOG_CANDIDATE_LIMIT", backlog_cap), \
+                        patch.object(update_cves, "search_range", side_effect=search), \
+                        patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                        patch.object(update_cves.source_artifacts, "reviewed_cves", return_value=set()), \
+                        patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                        patch.object(update_cves, "http_json", return_value=replay) as http, \
+                        patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+                    update_cves.discover_github_pocs(
+                        "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                        include_readmes=True, readme_window_end=end,
+                        readme_checkpoint=(end - timedelta(hours=6)).isoformat(),
+                        description_pending=pending, readme_processed=set(),
+                        completed_readme_current=completed_current)
+                self.assertEqual({name for batch in batches[:4] for name in batch}, set(current))
+                self.assertEqual(completed_current, [end])
+                self.assertEqual(http.call_count, int(pending_name != backlog))
+                self.assertEqual(backlog in {name for batch in batches for name in batch}, backlog_cap == 1)
+
+    def test_processed_pending_replay_runs_after_current_batches(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        current = [f"researcher/current-{index:02d}" for index in range(40)]
+        backlog = "researcher/processed-backlog"
+        pushed = (end - timedelta(hours=4)).isoformat()
+        repos = [{"nameWithOwner": name, "url": f"https://github.com/{name}",
+                  "pushedAt": (end - timedelta(hours=1)).isoformat()} for name in current]
+        repos.append({"nameWithOwner": backlog, "url": f"https://github.com/{backlog}",
+                      "pushedAt": pushed})
+        pending = {("CVE-2024-12345", backlog): {
+            "cve": "CVE-2024-12345", "repository": backlog, "revision": "a" * 40,
+        }}
+        batches, first_four, completed_current = [], Barrier(4), []
+
+        def search(_client, _terms, _qualifier, low, high):
+            return [repo for repo in repos if low <= datetime.fromisoformat(repo["pushedAt"]) <= high]
+
+        def readmes(_client, batch):
+            batches.append(batch)
+            if len(batches) <= 4:
+                first_four.wait(timeout=5)
+            return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
+
+        with patch.object(update_cves, "README_BACKLOG_CANDIDATE_LIMIT", 0), \
+                patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "reviewed_cves", return_value=set()), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=6)).isoformat(),
+                description_pending=pending,
+                readme_processed={f"{backlog}|{pushed}"},
+                completed_readme_current=completed_current)
+        self.assertEqual({name for batch in batches[:4] for name in batch}, set(current))
+        self.assertEqual(batches[4], [backlog])
+        self.assertEqual(completed_current, [end])
+
+    def test_seventeenth_processed_replay_stays_queued_outside_backlog_cap(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        names = [f"researcher/pending-{index:02d}" for index in range(17)]
+        pushed = (end - timedelta(hours=1)).isoformat()
+        repos = [{"nameWithOwner": name, "url": f"https://github.com/{name}",
+                  "pushedAt": pushed} for name in names]
+        pending = {("CVE-2024-12345", name): {
+            "cve": "CVE-2024-12345", "repository": name, "revision": "a" * 40,
+        } for name in names}
+        hydrated = []
+
+        def search(_client, _terms, _qualifier, low, high):
+            return repos if low <= datetime.fromisoformat(pushed) <= high else []
+
+        def readmes(_client, batch):
+            hydrated.extend(batch)
+            return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
+
+        with patch.object(update_cves, "README_BACKLOG_CANDIDATE_LIMIT", 0), \
+                patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "reviewed_cves", return_value=set()), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
+                readme_processed={f"{name}|{pushed}" for name in names},
+                description_pending=pending)
+        self.assertEqual(set(hydrated), set(names[:16]))
+        self.assertNotIn(names[16], hydrated)
+
+    def test_missing_replay_lookup_follows_current_classification(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        current, missing = "researcher/current", "researcher/old-pending"
+        repo = {"nameWithOwner": current, "url": f"https://github.com/{current}",
+                "pushedAt": (end - timedelta(hours=1)).isoformat()}
+        pending = {("CVE-2024-12345", missing): {
+            "cve": "CVE-2024-12345", "repository": missing, "revision": "a" * 40,
+        }}
+        events, completed_current, failures = [], [], []
+
+        def search(_client, _terms, _qualifier, low, high):
+            return [repo] if low <= datetime.fromisoformat(repo["pushedAt"]) <= high else []
+
+        def readmes(_client, batch):
+            events.append("hydrate current")
+            return set(batch), {current: "Research notes"}, {current: []}
+
+        def classify(_repo, _year):
+            events.append("classify current")
+            return set()
+
+        def replay(_url, **_kwargs):
+            events.append("lookup missing")
+            raise TimeoutError("old replay stalled")
+
+        with patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves, "http_json", side_effect=replay), \
+                patch.object(update_cves, "readme_old_cve_candidates", side_effect=classify), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "reviewed_cves", return_value=set()), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
+                description_pending=pending,
+                completed_readme_current=completed_current, failures=failures)
+        self.assertEqual(events, ["hydrate current", "classify current", "lookup missing"])
+        self.assertEqual(completed_current, [end])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("old replay stalled", failures[0])
+
+    def test_alias_tree_replay_upgrades_a_synthetic_description_window(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        canonical, old_name = "researcher/canonical", "researcher/old-tree"
+        repo = {"nameWithOwner": canonical, "url": f"https://github.com/{canonical}",
+                "description": None, "pushedAt": (end - timedelta(hours=4)).isoformat()}
+        pending = {("CVE-2024-12345", canonical): {
+            "cve": "CVE-2024-12345", "repository": canonical, "revision": "a" * 40,
+        }}
+        tree_progress = {old_name: {"revision": "a" * 40, "trees": {"b" * 40: False}}}
+        replay = {"data": {"repo0": repo, "repo1": repo, "rateLimit": {"remaining": 500}}}
+        completed_current, failures = [], []
+
+        def readmes(_client, _batch):
+            raise RuntimeError("replayed tree still unavailable")
+
+        with patch.object(update_cves, "search_range", return_value=[]), \
+                patch.object(update_cves, "http_json", return_value=replay), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "reviewed_cves", return_value=set()), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=1)).isoformat(),
+                description_pending=pending, readme_tree_progress=tree_progress,
+                completed_readme_current=completed_current, failures=failures)
+        self.assertEqual(completed_current, [])
+        self.assertEqual(len(failures), 1)
+        self.assertNotIn(old_name, tree_progress)
+        self.assertIn(canonical, tree_progress)
+
+    def test_failed_backlog_batch_keeps_current_revisions(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        current = [f"researcher/current-{index:02d}" for index in range(39)]
+        backlog = "researcher/failing-backlog"
+        repos = [{"nameWithOwner": name, "url": f"https://github.com/{name}",
+                  "pushedAt": (end - timedelta(hours=1)).isoformat()} for name in current]
+        repos.append({"nameWithOwner": backlog, "url": f"https://github.com/{backlog}",
+                      "pushedAt": (end - timedelta(hours=4)).isoformat()})
+        processed, completed_current, failures = set(), [], []
+
+        def search(_client, _terms, _qualifier, low, high):
+            return [repo for repo in repos if low <= datetime.fromisoformat(repo["pushedAt"]) <= high]
+
+        def readmes(_client, batch):
+            if backlog in batch:
+                raise update_cves.GitHubRateLimitError("backlog quota exhausted")
+            return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
+
+        with patch.object(update_cves, "search_range", side_effect=search), \
+                patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+            update_cves.discover_github_pocs(
+                "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                include_readmes=True, readme_window_end=end,
+                readme_checkpoint=(end - timedelta(hours=6)).isoformat(),
+                readme_processed=processed, completed_readme_current=completed_current,
+                failures=failures)
+        self.assertEqual(len(processed), len(current))
+        self.assertEqual(completed_current, [end])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("backlog quota exhausted", failures[0])
+
+    def test_renamed_backlog_tree_keeps_its_window_and_progress(self):
+        end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+        current, backlog, old_name = ("researcher/current", "researcher/backlog", "researcher/old-backlog")
+        repos = [{"nameWithOwner": current, "url": f"https://github.com/{current}",
+                  "pushedAt": (end - timedelta(hours=1)).isoformat()},
+                 {"nameWithOwner": backlog, "url": f"https://github.com/{backlog}",
+                  "pushedAt": (end - timedelta(hours=4)).isoformat()}]
+
+        def search(_client, _terms, _qualifier, low, high):
+            return [repo for repo in repos if low <= datetime.fromisoformat(repo["pushedAt"]) <= high]
+
+        for backlog_cap in (0, 1):
+            original_progress = {"revision": "a" * 40, "trees": {"b" * 40: False}}
+            progress = {old_name: json.loads(json.dumps(original_progress))}
+            completed_backlog, completed_current, failures = [], [], []
+
+            def readmes(_client, batch):
+                if backlog in batch:
+                    raise RuntimeError("backlog tree unavailable")
+                return set(batch), {name: "Research notes" for name in batch}, {name: [] for name in batch}
+
+            replay = {"data": {"repo0": {**repos[1], "description": None},
+                               "rateLimit": {"remaining": 500}}}
+            with self.subTest(backlog_cap=backlog_cap), \
+                    patch.object(update_cves, "README_BACKLOG_CANDIDATE_LIMIT", backlog_cap), \
+                    patch.object(update_cves, "search_range", side_effect=search), \
+                    patch.object(update_cves.source_artifacts, "load_reviews", return_value=[]), \
+                    patch.object(update_cves.source_artifacts, "pending_reviewed_names", return_value=[]), \
+                    patch.object(update_cves, "http_json", return_value=replay), \
+                    patch.object(update_cves.GitHubClient, "fetch_readmes", readmes):
+                update_cves.discover_github_pocs(
+                    "token", years=[], lookback_days=1, backfill=False, cve_filter=set(),
+                    include_readmes=True, readme_window_end=end,
+                    readme_checkpoint=(end - timedelta(hours=6)).isoformat(),
+                    readme_tree_progress=progress, completed_readme=completed_backlog,
+                    completed_readme_current=completed_current,
+                    failures=failures)
+            self.assertEqual(completed_current, [end])
+            self.assertEqual(completed_backlog, [end - timedelta(hours=5), end - timedelta(hours=4)])
+            self.assertNotIn(old_name, progress)
+            self.assertEqual(progress[backlog], original_progress)
+            self.assertEqual(bool(failures), backlog_cap == 1)
 
     def test_readme_rate_limit_does_not_discard_other_lane_checkpoints(self):
         end = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
