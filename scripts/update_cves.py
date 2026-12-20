@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, as_completed, wait
 from dataclasses import dataclass, field
@@ -293,14 +294,45 @@ def github_url_is_ambiguous_root(url: str, cve_id: str) -> bool:
     )
 
 
+class RecoveredReadmeText(str):
+    def __new__(cls, text: str, exclusion_text: str, markers: tuple[str, ...]) -> RecoveredReadmeText:
+        value = super().__new__(cls, text)
+        value.exclusion_text = exclusion_text
+        value.markers = markers
+        return value
+
+
 def readme_text(repo: dict[str, Any]) -> str:
     parts: list[str] = []
+    exclusions: list[str] = []
+    seen: set[str] = set()
+    markers: set[str] = set()
     for key in README_PATHS:
         value = repo.get(key)
         if (isinstance(value, dict) and value.get("isBinary") is not True
-                and isinstance(value.get("text"), str)):
-            parts.append(value["text"])
-    return "\n".join(stable_unique(parts))
+                and isinstance(value.get("text"), str) and value["text"]
+                and value["text"] not in seen):
+            part = value["text"]
+            seen.add(part)
+            parts.append(part)
+            if isinstance(part, RecoveredReadmeText):
+                exclusions.append(part.exclusion_text)
+                markers.update(part.markers)
+            else:
+                word, separator = value.get("_invalid_utf8_markers", (None, None))
+                exclusions.append(part.replace(word, " ").replace(separator, " ") if word else part)
+                if word:
+                    markers.update((word, separator))
+    text = "\n".join(parts)
+    return (RecoveredReadmeText(text, "\n".join(exclusions), tuple(sorted(markers)))
+            if markers else text)
+
+
+def readme_blob_fields_valid(value: dict[str, Any]) -> bool:
+    return (type(value.get("isBinary")) is bool
+            and type(value.get("isTruncated")) is bool
+            and "text" in value
+            and (value["text"] is None or isinstance(value["text"], str)))
 
 
 def readme_objects_complete(repo: dict[str, Any], *, require_fields: bool = False) -> bool:
@@ -315,7 +347,7 @@ def readme_objects_complete(repo: dict[str, Any], *, require_fields: bool = Fals
             return False
         kind = value.get("__typename")
         if kind == "Blob":
-            if not isinstance(value.get("isBinary"), bool) or not isinstance(value.get("isTruncated"), bool):
+            if not readme_blob_fields_valid(value):
                 return False
             if not value["isBinary"] and (value["isTruncated"] or not isinstance(value.get("text"), str)):
                 return False
@@ -511,16 +543,48 @@ def readme_cve_context(readme: str, cve_id: str) -> str:
         return block.group()[:start] + mask_code(block.group(group)) + block.group()[end:]
 
     context = README_CODE_RE.sub(mask_block, readme)
-    return re.sub(r"(?<!`)`(?!`)([^`\n]+)`(?!`)",
-                  lambda match: match.group() if match.group(1).strip().upper() == cve_id
-                  else "`" + mask_code(match.group(1)) + "`", context)
+    context = re.sub(r"(?<!`)`(?!`)([^`\n]+)`(?!`)",
+                     lambda match: match.group() if match.group(1).strip().upper() == cve_id
+                     else "`" + mask_code(match.group(1)) + "`", context)
+    if isinstance(readme, RecoveredReadmeText):
+        excluded = readme_cve_context(readme.exclusion_text, cve_id)
+        if len(context) != len(excluded):
+            raise RuntimeError("README masking changed recovered source positions")
+        return RecoveredReadmeText(context, excluded, readme.markers)
+    return context
 
 
-def readme_has_poc_context(readme: str, cve_id: str, full_name: str = "", *, masked: bool = False) -> bool:
+def readme_poc_spans(readme: str) -> list[tuple[int, int]]:
+    views = (readme, readme.exclusion_text) if isinstance(readme, RecoveredReadmeText) else (readme,)
+    absent: list[tuple[int, int]] = []
+    for view in views:
+        for start in re.finditer(r"\b(?:no|not|without|never)\b", view, re.IGNORECASE):
+            match = POC_ABSENCE_RE.match(view, start.start())
+            if match:
+                absent.append(match.span())
+    absent.sort()
+    merged: list[tuple[int, int]] = []
+    for start, end in absent:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    absent_ends = [end for _, end in merged]
+    positive = []
+    for match in POC_RE.finditer(readme):
+        index = bisect_right(absent_ends, match.start())
+        if index == len(merged) or merged[index][0] >= match.end():
+            positive.append(match.span())
+    return positive
+
+
+def readme_context_checker(readme: str, cve_id: str, full_name: str = "", *,
+                           masked: bool = False) -> Callable[[tuple[int, int] | None], bool]:
     if not masked:
         readme = readme_cve_context(readme, cve_id)
     year, number = cve_id.split("-")[1:]
     pattern = re.compile(rf"\bCVE[-_ ]{re.escape(year)}[-_ ]{re.escape(number)}\b", re.IGNORECASE)
+    cve_matches = []
     for match in pattern.finditer(readme):
         line_start = readme.rfind("\n", 0, match.start()) + 1
         line_end = readme.find("\n", match.end())
@@ -530,31 +594,64 @@ def readme_has_poc_context(readme: str, cve_id: str, full_name: str = "", *, mas
             for url in re.findall(r"https://github\.com/[^\s)>]+", line, re.IGNORECASE)
         }
         linked_repos.discard("")
-        if linked_repos and full_name.lower() not in linked_repos:
-            continue
-        start = max(0, match.start() - 350)
-        end = min(len(readme), match.end() + 350)
-        context = POC_ABSENCE_RE.sub("", readme[start:end])
-        if POC_RE.search(context):
-            return True
-    return False
+        if not linked_repos or full_name.lower() in linked_repos:
+            cve_matches.append(match)
+    cve_starts = [match.start() for match in cve_matches]
+    positive = readme_poc_spans(readme) if cve_matches else []
+    positive_starts = [start for start, _ in positive]
+
+    def has_context(region: tuple[int, int] | None = None) -> bool:
+        index = bisect_left(cve_starts, region[0]) if region else 0
+        while index < len(cve_matches):
+            match = cve_matches[index]
+            index += 1
+            if region is not None and match.start() >= region[1]:
+                break
+            if region is not None and match.end() > region[1]:
+                continue
+            start = max(0, match.start() - 350)
+            end = min(len(readme), match.end() + 350)
+            if region is not None:
+                start = max(start, region[0])
+                end = min(end, region[1])
+            poc_index = bisect_left(positive_starts, start)
+            if poc_index < len(positive) and positive[poc_index][1] <= end:
+                return True
+        return False
+
+    return has_context
+
+
+def readme_has_poc_context(readme: str, cve_id: str, full_name: str = "", *,
+                           masked: bool = False, region: tuple[int, int] | None = None) -> bool:
+    return readme_context_checker(readme, cve_id, full_name, masked=masked)(region)
 
 
 def readme_disclaims_exploit(readme: str, cve_id: str) -> bool:
+    original = readme
+    if isinstance(readme, RecoveredReadmeText):
+        readme = readme.exclusion_text
     if re.search(r"\bsimulation only\b.{0,80}\b(?:bundled|local)\s+mock\s+server\b",
                  readme[:600], re.I | re.S):
         return True
     year, number = cve_id.split("-")[1:]
     separator = r"[-_\s\u2010-\u2015]"
-    denial = re.compile(
-        rf"\b(?:does|do)\s+not\s+exploit\s+CVE{separator}+{year}{separator}+{number}\b",
-        re.IGNORECASE,
-    )
+    identifier = rf"CVE{separator}+{year}{separator}+{number}\b"
+    denial = re.compile(rf"\b(?:does|do)\s+not\s+exploit\s+(?P<id>{identifier})", re.IGNORECASE)
+    intact = re.compile(rf"\b{identifier}", re.IGNORECASE)
     for match in denial.finditer(readme):
+        exact = intact.match(original, match.start("id"))
+        if exact is None or exact.end() != match.end("id"):
+            continue
         context = readme[max(0, match.start() - 240):match.end() + 240]
         if re.search(r"\b(?:dummy|harmless|non[- ]exploit|simulat(?:e|ed|ion))\b", context, re.I):
             return True
     return False
+
+
+def readme_block_has_damage(readme: str, block: re.Match[str]) -> bool:
+    return (isinstance(readme, RecoveredReadmeText)
+            and any(marker in block.group() for marker in readme.markers))
 
 
 def readme_root_run_lines(repo: dict[str, Any], readme: str) -> list[str]:
@@ -563,6 +660,8 @@ def readme_root_run_lines(repo: dict[str, Any], readme: str) -> list[str]:
         return []
     result: list[str] = []
     for block in README_CODE_RE.finditer(readme):
+        if readme_block_has_damage(readme, block):
+            continue
         code = block.group("code") or block.group("html") or ""
         for line in code.splitlines():
             if not RUNNER_RE.search(line):
@@ -576,7 +675,10 @@ def readme_root_run_lines(repo: dict[str, Any], readme: str) -> list[str]:
 def readme_has_poc_snippet(readme: str, cve_id: str, full_name: str) -> bool:
     """A request or source snippet, rather than a command for an absent tool."""
     context_text = readme_cve_context(readme, cve_id)
+    context_checker = None
     for block in README_CODE_RE.finditer(readme):
+        if readme_block_has_damage(readme, block):
+            continue
         code = block.group("code") or block.group("html") or ""
         if not re.search(
             r"(?m)^\s*(?:#include\s*[<\"]|(?:from\s+\S+\s+)?import\s+\S+|"
@@ -643,8 +745,10 @@ def readme_has_poc_snippet(readme: str, cve_id: str, full_name: str) -> bool:
                 actions.append(line)
         if not actions:
             continue
-        context = context_text[max(0, block.start() - 350):block.end() + 350]
-        if readme_has_poc_context(context, cve_id, full_name, masked=True):
+        region = (max(0, block.start() - 350), min(len(context_text), block.end() + 350))
+        if context_checker is None:
+            context_checker = readme_context_checker(context_text, cve_id, full_name, masked=True)
+        if context_checker(region):
             return True
     return False
 
@@ -663,10 +767,19 @@ def description_candidate_plausible(repo: dict[str, Any], cve_id: str) -> bool:
            for entry in entries):
         return True
     readme = readme_text(repo)
+    cve_matches = list(exact.finditer(readme))
+    cve_starts = [match.start() for match in cve_matches]
+    positive = readme_poc_spans(readme)
+    positive_starts = [start for start, _ in positive]
     for block in README_CODE_RE.finditer(readme):
+        if readme_block_has_damage(readme, block):
+            continue
         code = block.group("code") or block.group("html") or ""
-        context = readme[max(0, block.start() - 500):block.end() + 200]
-        if (cve_id in extract_cves(context) and POC_RE.search(context)
+        start, end = max(0, block.start() - 500), min(len(readme), block.end() + 200)
+        cve_index = bisect_left(cve_starts, start)
+        poc_index = bisect_left(positive_starts, start)
+        if (cve_index < len(cve_matches) and cve_matches[cve_index].end() <= end
+                and poc_index < len(positive) and positive[poc_index][1] <= end
                 and (re.search(r"(?m)^\s*(?:GET|POST|PUT|PATCH|DELETE)\s+/\S*\s+HTTP/", code)
                      or re.search(r"\bcurl\b[^\n]*(?:--data\b|\s-d\s|\s-X\s+(?:POST|PUT))", code)
                      or re.search(r"\brequests\.post\s*\(|\.sendall\s*\(", code)
@@ -678,9 +791,12 @@ def description_candidate_plausible(repo: dict[str, Any], cve_id: str) -> bool:
                for entry in entries):
         return False
     for block in README_CODE_RE.finditer(readme):
+        if readme_block_has_damage(readme, block):
+            continue
         code = block.group("code") or block.group("html") or ""
-        context = readme[max(0, block.start() - 500):block.end() + 200]
-        if (cve_id in extract_cves(context)
+        start, end = max(0, block.start() - 500), min(len(readme), block.end() + 200)
+        cve_index = bisect_left(cve_starts, start)
+        if (cve_index < len(cve_matches) and cve_matches[cve_index].end() <= end
                 and re.search(r"\bexploit\b", code, re.I)
                 and re.search(r"https?://\S+", code)
                 and re.search(r"--(?:mode\s+(?:exec|shell)|cmd|command|exec|shell)\b", code, re.I)):
@@ -699,7 +815,15 @@ def readme_source_path_cves(repo: dict[str, Any]) -> set[str]:
     roots = {str(entry.get("name") or "") for entry in ((repo.get("root") or {}).get("entries") or [])
              if entry.get("type") == "tree"}
     return {
-        cve for match in README_SOURCE_PATH_RE.finditer(readme_text(repo))
+        cve for field in README_PATHS
+        for value in [repo.get(field)]
+        if isinstance(value, dict) and value.get("isBinary") is not True
+        and isinstance(value.get("text"), str)
+        for token in re.finditer(r"\S+", value["text"])
+        for markers in [value.get("_invalid_utf8_markers")
+                        or getattr(value["text"], "markers", ())]
+        if not any(marker in token.group() for marker in markers)
+        for match in README_SOURCE_PATH_RE.finditer(token.group())
         for path in [match.group()]
         if path.split("/", 1)[0] in roots and source_artifacts.valid_path(path)
         for cve in extract_cves(normalise_identity(path))
@@ -888,12 +1012,17 @@ def readme_old_cve_candidates(repo: dict[str, Any], newest_old_year: int) -> set
     if len(ids) > 5:
         # Collections can mention thousands of CVEs. Only inspect IDs with
         # an exact local source path, root artifact, or PoC code block.
-        snippets = {
-            cve for block in README_CODE_RE.finditer(readme)
-            for context in [readme[max(0, block.start() - 350):block.end() + 350]]
-            if POC_RE.search(context)
-            for cve in extract_cves(context)
-        }
+        positive = readme_poc_spans(readme)
+        positive_starts = [start for start, _ in positive]
+        snippets = set()
+        for block in README_CODE_RE.finditer(readme):
+            if readme_block_has_damage(readme, block):
+                continue
+            start = max(0, block.start() - 350)
+            end = min(len(readme), block.end() + 350)
+            index = bisect_left(positive_starts, start)
+            if index < len(positive) and positive[index][1] <= end:
+                snippets.update(extract_cves(readme[start:end]))
         ids &= source_paths | root_ids | snippets | source_artifacts.reviewed_cves(name)
     return {cve for cve in ids if (
         cve in source_paths and readme_has_poc_context(readme, cve, name)
@@ -1430,7 +1559,8 @@ class GitHubClient:
             raise GitHubRateLimitError(f"GitHub GraphQL quota is nearly exhausted; resets at {rate.get('resetAt')}")
         return search
 
-    def fetch_blob_text(self, full_name: str, oid: str) -> str:
+    def fetch_blob_text(self, full_name: str, oid: str, *,
+                        avoid_chars: Collection[str] = ()) -> tuple[str, tuple[str, str] | None]:
         if not isinstance(oid, str) or not source_artifacts.valid_revision(oid):
             raise RuntimeError(f"GitHub README blob ID is invalid for {full_name}")
         url = f"https://api.github.com/repos/{quote(full_name, safe='/')}/git/blobs/{oid}"
@@ -1447,25 +1577,69 @@ class GitHubClient:
                 or not isinstance(payload.get("content"), str)):
             raise RuntimeError(f"GitHub README blob response is invalid for {full_name}")
         try:
-            content = base64.b64decode(re.sub(r"\s+", "", payload["content"]), validate=True)
+            encoded = payload["content"].replace("\r", "").replace("\n", "")
+            content = base64.b64decode(encoded, validate=True)
+            if base64.b64encode(content).decode("ascii") != encoded:
+                raise RuntimeError(f"GitHub README blob content is invalid for {full_name}")
             if (len(content) != payload["size"]
                     or source_artifacts.git_blob_oid(content, oid) != oid):
                 raise RuntimeError(f"GitHub README blob content does not match {oid} for {full_name}")
-            return content.decode("utf-8")
-        except (binascii.Error, UnicodeDecodeError) as exc:
+            try:
+                return content.decode("utf-8"), None
+            except UnicodeDecodeError:
+                decoded = content.decode("utf-8", errors="surrogateescape")
+                invalid = sum("\udc80" <= char <= "\udcff" for char in decoded)
+                if ("\x00" in decoded or not any(char.isalnum() for char in decoded)
+                        or invalid > max(1, len(decoded) // 100)):
+                    raise RuntimeError(f"GitHub README blob content is invalid for {full_name}")
+                used = set(decoded) | set(avoid_chars)
+                word = next((chr(code) for code in range(0x20000, 0x2a6e0)
+                             if chr(code) not in used), None)
+                separator = next((chr(code) for code in range(0xe000, 0xf900)
+                                  if chr(code) not in used), None)
+                if word is None or separator is None:
+                    raise RuntimeError(f"GitHub README blob content is invalid for {full_name}")
+                cve_starts: set[int] = set()
+                cve_ends: set[int] = set()
+                for match in CVE_RE.finditer(decoded):
+                    if is_valid_cve(f"CVE-{match.group('year')}-{match.group('number')}"):
+                        cve_starts.add(match.start())
+                        cve_ends.add(match.end())
+                def replace_damage(match: re.Match[str]) -> str:
+                    before = decoded[match.start() - 1] if match.start() else ""
+                    after = decoded[match.end()] if match.end() < len(decoded) else ""
+                    before_word = before.isalnum() or before == "_"
+                    after_word = after.isalnum() or after == "_"
+                    if match.end() in cve_starts and (not before_word or match.start() in cve_ends):
+                        return separator
+                    return word if before_word or after_word else separator
+                recovered = re.sub(r"[\udc80-\udcff]+", replace_damage, decoded)
+                print(f"::warning::GitHub README blob for {full_name} contains {invalid} invalid UTF-8 bytes")
+                return recovered, (word, separator)
+        except (binascii.Error, ValueError, UnicodeDecodeError) as exc:
             raise RuntimeError(f"GitHub README blob content is invalid for {full_name}") from exc
 
     def recover_readme_blobs(self, full_name: str, repo: dict[str, Any],
                              root_types: dict[str, str] | None = None) -> None:
+        used_chars = {
+            char for field in README_PATHS for value in [repo.get(field)]
+            if isinstance(value, dict) and isinstance(value.get("text"), str)
+            for char in value["text"]
+        }
         for field, path in README_PATHS.items():
             if root_types is not None and root_types.get(path) != "blob":
                 continue
             value = repo.get(field)
             if (isinstance(value, dict) and value.get("__typename") == "Blob"
-                    and value.get("isBinary") is False
-                    and (value.get("isTruncated") is True or not isinstance(value.get("text"), str))):
-                value["text"] = self.fetch_blob_text(full_name, value.get("oid"))
+                    and readme_blob_fields_valid(value) and value["isBinary"] is False
+                    and (value["isTruncated"] or value["text"] is None)):
+                text, markers = self.fetch_blob_text(full_name, value.get("oid"),
+                                                     avoid_chars=used_chars)
+                value["text"] = text
                 value["isTruncated"] = False
+                used_chars.update(text)
+                if markers is not None:
+                    value["_invalid_utf8_markers"] = markers
 
     def fetch_readmes(
         self,
