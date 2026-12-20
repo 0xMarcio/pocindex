@@ -31100,3 +31100,4 @@ CVE-2026-143945 - https://github.com/olise-j/CVE-2026-143945-poc
 CVE-2026-66748 - https://github.com/arielmazor/CVE-2026-66748
 CVE-2026-114461 - https://github.com/shinyColumn/CVE-2026-114461
 CVE-2026-127227 - https://github.com/BlackHatExploitation/CVE-2026-127227
+CVE-2026-99491 - https://github.com/aeroheaven/cve-2026-99491-kernel-elevate
