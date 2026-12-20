@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
 import html
 import io
 import json
@@ -610,6 +611,10 @@ def build_nuclei(cve_entries: List[Dict[str, object]]) -> Dict[str, object]:
     stored = json.loads(NUCLEI_INPUT.read_text(encoding="utf-8"))
     have = {str(entry["cve"]) for entry in cve_entries}
     keep = ("severity", "cvss", "cvss_vector", "cwe")
+    for cve, value in stored.items():
+        if cve in have and "cvss" in value and (
+                type(value["cvss"]) not in (int, float) or not 0 <= value["cvss"] <= 10):
+            raise ValueError(f"Invalid Nuclei score for {cve}")
     return {
         cve: {field: value[field] for field in keep if field in value}
         for cve, value in stored.items()
@@ -769,6 +774,27 @@ def write_json(path: Path, data, *, indent: Optional[int] = None) -> None:
                   separators=None if indent else (",", ":"))
 
 
+def validated_refresh_time(value: object, generated: datetime) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("Invalid index refresh time")
+    stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if stamp.tzinfo is None or stamp.utcoffset() is None:
+        raise ValueError("Index refresh time has no timezone")
+    if stamp > generated:
+        raise ValueError("Index refresh time is after the site build")
+    return stamp.astimezone(timezone.utc).isoformat()
+
+
+def output_digests(paths: list[Path]) -> dict[str, str]:
+    digests = {}
+    for path in paths:
+        with path.open("rb") as handle:
+            digests[path.name] = hashlib.file_digest(handle, "sha256").hexdigest()
+    return digests
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build the CVE PoC site data files")
     parser.add_argument("--offline", action="store_true", help="Validate tracked inputs without network or output writes")
@@ -834,23 +860,22 @@ def main() -> int:
     frontpage_candidates = build_trending(blacklist)
     trending_items = enrich_trending(frontpage_candidates, repo_meta, kev, indexed)
     landed_items = build_landed(cve_payload, repo_meta, kev, ledger, candidates=frontpage_candidates)
+    generated = datetime.now(timezone.utc)
     refreshed = None
     if DISCOVERY_STATE.exists():
         value = json.loads(DISCOVERY_STATE.read_text(encoding="utf-8")).get("refreshed")
-        if value is not None:
-            if not isinstance(value, str):
-                raise ValueError("Invalid index refresh time")
-            stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
-            if stamp.tzinfo is None:
-                raise ValueError("Index refresh time has no timezone")
-            refreshed = stamp.astimezone(timezone.utc).isoformat()
+        refreshed = validated_refresh_time(value, generated)
     feed = {
-        "generated": datetime.now(timezone.utc).isoformat(),
+        "generated": generated.isoformat(),
         "total_cves": total_cves,
         "with_pocs": len(cve_payload),
         "items": trending_items,
         "landed": landed_items,
         "ranking": "stars_weighted_by_artifact_release_age",
+        "files": output_digests([
+            CVE_OUTPUT, REPO_META_OUTPUT, CVSS_OUTPUT, ADVISORIES_OUTPUT,
+            NUCLEI_OUTPUT, KEV_OUTPUT, EPSS_OUTPUT, DOCS_DIR / "archives.json",
+        ]),
     }
     if refreshed:
         feed["refreshed"] = refreshed
