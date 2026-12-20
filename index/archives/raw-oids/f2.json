@@ -18,9 +18,9 @@
       "next_check_at": "2026-12-27T05:06:20Z"
     },
     "https://raw.githubusercontent.com/k52-ai/cve-2018-7600/90f6493de118a883291eaedc2664f9b1b26c6130/drupal.py": {
-      "checked_at": "2026-12-13T04:28:13Z",
+      "checked_at": "2026-12-20T06:47:06Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:13Z"
+      "next_check_at": "2026-12-27T06:47:06Z"
     },
     "https://raw.githubusercontent.com/proxy0x/cve-2026-111497/92b1d1dcdff8234813a41b67472e230c8b1d87f6/attacker/poc.py": {
       "checked_at": "2026-12-13T04:29:34Z",

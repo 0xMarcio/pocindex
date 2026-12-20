@@ -14,9 +14,9 @@
       "next_check_at": "2026-12-27T05:53:30Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-4631/4a72c1df1fa2ec23881eaf9bcd8a6ec02243335f/scanner.py": {
-      "checked_at": "2026-12-13T04:28:01Z",
+      "checked_at": "2026-12-20T06:46:59Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:01Z"
+      "next_check_at": "2026-12-27T06:46:59Z"
     },
     "https://raw.githubusercontent.com/mr-ochobot/cve-2016-5195/9dc58d6f8452dac8511d7fa7a08b63c93e300ef3/dirtycow.c": {
       "checked_at": "2026-12-13T04:29:06Z",

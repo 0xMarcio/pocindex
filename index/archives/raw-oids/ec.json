@@ -17,14 +17,14 @@
       "oid": "752f8441b1a18002d7f8f0114b4a8d91d2f00c58"
     },
     "https://raw.githubusercontent.com/mrdark-ops/cve-2026-40281-exploit/6c1eea51cb84f9a1c272b0b194e828a3270c13db/CVE-2026-40281.py": {
-      "checked_at": "2026-12-13T04:29:07Z",
+      "checked_at": "2026-12-20T06:47:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:29:07Z"
+      "next_check_at": "2026-12-27T06:47:11Z"
     },
     "https://raw.githubusercontent.com/pimentelabylio-png/ps4silversuidsss/3f05d1173fbd8b4855c55b25dcb0dea751dfcee2/exploit.html": {
-      "checked_at": "2026-12-13T04:29:32Z",
+      "checked_at": "2026-12-20T06:47:12Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:29:32Z"
+      "next_check_at": "2026-12-27T06:47:12Z"
     }
   },
   "version": 1

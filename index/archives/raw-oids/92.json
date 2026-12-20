@@ -32,9 +32,9 @@
       "next_check_at": "2026-12-27T05:53:17Z"
     },
     "https://raw.githubusercontent.com/k52-ai/cve-2026-83627/50938783aec54097fd317fe9bfc9ab97ed03e330/CVE-2026-83627.py": {
-      "checked_at": "2026-12-13T04:28:14Z",
+      "checked_at": "2026-12-20T06:47:07Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:14Z"
+      "next_check_at": "2026-12-27T06:47:07Z"
     },
     "https://raw.githubusercontent.com/lowlevelsec/avm-fritz-box-cve-2024-54767-exploit/f13df244d247687a701b48b726f3e33ef8634533/xml_request.py": {
       "checked_at": "2026-12-13T04:28:45Z",
@@ -45,9 +45,9 @@
       "oid": "221f824f7a2b9da3fa5577679d7934a6fed58b28"
     },
     "https://raw.githubusercontent.com/setuju/cve-2026-109618-research/619d19e6beffa00504d8a29825ee7bbe1836a120/check_prerequisites.py": {
-      "checked_at": "2026-12-13T04:30:10Z",
+      "checked_at": "2026-12-20T06:47:13Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:10Z"
+      "next_check_at": "2026-12-27T06:47:14Z"
     }
   },
   "version": 1

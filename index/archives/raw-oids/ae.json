@@ -34,9 +34,9 @@
       "oid": "fbf4037bc09ad6976c505636f22e655aa6f7e9e4"
     },
     "https://raw.githubusercontent.com/saretawa/cve-2026-40489/9a5b55381334ad5bf5b418124dbf98fc74bbe3e1/exploit.py": {
-      "checked_at": "2026-12-13T04:30:06Z",
+      "checked_at": "2026-12-20T06:47:13Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:07Z"
+      "next_check_at": "2026-12-27T06:47:13Z"
     },
     "https://raw.githubusercontent.com/vux06/php2shell-poc/59be0068c29655295c84962b5567494a7a46a19e/poc_109618.py": {
       "checked_at": "2026-12-13T04:31:05Z",

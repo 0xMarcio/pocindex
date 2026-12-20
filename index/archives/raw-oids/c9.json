@@ -22,9 +22,9 @@
       "oid": "fff34bb44dc1c73947990a71425d1f07cad91b2e"
     },
     "https://raw.githubusercontent.com/zerodayevil/cve-2026-41096-poc/00bc533194ba461338fee3aa3e68bfd7e7069b2c/poc.py": {
-      "checked_at": "2026-12-13T04:31:31Z",
+      "checked_at": "2026-12-20T06:47:17Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:31:31Z"
+      "next_check_at": "2026-12-27T06:47:17Z"
     }
   },
   "version": 1

@@ -18,9 +18,9 @@
       "oid": "ef6949c744f9fecae3eadfda3bb14ac6ad1dc72d"
     },
     "https://raw.githubusercontent.com/sorganeil/duplicate2shell-cve-2026-123751-cve-2026-39755/05204b1bee8a8ef5070219746681884c1d385ab3/duplicate2shell.py": {
-      "checked_at": "2026-12-13T04:30:23Z",
+      "checked_at": "2026-12-20T06:47:14Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:23Z"
+      "next_check_at": "2026-12-27T06:47:15Z"
     }
   },
   "version": 1

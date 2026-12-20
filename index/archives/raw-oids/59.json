@@ -9,9 +9,9 @@
       "oid": "7213cc9c779e8d921b9263f2c843daec330b967c"
     },
     "https://raw.githubusercontent.com/markutell/cve-2023-33107-so51a/4cdc5c13e896fa4e032934d43fa686f53f78f25c/src/keymaster_device_state.c": {
-      "checked_at": "2026-12-13T04:28:55Z",
+      "checked_at": "2026-12-20T06:47:10Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:55Z"
+      "next_check_at": "2026-12-27T06:47:10Z"
     },
     "https://raw.githubusercontent.com/mr-ochobot/hikvision-cctv-poc/d2b0766fbfd94ec602f8a9075bad9a65d941a6c3/hikvision.py": {
       "checked_at": "2026-12-13T04:29:06Z",

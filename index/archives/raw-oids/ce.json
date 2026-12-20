@@ -25,9 +25,9 @@
       "oid": "989c8c4e71d086c7b72ed71e8142db9bf42af641"
     },
     "https://raw.githubusercontent.com/sorganeil/duplicate2shell-cve-2026-123751/05204b1bee8a8ef5070219746681884c1d385ab3/duplicate2shell.py": {
-      "checked_at": "2026-12-13T04:30:23Z",
+      "checked_at": "2026-12-20T06:47:15Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:30:24Z"
+      "next_check_at": "2026-12-27T06:47:15Z"
     },
     "https://raw.githubusercontent.com/yodontan/cve-2026-98260-harmonyos-applicability/be06a0d4ef08acdb75af4decc3019f887f37e4aa/tools/probe/appdomain/probe_napi.c": {
       "checked_at": "2026-12-13T04:31:22Z",

@@ -18,9 +18,9 @@
       "next_check_at": "2026-12-27T05:06:15Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-46364/4625dea31249e21c33005dda47326661ad4d312f/scanner.py": {
-      "checked_at": "2026-12-13T04:28:02Z",
+      "checked_at": "2026-12-20T06:47:00Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:02Z"
+      "next_check_at": "2026-12-27T06:47:00Z"
     },
     "https://raw.githubusercontent.com/segfo/php2shell-poc/f51d712f0c1ab5753828f10035e4ad6fa517941a/poc/verify_oom_trigger.py": {
       "checked_at": "2026-12-13T04:30:08Z",

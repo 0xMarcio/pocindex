@@ -13,9 +13,9 @@
       "oid": "b2879c2672f00bf78488fc141bfbe673ce48dc89"
     },
     "https://raw.githubusercontent.com/luckyfishono/php2shell-test-poc/fd2800ccbef7e75f7995776ad69741b11d49da4b/exploit.py": {
-      "checked_at": "2026-12-13T04:28:46Z",
+      "checked_at": "2026-12-20T06:47:09Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:46Z"
+      "next_check_at": "2026-12-27T06:47:10Z"
     },
     "https://raw.githubusercontent.com/rajdave69/cve-2025-9974/5995a707168f34379fdefaef3c74b559ceefb29c/poc.py": {
       "checked_at": "2026-12-13T04:29:44Z",
@@ -26,9 +26,9 @@
       "oid": "ed8fee2bc882ba8ed133018fc59e58f0f4967f96"
     },
     "https://raw.githubusercontent.com/woshigenm/cve-2026-89633/e967d91e8dd28caddd8d9b2c175089045d4cba7e/src/exp/pipesearch.c": {
-      "checked_at": "2026-12-13T04:31:11Z",
+      "checked_at": "2026-12-20T06:47:16Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:31:12Z"
+      "next_check_at": "2026-12-27T06:47:16Z"
     }
   },
   "version": 1

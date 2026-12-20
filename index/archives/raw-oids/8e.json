@@ -10,9 +10,9 @@
       "next_check_at": "2026-12-27T05:53:24Z"
     },
     "https://raw.githubusercontent.com/k52-ai/cve-2026-63030/207b72eda8dd9a2d1a66e12287b57aef0b5e6f55/script.go": {
-      "checked_at": "2026-12-13T04:28:13Z",
+      "checked_at": "2026-12-20T06:47:07Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:14Z"
+      "next_check_at": "2026-12-27T06:47:07Z"
     },
     "https://raw.githubusercontent.com/lushinshang/php2shell-cve-2026-109618/52f8e07e14ed0cdc4e1ff90c86c43003871175ad/index.html": {
       "checked_at": "2026-12-13T04:28:47Z",

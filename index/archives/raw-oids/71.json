@@ -10,9 +10,9 @@
       "next_check_at": "2026-12-27T05:53:27Z"
     },
     "https://raw.githubusercontent.com/kjry8sb/php2shell-wordpress-rce-fullchain/63fcf3d44fceec756208abdec800905af70eb892/exploit.py": {
-      "checked_at": "2026-12-13T04:28:20Z",
+      "checked_at": "2026-12-20T06:47:08Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:20Z"
+      "next_check_at": "2026-12-27T06:47:08Z"
     },
     "https://raw.githubusercontent.com/ll1a4x/sshhole-lab/68d5225e88ea6e536f9b3e07115b54c68c76d67e/exploit.sh": {
       "checked_at": "2026-12-13T04:28:35Z",

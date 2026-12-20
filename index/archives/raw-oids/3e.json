@@ -18,9 +18,8 @@
       "oid": "69e72b6b3fce3654fdb639ad701e2faaff613f8c"
     },
     "https://raw.githubusercontent.com/puropwn1337/php2shell/23b8561f03710b3fe7b4a77affc94965828930b1/poc.py": {
-      "checked_at": "2026-12-13T04:29:36Z",
-      "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:29:36Z"
+      "checked_at": "2026-12-20T06:47:12Z",
+      "oid": "3c400d1b15bb80aad5e25fea42d068906d9ea2e8"
     },
     "https://raw.githubusercontent.com/ushst/cve-2026-54121-adcs-chase-nxc/70a292aa9426b4ebb2222468a69e560c6ede3c8a/_certighost/certighost.py": {
       "checked_at": "2026-12-13T04:30:59Z",

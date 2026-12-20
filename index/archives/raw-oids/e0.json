@@ -28,9 +28,9 @@
       "next_check_at": "2026-12-27T05:53:24Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-6279/8f751970feff7136fc9265c8f91f316d753078c6/scanner.py": {
-      "checked_at": "2026-12-13T04:28:04Z",
+      "checked_at": "2026-12-20T06:47:02Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:05Z"
+      "next_check_at": "2026-12-27T06:47:03Z"
     },
     "https://raw.githubusercontent.com/q99266/nemesiis-poc/57a6de8642fd8832d62e159bc849f0e479603087/nemesiis-aabyss-exploit.py": {
       "checked_at": "2026-12-13T04:29:36Z",

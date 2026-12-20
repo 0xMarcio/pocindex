@@ -23,9 +23,9 @@
       "next_check_at": "2026-12-27T05:53:28Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-47668/9cf5744bafd7c37c872b6e11232141ae9f117602/scanner.py": {
-      "checked_at": "2026-12-13T04:28:03Z",
+      "checked_at": "2026-12-20T06:47:01Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-20T04:28:03Z"
+      "next_check_at": "2026-12-27T06:47:01Z"
     },
     "https://raw.githubusercontent.com/kaiqui/easy-paypal-donation-cwe862-poc/814ff1bb342502f42388bc3d7d03d229f7739ffc/reproduce.sh": {
       "checked_at": "2026-12-13T04:28:15Z",
