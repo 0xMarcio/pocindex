@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -135,6 +136,19 @@ class RepositoryMetadataTests(unittest.TestCase):
                 metadata.remember([{**base, 'id': 12}])
                 self.assertEqual(json.loads(cache.read_text()), {name: [99, '2026-12-20']})
                 self.assertNotIn(name, json.loads(state.read_text())['retries'])
+
+    def test_rest_observations_cannot_rewrite_malformed_cached_rows(self):
+        invalid = '{"owner/bad":[null,"2026-12-19"]}'
+        with tempfile.TemporaryDirectory() as directory:
+            cache, state = Path(directory) / 'metadata.json', Path(directory) / 'state.json'
+            cache.write_text(invalid)
+            with patch.multiple(metadata, METADATA=cache, STATE=state), \
+                    patch.object(build_site, 'build_cve_list', return_value=([], 0)):
+                with self.assertRaisesRegex(ValueError, 'Invalid repository metadata'):
+                    metadata.remember([{'html_url': 'https://github.com/owner/good',
+                                        'stargazers_count': 1, 'pushed_at': '2026-12-20T00:00:00Z'}])
+            self.assertEqual(cache.read_text(), invalid)
+            self.assertFalse(state.exists())
 
     def test_null_graphql_identity_preserves_cached_archive_metadata(self):
         name = 'owner/archived'
@@ -374,66 +388,42 @@ class RepositoryMetadataTests(unittest.TestCase):
                 published[0] = [{'poc': [archive]}]
                 self.assertEqual(metadata.outstanding_repository_metadata(), {name})
 
-    def test_new_archive_after_metadata_check_rejects_replacement_stars(self):
-        name, cve = 'owner/archived', 'CVE-2026-1234'
-        source = f'https://github.com/{name}/blob/main/poc.py'
-        archive = f'https://web.archive.org/web/20261220000000/{source}'
-        published = [[{'cve': cve, 'poc': [source]}]]
-        checked = []
+    def test_confirmed_retry_is_due_at_six_hour_boundary(self):
+        name = 'owner/disabled'
+        start = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
+        row = metadata.confirmed_missing_row(4, start)
+        self.assertEqual(row, {'attempts': 4, 'after': '2026-12-20T18:00:00+00:00',
+                               'unverified': False})
 
-        def survey(selected, _client, ids):
-            checked.append((selected, ids))
-            if not ids:
-                return {name: [99, '2026-12-20']}, set(), set(), set()
-            return {}, set(), {name}, {name}
+        class Clock(datetime):
+            current = start
+
+            @classmethod
+            def now(cls, tz=None):
+                return cls.current
 
         with tempfile.TemporaryDirectory() as directory:
             cache, state = Path(directory) / 'metadata.json', Path(directory) / 'state.json'
-            cache.write_text(json.dumps({name: [1, '2026-12-19']}))
-            with patch.multiple(metadata, METADATA=cache, STATE=state), \
-                    patch.multiple(build_site, build_cve_list=lambda _: (published[0], 1),
+            cache.write_text('{}')
+            state.write_text(json.dumps({'retries': {name: row}}))
+            with patch.multiple(metadata, METADATA=cache, STATE=state, datetime=Clock), \
+                    patch.multiple(build_site, build_cve_list=lambda _: ([], 0),
                                    build_trending=lambda _: [], build_landed=lambda *args: []), \
-                    patch('releases.load_ledger', return_value={'old': {
-                        'cve': cve, 'url': source, 'repo': 12}}), \
-                    patch('archive_pocs.load_records', return_value={}), \
-                    patch.object(metadata, 'survey', side_effect=survey), \
+                    patch.object(metadata.link_health, 'load', return_value={
+                        'repositories': {name: start.isoformat()}, 'urls': {}}), \
                     patch.object(metadata.link_health, 'record'), \
-                    patch('audit_poc_links.prune_unavailable',
-                          side_effect=lambda: published.__setitem__(0, [{'cve': cve, 'poc': [archive]}])), \
+                    patch.object(metadata, 'survey', return_value=({}, set(), set(), set())) as survey, \
+                    patch('audit_poc_links.prune_unavailable'), \
                     patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                     patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
-                self.assertEqual(metadata.main(), 1)
-            self.assertEqual(checked, [([name], {}), ([name], {name: {'12'}})])
-            self.assertEqual(json.loads(cache.read_text()), {})
-            self.assertTrue(json.loads(state.read_text())['retries'][name]['unverified'])
+                Clock.current = start + timedelta(hours=6, seconds=-1)
+                self.assertEqual(metadata.main(), 0)
+                self.assertEqual(survey.call_args.args[0], [])
+                Clock.current = start + timedelta(hours=6)
+                self.assertEqual(metadata.main(), 0)
+                self.assertEqual(survey.call_args.args[0], [name])
 
-    def test_new_archive_with_unknown_identity_drops_unverified_stars(self):
-        name, cve = 'owner/archived', 'CVE-2026-1234'
-        source = f'https://github.com/{name}/blob/main/poc.py'
-        archive = f'https://web.archive.org/web/20261220000000/{source}'
-        published = [[{'cve': cve, 'poc': [source]}]]
-        with tempfile.TemporaryDirectory() as directory:
-            cache, state = Path(directory) / 'metadata.json', Path(directory) / 'state.json'
-            cache.write_text(json.dumps({name: [1, '2026-12-19']}))
-            with patch.multiple(metadata, METADATA=cache, STATE=state), \
-                    patch.multiple(build_site, build_cve_list=lambda _: (published[0], 1),
-                                   build_trending=lambda _: [], build_landed=lambda *args: []), \
-                    patch('releases.load_ledger', return_value={'old': {
-                        'cve': cve, 'url': source, 'repo': 12}}), \
-                    patch('archive_pocs.load_records', return_value={}), \
-                    patch.object(metadata, 'survey', side_effect=[
-                        ({name: [99, '2026-12-20']}, set(), set(), set()),
-                        ({}, set(), {name}, set())]), \
-                    patch.object(metadata.link_health, 'record'), \
-                    patch('audit_poc_links.prune_unavailable',
-                          side_effect=lambda: published.__setitem__(0, [{'cve': cve, 'poc': [archive]}])), \
-                    patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
-                    patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
-                self.assertEqual(metadata.main(), 1)
-            self.assertEqual(json.loads(cache.read_text()), {})
-            self.assertTrue(json.loads(state.read_text())['retries'][name]['unverified'])
-
-    def test_public_get_clears_old_suppression_but_not_unknown_metadata(self):
+    def test_public_get_keeps_archived_suppression_until_metadata_recovers(self):
         name = 'owner/returned'
         public = f'https://github.com/{name}'
         archive = f'https://web.archive.org/web/20261220000000/{public}/blob/main/poc.py'
@@ -465,13 +455,14 @@ class RepositoryMetadataTests(unittest.TestCase):
                     patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                     patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
                 self.assertEqual(metadata.main(), 1)
-                self.assertNotIn(name, health_state['repositories'])
+                self.assertIn(name, health_state['repositories'])
                 saved = json.loads(state.read_text())
                 self.assertTrue(saved['retries'][name]['unverified'])
                 saved['retries'][name]['after'] = '2000-01-01T00:00:00+00:00'
                 state.write_text(json.dumps(saved))
                 phase[0] = 1
                 self.assertEqual(metadata.main(), 0)
+            self.assertNotIn(name, health_state['repositories'])
             self.assertNotIn(name, json.loads(state.read_text())['retries'])
 
     def test_pruning_reconciles_published_retry_with_surviving_archive(self):
