@@ -31098,3 +31098,5 @@ CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/98d20300b7bd
 CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/98d20300b7bd93734db280b4c86db8a4a7a5b200
 CVE-2026-143945 - https://github.com/olise-j/CVE-2026-143945-poc
 CVE-2026-66748 - https://github.com/arielmazor/CVE-2026-66748
+CVE-2026-114461 - https://github.com/shinyColumn/CVE-2026-114461
+CVE-2026-127227 - https://github.com/BlackHatExploitation/CVE-2026-127227
