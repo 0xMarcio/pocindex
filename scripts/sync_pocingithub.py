@@ -44,6 +44,7 @@ from update_cves import (
     qualifying_repo_cves,
     repository_is_nonpublic,
     README_FIELDS,
+    readme_objects_complete,
     attach_source_artifacts,
     append_inventory,
     replace_section,
@@ -144,6 +145,8 @@ def describe(client: GitHubClient, names: list[str]) -> dict[str, dict]:
     for index, name in enumerate(names):
         repo = data.get(f"r{index}")
         if repo and not repository_is_nonpublic(repo):
+            if not readme_objects_complete(repo, require_fields=True):
+                raise RuntimeError(f"GitHub README content is incomplete for {name}")
             described[name] = repo
     return described
 

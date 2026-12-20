@@ -15,10 +15,10 @@ import update_cves
 
 class GitHubResponseTests(unittest.TestCase):
     def readers(self):
-        client = update_cves.GitHubClient("test")
         return (
-            ("repo0", update_cves, lambda: client.fetch_readmes(["owner/repo"])),
-            ("r0", sync_pocingithub, lambda: sync_pocingithub.describe(client, ["owner/repo"])),
+            ("repo0", update_cves, lambda: update_cves.GitHubClient("test").fetch_readmes(["owner/repo"])),
+            ("r0", sync_pocingithub,
+             lambda: sync_pocingithub.describe(update_cves.GitHubClient("test"), ["owner/repo"])),
         )
 
     def test_operational_graphql_errors_are_not_missing_repositories(self) -> None:
@@ -30,9 +30,14 @@ class GitHubResponseTests(unittest.TestCase):
             ):
                 with self.subTest(reader=alias, error=error["message"]):
                     payload = {"data": {alias: None, "rateLimit": {"remaining": 100}}, "errors": [error]}
-                    with patch.object(module, "http_json", return_value=payload):
-                        with self.assertRaises(RuntimeError):
-                            read()
+                    with patch.object(module, "http_json", return_value=payload) as fetch:
+                        if alias == "repo0" and error.get("path") == [alias, "root"]:
+                            result = read()
+                            self.assertIn("Nested lookup failed", result[4]["owner/repo"])
+                        else:
+                            with self.assertRaises(RuntimeError):
+                                read()
+                        fetch.assert_called_once()
 
     def test_missing_repository_is_tolerated(self) -> None:
         for alias, module, read in self.readers():
@@ -54,20 +59,33 @@ class GitHubResponseTests(unittest.TestCase):
                     read()
 
     def test_deleted_repository_does_not_discard_other_batch_results(self) -> None:
-        client = update_cves.GitHubClient("test")
         names = ["owner/deleted", "owner/repo"]
         for prefix, module, read in (
-            ("repo", update_cves, lambda: client.fetch_readmes(names)),
-            ("r", sync_pocingithub, lambda: sync_pocingithub.describe(client, names)),
+            ("repo", update_cves, lambda: update_cves.GitHubClient("test").fetch_readmes(names)),
+            ("r", sync_pocingithub,
+             lambda: sync_pocingithub.describe(update_cves.GitHubClient("test"), names)),
         ):
+            sibling = {"defaultBranchRef": {"target": {"oid": "a" * 40}},
+                       "root": {"entries": [{"name": "README.md", "type": "blob"}]},
+                       **{field: None for field in update_cves.README_PATHS},
+                       "readmeMd": {"__typename": "Blob", "text": "PoC",
+                                    "isBinary": False, "isTruncated": False}}
             payload = {
-                "data": {f"{prefix}0": None, f"{prefix}1": {"readmeMd": {"text": "PoC"}},
+                "data": {f"{prefix}0": None, f"{prefix}1": sibling,
                          "rateLimit": {"remaining": 100}},
                 "errors": [{"type": "NOT_FOUND", "path": [f"{prefix}0"]}],
             }
-            with self.subTest(reader=prefix), patch.object(module, "http_json", return_value=payload):
+            with self.subTest(reader=prefix), patch.object(module, "http_json", return_value=payload) as fetch:
                 result = read()
                 self.assertEqual(set(result[0] if isinstance(result, tuple) else result), {"owner/repo"})
+                if prefix == "repo":
+                    self.assertEqual(result[4], {})
+                    self.assertEqual(result[1]["owner/repo"], "PoC")
+                    self.assertEqual(result[2]["owner/repo"], sibling["root"]["entries"])
+                    self.assertEqual(result[3]["owner/repo"], "a" * 40)
+                else:
+                    self.assertEqual(result["owner/repo"]["readmeMd"]["text"], "PoC")
+                fetch.assert_called_once()
 
     def test_near_exhausted_quota_aborts(self) -> None:
         for alias, module, read in self.readers():
@@ -92,16 +110,37 @@ class GitHubResponseTests(unittest.TestCase):
     def test_both_importers_read_case_and_extension_variants_in_one_request(self):
         for alias, module, read in self.readers():
             for field, path in update_cves.README_PATHS.items():
-                candidate = {'nameWithOwner': 'owner/repo', field: {'text': 'Reproducer for CVE-2026-1234'},
+                candidate = {'nameWithOwner': 'owner/repo',
+                             **{name: None for name in update_cves.README_PATHS},
+                             field: {'__typename': 'Blob', 'text': 'Reproducer for CVE-2026-1234',
+                                     'isBinary': False, 'isTruncated': False},
+                             'defaultBranchRef': {'target': {'oid': 'a' * 40}},
                              'root': {'entries': [{'name': path, 'type': 'blob'}, {'name': 'exploit.py', 'type': 'blob'}]}}
                 payload = {'data': {alias: candidate, 'rateLimit': {'remaining': 100}}}
                 with self.subTest(reader=alias, path=path), patch.object(module, 'http_json', return_value=payload) as fetch:
                     result = read()
                     fetch.assert_called_once()
-                    self.assertIn('HEAD:' + path, fetch.call_args.kwargs['data']['query'])
+                    self.assertIn(
+                        f'{field}: object(expression: "HEAD:{path}") '
+                        '{ __typename ... on Blob { text isBinary isTruncated } }',
+                        fetch.call_args.kwargs['data']['query'])
                     text = result[1]['owner/repo'] if isinstance(result, tuple) else update_cves.readme_text(result['owner/repo'])
                     self.assertIn('CVE-2026-1234', text)
                 self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), {'CVE-2026-1234'})
+
+    def test_collection_importer_rejects_truncated_readme_before_classification(self):
+        candidate = {"nameWithOwner": "owner/repo", "url": "https://github.com/owner/repo",
+                     "defaultBranchRef": {"target": {"oid": "a" * 40}},
+                     "root": {"entries": [{"name": "README.md", "type": "blob"},
+                                          {"name": "exploit.py", "type": "blob"}]},
+                     **{field: None for field in update_cves.README_PATHS},
+                     "readmeMd": {"__typename": "Blob", "text": "PoC for CVE-2026-1234",
+                                  "isBinary": False, "isTruncated": True}}
+        self.assertEqual(update_cves.qualifying_repo_cves(candidate, 2026, []), {"CVE-2026-1234"})
+        payload = {"data": {"r0": candidate, "rateLimit": {"remaining": 100}}}
+        with patch.object(sync_pocingithub, "http_json", return_value=payload):
+            with self.assertRaisesRegex(RuntimeError, "README content is incomplete"):
+                sync_pocingithub.describe(update_cves.GitHubClient("test"), ["owner/repo"])
 
     def test_readme_case_does_not_promote_general_tools_or_placeholders(self):
         for field, path in update_cves.README_PATHS.items():
