@@ -97,7 +97,7 @@
         <div data-trend-rows>${landed_rows}</div>
       </div>
     </section>
-    <nav class="years" aria-label="Browse by year">
+    <nav class="years" data-years aria-label="Browse by year">
       <span>browse by year</span>
       ${year_links}
     </nav>
@@ -106,7 +106,7 @@
   <footer class="site-footer">
     <div class="container">
       <span>${sources_line}</span>
-      <span data-refreshed data-nosnippet>index built ${generated}</span>
+      <span data-refreshed data-nosnippet data-generated="${generated_iso}" data-full-refresh="${refreshed_iso}" data-feed-digest="${feed_digest}" data-files="${file_digests}">index built ${generated}${refreshed_label}</span>
       ${project_links}
     </div>
   </footer>

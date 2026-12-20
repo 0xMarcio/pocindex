@@ -71,7 +71,7 @@ const document = {
   }
 };
 const context = vm.createContext({
-  console: { warn() {} }, document, performance, MessageChannel, URLSearchParams, URL,
+  console: { warn() {} }, document, performance, MessageChannel, URLSearchParams, URL, AbortController,
   location: { pathname: '/', search: '' },
   window: { matchMedia: () => ({ matches: false }) },
   setTimeout() {}, clearTimeout() {},

@@ -7,19 +7,23 @@ trending_poc.json, run in node the way tests/test_search.js runs it.
 from __future__ import annotations
 
 import html
+import hashlib
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_pages
+import build_site
 
 KERNELCTF = "https://github.com/google/security-research/tree/master/pocs/linux/kernelctf/CVE-2024-26642_"
 SHARED = "https://github.com/owner/CVE-2026-21589"
@@ -44,12 +48,14 @@ TRENDING = [
      "basis": "commit", "score": 0.3, "trending": True, "kev": False, "page": "/CVE-2026-24061"},
     {"cve": "CVE-2026-99999", "url": "https://github.com/owner/unpublished", "name": "unpublished", "stars": 40,
      "desc": "", "pushed": None, "released": None, "basis": "unknown", "score": 0.2, "trending": True,
-     "kev": False, "page": None},
+     "kev": False, "page": "/CVE-2026-99999"},
 ]
-FEED = {"generated": "2026-10-07T09:00:00+00:00", "total_cves": 5, "with_pocs": 4,
+FEED = {"generated": "2026-10-07T09:00:00+00:00", "total_cves": 5, "with_pocs": 5,
         "items": TRENDING, "landed": LANDED, "ranking": "stars_weighted_by_artifact_release_age"}
 NOW = datetime.fromisoformat(FEED["generated"])
-INDEXED = [{"cve": cve} for cve in ("CVE-2024-26642", "CVE-2026-21589", "CVE-2021-44228", "CVE-2026-24061")]
+INDEXED = [{"cve": cve, "poc": ["https://example.org/" + cve]} for cve in
+           ("CVE-2024-26642", "CVE-2026-21589", "CVE-2021-44228", "CVE-2026-24061", "CVE-2026-99999")]
+KEV = {cve: ["2026-10-07", 0] for cve in ("CVE-2026-21589", "CVE-2021-44228")}
 
 HARNESS = r"""
 const fs = require('node:fs');
@@ -66,22 +72,24 @@ const document = {
   querySelectorAll: selector => selector === '.trend-controls .switch button' ? buttons : [],
   querySelector(selector) {
     if (!elements.has(selector)) elements.set(selector, {
-      value: '', innerHTML: '', textContent: '', addEventListener() {}, setAttribute() {}, querySelectorAll: () => []
+      value: '', innerHTML: '', textContent: selector === '[data-stat-pocs]' ? String(input.indexed.length) : '',
+      addEventListener() {}, setAttribute() {}, querySelectorAll: () => []
     });
     return elements.get(selector);
   }
 };
 const context = vm.createContext({
   Date: class extends Date { static now() { return Date.parse(input.now); } },
-  console: { warn() {} }, document, performance, MessageChannel, URLSearchParams, URL,
+  console: { warn() {} }, document, performance, MessageChannel, URLSearchParams, URL, AbortController,
   location: { pathname: '/', search: '' },
   window: { matchMedia: () => ({ matches: false }) },
   setTimeout() {}, clearTimeout() {},
-  // With archives, an empty index lets the archive download that follows it run.
-  fetch: url => url === '/trending_poc.json' ? Promise.resolve({ ok: true, json: async () => input.feed })
-    : input.archives && url === '/CVE_list.json' ? Promise.resolve({ ok: true, json: async () => [] })
-    : input.archives && url === '/archives.json' ? Promise.resolve({ ok: true, json: async () => input.archives })
-    : new Promise(() => {})
+  fetch: url => Promise.resolve({ ok: true, json: async () =>
+    url === '/trending_poc.json' ? input.feed
+    : url === '/CVE_list.json' ? input.indexed
+    : url === '/kev.json' ? input.kev
+    : url === '/archives.json' ? input.archives || {}
+    : {} })
 });
 vm.runInContext(fs.readFileSync(input.script, 'utf8'), context);
 const view = () => ({
@@ -91,7 +99,10 @@ const view = () => ({
   pressed: buttons.map(button => button.pressed),
   disabled: buttons.map(button => button.disabled)
 });
-setImmediate(() => {
+async function report() {
+  for (let attempt = 0; attempt < 30 && !vm.runInContext('indexMeta', context); attempt++) {
+    await new Promise(setImmediate);
+  }
   const views = { initial: view() };
   for (const mode of ['TRENDING', 'RECENT', 'LANDED']) {
     vm.runInContext(`state.mode = ${JSON.stringify(mode)}; renderTrending();`, context);
@@ -99,7 +110,8 @@ setImmediate(() => {
   }
   vm.runInContext('yieldPort.port1.close(); yieldPort.port2.close();', context);
   process.stdout.write(JSON.stringify(views));
-});
+}
+report();
 """
 
 
@@ -109,7 +121,8 @@ def browser(feed: dict, archives: dict | None = None) -> dict:
     node = shutil.which("node")
     if node is None:
         raise unittest.SkipTest("node renders the browser lists")
-    payload = {"script": str(ROOT / "docs" / "logic.js"), "feed": feed, "now": NOW.isoformat(), "archives": archives}
+    payload = {"script": str(ROOT / "docs" / "logic.js"), "feed": feed, "now": NOW.isoformat(),
+               "archives": archives, "indexed": INDEXED, "kev": KEV}
     done = subprocess.run([node, "-e", HARNESS], input=json.dumps(payload), capture_output=True,
                           text=True, timeout=60)
     if done.returncode:
@@ -148,6 +161,50 @@ class HomepageListTests(unittest.TestCase):
         self.assertIn(landed, page)
         self.assertNotIn("telnetd", page)
 
+    def test_static_footer_carries_precise_build_and_full_refresh_context(self) -> None:
+        files = {name: hashlib.sha256(name.encode()).hexdigest() for name in (
+            "CVE_list.json", "repo_meta.json", "cvss.json", "advisories.json",
+            "nuclei.json", "kev.json", "epss.json", "archives.json")}
+        feed = {**FEED, "generated": "2026-10-07T09:00:00.123456+00:00",
+                "refreshed": "2026-10-07T08:00:00.654321+00:00", "files": files}
+        page = build_pages.homepage(INDEXED, KEV, feed, NOW)
+        self.assertIn('data-generated="2026-10-07T09:00:00.123456+00:00"', page)
+        self.assertIn('data-full-refresh="2026-10-07T08:00:00.654321+00:00"', page)
+        self.assertIn('index built 2026-10-07 09:00 UTC · last full refresh 2026-10-07 08:00 UTC', page)
+        self.assertIn('data-files="' + html.escape(json.dumps(files, sort_keys=True, separators=(",", ":")),
+                                                      quote=True) + '"', page)
+        self.assertIn('data-feed-digest="' + hashlib.sha256(json.dumps(
+            feed, ensure_ascii=False, indent=2).encode()).hexdigest() + '"', page)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "trending_poc.json"
+            build_site.write_json(output, feed, indent=2)
+            self.assertIn('data-feed-digest="' + hashlib.sha256(output.read_bytes()).hexdigest() + '"', page)
+        self.assertIn('<nav class="years" data-years', page)
+        self.assertIn('<a href="/2026">2026</a>', page)
+
+    def test_refresh_timestamp_and_file_digests_validate_at_publication(self) -> None:
+        generated = datetime.fromisoformat("2026-10-07T09:00:00.123456+00:00")
+        self.assertEqual(build_site.validated_refresh_time("2026-10-07T11:00:00.123456+02:00", generated),
+                         generated.isoformat())
+        for value in ("2026-10-07T09:00:00.123457+00:00", "2026-10-07", "2026-02-30T09:00:00Z"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                build_site.validated_refresh_time(value, generated)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "CVE_list.json"
+            path.write_bytes(b'{"a":1}')
+            before = build_site.output_digests([path])[path.name]
+            path.write_bytes(b'{"a":2}')
+            after = build_site.output_digests([path])[path.name]
+        self.assertNotEqual(before, after)
+        self.assertEqual(before, hashlib.sha256(b'{"a":1}').hexdigest())
+
+    def test_out_of_range_template_score_cannot_be_published(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nuclei.json"
+            path.write_text('{"CVE-2026-1234":{"severity":"HIGH","cvss":11}}')
+            with patch.object(build_site, "NUCLEI_INPUT", path), self.assertRaisesRegex(ValueError, "Invalid Nuclei score"):
+                build_site.build_nuclei([{"cve": "CVE-2026-1234"}])
+
     def test_each_list_keeps_its_published_order_and_may_share_a_poc(self) -> None:
         landed, trending = cells(self.views["LANDED"]["rows"]), cells(self.views["TRENDING"]["rows"])
         self.assertEqual([row["href"] for row in landed], [item["url"] for item in LANDED])
@@ -184,6 +241,16 @@ class HomepageListTests(unittest.TestCase):
         self.assertIn('title="Repository stars: google/security-research"', self.views["LANDED"]["rows"])
         self.assertEqual(cells(self.views["TRENDING"]["rows"])[1]["stars"], "1.3k ★")
         self.assertIn("Atlassian&#39;s &lt;b&gt;file read&lt;/b&gt;", self.views["LANDED"]["rows"])
+
+    def test_whitespace_artifact_name_falls_back_to_url_in_both_renders(self) -> None:
+        url = "https://example.org/%20"
+        row = {**LANDED[0], "url": url, "name": "   ", "source": "example.org",
+               "artifact": True, "stars": None}
+        feed = {**FEED, "landed": [row]}
+        prerendered = build_pages.trend_rows(feed["landed"], True, NOW)
+        rendered = browser(feed)["initial"]["rows"]
+        self.assertEqual(rendered, as_browser(prerendered))
+        self.assertEqual(cells(rendered)[0]["name"], url)
 
     def test_switch_starts_on_just_landed_and_trending_waits_for_the_feed(self) -> None:
         page = build_pages.homepage(INDEXED, {}, FEED)

@@ -1030,8 +1030,10 @@ def trend_rows(items: object, landed: bool, now: datetime | None = None, archive
         popular = " is-popular" if stars is not None and stars >= 500 else ""
         # Off GitHub the last path segment is a bare id, so it keeps its host.
         source = str(item.get("source") or "").removeprefix("www.")
-        name = (f"{source}/{item.get('name') or ''}" if item.get("artifact") and source and source != "github.com"
-                else item.get("name"))
+        named = item.get("name")
+        named = named.strip() if isinstance(named, str) and named.strip() else None
+        name = (f"{source}/{named}" if named and item.get("artifact") and source and source != "github.com"
+                else named or url)
         flagged = '<span class="trend-kev" title="CISA known exploited">KEV</span>' if item.get("kev") else ""
         detail = (f'<a class="trend-detail" href="{esc(item["page"])}">{esc(item.get("cve"))} details</a>'
                   if item.get("page") else "")
@@ -1056,6 +1058,19 @@ def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None,
     if trending["with_pocs"] != len(indexed) or trending["total_cves"] < len(indexed):
         raise ValueError("Homepage counts disagree with the searchable corpus")
     generated = datetime.fromisoformat(trending["generated"].replace("Z", "+00:00"))
+    if generated.tzinfo is None or generated.utcoffset() is None:
+        raise ValueError("Homepage build time has no timezone")
+    full = trending.get("refreshed")
+    refreshed = datetime.fromisoformat(full.replace("Z", "+00:00")) if full else None
+    if refreshed and (refreshed.tzinfo is None or refreshed.utcoffset() is None or refreshed > generated):
+        raise ValueError("Invalid homepage full refresh time")
+    files = trending.get("files", {})
+    required_files = {"CVE_list.json", "repo_meta.json", "cvss.json", "advisories.json",
+                      "nuclei.json", "kev.json", "epss.json", "archives.json"}
+    if not isinstance(files, dict) or ("files" in trending and set(files) != required_files) or any(
+            not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+            for value in files.values()):
+        raise ValueError("Invalid homepage file digests")
 
     website = {
         "@context": "https://schema.org",
@@ -1078,6 +1093,12 @@ def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None,
         total_cves=f"{trending['total_cves']:,}", with_pocs=f"{len(indexed):,}", kev=f"{len(kev):,}",
         landed_rows=trend_rows(trending.get("landed"), True, now, archives),
         generated=esc(generated.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
+        generated_iso=esc(generated.astimezone(timezone.utc).isoformat()),
+        refreshed_iso=esc(refreshed.astimezone(timezone.utc).isoformat()) if refreshed else "",
+        refreshed_label=(" · last full refresh " + esc(refreshed.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
+                         if refreshed else ""),
+        file_digests=esc(json.dumps(files, sort_keys=True, separators=(",", ":"))),
+        feed_digest=hashlib.sha256(json.dumps(trending, ensure_ascii=False, indent=2).encode("utf-8")).hexdigest(),
         year_links=" ".join(f'<a href="/{esc(year)}">{esc(year)}</a>' for year in years),
     )
 
