@@ -50,5 +50,15 @@ jobs:
             echo "::warning::Pacemaker successor dispatch failed (attempt $attempt)"
             [ "$attempt" -eq 3 ] || sleep 5
           done
-          gh workflow run hot_cves.yml -R "$GITHUB_REPOSITORY" --ref main
-          [ "$chain" = ok ]
+          hourly=failed
+          if gh workflow run hot_cves.yml -R "$GITHUB_REPOSITORY" --ref main; then
+            hourly=ok
+          fi
+          monitor=failed
+          if gh workflow run monitor_freshness.yml -R "$GITHUB_REPOSITORY" --ref main; then
+            monitor=ok
+          fi
+          if [ "$chain" != ok ] || [ "$hourly" != ok ] || [ "$monitor" != ok ]; then
+            echo "::error title=Pacemaker dispatch incomplete::successor=$chain hourly=$hourly monitor=$monitor"
+            exit 1
+          fi

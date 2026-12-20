@@ -283,8 +283,8 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.equal(await vm.runInContext('refreshData(true)', context), true);
   finishOldMetadata({ 'owner/current': [1, '2020-01-01'] });
   await new Promise(setImmediate);
-  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 2 hours ago');
-  assert.equal(elements.get('[data-refreshed]').title, 'Index refreshed 2026-10-21 11:00 UTC');
+  assert.equal(elements.get('[data-refreshed]').textContent, 'built 30m ago · last full refresh 2h ago');
+  assert.equal(elements.get('[data-refreshed]').title, 'Index built 2026-10-21 12:00 UTC\nLast full refresh 2026-10-21 11:00 UTC');
   assert.equal(vm.runInContext('state.query', context), 'widget');
   assert.equal(vm.runInContext('state.sort', context), 'NEWEST');
   assert.equal(vm.runInContext("[...state.filters.source].join(',')", context), 'GITHUB');
@@ -294,7 +294,18 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.doesNotMatch(elements.get('[data-results]').innerHTML, /href="https:\/\/github.com\/owner\/poc"/);
   vm.runInContext("Date.now = () => Date.parse('2026-10-21T14:00:00Z')", context);
   assert.equal(await vm.runInContext('refreshData(true)', context), false);
-  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 3 hours ago');
+  assert.equal(elements.get('[data-refreshed]').textContent, 'built 2h ago · last full refresh 3h ago');
+});
+
+test('a fresh build does not hide a four-day gap in full refreshes', async t => {
+  const feed = { generated: '2026-12-20T05:57:35.506754+00:00', refreshed: '2026-12-16T03:22:06+00:00',
+    with_pocs: 1, total_cves: 1, items: [], landed: [] };
+  const { context, elements } = startPage(t, { trending: feed });
+  vm.runInContext("Date.now = () => Date.parse('2026-12-20T06:05:05Z')", context);
+  await new Promise(setImmediate);
+  const label = elements.get('[data-refreshed]');
+  assert.equal(label.textContent, 'built 7m ago · last full refresh 99h ago');
+  assert.equal(label.title, 'Index built 2026-12-20 05:57 UTC\nLast full refresh 2026-12-16 03:22 UTC');
 });
 
 test('the footer distinguishes a build from a complete refresh and keeps aging offline', async t => {
@@ -310,7 +321,7 @@ test('the footer distinguishes a build from a complete refresh and keeps aging o
 });
 
 test('failed or mixed-generation refreshes keep the previous searchable data', async t => {
-  const original = { generated: '2026-10-21T10:00:00Z', refreshed: '2026-10-21T10:00:00Z',
+  const original = { generated: '2026-10-21T10:00:00Z', refreshed: '2026-10-21T08:00:00Z',
     with_pocs: 1, total_cves: 1, items: [], landed: [] };
   const { context, elements } = startPage(t, { search: '?q=widget', trending: original });
   vm.runInContext("Date.now = () => Date.parse('2026-10-21T10:05:00Z')", context);
@@ -323,7 +334,8 @@ test('failed or mixed-generation refreshes keep the previous searchable data', a
       const file = url.split('?')[0];
       if (failure === 'download' && file === '/repo_meta.json') throw new Error('Unavailable');
       const payload = file === '/trending_poc.json'
-        ? { ...original, generated: ++feeds > 1 && failure === 'changed' ? '2026-10-21T12:00:00Z' : '2026-10-21T11:00:00Z' }
+        ? { ...original, refreshed: '2026-10-21T10:50:00Z',
+            generated: ++feeds > 1 && failure === 'changed' ? '2026-10-21T12:00:00Z' : '2026-10-21T11:00:00Z' }
         : file === '/CVE_list.json' ? [{ cve: 'CVE-2026-1234', desc: 'changed',
           poc: failure === 'incomplete' ? [] : ['https://example.org/report'] }] : {};
       return { ok: true, json: async () => payload };
@@ -332,8 +344,10 @@ test('failed or mixed-generation refreshes keep the previous searchable data', a
     if (failure === 'changed') assert.equal(feeds, 2);
     assert.equal(vm.runInContext('dataset[0].desc', context), 'widget');
     assert.equal(vm.runInContext('indexMeta.generated', context), original.generated);
+    assert.equal(vm.runInContext('indexMeta.refreshed', context), original.refreshed);
+    const hours = failure === 'download' ? 6 : 8;
     assert.equal(elements.get('[data-refreshed]').textContent,
-      failure === 'download' ? 'index refreshed 6 hours ago' : 'index refreshed 8 hours ago');
+      `built ${hours}h ago · last full refresh ${hours + 2}h ago`);
   }
 });
 

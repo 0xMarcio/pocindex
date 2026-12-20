@@ -1887,13 +1887,19 @@ async function loadHomepageFeed(query = '') {
 }
 
 function paintRefreshTime(meta) {
-  const time = new Date(meta.refreshed || meta.generated);
-  const event = meta.refreshed ? 'refreshed' : 'built';
-  const minutes = Math.max(0, Math.round((Date.now() - time.getTime()) / 60000));
-  const count = minutes < 60 ? minutes : Math.round(minutes / 60);
-  const unit = minutes < 60 ? 'minute' : 'hour';
-  el.refreshed.textContent = `index ${event} ${count} ${unit}${count === 1 ? '' : 's'} ago`;
-  el.refreshed.title = `Index ${event} ${time.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+  const now = Date.now();
+  const built = new Date(meta.generated);
+  const full = meta.refreshed && new Date(meta.refreshed);
+  const age = time => {
+    const minutes = Math.max(0, Math.round((now - time.getTime()) / 60000));
+    const count = minutes < 60 ? minutes : Math.round(minutes / 60);
+    const unit = minutes < 60 ? 'minute' : 'hour';
+    if (full) return `${count}${unit[0]} ago`;
+    return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+  };
+  const utc = time => `${time.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+  el.refreshed.textContent = full ? `built ${age(built)} · last full refresh ${age(full)}` : `index built ${age(built)}`;
+  el.refreshed.title = `Index built ${utc(built)}` + (full ? `\nLast full refresh ${utc(full)}` : '');
 }
 
 const DATA_REFRESH_MS = 5 * 60 * 1000;

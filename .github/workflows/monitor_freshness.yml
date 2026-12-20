@@ -1,0 +1,33 @@
+name: Monitor PoC Index freshness
+
+on:
+  schedule:
+    - cron: '13 */3 * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Hot CVEs List']
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  issues: write
+
+concurrency:
+  group: monitor-freshness
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Check deployed and committed freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/monitor_freshness.py
