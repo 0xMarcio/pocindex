@@ -108,11 +108,10 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
            suppressed: set[str] | None = None) -> tuple[set[str], dict[str, list], set[str]]:
     """Return the repositories to drop, and stars/last push for the rest.
 
-    Dropped means GitHub reports NOT_FOUND, or the repository is bare: no code,
-    no directory, no artifact and a README with nothing runnable in it, which
-    the discovery gate would reject today. Anything else, a network error or a
-    throttle or an unexpected response, leaves the repository out of both
-    results, so an audit failure never drops a link.
+    Dropped means an API absence or nonpublic response is confirmed by a public
+    GET, or the repository is bare: no code, directory, artifact, or runnable
+    README. A network error, throttle, or unexpected response leaves the
+    repository out of both results.
     """
     suppressed = suppressed or set()
     batches = [names[index : index + BATCH] for index in range(0, len(names), BATCH)]
@@ -198,19 +197,19 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
     return missing, metadata, unavailable
 
 
-def save_metadata(metadata: dict[str, list], alive: set[str], *, dry_run: bool) -> int:
+def save_metadata(metadata: dict[str, list], alive: set[str], *, dry_run: bool,
+                  preserved: dict[str, list] | None = None) -> int:
     """Merge this run's readings and retain metadata for referenced sources."""
-    try:
-        stored = json.loads(REPO_META.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        stored = {}
+    from build_site import validate_repo_meta
+    from sync_repo_metadata import load, save
+    stored = validate_repo_meta(load(REPO_META))
+    for name, value in (preserved or {}).items():
+        stored.setdefault(name, value)
     stored.update(metadata)
+    validate_repo_meta(stored)
     stored = {name: value for name, value in stored.items() if name.lower() in alive}
     if not dry_run:
-        REPO_META.write_text(
-            json.dumps(stored, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n",
-            encoding="utf-8",
-        )
+        save(REPO_META, stored)
         if metadata:
             from sync_repo_metadata import clear_verified_retries
             clear_verified_retries(metadata)
@@ -432,7 +431,7 @@ def interleave_by_host(urls: list[str]) -> list[str]:
 
 
 def dead_references(urls: list[str], *, workers: int, timeout: int) -> set[str]:
-    """URLs the web answers 404 or 410 for. Everything else keeps its link."""
+    """Confirmed unavailable URLs. Inconclusive checks keep their links."""
     return link_health.survey_urls(urls, workers=workers, timeout=timeout)[0]
 
 
@@ -606,8 +605,11 @@ def main() -> int:
 
     references, referenced = collect_repositories()
     from releases import load_ledger
-    from build_site import build_cve_list
-    from sync_repo_metadata import archived_repository_requirements, mark_unverified_retries
+    from build_site import build_cve_list, original_artifact, validate_repo_meta
+    from sync_repo_metadata import (STATE as REPO_STATE, archived_repository_requirements,
+                                    load as load_repo_data, mark_confirmed_missing_retries,
+                                    mark_unverified_retries, save as save_repo_data)
+    validate_repo_meta(load_repo_data(REPO_META))
     ledger = load_ledger()
     entries, _ = build_cve_list(load_blacklist())
     archived_names, archive_ids = archived_repository_requirements(entries, ledger)
@@ -630,6 +632,9 @@ def main() -> int:
     recovery = dict.fromkeys(set(recovery_names) | {
         name for url in recovery_urls if (name := link_health.repository(url))})
     suppressed = set(link_health.load()["repositories"])
+    retry_rows = load_repo_data(REPO_STATE).get("retries", {})
+    confirmed_suppressed = {name for name in suppressed
+                            if retry_rows.get(name, {}).get("unverified") is False}
     scope = sorted(set(rotating) | suppressed | recovery.keys())
     recovery.update(dict.fromkeys(scope))
     print(f"Checking {len(scope)} repositories starting after {state.get('cursor') or 'the beginning'}")
@@ -643,7 +648,7 @@ def main() -> int:
         GitHubClient(token),
         [name for name in scope if name not in blocked],
         recovery=recovery,
-        suppressed=suppressed,
+        suppressed=confirmed_suppressed,
     )
     unknown_ids = {name for name in archive_ids.keys() & metadata.keys()
                    if type((recovery.get(name) or {}).get("databaseId")) is not int}
@@ -655,8 +660,18 @@ def main() -> int:
         print(f"::warning::{len(conflicts)} current GitHub repository identities do not match recorded archive sources")
     if not args.dry_run and (conflicts or unknown_ids):
         mark_unverified_retries(conflicts | unknown_ids)
-    print(f"{len(missing)} repositories no longer exist or hold nothing runnable")
+    print(f"{len(unavailable)} repositories confirmed unavailable; "
+          f"{len(missing - unavailable)} have no runnable content")
+    stale = (unavailable | (suppressed - confirmed_suppressed)) - metadata.keys()
     if not args.dry_run:
+        fresh = unavailable - confirmed_suppressed
+        if fresh:
+            mark_unverified_retries(fresh)
+        if stale:
+            cached = validate_repo_meta(load_repo_data(REPO_META))
+            retained = {name: value for name, value in cached.items() if name.lower() not in stale}
+            if retained != cached:
+                save_repo_data(REPO_META, retained)
         link_health.record(missing=unavailable, healthy=metadata)
     if blocked:
         print(f"Pruning {len(blocked)} explicitly blacklisted repositories")
@@ -674,6 +689,7 @@ def main() -> int:
     print(f"Removed {links} links from {entries} entries | {inventory} inventory lines")
 
     live = set()
+    held_metadata = {}
     if args.references:
         references = collect_references()
         urls = sorted(references)
@@ -686,11 +702,21 @@ def main() -> int:
         gone, live = link_health.survey_urls(
             interleave_by_host(selected), workers=args.workers, timeout=args.timeout)
         if not args.dry_run:
+            suppressed_urls = set(link_health.load()["urls"])
+            changed_urls = gone | {url for url in live if link_health.url_key(url) in suppressed_urls}
+            affected = {name for url in changed_urls
+                        if (name := link_health.repository(original_artifact(url)))}
+            if affected:
+                cached = validate_repo_meta(load_repo_data(REPO_META))
+                held_metadata = {name: value for name, value in cached.items() if name.lower() in affected}
+                retained = {name: value for name, value in cached.items() if name.lower() not in affected}
+                if retained != cached:
+                    save_repo_data(REPO_META, retained)
             link_health.record(dead_urls=gone, live_urls=live)
         ref_links, ref_lines = prune_references(references, gone, dry_run=args.dry_run)
         state["reference_cursor"] = window[-1] if window else ""
         state["recovery_cursor"] = recovery_urls[-1] if recovery_urls else ""
-        print(f"Reference links returning 404 or 410: {len(gone)} | "
+        print(f"Confirmed unavailable reference links: {len(gone)} | "
               f"removed {ref_links} links, {ref_lines} inventory lines")
 
     restore_recovered(ledger, recovery, live, dry_run=args.dry_run)
@@ -701,15 +727,22 @@ def main() -> int:
                     if type((recovery.get(name) or {}).get("databaseId")) is not int}
     post_conflicts = {name for name, ids in post_ids.items() if name in metadata and name not in post_unknown
                       and ids != {str(recovery[name]["databaseId"])}}
-    newly_unchecked = post_names - archived_names - metadata.keys() - missing
     for name in post_conflicts | post_unknown:
         metadata.pop(name)
+    changed_archived = {name for name in post_names
+                        if name not in archived_names or post_ids.get(name) != archive_ids.get(name)}
+    newly_unchecked = changed_archived - metadata.keys() - missing
     unresolved = conflicts | unknown_ids | post_conflicts | post_unknown | newly_unchecked
     if not args.dry_run and unresolved:
         mark_unverified_retries(unresolved - conflicts - unknown_ids)
         link_health.record(missing=(post_conflicts | post_unknown) & suppressed)
-    alive = ({name.lower() for name in names if name not in missing} | post_names | metadata.keys()) - (conflicts | post_conflicts)
-    tracked = save_metadata(metadata, alive, dry_run=args.dry_run)
+    alive = (({name.lower() for name in names if name not in missing} | post_names | metadata.keys())
+             - (conflicts | post_conflicts | newly_unchecked | stale))
+    tracked = save_metadata(metadata, alive, dry_run=args.dry_run,
+                            preserved={name: value for name, value in held_metadata.items()
+                                       if name.lower() in alive})
+    if not args.dry_run and unavailable:
+        mark_confirmed_missing_retries(unavailable)
     print(f"Refreshed stars and last-push for {len(metadata)} repositories | {tracked} tracked")
     state["checked"] = datetime.now(timezone.utc).isoformat()
     save_state(state, dry_run=args.dry_run)

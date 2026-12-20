@@ -107,7 +107,7 @@ def record(*, missing=(), healthy=(), dead_urls=(), live_urls=(), now: str | Non
 
 
 def check_url(url: str, timeout: int = 8) -> bool | None:
-    """Anonymous GET: True live, False confirmed 404/410, None inconclusive.
+    """Anonymous GET: True live, False confirmed unavailable, None inconclusive.
 
     Follow redirects and read only one byte. HEAD is not authoritative: several
     hosts serve different routes or statuses for HEAD and GET.
@@ -130,8 +130,16 @@ def check_url(url: str, timeout: int = 8) -> bool | None:
             return True if isinstance(status, int) and 200 <= status < 300 else None
     except error.HTTPError as exc:
         code = exc.code
+        disabled = False
+        if code == 451 and parsed.hostname in {"github.com", "www.github.com"}:
+            try:
+                final = urlsplit(exc.geturl())
+                disabled = (final.hostname in {"github.com", "www.github.com"}
+                            and str((exc.headers or {}).get("x-disabled", "")).strip().lower() == "true")
+            except (TypeError, ValueError):
+                pass
         exc.close()
-        return False if code in {404, 410} else None
+        return False if code in {404, 410} or disabled else None
     except (OSError, error.URLError, ValueError, HTTPException):
         return None
 

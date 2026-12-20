@@ -576,14 +576,18 @@ def original_artifact(url: str) -> str:
     return match[1] if match else url
 
 
-def build_repo_meta(cve_entries: List[Dict[str, object]]) -> Dict[str, object]:
-    """Star count and last-push date for the repositories the index actually links."""
-    stored = json.loads(REPO_META.read_text(encoding="utf-8"))
+def validate_repo_meta(stored: object) -> dict:
     if not isinstance(stored, dict) or any(
         not isinstance(row, list) or len(row) < 2 or type(row[0]) is not int or row[0] < 0
         or not isinstance(row[1], str) for row in stored.values()
     ):
         raise ValueError("Invalid repository metadata; refusing to publish missing star columns")
+    return stored
+
+
+def build_repo_meta(cve_entries: List[Dict[str, object]]) -> Dict[str, object]:
+    """Star count and last-push date for the repositories the index actually links."""
+    stored = validate_repo_meta(json.loads(REPO_META.read_text(encoding="utf-8")))
     linked = {
         repo_from_url(original_artifact(url))
         for entry in cve_entries

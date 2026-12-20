@@ -3201,7 +3201,7 @@ def filter_live_references(
             except Exception:
                 continue
     if dead:
-        print(f"Discarded {len(dead)} references returning 404 or 410")
+        print(f"Discarded {len(dead)} confirmed unavailable references")
     return {
         cve_id: [url for url in urls_for_cve if url not in dead]
         for cve_id, urls_for_cve in references.items()
