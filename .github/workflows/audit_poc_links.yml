@@ -58,6 +58,7 @@ jobs:
 
           git add --all -- \
             .github/link_audit_state.json \
+            .github/repo_metadata_state.json \
             index/link_health.json \
             index/github.txt \
             index/repo_meta.json \

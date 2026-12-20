@@ -38,7 +38,9 @@ class RefreshReportingTests(unittest.TestCase):
                         "readme_tree_progress": {"owner/repo": {"revision": "a" * 40, "trees": {}}},
                         "refreshed": "2026-12-19T10:00:00Z"}
             path.write_text(json.dumps(original))
-            with mock.patch.object(update_cves, "DISCOVERY_STATE_FILE", path):
+            with mock.patch.object(update_cves, "DISCOVERY_STATE_FILE", path), \
+                    mock.patch.object(record_full_refresh.sync_repo_metadata,
+                                      "outstanding_repository_metadata", return_value=set()):
                 self.assertFalse(record_full_refresh.record(now))
                 self.assertEqual(json.loads(path.read_text()), original)
                 path.write_text(json.dumps({**original, "readme": "2026-12-20T09:00:00+00:00"}))
@@ -69,6 +71,8 @@ class RefreshReportingTests(unittest.TestCase):
                     state["readme_tree_progress"] = {"owner/repo": {"revision": "a" * 40, "trees": {}}}
                 path.write_text(json.dumps(state))
                 with mock.patch.object(update_cves, "DISCOVERY_STATE_FILE", path), \
+                     mock.patch.object(record_full_refresh.sync_repo_metadata,
+                                       "outstanding_repository_metadata", return_value=set()), \
                      mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}):
                     if case == "write failure":
                         with mock.patch.object(Path, "replace", side_effect=OSError("write failed")):
@@ -83,6 +87,7 @@ class RefreshReportingTests(unittest.TestCase):
                     outcomes["refresh"] = "failure"
                 env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
                        "COVERAGE_GAP": values.get("coverage_gap", ""),
+                       "COVERAGE_KIND": values.get("coverage_kind", ""),
                        "RECORDED": values.get("recorded", ""), "COMMITTED": "false", "PUSHED": "false",
                        "GITHUB_STEP_SUMMARY": str(summary)}
                 with mock.patch.dict(os.environ, env):
@@ -115,6 +120,65 @@ class RefreshReportingTests(unittest.TestCase):
         self.assertIn("if: always()", WORKFLOW.split("      - name: Report hourly refresh status", 1)[1])
         self.assertIn("scripts/report_refresh_status.py", WORKFLOW)
         self.assertIn("RECORDED: ${{ steps.refresh.outputs.recorded }}", WORKFLOW)
+        self.assertIn("COVERAGE_KIND: ${{ steps.refresh.outputs.coverage_kind }}", WORKFLOW)
+
+    def test_marker_blocks_late_published_metadata_retry(self):
+        now = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "state.json"
+            output = Path(directory) / "output"
+            original = {"years": {}, "pending": {}, "readme": "2026-12-20T09:00:00+00:00",
+                        "readme_current": now.isoformat(), "refreshed": "2026-12-19T10:00:00Z"}
+            path.write_text(json.dumps(original))
+            with mock.patch.object(update_cves, "DISCOVERY_STATE_FILE", path), \
+                    mock.patch.object(record_full_refresh.sync_repo_metadata,
+                                      "outstanding_repository_metadata", return_value={"owner/reappeared"}), \
+                    mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}):
+                self.assertEqual(record_full_refresh.main(), 0)
+            self.assertEqual(json.loads(path.read_text()), original)
+            values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+            self.assertEqual(values["coverage_gap"], "true")
+            self.assertEqual(values["coverage_kind"], "metadata")
+            self.assertEqual(values["recorded"], "false")
+            outcomes = dict.fromkeys(STEPS, "success")
+            outcomes.update(deploy_site="skipped", archive_dispatch="success")
+            summary = Path(directory) / 'summary'
+            env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
+                   "COVERAGE_GAP": values["coverage_gap"], "COVERAGE_KIND": values["coverage_kind"],
+                   "RECORDED": values["recorded"], "COMMITTED": "false", "PUSHED": "false",
+                   "GITHUB_STEP_SUMMARY": str(summary)}
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(report_refresh_status.main(), 1)
+            self.assertIn("repository metadata coverage gap", summary.read_text())
+
+    def test_marker_and_reporter_include_both_coverage_gaps(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'state.json'
+            output = Path(directory) / 'output'
+            summary = Path(directory) / 'summary'
+            original = {"years": {}, "pending": {}, "readme": "2026-12-20T06:00:00+00:00",
+                        "readme_current": "2026-12-20T10:00:00+00:00",
+                        "readme_tree_progress": {"owner/repo": {"revision": "a" * 40, "trees": {}}},
+                        "refreshed": "2026-12-19T10:00:00Z"}
+            path.write_text(json.dumps(original))
+            with mock.patch.object(update_cves, 'DISCOVERY_STATE_FILE', path), \
+                    mock.patch.object(record_full_refresh.sync_repo_metadata,
+                                      'outstanding_repository_metadata', return_value={'owner/repo'}), \
+                    mock.patch.dict(os.environ, {'GITHUB_OUTPUT': str(output)}):
+                self.assertEqual(record_full_refresh.main(), 0)
+            self.assertEqual(json.loads(path.read_text()), original)
+            values = dict(line.split('=', 1) for line in output.read_text().splitlines())
+            self.assertEqual(values['coverage_kind'], 'readme,metadata')
+            outcomes = dict.fromkeys(STEPS, 'success')
+            outcomes['deploy_site'] = 'skipped'
+            with mock.patch.dict(os.environ, {
+                    'STEP_OUTCOMES': ' '.join(f'{key}={value}' for key, value in outcomes.items()),
+                    'COVERAGE_GAP': values['coverage_gap'], 'COVERAGE_KIND': values['coverage_kind'],
+                    'RECORDED': values['recorded'], 'COMMITTED': 'false', 'PUSHED': 'false',
+                    'GITHUB_STEP_SUMMARY': str(summary)}):
+                self.assertEqual(report_refresh_status.main(), 1)
+            self.assertIn('README coverage gap', summary.read_text())
+            self.assertIn('repository metadata coverage gap', summary.read_text())
 
     def test_complete_no_change_and_deployed_refresh(self):
         outcomes = dict.fromkeys(STEPS, "success")

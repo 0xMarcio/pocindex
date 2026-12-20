@@ -70,7 +70,12 @@ def collect_repositories() -> tuple[dict[str, list[tuple[Path, str]]], set[str]]
     """
     prunable: dict[str, list[tuple[Path, str]]] = {}
     referenced: set[str] = set()
-    from build_site import CURATED, repo_from_url
+    from build_site import CURATED, original_artifact, repo_from_url
+
+    def metadata_repo(url: str) -> str:
+        original = original_artifact(url)
+        return repo_from_url(original) or (link_health.repository(original) if original != url else "")
+
     for path in sorted(CVES.glob("[12][0-9][0-9][0-9]/CVE-*.md")):
         text = path.read_text(encoding="utf-8", errors="replace")
         for url in section_links(text, GITHUB_SECTION):
@@ -78,13 +83,15 @@ def collect_repositories() -> tuple[dict[str, list[tuple[Path, str]]], set[str]]
             if full_name and "/" in full_name:
                 prunable.setdefault(full_name, []).append((path, url))
                 referenced.add(full_name)
+            elif name := metadata_repo(url):
+                referenced.add(name)
         for url in section_links(text, REFERENCE_SECTION):
-            full_name = repo_from_url(url)
+            full_name = metadata_repo(url)
             if full_name and "/" in full_name:
                 referenced.add(full_name)
         for section, _ in CURATED:
             referenced.update(name for url in section_links(text, section)
-                              if (name := repo_from_url(url)))
+                              if (name := metadata_repo(url)))
     return prunable, referenced
 
 
@@ -192,7 +199,7 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
 
 
 def save_metadata(metadata: dict[str, list], alive: set[str], *, dry_run: bool) -> int:
-    """Merge this run's readings over the stored ones and forget deleted repositories."""
+    """Merge this run's readings and retain metadata for referenced sources."""
     try:
         stored = json.loads(REPO_META.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -204,6 +211,9 @@ def save_metadata(metadata: dict[str, list], alive: set[str], *, dry_run: bool) 
             json.dumps(stored, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
+        if metadata:
+            from sync_repo_metadata import clear_verified_retries
+            clear_verified_retries(metadata)
     return len(stored)
 
 
@@ -595,6 +605,13 @@ def main() -> int:
         return int(refresh_kev(dry_run=args.dry_run) is None)
 
     references, referenced = collect_repositories()
+    from releases import load_ledger
+    from build_site import build_cve_list
+    from sync_repo_metadata import archived_repository_requirements, mark_unverified_retries
+    ledger = load_ledger()
+    entries, _ = build_cve_list(load_blacklist())
+    archived_names, archive_ids = archived_repository_requirements(entries, ledger)
+    referenced.update(archived_names)
     names = sorted(referenced)
     print(
         f"{sum(len(v) for v in references.values())} prunable links | "
@@ -603,8 +620,6 @@ def main() -> int:
 
     state = load_state()
     rotating = slice_after(names, str(state.get("cursor") or ""), args.limit)
-    from releases import load_ledger
-    ledger = load_ledger()
     recoverable = [row for row in ledger.values() if row.get("gone_reason") == "unavailable"]
     recovery_urls = (slice_after(sorted(set(link_health.load()["urls"]) | {
         link_health.url_key(row["url"]) for row in recoverable if not is_repository_url(row["url"])}),
@@ -612,10 +627,11 @@ def main() -> int:
     recovery_names = slice_after(sorted({name for row in recoverable
                                         if (name := link_health.repository(row["url"]))}),
                                  str(state.get("repository_recovery_cursor") or ""), 1000)
-    recovery = dict.fromkeys(set(recovery_names) | {name for url in recovery_urls
-                                                   if (name := link_health.repository(url))})
+    recovery = dict.fromkeys(set(recovery_names) | {
+        name for url in recovery_urls if (name := link_health.repository(url))})
     suppressed = set(link_health.load()["repositories"])
     scope = sorted(set(rotating) | suppressed | recovery.keys())
+    recovery.update(dict.fromkeys(scope))
     print(f"Checking {len(scope)} repositories starting after {state.get('cursor') or 'the beginning'}")
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
@@ -629,6 +645,16 @@ def main() -> int:
         recovery=recovery,
         suppressed=suppressed,
     )
+    unknown_ids = {name for name in archive_ids.keys() & metadata.keys()
+                   if type((recovery.get(name) or {}).get("databaseId")) is not int}
+    conflicts = {name for name, ids in archive_ids.items() if name in metadata and name not in unknown_ids
+                 and ids != {str(recovery[name]["databaseId"])}}
+    for name in conflicts | unknown_ids:
+        metadata.pop(name)
+    if conflicts:
+        print(f"::warning::{len(conflicts)} current GitHub repository identities do not match recorded archive sources")
+    if not args.dry_run and (conflicts or unknown_ids):
+        mark_unverified_retries(conflicts | unknown_ids)
     print(f"{len(missing)} repositories no longer exist or hold nothing runnable")
     if not args.dry_run:
         link_health.record(missing=unavailable, healthy=metadata)
@@ -637,18 +663,15 @@ def main() -> int:
     missing |= blocked
     deferred = set(scope) - missing - metadata.keys()
     if deferred:
-        print(f"::warning::{len(deferred)} repository checks were inconclusive; existing links retained")
-        print("Inconclusive repositories: " + ", ".join(sorted(deferred)[:20]))
+        print(f"::warning::{len(deferred)} repository checks were unresolved; existing links retained")
+        print("Unresolved repositories: " + ", ".join(sorted(deferred)[:20]))
 
     entries, links, dead_urls = prune_entries(references, missing, dry_run=args.dry_run)
     inventory = prune_inventory(dead_urls, dry_run=args.dry_run)
-    alive = {name.lower() for name in names if name not in missing} | metadata.keys()
-    tracked = save_metadata(metadata, alive, dry_run=args.dry_run)
     state["cursor"] = rotating[-1] if rotating else ""
     state["repository_recovery_cursor"] = recovery_names[-1] if recovery_names else ""
 
     print(f"Removed {links} links from {entries} entries | {inventory} inventory lines")
-    print(f"Refreshed stars and last-push for {len(metadata)} repositories | {tracked} tracked")
 
     live = set()
     if args.references:
@@ -672,12 +695,28 @@ def main() -> int:
 
     restore_recovered(ledger, recovery, live, dry_run=args.dry_run)
     prune_unavailable(dry_run=args.dry_run)
+    post_entries, _ = build_cve_list(load_blacklist())
+    post_names, post_ids = archived_repository_requirements(post_entries, ledger)
+    post_unknown = {name for name in post_ids.keys() & metadata.keys()
+                    if type((recovery.get(name) or {}).get("databaseId")) is not int}
+    post_conflicts = {name for name, ids in post_ids.items() if name in metadata and name not in post_unknown
+                      and ids != {str(recovery[name]["databaseId"])}}
+    newly_unchecked = post_names - archived_names - metadata.keys() - missing
+    for name in post_conflicts | post_unknown:
+        metadata.pop(name)
+    unresolved = conflicts | unknown_ids | post_conflicts | post_unknown | newly_unchecked
+    if not args.dry_run and unresolved:
+        mark_unverified_retries(unresolved - conflicts - unknown_ids)
+        link_health.record(missing=(post_conflicts | post_unknown) & suppressed)
+    alive = ({name.lower() for name in names if name not in missing} | post_names | metadata.keys()) - (conflicts | post_conflicts)
+    tracked = save_metadata(metadata, alive, dry_run=args.dry_run)
+    print(f"Refreshed stars and last-push for {len(metadata)} repositories | {tracked} tracked")
     state["checked"] = datetime.now(timezone.utc).isoformat()
     save_state(state, dry_run=args.dry_run)
     kev_refreshed = refresh_kev(dry_run=args.dry_run) is not None
     badged, unbadged = sync_kev_badges(dry_run=args.dry_run)
     print(f"KEV badges: {badged} written, {unbadged} withdrawn")
-    return int(bool(deferred) or not kev_refreshed)
+    return int(bool(deferred or unresolved) or not kev_refreshed)
 
 
 if __name__ == "__main__":

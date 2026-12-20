@@ -49,8 +49,15 @@ class ArchiveTests(unittest.TestCase):
         self.client = MagicMock()
         self.client.lookup.return_value = None
         self.client.submit.return_value = {'job_id': 'pending-123'}
-        p = patch.object(archive.link_health, 'unavailable', return_value=False)
-        self.dead = p.start()
+        self.dead = MagicMock(return_value=False)
+
+        def unavailable(url):
+            if url.startswith('https://web.archive.org/') and self.dead.side_effect is None:
+                return False
+            return self.dead(url)
+
+        p = patch.object(archive.link_health, 'unavailable', side_effect=unavailable)
+        p.start()
         self.addCleanup(p.stop)
 
     def test_temporary_archive_pause_expires_and_leaves_offline_commands_available(self):
@@ -975,6 +982,64 @@ class ArchiveTests(unittest.TestCase):
         self.rows[URL] = {**self.target, 'snapshot': snapshot()}
         with patch.object(archive, 'eligible_ledger', return_value=[{'cve': CVE, 'url': URL, 'gone_reason': 'unavailable'}]):
             self.assertEqual(len(archive.archived_fallbacks(self.rows)[CVE]), 1)
+
+    def test_confirmed_dead_snapshot_is_not_published_as_a_fallback(self):
+        saved = snapshot()
+        self.rows[URL] = {**self.target, 'snapshot': saved}
+        self.dead.side_effect = lambda url: url == saved['url']
+        with patch.object(archive, 'eligible_ledger', return_value=[{
+                'cve': CVE, 'url': URL, 'gone_reason': 'unavailable'}]):
+            self.assertFalse(archive.archived_fallbacks(self.rows).get(CVE))
+
+    def test_dead_latest_snapshot_uses_older_verified_capture(self):
+        older = snapshot(stamp='20261211000000')
+        latest = snapshot(stamp='20261212000000')
+        rows = {URL: {**self.target, 'snapshot': older, 'latest_snapshot': latest}}
+        self.dead.side_effect = lambda url: url == latest['url']
+        with patch.object(archive, 'eligible_ledger', return_value=[{
+                'cve': CVE, 'url': URL, 'gone_reason': 'unavailable'}]):
+            self.assertEqual(archive.archived_fallbacks(rows)[CVE], [('poc', older['url'])])
+        self.assertEqual(archive.published_snapshots(rows, {URL}, manifests={})[URL]['url'], older['url'])
+
+    def test_selected_source_can_use_newer_capture_than_row_level_blob(self):
+        from archive_sources import SCAN_VERSION
+        raw = 'https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/poc.py'
+        old, selected = snapshot(raw, '20261211000000'), snapshot(raw, '20261212000000')
+        old['blob'], selected['blob'] = 'b' * 40, 'd' * 40
+        row = {'original': raw, 'parent': URL, 'cves': [CVE],
+               'expected_blobs': ['b' * 40], 'strict_blobs': True,
+               'snapshot': old, 'latest_snapshot': selected}
+        manifest = {URL: {'complete': True, 'scan_version': SCAN_VERSION, 'revision': 'a' * 40,
+                          'files': [{'path': 'poc.py', 'oid': selected['blob'], 'cves': [CVE]}]}}
+        with patch.object(archive, 'eligible_ledger', return_value=[{
+                'cve': CVE, 'url': URL, 'gone_reason': 'unavailable'}]), \
+                patch.object(archive, 'load_source_manifests', return_value=manifest), \
+                patch.object(archive, 'load_raw_oids', return_value={}):
+            self.assertEqual(archive.archived_fallbacks({raw: row})[CVE], [('poc', selected['url'])])
+            row['repository_replaced'] = '12'
+            self.assertFalse(archive.archived_fallbacks({raw: row}).get(CVE))
+            self.assertEqual(archive.published_snapshots({raw: row}, {URL}, manifests=manifest,
+                                                         raw_oids={}), {})
+
+    def test_dead_capture_cannot_bypass_replay_cooldown(self):
+        old = snapshot(stamp='20261211000000')
+        row = {**self.target, 'snapshot': old}
+        self.dead.side_effect = lambda url: url == old['url']
+        self.assertIsNone(archive.replayable_snapshot(row, {**self.target,
+                                                             'expected_blobs': ['a' * 40]}))
+
+    def test_dead_file_capture_is_not_attached_to_another_fallback(self):
+        raws = ['https://raw.githubusercontent.com/owner/poc/' + 'a' * 40 + '/' + name
+                for name in ('lib.py', 'poc.py')]
+        rows = {raw: {'original': raw, 'parent': URL, 'cves': [CVE],
+                      'snapshot': snapshot(raw)} for raw in raws}
+        dead = rows[raws[-1]]['snapshot']['url']
+        self.dead.side_effect = lambda url: url in {URL, dead}
+        with patch.object(archive, 'eligible_ledger', return_value=[{'cve': CVE, 'url': URL}]):
+            self.assertEqual(archive.archived_fallbacks(rows)[CVE],
+                             [('poc', rows[raws[0]]['snapshot']['url'])])
+        published = archive.published_snapshots(rows, {URL, raws[0]}, manifests={})
+        self.assertEqual({row['original'] for row in published[raws[0]]['files']}, {raws[0]})
 
     def test_managed_fallback_does_not_redate_or_remove_legacy_archive_links(self):
         managed = snapshot()['url']

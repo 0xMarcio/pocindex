@@ -196,6 +196,7 @@ jobs:
             deploy_site=${{ steps.deploy_site.outcome }}
             archive_dispatch=${{ steps.archive_dispatch.outcome }}
           COVERAGE_GAP: ${{ steps.refresh.outputs.coverage_gap }}
+          COVERAGE_KIND: ${{ steps.refresh.outputs.coverage_kind }}
           RECORDED: ${{ steps.refresh.outputs.recorded }}
           COMMITTED: ${{ steps.commit.outputs.committed }}
           PUSHED: ${{ steps.commit.outputs.pushed }}

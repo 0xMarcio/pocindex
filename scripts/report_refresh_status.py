@@ -15,11 +15,17 @@ STAGES = ("checkout", "python", "pending", "discovery", "readme_discovery",
 
 
 def status(outcomes: dict[str, str], gap: bool, committed: bool, pushed: bool | None,
-           recorded: bool = True) -> tuple[bool, str, str]:
+           recorded: bool = True, gap_kind: str = "readme") -> tuple[bool, str, str]:
     problems = [f"{name} ({outcomes.get(name) or 'unknown'})" for name in STAGES
                 if outcomes.get(name) != "success"]
     if gap:
-        problems.append("README coverage gap")
+        kinds = set(gap_kind.split(","))
+        if "readme" in kinds:
+            problems.append("README coverage gap")
+        if "metadata" in kinds:
+            problems.append("repository metadata coverage gap")
+        if not kinds.intersection({"readme", "metadata"}):
+            problems.append("full-refresh coverage gap")
     elif outcomes.get("refresh") == "success" and not recorded:
         problems.append("full-refresh marker was not recorded")
     if committed and pushed is None:
@@ -78,7 +84,8 @@ def main() -> int:
         pushed = verified_push(os.environ.get("PUSH_TARGET", ""))
     clean, title, detail = status(outcomes, os.environ.get("COVERAGE_GAP") == "true",
                                   committed, pushed,
-                                  os.environ.get("RECORDED") == "true")
+                                  os.environ.get("RECORDED") == "true",
+                                  os.environ.get("COVERAGE_KIND", "readme"))
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with Path(path).open("a", encoding="utf-8") as handle:
             print(f"**{title}.** {detail}", file=handle)

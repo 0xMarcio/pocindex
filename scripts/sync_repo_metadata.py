@@ -7,9 +7,11 @@ import argparse
 import json
 import os
 import tempfile
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Iterable
 
 from update_cves import GITHUB_GRAPHQL_URL, GitHubClient, http_json, repository_is_nonpublic
 import link_health
@@ -18,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 METADATA = ROOT / "index" / "repo_meta.json"
 STATE = ROOT / ".github" / "repo_metadata_state.json"
 BATCH = 50
+RETRY_BACKLOG_LIMIT = 200
 
 
 def load(path: Path) -> dict:
@@ -44,26 +47,50 @@ def save(path: Path, payload: dict) -> None:
 
 def remember(repositories: list[dict]) -> None:
     """Reuse fresh REST search readings instead of leaving the search cache stale."""
-    from build_site import repo_from_url
-    readings = {}
+    from build_site import build_cve_list, load_blacklist, repo_from_url
+    candidates = {}
     for repo in repositories:
         name = repo_from_url(repo.get("html_url") or "")
         stars = repo.get("stargazers_count")
         if name and type(stars) is int and stars >= 0 and not repository_is_nonpublic(repo):
-            readings[name] = [stars, str(repo.get("pushed_at") or "")[:10]]
-    if readings:
-        stored = load(METADATA)
+            candidates[name] = repo
+    if not candidates:
+        return
+    entries, _ = build_cve_list(load_blacklist())
+    _, archive_ids = archived_repository_requirements(entries)
+    readings, conflicts, unknown = {}, set(), set()
+    for name, repo in candidates.items():
+        if name in archive_ids:
+            identifier = repo.get("id", repo.get("databaseId"))
+            if type(identifier) is not int or identifier <= 0:
+                unknown.add(name)
+                continue
+            if archive_ids[name] != {str(identifier)}:
+                conflicts.add(name)
+                continue
+        readings[name] = [repo["stargazers_count"], str(repo.get("pushed_at") or "")[:10]]
+    stored = load(METADATA)
+    for name in conflicts:
+        stored.pop(name, None)
+    if readings or conflicts:
         stored.update(readings)
         save(METADATA, stored)
+    if conflicts or unknown:
+        mark_unverified_retries(conflicts | unknown)
+    if readings:
+        clear_verified_retries(readings)
 
 
-def survey(names: list[str], client: GitHubClient) -> tuple[dict, set[str], set[str]]:
-    """Partial failures retain cached values; only explicit public metadata is used."""
-    def check(batch: list[str]) -> tuple[dict, set[str], set[str]]:
+def survey(names: list[str], client: GitHubClient,
+           archive_ids: dict[str, set[str]] | None = None) -> tuple[dict, set[str], set[str], set[str]]:
+    """Keep API failures unresolved and reject replacement identities for archives."""
+    archive_ids = archive_ids or {}
+
+    def check(batch: list[str]) -> tuple[dict, set[str], set[str], set[str]]:
         aliases = " ".join(
             f"r{i}: repository(owner: {json.dumps(name.split('/', 1)[0])}, "
             f"name: {json.dumps(name.split('/', 1)[1])}) "
-            "{ nameWithOwner isPrivate visibility stargazerCount pushedAt }"
+            "{ nameWithOwner databaseId isPrivate visibility stargazerCount pushedAt }"
             for i, name in enumerate(batch)
         )
         try:
@@ -71,13 +98,13 @@ def survey(names: list[str], client: GitHubClient) -> tuple[dict, set[str], set[
                                 data={"query": "query { " + aliases + " }"})
         except Exception as problem:
             print(f"Repository metadata deferred for {len(batch)} repositories: {problem}")
-            return {}, set(), set(batch)
+            return {}, set(), set(batch), set()
         if not isinstance(payload, dict):
-            return {}, set(), set(batch)
+            return {}, set(), set(batch), set()
         errors = payload.get("errors") or []
         if any(not problem.get("path") for problem in errors):
-            return {}, set(), set(batch)
-        readings, unavailable, failed = {}, set(), set()
+            return {}, set(), set(batch), set()
+        readings, unavailable, failed, conflicts = {}, set(), set(), set()
         for i, name in enumerate(batch):
             alias = f"r{i}"
             problems = [e for e in errors if e["path"][0] == alias]
@@ -97,36 +124,155 @@ def survey(names: list[str], client: GitHubClient) -> tuple[dict, set[str], set[
             if repo.get("isPrivate") is not False or repo.get("visibility") != "PUBLIC":
                 failed.add(name)
                 continue
+            if name in archive_ids:
+                identifier = repo.get("databaseId")
+                if type(identifier) is not int or identifier <= 0:
+                    failed.add(name)
+                    continue
+                if archive_ids[name] != {str(identifier)}:
+                    failed.add(name)
+                    conflicts.add(name)
+                    continue
             stars = repo.get("stargazerCount")
             if type(stars) is not int or stars < 0 or "pushedAt" not in repo:
                 failed.add(name)
                 continue
             # Preserve the requested key after a rename: existing links still use it.
             readings[name.lower()] = [stars, str(repo.get("pushedAt") or "")[:10]]
-        return readings, unavailable, failed
+        return readings, unavailable, failed, conflicts
 
-    readings, unavailable, failed = {}, set(), set()
+    readings, unavailable, failed, conflicts = {}, set(), set(), set()
     batches = [names[i:i + BATCH] for i in range(0, len(names), BATCH)]
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for found, absent, errors in pool.map(check, batches):
+        for found, absent, errors, replaced in pool.map(check, batches):
             readings.update(found)
             unavailable.update(absent)
             failed.update(errors)
-    return readings, unavailable, failed
+            conflicts.update(replaced)
+    return readings, unavailable, failed, conflicts
+
+
+def archived_repository_requirements(entries: list[dict], ledger: dict | None = None,
+                                     records: dict | None = None) -> tuple[set[str], dict[str, set[str]]]:
+    from build_site import CURATED, original_artifact, repo_from_url
+    from archive_pocs import identity, load_records
+    from releases import load_ledger
+    from releases import key as release_key
+
+    names = set()
+    sources = []
+    fields = ["poc", *(field for _, field in CURATED)]
+    for entry in entries:
+        for field in fields:
+            for url in entry.get(field, []):
+                original = original_artifact(url)
+                if original == url or not (name := repo_from_url(original) or link_health.repository(original)):
+                    continue
+                names.add(name)
+                if entry.get("cve"):
+                    sources.append((entry["cve"], original, name))
+    if not sources:
+        return names, {}
+    ledger = load_ledger() if ledger is None else ledger
+    release_ids = defaultdict(set)
+    for row in ledger.values():
+        if row.get("cve") and row.get("url") and row.get("repo"):
+            try:
+                release_ids[release_key(row["cve"], row["url"])].add(str(row["repo"]))
+            except ValueError:
+                continue
+    records = load_records() if records is None else records
+    required_ids = defaultdict(set)
+    for cve, original, name in sources:
+        try:
+            exact = release_ids[release_key(cve, original)]
+        except ValueError:
+            exact = set()
+        record = records.get(identity(original), {})
+        if exact:
+            required_ids[name].update(exact)
+        elif record.get("repo_id"):
+            required_ids[name].add(str(record["repo_id"]))
+        else:
+            parents = list(record.get("parents", {})) or [record.get("parent")]
+            for parent in parents:
+                if parent:
+                    try:
+                        required_ids[name].update(release_ids[release_key(cve, parent)])
+                    except ValueError:
+                        continue
+    return names, {name: ids for name, ids in required_ids.items() if ids}
+
+
+def publication_repositories(entries: list[dict], frontpage: list[dict],
+                             *, available_only: bool = False) -> tuple[set[str], set[str]]:
+    from build_site import CURATED, original_artifact, repo_from_url
+
+    def published_name(url: str) -> str:
+        if available_only and link_health.unavailable(url):
+            return ""
+        original = original_artifact(url)
+        return repo_from_url(original) or (link_health.repository(original) if original != url else "")
+
+    fields = ["poc", *(field for _, field in CURATED)]
+    linked = {name for entry in entries for field in fields for url in entry.get(field, [])
+              if (name := published_name(url))}
+    priority = {name for row in frontpage if (name := published_name(row.get("url") or ""))}
+    return linked, priority
+
+
+def unresolved_published_retries(retries: dict, published: set[str]) -> set[str]:
+    confirmed_missing = set(link_health.load()["repositories"])
+    return {name for name, row in retries.items() if name in published
+            and (row.get("unverified") is not False or name not in confirmed_missing)}
+
+
+def outstanding_repository_metadata() -> set[str]:
+    from build_site import build_cve_list, build_landed, build_trending, load_blacklist
+
+    retries = load(STATE).get("retries", {})
+    if not retries:
+        return set()
+    entries, _ = build_cve_list(load_blacklist())
+    stored = load(METADATA)
+    frontpage = build_trending(load_blacklist()) + build_landed(entries, stored, {})
+    linked, priority = publication_repositories(entries, frontpage, available_only=True)
+    return unresolved_published_retries(retries, linked | priority)
+
+
+def clear_verified_retries(names: Iterable[str]) -> None:
+    state = load(STATE)
+    retries = dict(state.get("retries", {}))
+    for name in names:
+        retries.pop(name.lower(), None)
+    if retries != state.get("retries", {}):
+        save(STATE, {**state, "retries": retries})
+
+
+def mark_unverified_retries(names: Iterable[str]) -> None:
+    state = load(STATE)
+    retries = dict(state.get("retries", {}))
+    now = datetime.now(timezone.utc)
+    for name in names:
+        row = retries.get(name, {})
+        attempts = row.get("attempts", 0) + 1
+        retries[name] = {"attempts": attempts,
+                         "after": (now + timedelta(hours=min(24, 2 ** min(attempts, 5)))).isoformat(),
+                         "unverified": True}
+    if retries != state.get("retries", {}):
+        save(STATE, {**state, "retries": retries})
 
 
 def scope(entries: list[dict], stored: dict, frontpage: list[dict], cursor: str,
-          limit: int, deferred: set[str] | None = None) -> tuple[list[str], str]:
-    from build_site import CURATED, repo_from_url
-    fields = ["poc", *(field for _, field in CURATED)]
-    linked = {name for entry in entries for field in fields for url in entry.get(field, [])
-              if (name := repo_from_url(url))}
-    priority = {name for row in frontpage if (name := repo_from_url(row.get("url") or ""))}
+          limit: int, deferred: set[str] | None = None,
+          retries: set[str] | None = None) -> tuple[list[str], str]:
+    linked, priority = publication_repositories(entries, frontpage)
     names = sorted(linked)
     rotating = [name for name in names if name > cursor] + [name for name in names if name <= cursor]
     rotating = rotating[:limit] if limit else rotating
-    selected = ((linked - stored.keys()) | priority | set(rotating)
-                | set(link_health.load()["repositories"])) - (deferred or set())
+    retry_names = retries or set()
+    selected = ((linked - stored.keys() - retry_names) | priority | set(rotating)
+                | (set(link_health.load()["repositories"]) - retry_names)) - (deferred or set())
     # A transient failure must not hide a front-page check for up to 24 hours.
     selected |= priority
     return sorted(selected), rotating[-1] if rotating else cursor
@@ -144,6 +290,7 @@ def main() -> int:
     if args.limit < 0 or args.references < 0:
         parser.error("Limits must not be negative")
     entries, _ = build_cve_list(load_blacklist())
+    _, archive_ids = archived_repository_requirements(entries)
     stored, state = load(METADATA), load(STATE)
     frontpage = build_trending(load_blacklist()) + build_landed(entries, stored, {})
     now = datetime.now(timezone.utc)
@@ -151,29 +298,44 @@ def main() -> int:
     deferred = {name for name, row in retries.items() if row.get("after", "") > now.isoformat()}
     if args.retry_deferred:
         deferred = set()
-    names, cursor = scope(entries, stored, frontpage, state.get("cursor", ""), args.limit, deferred)
+    names, cursor = scope(entries, stored, frontpage, state.get("cursor", ""), args.limit,
+                          deferred, set(retries))
+    linked, priority = publication_repositories(entries, frontpage)
+    outstanding_before = unresolved_published_retries(retries, linked | priority)
+    suppressed = set(link_health.load()["repositories"])
+    due = {name for name, row in retries.items() if name in outstanding_before or name in suppressed
+           if (args.retry_deferred or name in outstanding_before and "unverified" not in row
+               or row.get("after", "") <= now.isoformat())}
+    extra_due = sorted(due - set(names), key=lambda name: (name not in outstanding_before,
+                        retries[name].get("after", ""), name))
+    names = sorted(set(names) | set(extra_due[:RETRY_BACKLOG_LIMIT]))
     client = GitHubClient(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "")
     print(f"Checking public availability and metadata for {len(names)} repositories", flush=True)
-    readings, unavailable, failed = survey(names, client)
+    readings, unavailable, failed, conflicts = survey(names, client, archive_ids)
+    pending_retries = dict(retries)
+    attempts = {name: retries.get(name, {}).get("attempts", 0) + 1
+                for name in unavailable | failed}
+    for name in unavailable | failed:
+        hours = min(24, 2 ** min(attempts[name], 5))
+        pending_retries[name] = {"attempts": attempts[name],
+                                 "after": (now + timedelta(hours=hours)).isoformat(),
+                                 "unverified": True}
+    if unavailable or failed:
+        save(STATE, {**state, "retries": pending_retries})
     # An API NOT_FOUND can reflect token permissions. Require the same public
     # GET failure a visitor sees before withdrawing any existing public link.
     public_urls = [f"https://github.com/{name}" for name in sorted(unavailable)]
-    confirmed, _ = link_health.survey_urls(public_urls, workers=2)
+    confirmed, public_live = link_health.survey_urls(public_urls, workers=2)
     missing = {name for name in unavailable if f"https://github.com/{name}" in confirmed}
+    public_live_names = {name for name in unavailable if f"https://github.com/{name}" in public_live}
     failed |= unavailable - missing
     unavailable = missing
-    link_health.record(missing=unavailable, healthy=readings)
-    stored.update(readings)
-    for name in unavailable:
-        stored.pop(name, None)
-    for name in readings:
-        retries.pop(name, None)
-    for name in unavailable | failed:
-        attempts = retries.get(name, {}).get("attempts", 0) + 1
-        hours = 6 if name in unavailable else min(24, 2 ** min(attempts, 5))
-        retries[name] = {"attempts": attempts, "after": (now + timedelta(hours=hours)).isoformat()}
-    save(METADATA, stored)
+    link_health.record(missing=unavailable, healthy=public_live_names)
     reference_cursor = state.get("reference_cursor", "")
+    repository_state = {**state, "cursor": cursor, "reference_cursor": reference_cursor,
+                        "checked": now.isoformat(), "retries": pending_retries}
+    save(STATE, repository_state)
+    artifact_summary = ""
     if args.references:
         urls = sorted({url for entry in entries for field in ["poc", *(f for _, f in CURATED)]
                        for url in entry.get(field, []) if not is_repository_url(url)
@@ -185,22 +347,71 @@ def main() -> int:
         dead, live = link_health.survey_urls(window, workers=16, timeout=5)
         link_health.record(dead_urls=dead, live_urls=live)
         reference_cursor = rotating[-1] if rotating else reference_cursor
-        print(f"Artifact URLs: {len(window)} checked, {len(dead)} confirmed dead, "
-              f"{len(window) - len(dead) - len(live)} inconclusive")
+        artifact_summary = (f"Artifact URLs: {len(window)} checked, {len(dead)} confirmed dead, "
+                            f"{len(window) - len(dead) - len(live)} inconclusive")
+        print(artifact_summary)
     prune_unavailable()
-    # Healthy work keeps moving even when one repository persistently fails.
-    save(STATE, {"cursor": cursor, "reference_cursor": reference_cursor,
-                 "checked": now.isoformat(), "retries": retries})
+    entries, _ = build_cve_list(load_blacklist())
+    post_archived, post_ids = archived_repository_requirements(entries)
+    post_check = sorted(name for name, ids in post_ids.items() if ids != archive_ids.get(name))
+    post_unverified = set()
+    if post_check:
+        post_readings, post_unavailable, post_failed, post_conflicts = survey(post_check, client, post_ids)
+        confirmed, public_live = link_health.survey_urls(
+            [f"https://github.com/{name}" for name in sorted(post_unavailable)], workers=2)
+        post_missing = {name for name in post_unavailable if f"https://github.com/{name}" in confirmed}
+        public_live_names |= {name for name in post_unavailable
+                              if f"https://github.com/{name}" in public_live}
+        post_failed |= post_unavailable - post_missing
+        post_unverified = post_failed
+        readings.update(post_readings)
+        failed.difference_update(post_readings)
+        unavailable.difference_update(post_readings)
+        conflicts.difference_update(post_readings)
+        readings = {name: value for name, value in readings.items()
+                    if name not in post_failed | post_missing}
+        failed |= post_failed
+        unavailable |= post_missing
+        conflicts |= post_conflicts
+        link_health.record(missing=post_missing, healthy=public_live_names)
+    newly_unchecked = post_archived - set(archive_ids) - set(readings) - unavailable
+    newly_unchecked = {name for name in newly_unchecked if name not in pending_retries}
+    failed |= newly_unchecked
+    retries = pending_retries
+    for name in failed | unavailable:
+        if name not in retries or name in post_check:
+            attempt = retries.get(name, {}).get("attempts", 0) + 1
+            retries[name] = {"attempts": attempt,
+                             "after": (now + timedelta(hours=min(24, 2 ** min(attempt, 5)))).isoformat(),
+                             "unverified": True}
+    for name in readings:
+        retries.pop(name, None)
+    for name in unavailable:
+        retries[name] = {"attempts": retries.get(name, {}).get("attempts", 1),
+                         "after": (now + timedelta(hours=6)).isoformat(), "unverified": False}
+    stored.update(readings)
+    for name in conflicts | unavailable | post_unverified:
+        stored.pop(name, None)
+    save(METADATA, stored)
+    link_health.record(healthy=readings)
+    save(STATE, {**repository_state, "reference_cursor": reference_cursor, "retries": retries})
+    frontpage = build_trending(load_blacklist()) + build_landed(entries, stored, {})
+    linked, priority = publication_repositories(entries, frontpage, available_only=True)
+    outstanding = unresolved_published_retries(retries, linked | priority)
     print(f"Repository metadata: {len(names)} checked, {len(readings)} refreshed, "
-          f"{len(unavailable)} unavailable, {len(failed)} deferred")
-    if failed:
-        print(f"::warning::{len(failed)} repository checks were inconclusive; cached data retained and retries scheduled")
+          f"{len(unavailable)} unavailable, {len(failed)} newly deferred, "
+          f"{len(outstanding)} published checks outstanding")
+    if outstanding:
+        print(f"::warning::{len(outstanding)} published repository metadata checks remain unresolved; "
+              "retries scheduled")
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a', encoding='utf-8') as handle:
             handle.write(f'### Repository metadata\n\n{len(readings)} refreshed, {len(unavailable)} confirmed unavailable, '
-                         f'{len(failed)} deferred with cached data retained.\n')
-    return int(bool(failed) and not readings and not unavailable)
+                         f'{len(failed)} newly deferred, {len(outstanding)} published checks outstanding.\n')
+            if artifact_summary:
+                handle.write(f'{artifact_summary}. Unknown links kept.\n')
+    return int(bool(outstanding))
 
 
 if __name__ == "__main__":
