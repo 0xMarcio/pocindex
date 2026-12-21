@@ -1,0 +1,42 @@
+name: Deploy committed site
+
+on:
+  workflow_call:
+    inputs:
+      target_sha:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: site-watches
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - name: Require the pushed revision
+        env:
+          TARGET_SHA: ${{ inputs.target_sha }}
+        run: |
+          if ! [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Missing deployment revision::Writer pushed without a valid target SHA"
+            exit 1
+          fi
+      - name: Checkout the pushed revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.target_sha }}
+      - name: Verify the deployment checkout
+        env:
+          TARGET_SHA: ${{ inputs.target_sha }}
+        run: test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+      - name: Rebuild and deploy the site
+        uses: ./.github/actions/deploy-site
+        with:
+          token: ${{ github.token }}
