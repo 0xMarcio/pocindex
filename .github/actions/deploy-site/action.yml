@@ -1,5 +1,5 @@
 name: Deploy the committed site
-description: Wait for GitHub Pages to publish the commit pushed by this job
+description: Wait for GitHub Pages to publish the checked-out revision
 inputs:
   token:
     description: Token with actions read and write permissions

@@ -16,13 +16,15 @@ permissions:
   contents: write
   actions: write
 
-concurrency:
-  group: repository-updates
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   sync:
+    outputs:
+      pushed: ${{ steps.commit.outputs.pushed }}
+      target_sha: ${{ steps.commit.outputs.target_sha }}
+    concurrency:
+      group: repository-updates
+      queue: max
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
@@ -100,23 +102,26 @@ jobs:
           git commit -m "Sync CVE metadata $(date -u +'%Y-%m-%d')"
 
           for attempt in 1 2 3; do
+            target_sha=$(git rev-parse HEAD)
+            if ! [[ "$target_sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error title=Invalid pushed revision::Expected a full commit SHA"
+              exit 1
+            fi
             if git push origin HEAD:main; then
+              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
               echo "pushed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            echo "Push rejected; replaying onto the current main (attempt $attempt)"
             git fetch --unshallow origin main 2>/dev/null || git fetch origin main
+            if [ "$(git rev-parse FETCH_HEAD)" = "$target_sha" ]; then
+              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push not confirmed; replaying onto the current main (attempt $attempt)"
             git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
           done
           exit 1
-
-      # Commits pushed with the workflow token raise no push event, so site.yml
-      # would otherwise wait for its daily schedule. Dispatching is exempt.
-      - name: Rebuild and deploy the site
-        if: steps.commit.outputs.pushed == 'true'
-        uses: ./.github/actions/deploy-site
-        with:
-          token: ${{ github.token }}
 
       - name: Report incomplete metadata refresh
         if: ${{ !cancelled() && (steps.kev.outcome == 'failure' || steps.references.outcome == 'failure') }}
@@ -128,3 +133,10 @@ jobs:
             echo "::error::Reviewed reference refresh failed."
           fi
           exit 1
+
+  deploy:
+    needs: sync
+    if: ${{ !cancelled() && needs.sync.outputs.pushed == 'true' }}
+    uses: ./.github/workflows/deploy_committed_site.yml
+    with:
+      target_sha: ${{ needs.sync.outputs.target_sha }}

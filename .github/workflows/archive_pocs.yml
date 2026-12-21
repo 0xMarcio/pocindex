@@ -151,6 +151,9 @@ jobs:
           exit 1
 
   publish:
+    outputs:
+      pushed: ${{ steps.commit.outputs.pushed }}
+      target_sha: ${{ steps.commit.outputs.target_sha }}
     if: always() && needs.capture.result != 'skipped'
     needs: capture
     runs-on: ubuntu-latest
@@ -197,17 +200,30 @@ jobs:
           fi
           git commit -m "Preserve public PoC snapshots $(date -u +'%Y-%m-%d')"
           for attempt in 1 2 3; do
+            target_sha=$(git rev-parse HEAD)
+            if ! [[ "$target_sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error title=Invalid pushed revision::Expected a full commit SHA"
+              exit 1
+            fi
             if git push origin HEAD:main; then
-              echo 'pushed=true' >> "$GITHUB_OUTPUT"
+              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            echo "Push rejected; replaying archive updates (attempt $attempt)"
             git fetch --unshallow origin main 2>/dev/null || git fetch origin main
+            if [ "$(git rev-parse FETCH_HEAD)" = "$target_sha" ]; then
+              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push not confirmed; replaying archive updates (attempt $attempt)"
             git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
           done
           exit 1
-      - name: Deploy archive updates
-        if: steps.commit.outputs.pushed == 'true'
-        uses: ./.github/actions/deploy-site
-        with:
-          token: ${{ github.token }}
+
+  deploy:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.outputs.pushed == 'true' }}
+    uses: ./.github/workflows/deploy_committed_site.yml
+    with:
+      target_sha: ${{ needs.publish.outputs.target_sha }}
