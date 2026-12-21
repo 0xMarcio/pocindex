@@ -19345,7 +19345,6 @@ CVE-2026-32699 - https://github.com/TurkiOS/cve-2026-32699-facturascripts-nick-b
 CVE-2026-32707 - https://github.com/mbanyamer/CVE-2026-32707-PX4-Autopilot-tattu_can-Stack-Buffer-Overflow-DoS-
 CVE-2026-32722 - https://github.com/0xmrma/CVE-2026-32722
 CVE-2026-32731 - https://github.com/0xEr3n/CVE-2026-32731
-CVE-2026-32743 - https://github.com/SimoesCTT/CTT-Enhanced-PX4-Autopilot-Exploit-CVE-2026-32743
 CVE-2026-32743 - https://github.com/mbanyamer/CVE-2026-32743-PX4-Autopilot-MavlinkLogHandler-Stack-Buffer-Overflow-DoS-
 CVE-2026-32746 - https://github.com/MonkeySeC-sys/Kangaroo
 CVE-2026-32746 - https://github.com/chosenonehacks/CVE-2026-32746
@@ -19358,7 +19357,6 @@ CVE-2026-32913 - https://github.com/Rickidevs/CVE-2026-32913
 CVE-2026-32941 - https://github.com/skoveit/CVE-2026-32941
 CVE-2026-32945 - https://github.com/JohannesLks/CVE-2026-32945
 CVE-2026-3300 - https://github.com/HORKimhab/CVE-2026-3300
-CVE-2026-33006 - https://github.com/SimoesCTT/CTT-enhanced-Apache-mod_auth_digest-timing-attack-exploit
 CVE-2026-33017 - https://github.com/0xBlackash/CVE-2026-33017
 CVE-2026-33017 - https://github.com/CerberusMrXi/Langflow-cve-2026-33017-exploit
 CVE-2026-33017 - https://github.com/Dynamo2k1/CVE-2026-33017
@@ -19366,7 +19364,6 @@ CVE-2026-33017 - https://github.com/EQSTLab/CVE-2026-33017
 CVE-2026-33017 - https://github.com/Industri4l-H3ll-Xpl0it3rs/CVE-2026-33017-Langflow-RCE
 CVE-2026-33017 - https://github.com/Jorrit-VM/CVE-2026-33017
 CVE-2026-33017 - https://github.com/MaxMnMl/langflow-CVE-2026-33017-poc
-CVE-2026-33017 - https://github.com/SimoesCTT/Sovereign-Echo-33017
 CVE-2026-33017 - https://github.com/TatoSec/CVE-2026-33017-Langflop
 CVE-2026-33017 - https://github.com/Usman0220/CVE-2026-33017-Langflow-RCE
 CVE-2026-33017 - https://github.com/ahseven/CVE-2026-33017-PoC-Reverse-Shell
@@ -19751,7 +19748,6 @@ CVE-2026-42089 - https://github.com/0xmrma/CVE-2026-42089
 CVE-2026-42096 - https://github.com/br0xpl/sparx_hack
 CVE-2026-42097 - https://github.com/br0xpl/sparx_hack
 CVE-2026-42141 - https://github.com/H4zaz/CVE-2026-42141-xibo-ssrf
-CVE-2026-42167 - https://github.com/SimoesCTT/CTT-ProFTPD-Resonance
 CVE-2026-42167 - https://github.com/Sl4cK0TH/CVE-2026-42167-PoC
 CVE-2026-42167 - https://github.com/ZeroPathAI/proftpd-CVE-2026-42167-poc
 CVE-2026-42167 - https://github.com/efeanilarslan/CVE-2026-42167-Exploit
@@ -20018,7 +20014,6 @@ CVE-2026-46331 - https://github.com/yanxinwu946/CVE-2026-46331
 CVE-2026-46333 - https://github.com/0xBlackash/CVE-2026-46333
 CVE-2026-46333 - https://github.com/KaraZajac/CHARON
 CVE-2026-46333 - https://github.com/studiogangster/CVE-2026-46333
-CVE-2026-46339 - https://github.com/SimoesCTT/CTT-Enhanced-CVE-2026-46339-Exploit-Engine
 CVE-2026-46368 - https://github.com/iwallplace/CVE-2026-46368-OpenWrt-Exploit
 CVE-2026-46391 - https://github.com/bradyjmcl/cve-2026-46391
 CVE-2026-46420 - https://github.com/Jvr2022/CVE-2026-46420
@@ -20858,7 +20853,6 @@ CVE-2022-0847 - https://github.com/DeEpinGh0st/RootHawkX
 CVE-2022-0847 - https://github.com/LKSTA/LKSDIKMEN-Cybersecurity-2026
 CVE-2022-0847 - https://github.com/OBLIVION-EDGE-VR-LLC/Archimedes
 CVE-2022-0847 - https://github.com/Sebastian294/cve-2026-31431
-CVE-2022-0847 - https://github.com/SimoesCTT/Chrono-Drip-Temporal-Viscosity-Exploitation-Framework-CVE-2022-0847
 CVE-2022-0847 - https://github.com/UploadMaster1/DirtyPipe-Android
 CVE-2022-0847 - https://github.com/aswanepo/DirtyPipe
 CVE-2022-0847 - https://github.com/bluedragonsecurity/Linux-Kernel-Dirty-Pipe-Exploitation-Logic-Bug-
@@ -20902,7 +20896,6 @@ CVE-2022-21445 - https://github.com/NeCr00/CVE-2022-21445
 CVE-2022-21449 - https://github.com/DataDog/security-labs-pocs
 CVE-2022-21587 - https://github.com/iluaster/getdrive_PoC
 CVE-2022-21661 - https://github.com/davide-capra/PoCcve-2022-21661
-CVE-2022-21820 - https://github.com/SimoesCTT/CTT-Enhanced-NVIDIA-Data-Center-GPU-Manager-Exploit
 CVE-2022-21882 - https://github.com/Al1ex/WindowsElevation
 CVE-2022-21907 - https://github.com/reph0r/poc-exp
 CVE-2022-22536 - https://github.com/abrewer251/CVE-2022-22536_SAP_Request_Smuggling_Scanner
@@ -20943,7 +20936,6 @@ CVE-2022-22965 - https://github.com/Kuri119/CVE-2022-22965-Spring4Shell
 CVE-2022-22965 - https://github.com/PrinceH4k/Spring4Shell-POC
 CVE-2022-22965 - https://github.com/RBKD-SEC/POC
 CVE-2022-22965 - https://github.com/RaienRaies/spring4shell-poc
-CVE-2022-22965 - https://github.com/SimoesCTT/CTT-ProxyLogon-RCE-v1.0---Convergent-Time-Theory-Enhanced-Microsoft-Exchange-Exploit
 CVE-2022-22965 - https://github.com/ckiellandpanw/brokenbank
 CVE-2022-22965 - https://github.com/foiscs/security_project4
 CVE-2022-22965 - https://github.com/kasia-kittel/Spring4ShellExample
@@ -21487,7 +21479,6 @@ CVE-2023-5965 - https://github.com/josemlwdf/CVE-2023-5965
 CVE-2023-5966 - https://github.com/ll104567/cve-2023-5966
 CVE-2023-6019 - https://github.com/joaquinrrr/CVE-2023-6019
 CVE-2023-6111 - https://github.com/MPI-SysSec/DirtyFree
-CVE-2023-6246 - https://github.com/SimoesCTT/CTT-Vsyslog-Vortex-CVE-2023-6246
 CVE-2023-6329 - https://github.com/itzvenom/CVE-2023-6329
 CVE-2023-6553 - https://github.com/0x00phantom-hat/CVE-2023-6553-RCE-Exploit
 CVE-2023-6553 - https://github.com/joaoaugustom/WordPress_Backup_Migration-RCE_Unauthenticated
@@ -21751,7 +21742,6 @@ CVE-2024-32114 - https://github.com/KONDORDEVSECURITYCORP/CVE-2026-34197
 CVE-2024-3234 - https://github.com/yqhao-2002/cvebench2tb
 CVE-2024-3273 - https://github.com/Ap0dexMe0/CVE-2024-3273
 CVE-2024-3400 - https://github.com/GhassanSabir/CVE-2024-3400-poc
-CVE-2024-3400 - https://github.com/SimoesCTT/-CTT-PAN-OS-EXPLOIT-CVE-2024-340
 CVE-2024-3400 - https://github.com/razureink/cve-2024-3400-panos_rce_reproduction
 CVE-2024-3400 - https://github.com/wa6n3r/CVE-2024-3400
 CVE-2024-3400 - https://github.com/xiexie-qiuligao/cve-
@@ -22581,8 +22571,6 @@ CVE-2025-4334 - https://github.com/vinodwick/CVE-2025-4334
 CVE-2025-43356 - https://github.com/cyborJ2708/POC
 CVE-2025-43510 - https://github.com/clogan9019-dotcom/IOHIDFamily-PoC-Research
 CVE-2025-43520 - https://github.com/TheRealClarity/ClearSword
-CVE-2025-43529 - https://github.com/SimoesCTT/CTT-Apple-Silicon-Refraction
-CVE-2025-43529 - https://github.com/SimoesCTT/Convergent-Time-Theory-Enhanced-iOS-Safari-RCE-CVE-2025-43529-
 CVE-2025-43529 - https://github.com/jir4vv1t/CVE-2025-43529
 CVE-2025-43541 - https://github.com/crypt0bit/CVE-2025-43541
 CVE-2025-43564 - https://github.com/razureink/cve-2025-43564-tomcat_put_rce_reproduction
@@ -23758,7 +23746,6 @@ CVE-2026-20841 - https://github.com/whiskeylab/notepad_CVE_2026_20841
 CVE-2026-20896 - https://github.com/rz1027/CVE-2026-20896
 CVE-2026-21440 - https://github.com/you-ssef9/CVE-2026-21440
 CVE-2026-21508 - https://github.com/0xc4r/CVE-2026-21508_POC
-CVE-2026-21509 - https://github.com/SimoesCTT/CTT-NFS-Vortex-RCE
 CVE-2026-21628 - https://github.com/ChiefYoru/CVE-2026-21628_PoC
 CVE-2026-21643 - https://github.com/samael0x4/CVE-2026
 CVE-2026-21858 - https://github.com/galois17/n8n-ni8mare-educational
@@ -23774,8 +23761,6 @@ CVE-2026-23524 - https://github.com/Jevon1999/reverbcuy
 CVE-2026-23744 - https://github.com/migg123/web_exploit_journey
 CVE-2026-23744 - https://github.com/unRony/MCPJam-inspector-RCE
 CVE-2026-23813 - https://github.com/offseckit/CVE-2026-23813
-CVE-2026-23829 - https://github.com/SimoesCTT/-CVE-2026-23829-CTT-Mailpit-phase-reconstruction-
-CVE-2026-23829 - https://github.com/SimoesCTT/CTT-Mailpit-RCE-v1.0---Temporal-Resonance-Mail-Server-Takeover
 CVE-2026-23950 - https://github.com/open-flaw/CVE-2026-2395
 CVE-2026-24009 - https://github.com/BiranPeretz/docling-core-CVE-2026-24009
 CVE-2026-2406 - https://github.com/ridpath/Terrminus-CVE-2026-2406
@@ -23791,7 +23776,6 @@ CVE-2026-24207 - https://github.com/offseckit/CVE-2026-24207
 CVE-2026-2441 - https://github.com/FreeBSDKernel9-0/Proof-Of-Concepts-Releases-For-PS4
 CVE-2026-2441 - https://github.com/MartinaStarone/CVE-2026-2441
 CVE-2026-2441 - https://github.com/atiilla/CVE-2026-2441_PoC
-CVE-2026-24858 - https://github.com/SimoesCTT/-CTT-NSP-Convergent-Time-Theory---Network-Stack-Projection-CVE-2026-24858-
 CVE-2026-25089 - https://github.com/Layer-6/CVE-2026-5027-Langflow
 CVE-2026-25126 - https://github.com/Jvr2022/CVE-2026-25126
 CVE-2026-25177 - https://github.com/danaug23/detect_CVE-2026-25177
@@ -24206,7 +24190,6 @@ CVE-2014-0075 - https://github.com/LiviuPtr/CVE-2014-0075_PoC
 CVE-2014-0160 - https://github.com/0xBlackash/CVE-2014-0160
 CVE-2014-0160 - https://github.com/22imer/CVE-2014-0160
 CVE-2014-0160 - https://github.com/NyxByt3/CVE-2014-0160_Heartbleed
-CVE-2014-0160 - https://github.com/SimoesCTT/CTT-HEARTBLEED-Temporal-Resonance-Memory-Leak-Exploit-Heartbleed-CVE-2014-0160
 CVE-2014-0160 - https://github.com/Yash-Thakkar77/CVE-2014-0160-HeartBleed
 CVE-2014-0160 - https://github.com/h3xcr4ck3r/CVE-2014-0160_Heartbleed
 CVE-2014-0160 - https://github.com/indrajeetmp11/Heartbleed-PoC-Exploit-Script
@@ -24941,8 +24924,6 @@ CVE-2021-25748 - https://github.com/cloud-Xolt/CVE
 CVE-2021-26084 - https://github.com/AnonymouID/POC
 CVE-2021-26084 - https://github.com/alt3kx/CVE-2021-26084_PoC
 CVE-2021-26855 - https://github.com/KotSec/CVE-2021-26855-Scanner
-CVE-2021-26855 - https://github.com/SimoesCTT/CTT-Exchange-RCE-v1.0---Microsoft-Exchange-Exploit-CVSS-10.0-CRITICAL-CVE-2021-26855-CVE-2021-27065
-CVE-2021-26855 - https://github.com/SimoesCTT/CTT-ProxyLogon-RCE-v1.0---Convergent-Time-Theory-Enhanced-Microsoft-Exchange-Exploit
 CVE-2021-26855 - https://github.com/TaroballzChen/ProxyLogon-CVE-2021-26855-metasploit
 CVE-2021-26855 - https://github.com/alt3kx/CVE-2021-26855_PoC
 CVE-2021-26855 - https://github.com/haotiku/CVE-2021-26855-exploit-Exchange
@@ -27262,10 +27243,8 @@ CVE-2026-11991 - https://github.com/0x00phantom-hat/CVE-2026-11991-Exploit
 CVE-2026-1581 - https://github.com/rootdirective-sec/CVE-2026-1581-Analysis-Lab
 CVE-2026-16475 - https://github.com/afertar/CVE-2026-16475-PoC
 CVE-2026-17532 - https://github.com/kalhoralireza/CVE-2026-17532-lab
-CVE-2026-21509 - https://github.com/SimoesCTT/CTT-MICROSOFT-OFFICE-OLE-MANIFOLD-BYPASS-CVE-2026-21509
 CVE-2026-23744 - https://github.com/rootdirective-sec/CVE-2026-23744-Lab
 CVE-2026-23918 - https://github.com/sibersan/apache_audit_cve-2026-23918
-CVE-2026-24102 - https://github.com/SimoesCTT/CTT-Kernel-Resonance-io_uring-Temporal-Phase-Transition
 CVE-2026-24291 - https://github.com/tracyliving606/RegPwn
 CVE-2026-26898 - https://github.com/iwallplace/CVE-2026-26898-Xiaomi-SSRF-HostHeaderInjection
 CVE-2026-26903 - https://github.com/John-Jung/CVE-2026-26903-PoC
