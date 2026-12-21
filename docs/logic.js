@@ -2086,13 +2086,13 @@ function paintRefreshTime(meta) {
     const minutes = Math.round((now - time.getTime()) / 60000);
     const count = minutes < 60 ? minutes : Math.round(minutes / 60);
     const unit = minutes < 60 ? 'minute' : 'hour';
-    if (full) return `${count}${unit[0]} ago`;
     return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
   };
   const utc = time => time ? `${time.toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'unknown';
-  el.refreshed.textContent = full ? `built ${age(built, builtStamp)} · last full refresh ${age(full, fullStamp)}`
+  el.refreshed.textContent = full ? `index refreshed ${age(full, fullStamp)}`
     : `index built ${age(built, builtStamp)}`;
-  el.refreshed.title = `Index built ${utc(built)}` + (full ? `\nLast full refresh ${utc(full)}` : '');
+  el.refreshed.title = full ? `Index refreshed ${utc(full)}\nIndex built ${utc(built)}`
+    : `Index built ${utc(built)}`;
 }
 
 const DATA_REFRESH_MS = 5 * 60 * 1000;

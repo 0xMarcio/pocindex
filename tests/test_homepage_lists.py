@@ -170,7 +170,7 @@ class HomepageListTests(unittest.TestCase):
         page = build_pages.homepage(INDEXED, KEV, feed, NOW)
         self.assertIn('data-generated="2026-10-07T09:00:00.123456+00:00"', page)
         self.assertIn('data-full-refresh="2026-10-07T08:00:00.654321+00:00"', page)
-        self.assertIn('index built 2026-10-07 09:00 UTC · last full refresh 2026-10-07 08:00 UTC', page)
+        self.assertIn('index refreshed 2026-10-07 08:00 UTC', page)
         self.assertIn('data-files="' + html.escape(json.dumps(files, sort_keys=True, separators=(",", ":")),
                                                       quote=True) + '"', page)
         self.assertIn('data-feed-digest="' + hashlib.sha256(json.dumps(
@@ -337,7 +337,7 @@ class HomepageListTests(unittest.TestCase):
         self.assertNotIn('class="refresh-status"', page)
         self.assertEqual(browser(feed)["initial"]["built"], "index built 10 hours ago")
         self.assertEqual(browser({**feed, "refreshed": "2026-10-06T22:00:00Z"})["initial"]["built"],
-                         "built 10h ago · last full refresh 11h ago")
+                         "index refreshed 11 hours ago")
 
 
 if __name__ == "__main__":

@@ -4,9 +4,10 @@ name: Pacemaker
 # five hours late and drops the slots in between, so the hourly refresh cannot
 # come from a cron. A workflow_dispatch call creates a run within seconds, so
 # each pacemaker run sleeps until the next :05, starts its own successor and
-# fires the Hot CVEs refresh. The cron restarts the chain if a link ever fails.
+# ensures an hourly refresh is queued. The cron restarts the chain if a link fails.
 # While the chain is alive, concurrency queues a cron run behind the active
-# link. A link that finds a newer one waiting steps aside.
+# link. A link that finds a newer one waiting steps aside. Each tick starts an
+# hourly refresh only when none is already waiting to catch up from main.
 on:
   workflow_dispatch:
   schedule:
@@ -24,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
-      - name: Sleep until the next :05, then fire the hourly refresh
+      - name: Sleep until the next :05, then ensure an hourly refresh is queued
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -51,7 +52,33 @@ jobs:
             [ "$attempt" -eq 3 ] || sleep 5
           done
           hourly=failed
-          if gh workflow run hot_cves.yml -R "$GITHUB_REPOSITORY" --ref main; then
+          queued=unknown
+          if queued=$(timeout 20s bash -c '
+            failed=0
+            for status in requested waiting queued pending queued; do
+              if ! count=$(timeout 3s gh run list -R "$GITHUB_REPOSITORY" --workflow hot_cves.yml \
+                --branch main --status "$status" --limit 1 --json databaseId --jq length); then
+                failed=1
+                continue
+              fi
+              case "$count" in
+                0) ;;
+                1) echo queued; exit 0 ;;
+                *) failed=1 ;;
+              esac
+            done
+            [ "$failed" -eq 0 ] || exit 1
+            echo none
+          '); then
+            :
+          else
+            echo "::warning::Could not inspect queued hourly runs; dispatching a new one"
+            queued=unknown
+          fi
+          if [ "$queued" = queued ]; then
+            echo 'An hourly refresh is already queued on main'
+            hourly=ok
+          elif gh workflow run hot_cves.yml -R "$GITHUB_REPOSITORY" --ref main; then
             hourly=ok
           fi
           monitor=failed

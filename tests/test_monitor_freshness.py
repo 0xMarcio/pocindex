@@ -499,33 +499,90 @@ class FreshnessTests(unittest.TestCase):
             monitor.bounded_evidence_api(monitor.gh_api, 10.0)("repos/x/actions/runs/1")
             self.assertLessEqual(request.call_args.kwargs["timeout"], 0.5)
 
-    def test_pacemaker_attempts_hourly_and_monitor_in_both_failure_orders(self):
+    def test_pacemaker_keeps_one_waiting_hourly_run_and_dispatches_monitor(self):
         workflow = (ROOT / ".github/workflows/pacemaker.yml").read_text()
         script = textwrap.dedent(workflow.split("        run: |\n", 1)[1])
-        for failed in ("", "hot_cves.yml", "monitor_freshness.yml", "pacemaker.yml",
-                       "hot_cves.yml,monitor_freshness.yml"):
-            with self.subTest(failed=failed), tempfile.TemporaryDirectory() as directory:
+        cases = [
+            ('normal', '', '', '', '', False, 1, 0),
+            ('in_progress_only', '', 'in_progress', '', '', False, 1, 0),
+            ('old_pending_rerun', '', 'pending', '', '', False, 0, 0),
+            ('queued_transition', '', '', '', '', False, 0, 0),
+            ('requested', '', 'requested', '', '', False, 0, 0),
+            ('waiting', '', 'waiting', '', '', False, 0, 0),
+            ('decisive_waiter', '', 'requested', 'queued', '', False, 0, 0),
+            ('lookup_error', '', '', 'requested', '', False, 1, 0),
+            ('lookup_error_waiter', '', 'pending', 'requested', '', False, 0, 0),
+            ('stalled_lookup_waiter', '', 'pending', '', '', False, 0, 0),
+            ('malformed', '', '', '', 'requested', False, 1, 0),
+            ('lookup_timeout', '', '', '', '', True, 1, 0),
+            ('hourly_failure', 'hot_cves.yml', '', '', '', False, 1, 1),
+            ('monitor_failure', 'monitor_freshness.yml', 'pending', '', '', False, 0, 1),
+            ('successor_failure', 'pacemaker.yml', 'pending', '', '', False, 0, 1),
+            ('successor_failure_no_waiter', 'pacemaker.yml', '', '', '', False, 1, 1),
+            ('both_failures', 'hot_cves.yml,monitor_freshness.yml', '', '', '', False, 1, 1),
+        ]
+        for label, failed, waiter, lookup_error, malformed, timed_out, hourly_calls, exit_code in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 gh = root / "gh"
                 gh.write_text("#!/usr/bin/env python3\nimport os,sys\n"
                               "from pathlib import Path\n"
-                              "Path(os.environ['CALLS']).open('a').write(' '.join(sys.argv[1:])+'\\n')\n"
-                              "if sys.argv[1:3] == ['run','list']:\n print('0')\n sys.exit(0)\n"
-                              "sys.exit(int(any(value in sys.argv for value in os.environ['FAIL_ON'].split(','))))\n")
+                              "args=sys.argv[1:]\n"
+                              "Path(os.environ['CALLS']).open('a').write(' '.join(args)+'\\n')\n"
+                              "if args[:2] == ['run','list']:\n"
+                              " workflow=args[args.index('--workflow')+1]\n"
+                              " if workflow=='pacemaker.yml': print('0'); sys.exit(0)\n"
+                              " if workflow!='hot_cves.yml' or args[args.index('--branch')+1]!='main' or args[args.index('--limit')+1]!='1' or '--created' in args or '--json' not in args or args[args.index('--json')+1]!='databaseId' or '--jq' not in args or args[args.index('--jq')+1]!='length': sys.exit(4)\n"
+                              " status=args[args.index('--status')+1]\n"
+                              " if os.environ['TRANSITION']=='1' and status=='queued':\n"
+                              "  probes=sum('--status queued' in line for line in Path(os.environ['CALLS']).read_text().splitlines())\n"
+                              "  print('1' if probes==2 else '0'); sys.exit(0)\n"
+                              " if status==os.environ['LOOKUP_ERROR']: sys.exit(2)\n"
+                              " if status==os.environ['MALFORMED']: print('n/a'); sys.exit(0)\n"
+                              " print('1' if status==os.environ['WAITER'] else '0'); sys.exit(0)\n"
+                              "sys.exit(int(args[:2]==['workflow','run'] and args[2] in os.environ['FAIL_ON'].split(',')))\n")
                 gh.chmod(0o755)
                 sleep = root / "sleep"
                 sleep.write_text("#!/bin/sh\nexit 0\n")
                 sleep.chmod(0o755)
+                timeout = root / 'timeout'
+                timeout.write_text("#!/bin/sh\n"
+                                   "echo \"$*\" >> \"$TIMEOUT_CALLS\"\n"
+                                   "if [ \"$TIMEOUT_FAIL\" = 1 ] && [ \"$1\" = 20s ]; then exit 124; fi\n"
+                                   "if [ \"$STALL_REQUESTED\" = 1 ] && [ \"$1\" = 3s ]; then\n"
+                                   " case \" $* \" in *' --status requested '*) exit 124;; esac\n"
+                                   "fi\n"
+                                   "shift\nexec \"$@\"\n")
+                timeout.chmod(0o755)
                 calls = root / "calls"
                 env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "CALLS": str(calls),
-                       "FAIL_ON": failed, "GITHUB_RUN_ID": "100", "GITHUB_REPOSITORY": "0xMarcio/pocindex"}
+                       "FAIL_ON": failed, "WAITER": waiter, "LOOKUP_ERROR": lookup_error,
+                       "MALFORMED": malformed, "TIMEOUT_FAIL": str(int(timed_out)),
+                       "STALL_REQUESTED": str(int(label == 'stalled_lookup_waiter')),
+                       "TIMEOUT_CALLS": str(root / 'timeout-calls'),
+                       "TRANSITION": str(int(label == 'queued_transition')),
+                       "GITHUB_RUN_ID": "100", "GITHUB_REPOSITORY": "0xMarcio/pocindex"}
                 done = subprocess.run(["bash", "-e", "-c", script], env=env, text=True,
                                       capture_output=True, timeout=10)
-                self.assertEqual(done.returncode, 0 if not failed else 1, done.stderr)
+                self.assertEqual(done.returncode, exit_code, done.stderr)
                 seen = calls.read_text()
-                self.assertIn("workflow run pacemaker.yml", seen)
-                self.assertIn("workflow run hot_cves.yml", seen)
-                self.assertIn("workflow run monitor_freshness.yml", seen)
+                self.assertEqual(seen.count("workflow run pacemaker.yml"),
+                                 3 if 'pacemaker.yml' in failed.split(',') else 1)
+                self.assertEqual(seen.count("workflow run hot_cves.yml"), hourly_calls)
+                self.assertEqual(seen.count("workflow run monitor_freshness.yml"), 1)
+                self.assertNotIn('--created', seen)
+                if label == 'queued_transition':
+                    statuses = [line.split('--status ')[1].split()[0] for line in seen.splitlines()
+                                if '--workflow hot_cves.yml' in line]
+                    self.assertEqual(statuses, ['requested', 'waiting', 'queued', 'pending', 'queued'])
+                if label in {'lookup_error', 'malformed', 'lookup_timeout'}:
+                    self.assertIn('Could not inspect queued hourly runs', done.stdout)
+                if label == 'lookup_error_waiter':
+                    self.assertNotIn('Could not inspect queued hourly runs', done.stdout)
+                if label == 'stalled_lookup_waiter':
+                    self.assertIn('3s gh run list', (root / 'timeout-calls').read_text())
+                    self.assertIn('--status pending', seen)
+                    self.assertNotIn('Could not inspect queued hourly runs', done.stdout)
 
 
 if __name__ == "__main__":
