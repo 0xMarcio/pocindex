@@ -4948,11 +4948,11 @@
         "agent/exploits/cve_2024_4040.py",
         "agent/exploits/cve_2024_41713.py"
       ],
-      "last_attempt_at": "2026-12-21T21:24:53.659074+00:00",
-      "last_checked_at": "2026-12-21T21:24:53.659074+00:00",
+      "last_attempt_at": "2026-12-21T22:22:59.886450+00:00",
+      "last_checked_at": "2026-12-21T22:22:59.886450+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
-      "revision": "8fea1c00d20812e95e9135ebf84e1f223f221b24",
-      "revision_observed_at": "2026-12-21T21:35:36.072585+00:00",
+      "revision": "38294e6cab0aefb747fc5c625d83b410f7c4a3a8",
+      "revision_observed_at": "2026-12-21T22:33:16.204094+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
@@ -5717,21 +5717,41 @@
       "status": "no_candidate_artifact"
     },
     "sia-iotechnology/kittysploit-framework": {
-      "artifacts": [],
+      "artifacts": [
+        {
+          "bytes": 21391,
+          "path": "lib/exploit/nemesiis_cve_2026_142748.py",
+          "sha256": "f4fa44c88a54f7be4e433316d1c3263d8cde71672745716443e1e8de38c83192"
+        },
+        {
+          "bytes": 1778,
+          "path": "lib/scanner/target_utils.py",
+          "sha256": "2214dbbc1b2e7afaec85b2d8fd30a4cf57ef6313326bffa07becc6c3d8b3e5b5"
+        },
+        {
+          "bytes": 5793,
+          "path": "modules/exploits/windows/http/cve_2026_142748_rce.py",
+          "sha256": "bf7efadcb122af1039417e7af6be3ab6a438b98ba2ecf3b4c588228534669924"
+        }
+      ],
       "cves": [
         "CVE-2026-142748"
       ],
       "first_observed_at": "2026-12-13T06:25:21.671578+00:00",
-      "known_checked": [],
-      "last_attempt_at": "2026-12-20T22:17:34.809245+00:00",
-      "last_checked_at": "2026-12-20T22:17:34.809245+00:00",
+      "known_checked": [
+        "lib/exploit/nemesiis_cve_2026_142748.py",
+        "lib/scanner/target_utils.py",
+        "modules/exploits/windows/http/cve_2026_142748_rce.py"
+      ],
+      "last_attempt_at": "2026-12-21T22:10:42.739551+00:00",
+      "last_checked_at": "2026-12-21T22:10:42.739551+00:00",
       "review_set_sha256": "d083fb662cea27a4d6a482fbc8cd968ffd1da8fdc6ecbb8dfe81a60013c5db85",
       "revision": "22d693ef96991d2e1f568677808fcf43a1059f77",
-      "revision_observed_at": "2026-12-21T21:33:54.582574+00:00",
-      "scan_complete": false,
-      "scan_limited": true,
+      "revision_observed_at": "2026-12-21T22:10:42.739551+00:00",
+      "scan_complete": true,
+      "scan_limited": false,
       "skipped_paths": [],
-      "status": "budget_deferred"
+      "status": "reviewed"
     },
     "sneakynachos/cve-2026-2796-escape-wasm-by-using-wasm": {
       "artifacts": [
