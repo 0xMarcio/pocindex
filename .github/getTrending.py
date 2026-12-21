@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import traceback
+from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -116,11 +117,102 @@ def incomplete(lane: str, problem: BaseException | str, kept: str) -> None:
     note(f"{lane} incomplete: {problem}; {kept}")
 
 
+class RepositoryObservations:
+    """Reconcile IDs, renamed repositories and visibility across observations."""
+
+    def __init__(self) -> None:
+        self.rows: dict[tuple[str, int | str], dict] = {}
+        self.names: dict[str, tuple[str, int | str]] = {}
+        self.public: dict[tuple[str, int | str], bool] = {}
+        self.selected: set[tuple[str, int | str]] = set()
+        self.order: dict[tuple[str, int | str], int] = {}
+        self.sequence = 0
+
+    @staticmethod
+    def recency(repo: dict) -> tuple[str, str, str]:
+        updated = str(repo.get("updated_at") or "")
+        pushed = str(repo.get("pushed_at") or "")
+        return max(updated, pushed), pushed, updated
+
+    def add(self, repo: dict, *, selected: bool = False) -> None:
+        name = str(repo.get("full_name") or "").lower()
+        if not name:
+            return
+        repo_id = repo.get("id") if type(repo.get("id")) is int and repo["id"] > 0 else None
+        if repo_id is not None:
+            key = ("id", repo_id)
+            placeholder = self.names.get(name)
+            placeholder_row = None
+            placeholder_public = None
+            if placeholder is not None and placeholder[0] == "name":
+                placeholder_row = self.rows.pop(placeholder, None)
+                placeholder_public = self.public.pop(placeholder, None)
+                self.order.pop(placeholder, None)
+                if placeholder in self.selected:
+                    self.selected.remove(placeholder)
+                    selected = True
+        else:
+            key = self.names.get(name, ("name", name))
+            placeholder_row = None
+            placeholder_public = None
+        previous = self.rows.get(key)
+        previous_public = self.public.get(key)
+        public = not repository_is_nonpublic(repo)
+        row = repo
+        for candidate, candidate_public in ((previous, previous_public),
+                                            (placeholder_row, placeholder_public)):
+            if (candidate is not None and candidate_public == public
+                    and str(candidate.get("full_name") or "").lower() == name
+                    and self.recency(candidate) >= self.recency(row)):
+                row = candidate
+        row = dict(row)
+        if key[0] == "id":
+            row["id"] = key[1]
+        self.rows[key] = row
+        self.public[key] = public
+        if selected:
+            self.selected.add(key)
+        self.names[name] = key
+        self.sequence += 1
+        self.order[key] = self.sequence
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def covered(self) -> int:
+        return len(self.values(current_names=True, public_only=False))
+
+    def values(self, *, current_names: bool = False, public_only: bool = True,
+               observed_order: bool = False, limit: int | None = None,
+               selected_only: bool = False) -> list[dict]:
+        keys = (dict.fromkeys(key for name, key in self.names.items()
+                              if str(self.rows[key].get("full_name") or "").lower() == name)
+                if current_names else self.rows.keys())
+        if selected_only:
+            keys = [key for key in keys if key in self.selected]
+        public = [key for key in keys if self.public[key]]
+        public.sort(key=lambda key: self.recency(self.rows[key]), reverse=True)
+        selected = public if limit is None else public[:limit]
+        if not public_only:
+            selected += [key for key in keys if not self.public[key]]
+        if observed_order:
+            selected.sort(key=lambda key: self.order[key])
+        return [self.rows[key] for key in selected]
+
+
 def search(query: str, *, limit: int = SEARCH_LIMIT,
            reject_saturated: bool = False,
-           allow_partial: bool = False) -> tuple[int, list[dict]]:
-    """How many repositories a search matches, and every one it exposes, most
-    recently updated first."""
+           allow_partial: bool = False,
+           include_nonpublic: bool = False,
+           raw_observations: bool = False,
+           observer: Callable[[dict], None] | None = None) -> tuple[int, list[dict]]:
+    """Read up to limit distinct repositories, verifying coverage across pages.
+
+    Normal results contain public rows in recency order. With include_nonpublic,
+    public and private rows are in observation order, and only public rows count
+    toward the limit. raw_observations returns every row in page order, including
+    duplicates. observer receives those raw rows too.
+    """
     if "is:public" not in query.split():
         query += " is:public"
     headers = {"Accept": "application/vnd.github+json", "User-Agent": USER_AGENT}
@@ -129,79 +221,82 @@ def search(query: str, *, limit: int = SEARCH_LIMIT,
     token = github_token()
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    found: list[dict] = []
-    seen: set[int | str] = set()
+    found = RepositoryObservations()
+    observed = []
     total = 0
     global SEARCH_NOT_BEFORE
     limit = min(limit, SEARCH_LIMIT)
-    for page in range(1, (limit + SEARCH_PAGE - 1) // SEARCH_PAGE + 1):
-        # The REST API reads sort and order. The website's s and o are ignored
-        # and leave the results in best-match order.
-        url = SEARCH_URL + "?" + parse.urlencode({
-            "q": query,
-            "sort": "updated",
-            "order": "desc",
-            "per_page": SEARCH_PAGE,
-            "page": page,
-        })
-        for attempt in range(3):
-            delay = 5 * (attempt + 1)
-            pause(SEARCH_NOT_BEFORE - time.monotonic(), "a GitHub search")
-            SEARCH_NOT_BEFORE = time.monotonic() + (2.1 if token else 6.1)
-            try:
-                with request.urlopen(request.Request(url, headers=headers), timeout=30) as response:
-                    payload = json.load(response)
-            except error.HTTPError as problem:
-                if problem.code not in {403, 429, 500, 502, 503, 504} or attempt == 2:
-                    raise
-                if problem.code in {403, 429}:
-                    limits = problem.headers or {}
-                    try:
-                        if limits.get("Retry-After"):
-                            delay = max(delay, float(limits["Retry-After"]))
-                        elif str(limits.get("X-RateLimit-Remaining")) == "0" and limits.get("X-RateLimit-Reset"):
-                            delay = max(delay, float(limits["X-RateLimit-Reset"]) - time.time() + 1)
-                        else:
-                            delay = max(delay, 60 * 2 ** attempt)
-                    except (TypeError, ValueError):
-                        delay = max(delay, 60)
-            except (error.URLError, TimeoutError, json.JSONDecodeError,
-                    http.client.IncompleteRead, ConnectionResetError):
-                if attempt == 2:
-                    raise
-            else:
-                if (not isinstance(payload, dict) or type(payload.get("total_count")) is not int
-                        or payload["total_count"] < 0 or not isinstance(payload.get("items"), list)):
-                    raise RuntimeError(f"GitHub search returned malformed results for {query}")
-                if reject_saturated and payload["total_count"] >= SEARCH_LIMIT:
-                    raise SearchSaturated(
-                        f"GitHub search reached the {SEARCH_LIMIT}-repository result cap for {query}"
-                    )
-                # A search that runs out of time still answers, with whatever
-                # it had found so far.
-                if not payload.get("incomplete_results"):
-                    break
-                if attempt == 2:
-                    raise RuntimeError(f"GitHub returned incomplete results for {query}")
-            pause(delay, "a GitHub search retry")
-        total = max(total, int(payload.get("total_count") or 0))
-        items = payload.get("items") or []
-        for repo in items:
-            # Results shift between pages while they are read. A rename can
-            # also return the same repository under two different names.
-            name = str(repo.get("full_name") or "").lower()
-            identity = repo.get("id") if type(repo.get("id")) is int and repo["id"] > 0 else name
-            if name and identity not in seen:
-                seen.add(identity)
-                if not repository_is_nonpublic(repo):
-                    found.append(repo)
-        if len(seen) >= min(total, limit):
+    for _ in range(1 if allow_partial else 3):
+        pass_found = RepositoryObservations()
+        for page in range(1, (limit + SEARCH_PAGE - 1) // SEARCH_PAGE + 1):
+            # The REST API reads sort and order. The website's s and o are ignored
+            # and leave the results in best-match order.
+            url = SEARCH_URL + "?" + parse.urlencode({
+                "q": query,
+                "sort": "updated",
+                "order": "desc",
+                "per_page": SEARCH_PAGE,
+                "page": page,
+            })
+            for attempt in range(3):
+                delay = 5 * (attempt + 1)
+                pause(SEARCH_NOT_BEFORE - time.monotonic(), "a GitHub search")
+                SEARCH_NOT_BEFORE = time.monotonic() + (2.1 if token else 6.1)
+                try:
+                    with request.urlopen(request.Request(url, headers=headers), timeout=30) as response:
+                        payload = json.load(response)
+                except error.HTTPError as problem:
+                    if problem.code not in {403, 429, 500, 502, 503, 504} or attempt == 2:
+                        raise
+                    if problem.code in {403, 429}:
+                        limits = problem.headers or {}
+                        try:
+                            if limits.get("Retry-After"):
+                                delay = max(delay, float(limits["Retry-After"]))
+                            elif str(limits.get("X-RateLimit-Remaining")) == "0" and limits.get("X-RateLimit-Reset"):
+                                delay = max(delay, float(limits["X-RateLimit-Reset"]) - time.time() + 1)
+                            else:
+                                delay = max(delay, 60 * 2 ** attempt)
+                        except (TypeError, ValueError):
+                            delay = max(delay, 60)
+                except (error.URLError, TimeoutError, json.JSONDecodeError,
+                        http.client.IncompleteRead, ConnectionResetError):
+                    if attempt == 2:
+                        raise
+                else:
+                    if (not isinstance(payload, dict) or type(payload.get("total_count")) is not int
+                            or payload["total_count"] < 0 or not isinstance(payload.get("items"), list)):
+                        raise RuntimeError(f"GitHub search returned malformed results for {query}")
+                    if reject_saturated and payload["total_count"] >= SEARCH_LIMIT:
+                        raise SearchSaturated(
+                            f"GitHub search reached the {SEARCH_LIMIT}-repository result cap for {query}"
+                        )
+                    # A search that runs out of time still answers, with whatever
+                    # it had found so far.
+                    if not payload.get("incomplete_results"):
+                        break
+                    if attempt == 2:
+                        raise RuntimeError(f"GitHub returned incomplete results for {query}")
+                pause(delay, "a GitHub search retry")
+            total = max(total, payload["total_count"])
+            items = payload["items"]
+            for repo in items:
+                if observer is not None:
+                    observer(repo)
+                if raw_observations:
+                    observed.append(repo)
+                pass_found.add(repo)
+                found.add(repo)
+            if pass_found.covered() >= min(total, limit) or not items:
+                break
+        if found.covered() >= min(total, limit):
             break
-        if not items:
-            break
-    if len(seen) < min(total, limit) and not allow_partial:
-        raise IncompleteSearch(f"GitHub search returned only {len(seen)} of {min(total, limit)} repositories for {query}")
-    return total, found[:limit]
+    if found.covered() < min(total, limit) and not allow_partial:
+        raise IncompleteSearch(f"GitHub search returned only {found.covered()} of {min(total, limit)} repositories for {query}")
+    if raw_observations:
+        return total, observed
+    return total, found.values(current_names=True, public_only=not include_nonpublic,
+                               observed_order=include_nonpublic, limit=limit)
 
 
 def nvd_description(cve: str) -> str:
@@ -382,47 +477,51 @@ def release_dates(repositories: list[dict], token: str, paths: dict[str, list[st
                     _copy=bool(row.get("copy")), _bulk=bool(row.get("bulk")))
 
 
-def search_saturated_window(query: str, start: date, end: date) -> tuple[int, list[dict]]:
+def search_saturated_window(query: str, start: date, end: date, *,
+                            include_nonpublic: bool = False,
+                            observer: Callable[[dict], None] | None = None) -> tuple[int, list[dict]]:
     """Split a capped or shifting recent search into complete inclusive UTC days."""
     try:
-        return search(query, reject_saturated=True)
+        return search(query, reject_saturated=True, include_nonpublic=include_nonpublic,
+                      observer=observer)
     except (SearchSaturated, IncompleteSearch):
         pass
     marker = f"pushed:>={start.isoformat()}"
     if start > end or marker not in query.split():
         raise ValueError("a saturated search needs its bounded pushed window")
     total = 0
-    found = {}
+    found = RepositoryObservations()
     day = start
     while day <= end:
         daily_query = query.replace(marker, f"pushed:{day.isoformat()}..{day.isoformat()}", 1)
-        daily_found = {}
+        daily_found = RepositoryObservations()
         expected = 0
         for _ in range(3):
-            daily_total, rows = search(daily_query, reject_saturated=True, allow_partial=True)
+            daily_total, rows = search(daily_query, reject_saturated=True,
+                                       allow_partial=True, raw_observations=True)
             expected = max(expected, daily_total)
             for repo in rows:
-                name = str(repo.get("full_name") or "").lower()
-                if name:
-                    identity = repo.get("id") if type(repo.get("id")) is int and repo["id"] > 0 else name
-                    daily_found.setdefault(identity, repo)
-            if len(daily_found) >= expected:
+                daily_found.add(repo)
+                found.add(repo)
+                if observer is not None:
+                    observer(repo)
+            if daily_found.covered() >= expected:
                 break
         else:
             raise IncompleteSearch(
-                f"GitHub search returned only {len(daily_found)} of {expected} repositories for {daily_query}"
+                f"GitHub search returned only {daily_found.covered()} of {expected} repositories for {daily_query}"
             )
         total += expected
-        found.update(daily_found)
         day += timedelta(days=1)
-    return total, list(found.values())
+    return total, found.values(current_names=True, public_only=not include_nonpublic,
+                               observed_order=include_nonpublic)
 
 
 def search_candidates(identifier: str, filters: str, *,
                       failures: list[str] | None = None,
                       saturated_window: tuple[date, date] | None = None) -> tuple[int, list[dict]]:
     """Collect candidates; optionally retain successful queries after a failure."""
-    found = {}
+    found = RepositoryObservations()
     queries = discovery_search_terms(identifier)
     aliases = {row["repository"] for row in load_reviews()
                if row["cve"].startswith(identifier + "-") and not identity_cves(row["repository"])}
@@ -435,10 +534,14 @@ def search_candidates(identifier: str, filters: str, *,
         # Keep the full search window for per-year trending candidates.
         try:
             if position == 0 and saturated_window is not None:
-                _, rows = search_saturated_window(query, *saturated_window)
+                _, rows = search_saturated_window(query, *saturated_window,
+                                                  include_nonpublic=True,
+                                                  observer=found.add)
             else:
-                _, rows = (search(query, limit=LANDED_LIMIT)
-                           if identifier == "CVE" and "in:readme" in terms else search(query))
+                _, rows = (search(query, limit=LANDED_LIMIT, include_nonpublic=True,
+                                  observer=found.add)
+                           if identifier == "CVE" and "in:readme" in terms else
+                           search(query, include_nonpublic=True, observer=found.add))
         except OutOfTime:
             raise
         except Exception as problem:
@@ -447,12 +550,11 @@ def search_candidates(identifier: str, filters: str, *,
             traceback.print_exception(problem)
             failures.append(f"{terms}: {type(problem).__name__}: {problem}")
             continue
-        print(f"Discovery {terms}: {len(rows)} candidates")
+        print(f"Discovery {terms}: {sum(not repository_is_nonpublic(repo) for repo in rows)} candidates")
         for repo in rows:
-            name = str(repo.get("full_name") or "").lower()
-            if name:
-                found.setdefault(name, repo)
-    return len(found), list(found.values())
+            found.add(repo, selected=True)
+    results = found.values(current_names=True, selected_only=True)
+    return len(results), results
 
 
 def unverified_index_candidates(ledger: dict, *, limit: int = INDEX_HISTORY_LIMIT) -> list[dict]:
