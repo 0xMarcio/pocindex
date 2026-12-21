@@ -31125,3 +31125,7 @@ CVE-2026-125632 - https://github.com/Dannners/CVE-2026-125632_POC
 CVE-2026-156781 - https://github.com/googlesky/CVE-2026-156781
 CVE-2026-102895 - https://github.com/sdkhhp/CVE-2026-102895
 CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-156840_key-path_RCE_Proof-of-Concept
+CVE-2026-156554 - https://github.com/googlesky/CVE-2026-156554
+CVE-2015-6564 - https://github.com/hackingyseguridad/ssha
+CVE-2016-6210 - https://github.com/hackingyseguridad/ssha
+CVE-2024-4367 - https://github.com/testalways/CVE-2024-4367-POC
