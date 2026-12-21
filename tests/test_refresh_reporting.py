@@ -2,6 +2,8 @@
 
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,7 +22,7 @@ import update_cves
 WORKFLOW = (ROOT / ".github/workflows/hot_cves.yml").read_text()
 STEPS = ("checkout", "python", "pending", "discovery", "readme_discovery",
          "repository_metadata", "trending", "ingest", "refresh", "releases",
-         "hero", "counts", "commit", "deploy_site", "archive_dispatch")
+         "hero", "counts", "commit", "published", "archive_dispatch")
 
 
 def step(identifier):
@@ -106,14 +108,14 @@ class RefreshReportingTests(unittest.TestCase):
         self.assertIn("continue-on-error: true", step("refresh"))
         self.assertIn("python3 scripts/record_full_refresh.py", step("refresh"))
         self.assertIn("committed=true", step("commit"))
-        self.assertIn("pushed=true", step("commit"))
+        self.assertIn("pushed=true", step("published"))
         self.assertIn("push_target=$(git rev-parse HEAD)", step("commit"))
         commit = step("commit")
         self.assertLess(commit.index("push_target=$(git rev-parse HEAD)"),
                         commit.index("if git push origin HEAD:main"))
         self.assertIn("PUSH_TARGET: ${{ steps.commit.outputs.push_target }}", WORKFLOW)
         self.assertIn("success() && !cancelled()", step("commit"))
-        self.assertIn("!cancelled()", step("deploy_site"))
+        self.assertIn("always() && !cancelled()", step("published"))
         self.assertIn("!cancelled()", step("archive_dispatch"))
         self.assertLess(step("commit").index("committed=true"), step("commit").index("pushed=true"))
         self.assertIn('gh workflow run archive_pocs.yml -R "$GITHUB_REPOSITORY"', step("archive_dispatch"))
@@ -121,6 +123,17 @@ class RefreshReportingTests(unittest.TestCase):
         self.assertIn("scripts/report_refresh_status.py", WORKFLOW)
         self.assertIn("RECORDED: ${{ steps.refresh.outputs.recorded }}", WORKFLOW)
         self.assertIn("COVERAGE_KIND: ${{ steps.refresh.outputs.coverage_kind }}", WORKFLOW)
+        self.assertIn("          PUSHED: ${{ steps.published.outputs.pushed }}", WORKFLOW.splitlines())
+        self.assertIn("          COMMIT_PUSHED: ${{ steps.commit.outputs.pushed }}", WORKFLOW.splitlines())
+        self.assertIn("          DEPLOYMENT_DEFERRED: 'true'", WORKFLOW.splitlines())
+        self.assertIn("          CANCELLED: ${{ job.status == 'cancelled' }}", WORKFLOW.splitlines())
+        self.assertIn("      pushed: ${{ steps.published.outputs.pushed }}", WORKFLOW.splitlines())
+        self.assertIn("      target_sha: ${{ steps.published.outputs.target_sha }}", WORKFLOW.splitlines())
+        deploy = WORKFLOW.split("\n  deploy:\n", 1)[1]
+        self.assertIn("    if: ${{ !cancelled() && needs.ScheduledRun.outputs.pushed == 'true' }}",
+                      deploy.splitlines())
+        self.assertIn("uses: ./.github/workflows/deploy_committed_site.yml", deploy)
+        self.assertIn("      target_sha: ${{ needs.ScheduledRun.outputs.target_sha }}", deploy.splitlines())
 
     def test_marker_blocks_late_published_metadata_retry(self):
         now = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
@@ -235,53 +248,167 @@ class RefreshReportingTests(unittest.TestCase):
                 self.assertIn("push is unverified", summary.read_text())
                 self.assertNotIn("locally but not pushed", summary.read_text())
 
-    def test_rebased_push_target_verifies_lost_acknowledgement(self):
+    def test_final_push_ack_loss_is_shared_with_reporter_and_deployment(self):
         commit = step("commit")
-        script = textwrap.dedent(commit.split("          for attempt in 1 2 3; do\n", 1)[1]
-                                 .split("          exit 1", 1)[0])
-        script = "for attempt in 1 2 3; do\n" + script + "exit 1\n"
+        loop = re.search(r"(?ms)^          for attempt in 1 2 3; do\n.*?"
+                         r"^          done\n          exit 1", commit)
+        self.assertIsNotNone(loop)
+        verify = textwrap.dedent(step("published").split("        run: |\n", 1)[1])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            fake_git = root / "git"
-            fake_git.write_text("#!/usr/bin/env python3\nimport os,sys\nfrom pathlib import Path\n"
-                                "state=Path(os.environ['GIT_STATE'])\n"
-                                "remote=Path(os.environ['GIT_REMOTE'])\n"
-                                "pushes=Path(os.environ['GIT_PUSHES'])\nargs=sys.argv[1:]\n"
-                                "if args[:2]==['rev-parse','HEAD']:\n"
-                                " print(('b' if state.exists() else 'a')*40)\n"
-                                "elif args[0]=='push':\n"
-                                " count=int(pushes.read_text())+1 if pushes.exists() else 1\n"
-                                " pushes.write_text(str(count))\n"
-                                " if count>=2: remote.write_text('b'*40)\n"
-                                " sys.exit(1)\n"
-                                "elif args[0]=='fetch':\n pass\n"
-                                "elif args[0]=='rebase':\n state.write_text('rebased')\n"
-                                "elif args[0]=='ls-remote':\n print(remote.read_text()+'\\trefs/heads/main')\n"
-                                "else:\n sys.exit(2)\n")
-            fake_git.chmod(0o755)
-            output = root / "step-output"
-            env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
-                   "GIT_STATE": str(root / "state"), "GIT_REMOTE": str(root / "remote"),
-                   "GIT_PUSHES": str(root / "pushes"), "GITHUB_OUTPUT": str(output)}
-            done = subprocess.run(["bash", "-e", "-c", script], cwd=root, env=env,
-                                  text=True, capture_output=True, timeout=10)
-            self.assertEqual(done.returncode, 1, done.stderr)
-            values = [line.split("=", 1) for line in output.read_text().splitlines()]
-            self.assertEqual([value for key, value in values if key == "push_target"],
-                             ["a" * 40, "b" * 40, "b" * 40])
-            self.assertNotIn(["pushed", "true"], values)
-            self.assertEqual((root / "remote").read_text(), "b" * 40)
+            git_env = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+            real_git = shutil.which("git")
+            self.assertIsNotNone(real_git)
+            remote = root / "remote.git"
+            seed = root / "seed"
+            seed.mkdir()
+
+            def git(*args, cwd=seed):
+                return subprocess.check_output([real_git, *args], cwd=cwd, env=git_env,
+                                               text=True, stderr=subprocess.PIPE, timeout=20).strip()
+
+            git("init", "-b", "main")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.com")
+            (seed / "base.txt").write_text("base\n")
+            git("add", "base.txt")
+            git("commit", "-m", "base")
+            git("init", "--bare", str(remote))
+            git("remote", "add", "origin", str(remote))
+            git("push", "-u", "origin", "main")
+            checkout = root / "checkout"
+            git("clone", "--branch", "main", str(remote), str(checkout))
+            git("config", "user.name", "Test", cwd=checkout)
+            git("config", "user.email", "test@example.com", cwd=checkout)
+            (checkout / "writer.txt").write_text("writer\n")
+            git("add", "writer.txt", cwd=checkout)
+            git("commit", "-m", "writer", cwd=checkout)
+            original_target = git("rev-parse", "HEAD", cwd=checkout)
+            (seed / "other.txt").write_text("other\n")
+            git("add", "other.txt")
+            git("commit", "-m", "competing writer")
+            git("push", "origin", "HEAD:main")
+
+            wrapper_dir = root / "bin"
+            wrapper_dir.mkdir()
+            wrapper = wrapper_dir / "git"
+            wrapper.write_text(f'''#!/bin/sh
+if [ "$1" = push ]; then
+  count=0
+  [ ! -f "$PUSH_COUNT" ] || count=$(cat "$PUSH_COUNT")
+  count=$((count + 1))
+  echo "$count" > "$PUSH_COUNT"
+  if [ "$count" -lt 3 ]; then exit 1; fi
+  "{real_git}" "$@" || exit $?
+  touch "$REMOTE_ACCEPTED"
+  exit 1
+fi
+if [ "$1" = fetch ] && [ -f "$REMOTE_ACCEPTED" ]; then exit 1; fi
+exec "{real_git}" "$@"
+''')
+            wrapper.chmod(0o755)
+            timeout = wrapper_dir / "timeout"
+            timeout.write_text('#!/bin/sh\n[ "$1" = 20s ] || exit 99\nshift\nexec "$@"\n')
+            timeout.chmod(0o755)
+            output = root / "commit-output"
+            environment = {**git_env, "PATH": f"{wrapper_dir}{os.pathsep}{os.environ['PATH']}",
+                           "GITHUB_OUTPUT": str(output), "PUSH_COUNT": str(root / "push-count"),
+                           "REMOTE_ACCEPTED": str(root / "remote-accepted")}
+            attempted = subprocess.run(["bash", "-e", "-c", textwrap.dedent(loop.group())],
+                                       cwd=checkout, env=environment, text=True, capture_output=True,
+                                       timeout=30)
+            self.assertNotEqual(attempted.returncode, 0)
+            self.assertEqual((root / "push-count").read_text().strip(), "3")
+            self.assertTrue((root / "remote-accepted").exists())
+            target = git("rev-parse", "HEAD", cwd=checkout)
+            self.assertNotEqual(target, original_target)
+            self.assertEqual(git("rev-parse", "refs/heads/main", cwd=remote), target)
+            targets = [line.split("=", 1)[1] for line in output.read_text().splitlines()
+                       if line.startswith("push_target=")]
+            self.assertEqual(targets, [original_target, target, target])
+            commit_values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+            self.assertEqual(commit_values, {"push_target": target})
+
+            published_output = root / "published-output"
+            confirmed = subprocess.run(["bash", "-e", "-c", verify], cwd=checkout,
+                                       env={**git_env, "PATH": environment["PATH"],
+                                            "GITHUB_OUTPUT": str(published_output),
+                                            "PUSH_TARGET": commit_values["push_target"], "PUSH_ACK": ""},
+                                       text=True, capture_output=True, timeout=30)
+            self.assertEqual(confirmed.returncode, 0, confirmed.stderr)
+            published_values = dict(line.split("=", 1) for line in published_output.read_text().splitlines())
+            self.assertEqual(published_values, {"target_sha": target, "pushed": "true"})
+            self.assertIn("pushed: ${{ steps.published.outputs.pushed }}", WORKFLOW)
+            self.assertIn("target_sha: ${{ needs.ScheduledRun.outputs.target_sha }}", WORKFLOW)
+
             summary = root / "summary"
             outcomes = dict.fromkeys(STEPS, "success")
             outcomes["commit"] = "failure"
-            outcomes["deploy_site"] = "skipped"
-            report_env = {**env, "STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
-                          "COMMITTED": "true", "PUSHED": "", "PUSH_TARGET": "b" * 40,
-                          "RECORDED": "true", "GITHUB_STEP_SUMMARY": str(summary)}
+            report_env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
+                          "COMMITTED": "true", "PUSHED": published_values["pushed"],
+                          "DEPLOYMENT_DEFERRED": "true", "RECORDED": "true",
+                          "GITHUB_STEP_SUMMARY": str(summary)}
             with mock.patch.dict(os.environ, report_env):
                 self.assertEqual(report_refresh_status.main(), 1)
-            self.assertIn("Changes were pushed; deployment is unverified", summary.read_text())
+            self.assertIn("Changes were pushed; deployment is pending", summary.read_text())
             self.assertIn("commit (failure)", summary.read_text())
+
+            unknown_output = root / "unknown-output"
+            unknown = subprocess.run(["bash", "-e", "-c", verify], cwd=checkout,
+                                     env={**git_env, "PATH": environment["PATH"],
+                                          "GITHUB_OUTPUT": str(unknown_output),
+                                          "PUSH_TARGET": "b" * 40, "PUSH_ACK": ""},
+                                     text=True, capture_output=True, timeout=30)
+            self.assertNotEqual(unknown.returncode, 0)
+            self.assertFalse(unknown_output.exists())
+
+    def test_deferred_deployment_keeps_collection_and_cancellation_truthful(self):
+        outcomes = dict.fromkeys(STEPS, "success")
+        clean, title, detail = report_refresh_status.status(
+            outcomes, False, True, True, deployment_deferred=True)
+        self.assertTrue(clean)
+        self.assertEqual(title, "Hourly collection complete; deployment pending")
+        self.assertIn("deployment is pending in a separate job", detail)
+        for changed, pushed, cancelled, expected in (
+            ({"repository_metadata": "failure"}, True, False, "repository_metadata (failure)"),
+            ({"archive_dispatch": "failure"}, True, False, "archive dispatch (failure)"),
+            ({}, None, False, "commit push could not be verified"),
+            ({"archive_dispatch": "skipped"}, True, True, "deployment skipped after cancellation"),
+        ):
+            with self.subTest(expected=expected):
+                clean, title, detail = report_refresh_status.status(
+                    {**outcomes, **changed}, False, True, pushed,
+                    deployment_deferred=True, cancelled=cancelled)
+                self.assertFalse(clean)
+                self.assertIn(expected, detail)
+                if expected == "archive dispatch (failure)":
+                    self.assertEqual(title, "Hourly collection complete; archive dispatch failed")
+        with tempfile.TemporaryDirectory() as directory:
+            summary = Path(directory) / "summary"
+            env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
+                   "COMMITTED": "true", "PUSHED": "", "DEPLOYMENT_DEFERRED": "true",
+                   "RECORDED": "true", "GITHUB_STEP_SUMMARY": str(summary)}
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(report_refresh_status, "verified_push") as verify:
+                self.assertEqual(report_refresh_status.main(), 1)
+            verify.assert_not_called()
+            self.assertIn("push is unverified", summary.read_text())
+            cancelled_summary = Path(directory) / "cancelled-summary"
+            with mock.patch.dict(os.environ, {**env, "CANCELLED": "true", "COMMIT_PUSHED": "true",
+                                                "GITHUB_STEP_SUMMARY": str(cancelled_summary)}):
+                self.assertEqual(report_refresh_status.main(), 1)
+            self.assertIn("deployment was skipped after cancellation", cancelled_summary.read_text())
+            self.assertNotIn("push is unverified", cancelled_summary.read_text())
+            for cancelled, commit_pushed, published in (("true", "", "skipped"),
+                                                         ("false", "true", "failure")):
+                with self.subTest(cancelled=cancelled, commit_pushed=commit_pushed):
+                    summary.unlink(missing_ok=True)
+                    with mock.patch.dict(os.environ, {**env, "CANCELLED": cancelled,
+                                                     "COMMIT_PUSHED": commit_pushed,
+                                                     "STEP_OUTCOMES": env["STEP_OUTCOMES"] +
+                                                     f" published={published}"}):
+                        self.assertEqual(report_refresh_status.main(), 1)
+                    self.assertIn("push is unverified", summary.read_text())
 
     def test_skipped_unknown_checkout_and_archive_failure_stay_red(self):
         outcomes = dict.fromkeys(STEPS, "success")
@@ -359,6 +486,67 @@ class RefreshReportingTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertIn("actions/workflows/site.yml/dispatches", calls.read_text())
             self.assertIn("run watch 42", calls.read_text())
+
+    def test_failed_pages_watch_rechecks_superseded_head(self):
+        source = (ROOT / ".github/actions/deploy-site/action.yml").read_text()
+        script = textwrap.dedent(source.split("      run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            git = root / "git"
+            git.write_text('#!/bin/sh\n'
+                           'if [ "$1" = rev-parse ]; then printf "%040d\\n" 0 | tr 0 a; exit 0; fi\n'
+                           'count=0\n[ ! -f "$HEAD_READS" ] || count=$(cat "$HEAD_READS")\n'
+                           'count=$((count + 1))\necho "$count" > "$HEAD_READS"\n'
+                           'if [ "$count" -le 2 ]; then head=$(printf "%040d" 0 | tr 0 a); '
+                           'else head=$(printf "%040d" 0 | tr 0 b); fi\n'
+                           'printf "%s\\trefs/heads/main\\n" "$head"\n')
+            git.chmod(0o755)
+            gh = root / "gh"
+            gh.write_text('#!/bin/sh\n'
+                          'if [ "$1" = api ]; then echo 42; exit 0; fi\n'
+                          'echo watch >> "$WATCH_CALLS"\necho "Pages build failed" >&2\nexit 1\n')
+            gh.chmod(0o755)
+            env = {**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+                   "HEAD_READS": str(root / "head-reads"), "WATCH_CALLS": str(root / "watch-calls"),
+                   "GITHUB_REPOSITORY": "0xMarcio/pocindex"}
+            env.pop("JOB_STARTED", None)
+            done = subprocess.run(["bash", "-e", "-c", script], cwd=root, env=env,
+                                  text=True, capture_output=True, timeout=10)
+            self.assertEqual(done.returncode, 1, done.stderr)
+            self.assertIn("Pages deployment superseded", done.stdout)
+            self.assertIn("main is " + "b" * 40, done.stdout)
+            self.assertEqual((root / "head-reads").read_text().strip(), "3")
+            self.assertEqual((root / "watch-calls").read_text().splitlines(), ["watch"])
+
+    def test_transient_watch_error_retries_before_rechecking_remote_head(self):
+        source = (ROOT / ".github/actions/deploy-site/action.yml").read_text()
+        script = textwrap.dedent(source.split("      run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            git = root / "git"
+            git.write_text('#!/bin/sh\n'
+                           'if [ "$1" = rev-parse ]; then echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; exit 0; fi\n'
+                           'if [ -f "$OUTAGE" ] && [ ! -f "$RECOVERED" ]; then exit 1; fi\n'
+                           'printf "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\trefs/heads/main\\n"\n')
+            git.chmod(0o755)
+            gh = root / "gh"
+            gh.write_text('#!/bin/sh\n'
+                          'if [ "$1" = api ]; then echo 42; exit 0; fi\n'
+                          'if [ ! -f "$OUTAGE" ]; then touch "$OUTAGE"; '
+                          'echo "error connecting to GitHub" >&2; exit 1; fi\n'
+                          'exit 0\n')
+            gh.chmod(0o755)
+            sleep = root / "sleep"
+            sleep.write_text('#!/bin/sh\ntouch "$RECOVERED"\n')
+            sleep.chmod(0o755)
+            env = {**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+                   "OUTAGE": str(root / "outage"), "RECOVERED": str(root / "recovered"),
+                   "GITHUB_REPOSITORY": "0xMarcio/pocindex"}
+            env.pop("JOB_STARTED", None)
+            done = subprocess.run(["bash", "-e", "-c", script], cwd=root, env=env,
+                                  text=True, capture_output=True, timeout=10)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertTrue((root / "recovered").exists())
 
     def test_deploy_budget_exhaustion_after_watch_retry_is_visible(self):
         source = (ROOT / ".github/actions/deploy-site/action.yml").read_text()

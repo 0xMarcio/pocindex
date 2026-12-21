@@ -163,19 +163,66 @@ def bounded_evidence_api(api, deadline: float | None):
     return get
 
 
+def job_completed(job: dict) -> bool:
+    status = job.get("status")
+    return status == "completed" if status is not None else job.get("conclusion") is not None
+
+
 def reconcile_active_run(run: dict, api) -> list[dict]:
     # Read jobs before the run so a completed or restarted worker cannot keep
-    # the older run state. A new attempt requires a matching jobs read.
+    # older job state. A new attempt or terminal transition needs another read.
+    highest_attempt = run.get("run_attempt") if isinstance(run.get("run_attempt"), int) else 0
+    completed_attempt = highest_attempt if run.get("status") == "completed" else 0
     for _ in range(3):
         attempt = run.get("run_attempt")
+        status = run.get("status")
         rows = jobs(run, api)
         refreshed = api(f"repos/{REPO}/actions/runs/{run['id']}")
         if not isinstance(refreshed, dict) or refreshed.get("id") != run["id"]:
             raise ValueError(f"Incomplete GitHub run refresh: {run['id']}")
+        highest_attempt = max(highest_attempt, refreshed.get("run_attempt")
+                              if isinstance(refreshed.get("run_attempt"), int) else 0,
+                              *(job["run_attempt"] for job in rows
+                                if isinstance(job.get("run_attempt"), int)))
         run.update(refreshed)
-        if run.get("run_attempt") == attempt:
+        current_attempt = run.get("run_attempt")
+        if run.get("status") == "completed" and isinstance(current_attempt, int):
+            completed_attempt = max(completed_attempt, current_attempt)
+        stale_attempt = not isinstance(current_attempt, int) or current_attempt < highest_attempt
+        stale_status = current_attempt == completed_attempt and run.get("status") != "completed"
+        terminal_transition = status != "completed" and run.get("status") == "completed"
+        incomplete_jobs = run.get("status") == "completed" and any(
+            not job_completed(job) for job in rows)
+        unexplained_failure = run.get("status") == "completed" and \
+            run.get("conclusion") == "failure" and not any(
+                job.get("conclusion") == "failure" for job in rows)
+        conflicting_success = run.get("status") == "completed" and \
+            run.get("conclusion") == "success" and any(
+                job.get("run_attempt") == current_attempt and
+                job.get("conclusion") in {"failure", "timed_out", "action_required"} for job in rows)
+        if current_attempt == attempt and not stale_attempt and not stale_status and \
+                not terminal_transition and not incomplete_jobs and not unexplained_failure and \
+                not conflicting_success:
             return rows
-    raise ValueError(f"GitHub run changed attempts during inspection: {run['id']}")
+    raise ValueError(f"GitHub run or jobs changed during inspection: {run['id']}")
+
+
+def hourly_jobs(rows: list[dict], attempt: int | None) -> tuple[dict | None, dict | None, dict | None]:
+    if not isinstance(attempt, int) or attempt < 1:
+        return None, None, None
+    deployment = max((job for job in rows if job.get("run_attempt") == attempt and
+                      (job.get("name") == "deploy" or
+                       (job.get("name") or "").startswith("deploy / "))),
+                     key=lambda job: job.get("id") or 0, default=None)
+    writer = max((job for job in rows if job.get("name") == "ScheduledRun" and
+                  job.get("run_attempt") == attempt),
+                 key=lambda job: job.get("id") or 0, default=None)
+    if writer is None and deployment is not None:
+        writer = max((job for job in rows if job.get("name") == "ScheduledRun" and
+                      isinstance(job.get("run_attempt"), int) and job["run_attempt"] < attempt),
+                     key=lambda job: (job["run_attempt"], job.get("id") or 0), default=None)
+    selected = writer if writer is not None and not job_completed(writer) else deployment or writer
+    return writer, deployment, selected
 
 
 def run_evidence(file: str, job_name: str, superseded_title: str,
@@ -192,12 +239,26 @@ def run_evidence(file: str, job_name: str, superseded_title: str,
     for run in runs:
         if run["id"] in initially_active:
             inspected[run["id"]] = reconcile_active_run(run, api)
+    for _ in range(3):
+        runs.sort(key=lambda run: (run.get("updated_at") or "", run.get("id") or 0), reverse=True)
+        latest = runs[0]
+        latest_completed = next((run for run in runs if run.get("status") == "completed"), None)
+        missing = list({run["id"]: run for run in (latest, latest_completed)
+                        if run is not None and run["id"] not in inspected}.values())
+        if not missing:
+            break
+        for run in missing:
+            inspected[run["id"]] = reconcile_active_run(run, api)
     runs.sort(key=lambda run: (run.get("updated_at") or "", run.get("id") or 0), reverse=True)
-    outstanding = [run for run in runs if run.get("status") != "completed"]
     latest = runs[0]
+    if latest["id"] not in inspected:
+        raise ValueError("Latest GitHub run changed during inspection")
+    outstanding = [run for run in runs if run.get("status") != "completed"]
     last_success = None
     latest_job = None
     latest_build = None
+    latest_writer = None
+    latest_deployment = None
     latest_superseded = False
     for run in runs:
         if deadline is not None and time.monotonic() > deadline:
@@ -216,7 +277,10 @@ def run_evidence(file: str, job_name: str, superseded_title: str,
         current = [job for job in rows if job.get("name") == job_name and
                    job.get("run_attempt") == run.get("run_attempt")]
         if run is latest:
-            latest_job = max(current, key=lambda job: job.get("id") or 0, default=None)
+            if file == "hot_cves.yml":
+                latest_writer, latest_deployment, latest_job = hourly_jobs(rows, run.get("run_attempt"))
+            else:
+                latest_job = max(current, key=lambda job: job.get("id") or 0, default=None)
             if file == "site.yml":
                 latest_build = max((job for job in rows if job.get("name") == "build" and
                                     isinstance(job.get("run_attempt"), int) and
@@ -244,14 +308,21 @@ def run_evidence(file: str, job_name: str, superseded_title: str,
             rows = jobs(run, api)
         current = [job for job in rows if job.get("name") == job_name and
                    job.get("run_attempt") == run.get("run_attempt")]
-        active = [job for job in current if job.get("status") != "completed"]
+        active = [job for job in current if not job_completed(job)]
+        writer = deployment = None
+        if file == "hot_cves.yml":
+            writer, deployment, selected = hourly_jobs(rows, run.get("run_attempt"))
+            active = [selected] if selected is not None and \
+                selected.get("run_attempt") == run.get("run_attempt") and not job_completed(selected) else []
         if file == "site.yml" and not current:
             active = [job for job in rows if job.get("name") == "build" and
                       job.get("run_attempt") == run.get("run_attempt") and
                       job.get("status") != "completed"]
         pending.append({"latest": run, "job": max(active, key=lambda job: job.get("id") or 0,
-                                                   default=None)})
+                                                   default=None),
+                        "writer": writer, "deployment": deployment})
     return {"latest": latest, "job": latest_job, "build": latest_build,
+            "writer": latest_writer, "deployment": latest_deployment,
             "superseded": latest_superseded,
             "outstanding": pending, "last_success": last_success, "window_days": days}
 
@@ -304,18 +375,40 @@ def format_run(evidence: dict, now: datetime) -> str:
     run, job = evidence.get("latest"), evidence.get("job")
     if not run:
         return "none"
+    deployment = evidence.get("deployment")
+    writer = evidence.get("writer")
     outcome = (job.get("conclusion") or job.get("status") or "unknown") if job else \
         (f"{run.get('status') or 'unknown'}, missing job" if run.get("status") == "completed" else
          run.get("status") or "unknown")
+    if deployment:
+        writer_state = (writer.get("conclusion") or writer.get("status") or "unknown") if writer else "missing"
+        deploy_state = deployment.get("conclusion") or deployment.get("status") or "unknown"
+        outcome = f"writer {writer_state}, deployment {deploy_state}"
     started = stamp(job.get("started_at"), now) if job else None
     if job and job.get("status") != "completed" and started:
         minutes = int((now - started).total_seconds() // 60)
         outcome += f", running {minutes}m" + (" (over 90m)" if minutes > 90 else "")
     elif run.get("status") != "completed" and not started:
         outcome += ", no active job" if run.get("status") == "in_progress" else ", no job start"
+    elif run.get("status") != "completed" and job and job_completed(job):
+        outcome += f", workflow {run['status']}"
     if evidence.get("superseded"):
         outcome += ", superseded"
     return f"run {run['id']} attempt {job.get('run_attempt') if job else run.get('run_attempt', '?')}: {outcome}"
+
+
+def hourly_deployment_ok(hourly: dict) -> bool:
+    deployment = hourly.get("deployment")
+    if deployment is None:
+        return True
+    if hourly.get("writer") is None:
+        return False
+    conclusion = deployment.get("conclusion")
+    if conclusion == "failure" and hourly.get("superseded"):
+        return True
+    if conclusion in ("failure", "cancelled", "timed_out", "action_required"):
+        return False
+    return hourly["latest"].get("status") != "completed" or conclusion in ("success", "skipped")
 
 
 def is_fresh(deployed: datetime | None, committed: datetime | None,
@@ -328,7 +421,9 @@ def is_fresh(deployed: datetime | None, committed: datetime | None,
         committed >= deployed and site["last_success"] is not None and \
         generated is not None and last_deploy is not None and last_deploy >= generated and \
         latest is not None and latest.get("status") in RUN_STATUSES and \
+        latest.get("conclusion") not in ("cancelled", "timed_out") and \
         (latest.get("status") != "completed" or hourly.get("job") is not None) and \
+        hourly_deployment_ok(hourly) and \
         (not site_latest or (site_latest.get("status") in RUN_STATUSES and
                              (site_latest.get("conclusion") != "success" or site.get("job") is not None))) and \
         not errors

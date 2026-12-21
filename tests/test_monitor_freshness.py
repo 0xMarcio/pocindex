@@ -117,6 +117,8 @@ class FreshnessTests(unittest.TestCase):
                 return {"jobs": rows if "filter=all" in path else rows[-1:]}
             if "check-runs/22/annotations" in path:
                 return [{"title": "Stale Pages build"}]
+            if path.endswith("/actions/runs/20"):
+                return recent
             raise AssertionError(path)
         result = monitor.run_evidence("site.yml", "deploy", "Stale Pages build", api)
         self.assertEqual(result["job"]["id"], 22)
@@ -146,6 +148,318 @@ class FreshnessTests(unittest.TestCase):
         self.assertIn("no job start", monitor.format_run(result, NOW))
         self.assertEqual(len(result["outstanding"]), 2)
         self.assertIn("over 90m", monitor.format_run(result["outstanding"][1], NOW))
+
+    def test_hourly_deployment_failure_and_deployment_only_retry_keep_writer_evidence(self):
+        run = {"id": 80, "run_attempt": 2, "status": "completed",
+               "updated_at": "2026-12-20T11:59:00Z"}
+        writer = {"id": 81, "name": "ScheduledRun", "run_attempt": 1,
+                  "status": "completed", "conclusion": "success"}
+        deployment = {"id": 82, "name": "deploy / deploy", "run_attempt": 2,
+                      "status": "completed", "conclusion": "success"}
+
+        def api(path):
+            if "hot_cves.yml/runs" in path:
+                return {"workflow_runs": [run] if "created=2026-12-20" in path else []}
+            if "runs/80/jobs" in path:
+                return {"jobs": [writer, deployment]}
+            if "check-runs/82/annotations" in path:
+                return []
+            if path.endswith("/actions/runs/80"):
+                return run
+            raise AssertionError(path)
+
+        result = monitor.run_evidence("hot_cves.yml", "ScheduledRun",
+                                      "Pages deployment superseded", api, now=NOW)
+        self.assertEqual(result["writer"], writer)
+        self.assertEqual(result["deployment"], deployment)
+        self.assertEqual(result["job"], deployment)
+        self.assertIn("writer success, deployment success", monitor.format_run(result, NOW))
+        deployed = NOW - timedelta(minutes=10)
+        site = {"generated": NOW - timedelta(minutes=8),
+                "last_success": {"completed_at": (NOW - timedelta(minutes=2)).isoformat()}}
+        self.assertTrue(monitor.is_fresh(deployed, deployed, result, site, [], NOW))
+        deployment["conclusion"] = "failure"
+        result = monitor.run_evidence("hot_cves.yml", "ScheduledRun",
+                                      "Pages deployment superseded", api, now=NOW)
+        self.assertFalse(monitor.is_fresh(deployed, deployed, result, site, [], NOW))
+        self.assertIn("writer success, deployment failure", monitor.format_run(result, NOW))
+        result["superseded"] = True
+        self.assertTrue(monitor.is_fresh(deployed, deployed, result, site, [], NOW))
+        deployment["status"] = "in_progress"
+        deployment["conclusion"] = None
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.run_evidence("hot_cves.yml", "ScheduledRun",
+                                 "Pages deployment superseded", api, now=NOW)
+
+    def test_completed_retry_without_current_jobs_cannot_borrow_old_writer(self):
+        run = {"id": 80, "run_attempt": 2, "status": "completed",
+               "updated_at": "2026-12-20T11:59:00Z"}
+        writer = {"id": 81, "name": "ScheduledRun", "run_attempt": 1,
+                  "status": "completed", "conclusion": "success"}
+
+        def api(path):
+            if "hot_cves.yml/runs" in path:
+                return {"workflow_runs": [run] if "created=2026-12-20" in path else []}
+            if "runs/80/jobs" in path:
+                return {"jobs": [writer]}
+            if path.endswith("/actions/runs/80"):
+                return run
+            raise AssertionError(path)
+
+        result = monitor.run_evidence("hot_cves.yml", "ScheduledRun",
+                                      "Pages deployment superseded", api, now=NOW)
+        self.assertIsNone(result["writer"])
+        self.assertIsNone(result["deployment"])
+        self.assertIsNone(result["job"])
+        self.assertIn("missing job", monitor.format_run(result, NOW))
+
+    def test_older_outstanding_hourly_deployment_is_reported_as_running(self):
+        queued = {"id": 90, "run_attempt": 1, "status": "queued",
+                  "updated_at": "2026-12-20T12:00:00Z"}
+        older = {"id": 80, "run_attempt": 1, "status": "in_progress",
+                 "updated_at": "2026-12-20T11:00:00Z"}
+        writer = {"id": 81, "name": "ScheduledRun", "run_attempt": 1,
+                  "status": "completed", "conclusion": "success"}
+        deployment = {"id": 82, "name": "deploy / deploy", "run_attempt": 1,
+                      "status": "in_progress", "started_at": "2026-12-20T10:00:00Z"}
+
+        def api(path):
+            if "hot_cves.yml/runs" in path:
+                return {"workflow_runs": [queued, older] if "created=2026-12-20" in path else
+                        [queued] if "status=queued" in path else
+                        [older] if "status=in_progress" in path else []}
+            if "runs/90/jobs" in path:
+                return {"jobs": []}
+            if "runs/80/jobs" in path:
+                return {"jobs": [writer, deployment]}
+            if path.endswith("/actions/runs/90"):
+                return queued
+            if path.endswith("/actions/runs/80"):
+                return older
+            raise AssertionError(path)
+
+        result = monitor.run_evidence("hot_cves.yml", "ScheduledRun",
+                                      "Pages deployment superseded", api, now=NOW)
+        self.assertEqual(result["outstanding"][1]["job"], deployment)
+        self.assertIn("deployment in_progress, running", monitor.format_run(result["outstanding"][1], NOW))
+
+    def test_same_attempt_terminal_transition_reloads_job_status(self):
+        run = {"id": 80, "run_attempt": 1, "status": "in_progress"}
+        reads = []
+
+        def api(path):
+            if "runs/80/jobs" in path:
+                reads.append(path)
+                return {"jobs": [{"id": 82, "name": "deploy / deploy", "run_attempt": 1,
+                                  "status": "in_progress" if len(reads) == 1 else "completed",
+                                  "conclusion": None if len(reads) == 1 else "failure"}]}
+            if path.endswith("/actions/runs/80"):
+                return {**run, "status": "completed"}
+            raise AssertionError(path)
+
+        rows = monitor.reconcile_active_run(run, api)
+        self.assertEqual(len(reads), 2)
+        self.assertEqual(rows[0]["conclusion"], "failure")
+        self.assertEqual(run["status"], "completed")
+
+        run["status"] = "in_progress"
+        reads.clear()
+
+        def stale(path):
+            if "runs/80/jobs" in path:
+                return {"jobs": [{"id": 82, "name": "deploy / deploy", "run_attempt": 1,
+                                  "status": "in_progress"}]}
+            if path.endswith("/actions/runs/80"):
+                return {**run, "status": "completed"}
+            raise AssertionError(path)
+
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.reconcile_active_run(run, stale)
+
+    def test_completion_reloads_jobs_even_when_previous_listing_was_terminal(self):
+        run = {"id": 80, "run_attempt": 1, "status": "in_progress"}
+        reads = []
+
+        def api(path):
+            if "runs/80/jobs" in path:
+                reads.append(path)
+                rows = [{"id": 81, "name": "ScheduledRun", "run_attempt": 1,
+                         "status": "completed", "conclusion": "success"}]
+                if len(reads) > 1:
+                    rows.append({"id": 82, "name": "deploy / deploy", "run_attempt": 1,
+                                 "status": "completed", "conclusion": "failure"})
+                return {"jobs": rows}
+            if path.endswith("/actions/runs/80"):
+                return {**run, "status": "completed"}
+            raise AssertionError(path)
+
+        rows = monitor.reconcile_active_run(run, api)
+        self.assertEqual(len(reads), 2)
+        self.assertEqual(rows[-1]["conclusion"], "failure")
+
+    def test_completed_listing_reconciles_newer_deployment_attempt(self):
+        listed = {"id": 80, "run_attempt": 1, "status": "completed",
+                  "updated_at": "2026-12-20T11:00:00Z"}
+        retry = {**listed, "run_attempt": 2, "status": "in_progress",
+                 "updated_at": "2026-12-20T11:59:00Z"}
+        writer = {"id": 81, "name": "ScheduledRun", "run_attempt": 1,
+                  "status": "completed", "conclusion": "success"}
+        deployment = {"id": 82, "name": "deploy / deploy", "run_attempt": 2,
+                      "status": "in_progress", "started_at": "2026-12-20T11:45:00Z"}
+        reads = []
+
+        def api(path):
+            if "hot_cves.yml/runs" in path:
+                return {"workflow_runs": [listed] if "created=2026-12-20" in path else []}
+            if "runs/80/jobs" in path:
+                reads.append(path)
+                return {"jobs": [writer, deployment]}
+            if path.endswith("/actions/runs/80"):
+                return retry
+            raise AssertionError(path)
+
+        result = monitor.run_evidence("hot_cves.yml", "ScheduledRun",
+                                      "Pages deployment superseded", api, now=NOW)
+        self.assertEqual(len(reads), 2)
+        self.assertEqual(result["latest"]["run_attempt"], 2)
+        self.assertEqual(result["writer"], writer)
+        self.assertEqual(result["deployment"], deployment)
+        self.assertEqual(result["outstanding"][0]["job"], deployment)
+
+        inconsistent = {"id": 80, "run_attempt": 1, "status": "completed"}
+
+        def stale(path):
+            if "runs/80/jobs" in path:
+                return {"jobs": [writer, deployment]}
+            if path.endswith("/actions/runs/80"):
+                return inconsistent
+            raise AssertionError(path)
+
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.reconcile_active_run(inconsistent, stale)
+
+    def test_reconciliation_never_accepts_an_older_attempt_after_newer_jobs(self):
+        run = {"id": 80, "run_attempt": 2, "status": "completed", "conclusion": "failure"}
+        rows = [{"id": 82, "name": "deploy / deploy", "run_attempt": 2,
+                 "status": "completed", "conclusion": "failure"}]
+
+        def api(path):
+            if "runs/80/jobs" in path:
+                return {"jobs": rows}
+            if path.endswith("/actions/runs/80"):
+                return {**run, "run_attempt": 1, "conclusion": "success"}
+            raise AssertionError(path)
+
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.reconcile_active_run(run, api)
+
+    def test_completed_failed_run_requires_its_failed_job_evidence(self):
+        run = {"id": 80, "run_attempt": 1, "status": "completed", "conclusion": "failure"}
+        writer = {"id": 81, "name": "ScheduledRun", "run_attempt": 1,
+                  "status": "completed", "conclusion": "success"}
+
+        def api(path):
+            if "runs/80/jobs" in path:
+                return {"jobs": [writer]}
+            if path.endswith("/actions/runs/80"):
+                return run
+            raise AssertionError(path)
+
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.reconcile_active_run(run, api)
+
+    def test_completed_deployment_retry_requires_finished_reused_writer(self):
+        run = {"id": 80, "run_attempt": 2, "status": "completed", "conclusion": "success"}
+        writer = {"id": 81, "name": "ScheduledRun", "run_attempt": 1, "status": "in_progress"}
+        deployment = {"id": 82, "name": "deploy / deploy", "run_attempt": 2,
+                      "status": "completed", "conclusion": "success"}
+
+        def api(path):
+            if "runs/80/jobs" in path:
+                return {"jobs": [writer, deployment]}
+            if path.endswith("/actions/runs/80"):
+                return run
+            raise AssertionError(path)
+
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.reconcile_active_run(run, api)
+
+    def test_completed_run_does_not_regress_to_an_old_active_status(self):
+        run = {"id": 80, "run_attempt": 2, "status": "completed", "conclusion": "failure"}
+        failed = {"id": 82, "name": "deploy / deploy", "run_attempt": 2,
+                  "status": "completed", "conclusion": "failure"}
+
+        def api(path):
+            if "runs/80/jobs" in path:
+                return {"jobs": [failed]}
+            if path.endswith("/actions/runs/80"):
+                return {**run, "status": "in_progress", "conclusion": None}
+            raise AssertionError(path)
+
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.reconcile_active_run(run, api)
+
+    def test_successful_run_cannot_hide_a_failed_current_job(self):
+        run = {"id": 80, "run_attempt": 1, "status": "completed", "conclusion": "success"}
+        failed = {"id": 82, "name": "deploy / deploy", "run_attempt": 1,
+                  "status": "completed", "conclusion": "failure"}
+
+        def api(path):
+            if "runs/80/jobs" in path:
+                return {"jobs": [failed]}
+            if path.endswith("/actions/runs/80"):
+                return run
+            raise AssertionError(path)
+
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.reconcile_active_run(run, api)
+
+    def test_completed_run_is_reconciled_behind_a_newer_active_writer(self):
+        active = {"id": 90, "run_attempt": 1, "status": "in_progress",
+                  "updated_at": "2026-12-20T12:00:00Z"}
+        completed = {"id": 80, "run_attempt": 1, "status": "completed",
+                     "updated_at": "2026-12-20T11:00:00Z"}
+        retried = {**completed, "run_attempt": 2, "status": "in_progress",
+                   "updated_at": "2026-12-20T11:59:00Z"}
+        writer = {"id": 81, "name": "ScheduledRun", "run_attempt": 1,
+                  "status": "completed", "conclusion": "success"}
+        deployment = {"id": 82, "name": "deploy / deploy", "run_attempt": 2,
+                      "status": "in_progress", "started_at": "2026-12-20T11:45:00Z"}
+
+        def api(path):
+            if "hot_cves.yml/runs" in path:
+                return {"workflow_runs": [active, completed] if "created=2026-12-20" in path else
+                        [active] if "status=in_progress" in path else []}
+            if "runs/90/jobs" in path:
+                return {"jobs": [{"id": 91, "name": "ScheduledRun", "run_attempt": 1,
+                                  "status": "in_progress"}]}
+            if "runs/80/jobs" in path:
+                return {"jobs": [writer, deployment]}
+            if path.endswith("/actions/runs/90"):
+                return active
+            if path.endswith("/actions/runs/80"):
+                return retried
+            raise AssertionError(path)
+
+        result = monitor.run_evidence("hot_cves.yml", "ScheduledRun",
+                                      "Pages deployment superseded", api, now=NOW)
+        self.assertEqual(result["latest"]["id"], 90)
+        self.assertEqual([row["latest"]["id"] for row in result["outstanding"]], [90, 80])
+        self.assertEqual(result["outstanding"][1]["job"], deployment)
+
+    def test_completed_run_cannot_accept_an_in_progress_writer(self):
+        run = {"id": 80, "run_attempt": 1, "status": "completed"}
+
+        def api(path):
+            if "runs/80/jobs" in path:
+                return {"jobs": [{"id": 81, "name": "ScheduledRun", "run_attempt": 1,
+                                  "status": "in_progress"}]}
+            if path.endswith("/actions/runs/80"):
+                return run
+            raise AssertionError(path)
+
+        with self.assertRaisesRegex(ValueError, "changed during inspection"):
+            monitor.reconcile_active_run(run, api)
 
     def test_running_site_build_is_reported_before_its_deploy_starts(self):
         running = {"id": 2, "run_attempt": 1, "status": "in_progress",
@@ -381,6 +695,8 @@ class FreshnessTests(unittest.TestCase):
             if "runs/1/jobs" in path:
                 return {"jobs": [{"id": 3, "name": "ScheduledRun", "run_attempt": 2,
                                   "status": "completed", "conclusion": "success"}]}
+            if path.endswith("/actions/runs/1"):
+                return rerun
             return {"total_count": 0, "workflow_runs": []}
         runs, days = monitor.workflow_runs("hot_cves.yml", api, NOW)
         self.assertEqual(days, 33)
@@ -409,6 +725,8 @@ class FreshnessTests(unittest.TestCase):
                                   "status": "completed", "conclusion": "success"}]}
             if path.endswith("/actions/runs/1"):
                 return completed
+            if path.endswith("/actions/runs/2"):
+                return latest
             raise AssertionError(path)
         result = monitor.run_evidence("hot_cves.yml", "ScheduledRun",
                                       "Pages deployment superseded", api, now=NOW)
@@ -462,6 +780,8 @@ class FreshnessTests(unittest.TestCase):
                                   "conclusion": "success", "completed_at": "2026-12-20T11:00:00Z"}]}
             if path.endswith("/actions/runs/1"):
                 return finished
+            if path.endswith("/actions/runs/2"):
+                return recent
             raise AssertionError(path)
         result = monitor.run_evidence("site.yml", "deploy", "Stale Pages build", api, now=NOW)
         self.assertEqual(result["last_success"]["run_id"], 1)

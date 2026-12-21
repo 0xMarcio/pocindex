@@ -7,13 +7,15 @@ permissions:
   contents: write
   actions: write
 
-concurrency:
-  group: repository-updates
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   ScheduledRun:
+    outputs:
+      pushed: ${{ steps.published.outputs.pushed }}
+      target_sha: ${{ steps.published.outputs.target_sha }}
+    concurrency:
+      group: repository-updates
+      queue: max
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -69,11 +71,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Reserve forty minutes for committing and verifying the Pages deployment.
+          # Reserve forty minutes for ingestion and writer finalization.
           left=$(( ${JOB_STARTED:?} + 90 * 60 - 40 * 60 - $(date +%s) ))
           budget=$(( left < 24 * 60 ? left : 24 * 60 ))
           if [ "$budget" -lt 240 ]; then
-            echo "::error title=Trending refresh skipped::Only ${left}s left before the publishing reserve; last hour's tables stay published"
+            echo "::error title=Trending refresh skipped::Only ${left}s left before writer finalization; last hour's tables stay published"
             exit 1
           fi
           status=0
@@ -150,24 +152,47 @@ jobs:
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
           for attempt in 1 2 3; do
-            echo "push_target=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            push_target=$(git rev-parse HEAD)
+            if ! [[ "$push_target" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error title=Invalid pushed revision::Expected a full commit SHA"
+              exit 1
+            fi
+            echo "push_target=$push_target" >> "$GITHUB_OUTPUT"
             if git push origin HEAD:main; then
               echo "pushed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            echo "Push rejected; replaying onto the current main (attempt $attempt)"
             git fetch --unshallow origin main 2>/dev/null || git fetch origin main
+            if [ "$(git rev-parse FETCH_HEAD)" = "$push_target" ]; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push not confirmed; replaying onto the current main (attempt $attempt)"
             git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
           done
           exit 1
 
-      # GITHUB_TOKEN pushes do not trigger push workflows.
-      - name: Rebuild and deploy the site
-        id: deploy_site
-        if: always() && !cancelled() && steps.commit.outputs.pushed == 'true'
-        uses: ./.github/actions/deploy-site
-        with:
-          token: ${{ github.token }}
+      - name: Verify the pushed revision for reporting and deployment
+        id: published
+        if: always() && !cancelled() && steps.commit.outputs.committed == 'true'
+        env:
+          PUSH_TARGET: ${{ steps.commit.outputs.push_target }}
+          PUSH_ACK: ${{ steps.commit.outputs.pushed }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$PUSH_TARGET" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Invalid pushed revision::Expected a full commit SHA"
+            exit 1
+          fi
+          if [ "$PUSH_ACK" != 'true' ]; then
+            current=$(timeout 20s git ls-remote origin refs/heads/main | cut -f1)
+            if [ "$current" != "$PUSH_TARGET" ]; then
+              echo "::error title=Push unverified::main is $current, expected $PUSH_TARGET"
+              exit 1
+            fi
+          fi
+          echo "target_sha=$PUSH_TARGET" >> "$GITHUB_OUTPUT"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       - name: Continue the archive queue
         id: archive_dispatch
@@ -193,14 +218,16 @@ jobs:
             hero=${{ steps.hero.outcome }}
             counts=${{ steps.counts.outcome }}
             commit=${{ steps.commit.outcome }}
-            deploy_site=${{ steps.deploy_site.outcome }}
+            published=${{ steps.published.outcome }}
             archive_dispatch=${{ steps.archive_dispatch.outcome }}
           COVERAGE_GAP: ${{ steps.refresh.outputs.coverage_gap }}
           COVERAGE_KIND: ${{ steps.refresh.outputs.coverage_kind }}
           RECORDED: ${{ steps.refresh.outputs.recorded }}
           COMMITTED: ${{ steps.commit.outputs.committed }}
-          PUSHED: ${{ steps.commit.outputs.pushed }}
-          PUSH_TARGET: ${{ steps.commit.outputs.push_target }}
+          PUSHED: ${{ steps.published.outputs.pushed }}
+          COMMIT_PUSHED: ${{ steps.commit.outputs.pushed }}
+          DEPLOYMENT_DEFERRED: 'true'
+          CANCELLED: ${{ job.status == 'cancelled' }}
         run: |
           if [ -f scripts/report_refresh_status.py ] && command -v python3 >/dev/null; then
             python3 scripts/report_refresh_status.py
@@ -210,3 +237,10 @@ jobs:
             echo "**Incomplete hourly refresh.** ${reason}" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+
+  deploy:
+    needs: ScheduledRun
+    if: ${{ !cancelled() && needs.ScheduledRun.outputs.pushed == 'true' }}
+    uses: ./.github/workflows/deploy_committed_site.yml
+    with:
+      target_sha: ${{ needs.ScheduledRun.outputs.target_sha }}
