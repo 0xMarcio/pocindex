@@ -31129,3 +31129,7 @@ CVE-2026-143466 - https://github.com/mingyu0401/CVE-2026-143466-6.12.81
 CVE-2026-146477 - https://github.com/sadshade/CheckPoint-Unauthenticated-Certificate-Issuance-CVE-2026-146477
 CVE-2026-146888 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-152079 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2019-2215 - https://github.com/lyzyyds66/mi-max2-cve-2019-2215
+CVE-2026-142748 - https://github.com/sadqwasfswasf/nemesiis-poc
+CVE-2026-55040 - https://github.com/maxprog-svg/CVE-2026-55040
+CVE-2026-98260 - https://github.com/murordev/MuraByte-pixel
