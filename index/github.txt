@@ -31139,3 +31139,5 @@ CVE-2026-42341 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-cha
 CVE-2026-98432 - https://github.com/armBookCodeExamples/mptcp-race-98432
 CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC
 CVE-2026-145404 - https://github.com/speedyfriend433/CVE-2026-145404-PoC
+CVE-2021-1905 - https://github.com/kaislate/lg-g7-thinq-root
+CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-1
