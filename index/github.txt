@@ -31133,3 +31133,4 @@ CVE-2026-98260 - https://github.com/murordev/MuraByte-pixel
 CVE-2026-137307 - https://github.com/yuwkaaa/CVE-2026-137307
 CVE-2026-149801 - https://github.com/yuwkaaa/CVE-2026-149801
 CVE-2026-43503 - https://github.com/flipphoneguy/dirtyclone-cli
+CVE-2026-98260 - https://github.com/murordev/MuraByte
