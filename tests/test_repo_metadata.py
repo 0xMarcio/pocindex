@@ -79,9 +79,40 @@ class RepositoryMetadataTests(unittest.TestCase):
                     patch('audit_poc_links.prune_unavailable'), \
                     patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                     patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
-                self.assertEqual(metadata.main(), 1)
+                self.assertEqual(metadata.main(), 0)
+                self.assertEqual(metadata.outstanding_repository_metadata(), set())
             self.assertEqual(json.loads(cache.read_text()), {})
             self.assertTrue(json.loads(state.read_text())['retries'][name]['unverified'])
+
+    def test_archive_and_direct_link_wait_for_transient_metadata_recovery(self):
+        name, cve = 'owner/archived', 'CVE-2026-1234'
+        source = f'https://github.com/{name}/blob/main/poc.py'
+        archive = f'https://web.archive.org/web/20261220000000/{source}'
+        entries = [{'cve': cve, 'poc': [archive, f'https://github.com/{name}']}]
+        missing = {'data': {'r0': None}, 'errors': [{'type': 'INTERNAL', 'path': ['r0']}]}
+        restored = {'data': {'r0': {'databaseId': 12, 'isPrivate': False,
+                                    'visibility': 'PUBLIC', 'isDisabled': False,
+                                    'stargazerCount': 3, 'pushedAt': '2026-12-20T00:00:00Z'}}}
+        with tempfile.TemporaryDirectory() as directory:
+            cache, state = Path(directory) / 'metadata.json', Path(directory) / 'state.json'
+            cache.write_text('{}')
+            with patch.multiple(metadata, METADATA=cache, STATE=state), \
+                    patch.multiple(build_site, build_cve_list=lambda _: (entries, 1),
+                                   build_trending=lambda _: [], build_landed=lambda *args: []), \
+                    patch('releases.load_ledger', return_value={'old': {
+                        'cve': cve, 'url': source, 'repo': 12}}), \
+                    patch('archive_pocs.load_records', return_value={}), \
+                    patch.object(metadata, 'http_json', side_effect=[missing, restored]), \
+                    patch.object(metadata.link_health, 'record'), \
+                    patch('audit_poc_links.prune_unavailable'), \
+                    patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
+                    patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
+                self.assertEqual(metadata.main(), 1)
+                self.assertEqual(metadata.outstanding_repository_metadata(), {name})
+                self.assertEqual(metadata.main(), 0)
+                self.assertEqual(metadata.outstanding_repository_metadata(), set())
+            self.assertEqual(json.loads(cache.read_text()), {name: [3, '2026-12-20']})
+            self.assertNotIn(name, json.loads(state.read_text())['retries'])
 
     def test_priority_covers_missing_curated_and_frontpage_repositories(self):
         entries = [{"poc": ["https://github.com/owner/older", "https://github.com/owner/front"],
@@ -237,7 +268,7 @@ class RepositoryMetadataTests(unittest.TestCase):
                     patch.object(sys, 'argv', ['sync_repo_metadata', '--limit', '1', '--references', '0']):
                 self.assertEqual(metadata.main(), 0)
                 self.assertEqual(calls, [['owner/a', 'owner/m']])
-                self.assertIn('0 newly deferred, 0 published checks outstanding', summary.read_text())
+                self.assertIn('0 newly deferred, 0 direct repository link checks outstanding', summary.read_text())
                 saved = json.loads(state.read_text())
                 self.assertEqual(saved['cursor'], 'owner/m')
                 self.assertEqual(saved['other'], 'retained')
@@ -445,7 +476,7 @@ class RepositoryMetadataTests(unittest.TestCase):
                     patch('audit_poc_links.prune_unavailable'), \
                     patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                     patch.object(sys, 'argv', ['sync_repo_metadata', '--limit', '1', '--references', '0']):
-                self.assertEqual(metadata.main(), 1)
+                self.assertEqual(metadata.main(), 0)
                 self.assertEqual(set(json.loads(state.read_text())['retries']),
                                  set(names[metadata.RETRY_RECOVERY_LIMIT:]))
                 self.assertEqual(json.loads(cache.read_text()), {
@@ -614,7 +645,7 @@ class RepositoryMetadataTests(unittest.TestCase):
                 self.assertIn('owner/a', surveyed[-1])
                 self.assertNotIn('owner/a', json.loads(state.read_text())['retries'])
 
-    def test_archive_only_source_reappearing_after_metadata_check_is_outstanding(self):
+    def test_archive_only_source_reappearing_after_metadata_check_does_not_block(self):
         name = 'owner/reappeared'
         archive = ('https://web.archive.org/web/20261220000000/'
                    'https://github.com/owner/reappeared/blob/main/poc.py')
@@ -630,6 +661,8 @@ class RepositoryMetadataTests(unittest.TestCase):
                                    build_trending=lambda _: [], build_landed=lambda *args: []):
                 self.assertEqual(metadata.outstanding_repository_metadata(), set())
                 published[0] = [{'poc': [archive]}]
+                self.assertEqual(metadata.outstanding_repository_metadata(), set())
+                published[0] = [{'poc': [archive, f'https://github.com/{name}']}]
                 self.assertEqual(metadata.outstanding_repository_metadata(), {name})
 
     def test_confirmed_retry_is_due_at_six_hour_boundary(self):
@@ -698,7 +731,7 @@ class RepositoryMetadataTests(unittest.TestCase):
                     patch('audit_poc_links.prune_unavailable'), \
                     patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                     patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
-                self.assertEqual(metadata.main(), 1)
+                self.assertEqual(metadata.main(), 0)
                 self.assertIn(name, health_state['repositories'])
                 saved = json.loads(state.read_text())
                 self.assertTrue(saved['retries'][name]['unverified'])
@@ -741,7 +774,7 @@ class RepositoryMetadataTests(unittest.TestCase):
                         patch('audit_poc_links.prune_unavailable', side_effect=lambda: removed.add(source)), \
                         patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                         patch.object(sys, 'argv', ['sync_repo_metadata', '--limit', '1', '--references', '0']):
-                    self.assertEqual(metadata.main(), int(fallback))
+                    self.assertEqual(metadata.main(), 0)
 
     def test_optional_artifact_unknown_is_visible_without_blocking_metadata(self):
         entries = [{'poc': ['https://example.org/poc.txt']}]

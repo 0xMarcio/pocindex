@@ -31,7 +31,7 @@ def main() -> int:
     complete = record(gap_kind=gaps)
     if not complete:
         detail = "; ".join({"readme": "README discovery still has an unscanned gap",
-                            "metadata": "Repository metadata still has unresolved published checks"}[kind]
+                            "metadata": "Direct repository link metadata still has unresolved checks"}[kind]
                            for kind in gaps)
         print(f"::notice title=Full refresh incomplete::{detail}")
     if output := os.environ.get("GITHUB_OUTPUT"):

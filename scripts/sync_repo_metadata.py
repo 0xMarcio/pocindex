@@ -212,13 +212,13 @@ def archived_repository_requirements(entries: list[dict], ledger: dict | None = 
 
 
 def publication_repositories(entries: list[dict], frontpage: list[dict],
-                             *, available_only: bool = False) -> tuple[set[str], set[str]]:
+                             *, live_only: bool = False) -> tuple[set[str], set[str]]:
     from build_site import CURATED, original_artifact, repo_from_url
 
     def published_name(url: str) -> str:
-        if available_only and link_health.unavailable(url):
-            return ""
         original = original_artifact(url)
+        if live_only and (original != url or link_health.unavailable(url)):
+            return ""
         return repo_from_url(original) or (link_health.repository(original) if original != url else "")
 
     fields = ["poc", *(field for _, field in CURATED)]
@@ -243,7 +243,7 @@ def outstanding_repository_metadata() -> set[str]:
     entries, _ = build_cve_list(load_blacklist())
     stored = load(METADATA)
     frontpage = build_trending(load_blacklist()) + build_landed(entries, stored, {})
-    linked, priority = publication_repositories(entries, frontpage, available_only=True)
+    linked, priority = publication_repositories(entries, frontpage, live_only=True)
     return unresolved_published_retries(retries, linked | priority)
 
 
@@ -470,21 +470,21 @@ def main() -> int:
     prune_unavailable()
     entries, _ = build_cve_list(load_blacklist())
     frontpage = build_trending(load_blacklist()) + build_landed(entries, stored, {})
-    linked, priority = publication_repositories(entries, frontpage, available_only=True)
+    linked, priority = publication_repositories(entries, frontpage, live_only=True)
     outstanding = unresolved_published_retries(retries, linked | priority)
     checked = len(set(names) | set(post_check))
     print(f"Repository metadata: {checked} checked, {len(readings)} refreshed, "
           f"{len(unavailable)} unavailable, {len(failed)} newly deferred, "
-          f"{len(outstanding)} published checks outstanding")
+          f"{len(outstanding)} direct repository link checks outstanding")
     if outstanding:
-        print(f"::warning::{len(outstanding)} published repository metadata checks remain unresolved; "
+        print(f"::warning::{len(outstanding)} direct repository link metadata checks remain unresolved; "
               "retries scheduled")
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a', encoding='utf-8') as handle:
             handle.write(f'### Repository metadata\n\n{checked} checked, {len(readings)} refreshed, '
                          f'{len(unavailable)} confirmed unavailable, '
-                         f'{len(failed)} newly deferred, {len(outstanding)} published checks outstanding.\n')
+                         f'{len(failed)} newly deferred, {len(outstanding)} direct repository link checks outstanding.\n')
             if artifact_summary:
                 handle.write(f'{artifact_summary}. Unknown links kept.\n')
     return int(bool(outstanding))

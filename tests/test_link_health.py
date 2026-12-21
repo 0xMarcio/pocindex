@@ -1254,10 +1254,9 @@ class LinkHealthTests(unittest.TestCase):
                         patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                         patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
                     health.load.cache_clear()
-                    self.assertEqual(metadata.main(), expected)
+                    self.assertEqual(metadata.main(), 0)
                     get.assert_called_once()
-                    self.assertEqual(metadata.outstanding_repository_metadata(),
-                                     {name} if expected else set())
+                    self.assertEqual(metadata.outstanding_repository_metadata(), set())
                     self.assertEqual(health.unavailable(source), bool(expected))
                     self.assertEqual(source in path.read_text(), not expected)
                     self.assertEqual(json.loads(cache.read_text()),
@@ -1303,7 +1302,7 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(health.request, 'urlopen', side_effect=[disabled, response]) as get, \
                 patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                 patch.object(sys, 'argv', ['sync_repo_metadata', '--references', '0']):
-            self.assertEqual(metadata.main(), 1)
+            self.assertEqual(metadata.main(), 0)
             self.assertEqual(get.call_count, 2)
             self.assertTrue(health.unavailable(source))
             self.assertEqual(build(None)[0][0]['poc'], [archive_url])
@@ -1418,9 +1417,9 @@ class LinkHealthTests(unittest.TestCase):
                         patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                         patch.object(sys, 'argv', ['sync_repo_metadata', '--limit', '1', '--references', '1']):
                     health.load.cache_clear()
-                    self.assertEqual(metadata.main(), 1)
+                    self.assertEqual(metadata.main(), 0)
                     get.assert_called_once()
-                    self.assertEqual(metadata.outstanding_repository_metadata(), {name})
+                    self.assertEqual(metadata.outstanding_repository_metadata(), set())
                     self.assertEqual(build(None)[0][0]['poc'], [archive_url])
                     self.assertNotIn(source, path.read_text())
                     self.assertEqual(json.loads(cache.read_text()), {})
@@ -1462,9 +1461,9 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(health.request, 'urlopen', side_effect=gone) as get, \
                 patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                 patch.object(sys, 'argv', ['sync_repo_metadata', '--limit', '1', '--references', '1']):
-            self.assertEqual(metadata.main(), 1)
+            self.assertEqual(metadata.main(), 0)
             get.assert_called_once()
-            self.assertEqual(metadata.outstanding_repository_metadata(), {pending})
+            self.assertEqual(metadata.outstanding_repository_metadata(), set())
             self.assertIn(archive_url, build(None)[0][0]['poc'])
         self.assertEqual(json.loads(cache.read_text()), {checked: [2, '2026-12-20']})
         self.assertTrue(json.loads(state.read_text())['retries'][pending]['unverified'])
