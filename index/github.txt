@@ -31123,3 +31123,5 @@ CVE-2026-132058 - https://github.com/YongSheng109/CVE-2026-132058
 CVE-2021-4034 - https://github.com/MarcelloMorettoni/CVE-2021-4034
 CVE-2026-125632 - https://github.com/Dannners/CVE-2026-125632_POC
 CVE-2026-156781 - https://github.com/googlesky/CVE-2026-156781
+CVE-2026-102895 - https://github.com/sdkhhp/CVE-2026-102895
+CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-156840_key-path_RCE_Proof-of-Concept
