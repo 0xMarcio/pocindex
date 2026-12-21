@@ -117196,7 +117196,6 @@ CVE-2017-11680 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11681 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-12979 - https://github.com/splitbrain/dokuwiki/issues/2080
-CVE-2018-14387 - https://github.com/robiso/wondercms/issues/64
 CVE-2020-22312 - https://github.com/wlx65003/HZNUOJ/issues/17
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132

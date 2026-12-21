@@ -31134,3 +31134,7 @@ CVE-2026-137307 - https://github.com/yuwkaaa/CVE-2026-137307
 CVE-2026-149801 - https://github.com/yuwkaaa/CVE-2026-149801
 CVE-2026-43503 - https://github.com/flipphoneguy/dirtyclone-cli
 CVE-2026-98260 - https://github.com/murordev/MuraByte
+CVE-2026-146654 - https://github.com/rahulreddykarne/CVE-2026-146654-DataHub
+CVE-2026-27604 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
+CVE-2026-33543 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
+CVE-2026-42341 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
