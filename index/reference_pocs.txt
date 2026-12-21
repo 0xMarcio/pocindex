@@ -39950,7 +39950,6 @@ CVE-2026-99278 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CV
 CVE-2026-99279 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99279/CVE-2026-99279.md
 CVE-2026-99280 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99280/CVE-2026-99280.md
 CVE-2026-99285 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99285/CVE-2026-99285.md
-CVE-2026-5106 - https://github.com/sxc2044-pixel/hajimi/issues/1
 CVE-2026-64820 - https://github.com/aaronamran/CVE-Disclosures/tree/main/CVE-2026/CVE-2026-64820
 CVE-2026-76636 - https://signal11.io/advisories/dki-omega-5000-authentication-bypass/
 CVE-2026-76637 - https://signal11.io/advisories/dki-omega-5000-remote-code-execution/

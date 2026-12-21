@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-20T12:07:07.430415+00:00",
-  "cursor": "0z09e/cve-2020-14295",
-  "recovery_cursor": "https://github.com/zevorn/rt-claw/issues/139",
-  "reference_cursor": "https://github.com/splitbrain/dokuwiki/issues/765",
-  "repository_recovery_cursor": "hunt-benito/pgadmin-ai-assistant-sql-injection-cve-2026-17351-lexer-differential-bypass"
+  "checked": "2026-12-21T11:49:55.857294+00:00",
+  "cursor": "binaryhk/cve",
+  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/D-Link/DIR-605L/formSetWanL2TP.md",
+  "reference_cursor": "https://lists.gnu.org/archive/html/screen-devel/2017-01/msg00025.html",
+  "repository_recovery_cursor": "aduli198/cve-2026-21589"
 }

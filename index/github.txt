@@ -31139,3 +31139,4 @@ CVE-2026-27604 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-cha
 CVE-2026-33543 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
 CVE-2026-42341 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
 CVE-2026-98432 - https://github.com/armBookCodeExamples/mptcp-race-98432
+CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC

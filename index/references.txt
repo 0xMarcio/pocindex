@@ -34808,7 +34808,6 @@ CVE-2018-14846 - https://ansawaf.blogspot.com/2018/10/cve-2018-14846-multiple-st
 CVE-2018-14846 - https://cwatch.comodo.com/blog/website-security/vulnerability-found-in-multiple-stored-xss-form-in-wordpress-version-1-2-5/
 CVE-2018-14847 - https://github.com/BasuCert/WinboxPoC
 CVE-2018-14847 - https://github.com/BigNerd95/WinboxExploit
-CVE-2018-14847 - https://github.com/tenable/routeros/blob/master/bug_hunting_in_routeros_derbycon_2018.pdf
 CVE-2018-14847 - https://github.com/tenable/routeros/tree/master/poc/bytheway
 CVE-2018-14847 - https://github.com/tenable/routeros/tree/master/poc/cve_2018_14847
 CVE-2018-14847 - https://www.exploit-db.com/exploits/45578/
@@ -45242,7 +45241,6 @@ CVE-2020-15046 - http://packetstormsecurity.com/files/158373/SuperMicro-IPMI-03.
 CVE-2020-15050 - http://packetstormsecurity.com/files/158576/Bio-Star-2.8.2-Local-File-Inclusion.html
 CVE-2020-15069 - https://community.sophos.com/b/security-blog/posts/advisory-buffer-overflow-vulnerability-in-user-portal
 CVE-2020-15078 - https://community.openvpn.net/openvpn/wiki/CVE-2020-15078
-CVE-2020-15117 - https://github.com/symless/synergy-core/security/advisories/GHSA-chfm-333q-gfpp
 CVE-2020-15123 - https://github.com/advisories/GHSA-5q88-cjfq-g2mh
 CVE-2020-15135 - https://medium.com/cross-site-request-forgery-csrf/double-submit-cookie-pattern-65bb71d80d9f
 CVE-2020-15135 - https://www.npmjs.com/package/save-server
@@ -101204,7 +101202,6 @@ CVE-2021-23273 - http://www.tibco.com/services/support/advisories
 CVE-2021-23274 - http://www.tibco.com/services/support/advisories
 CVE-2021-23275 - http://www.tibco.com/services/support/advisories
 CVE-2021-23327 - https://github.com/apexcharts/apexcharts.js/commit/68f3f34d125719b4767614fe0a595cc65bde1d19
-CVE-2021-23331 - https://github.com/square/connect-java-sdk/blob/master/src/main/java/com/squareup/connect/ApiClient.java%23L613
 CVE-2021-23351 - https://github.com/pires/go-proxyproto/commit/7f48261db810703d173f27f3309a808cc2b49b8b
 CVE-2021-23362 - https://github.com/npm/hosted-git-info/commits/v2
 CVE-2021-23394 - https://github.com/Studio-42/elFinder/commit/75ea92decc16a5daf7f618f85dc621d1b534b5e1
@@ -116892,7 +116889,6 @@ CVE-2026-99279 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CV
 CVE-2026-99280 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99280/CVE-2026-99280.md
 CVE-2026-99285 - https://github.com/suruurism/cve-writeups-and-pocs/blob/main/CVE-2026-99285/CVE-2026-99285.md
 CVE-2024-6253 - https://github.com/Desenchanted/cve/issues/1
-CVE-2026-5106 - https://github.com/sxc2044-pixel/hajimi/issues/1
 CVE-2026-64820 - https://github.com/aaronamran/CVE-Disclosures/tree/main/CVE-2026/CVE-2026-64820
 CVE-2026-76636 - https://signal11.io/advisories/dki-omega-5000-authentication-bypass/
 CVE-2026-76637 - https://signal11.io/advisories/dki-omega-5000-remote-code-execution/
@@ -117718,3 +117714,7 @@ CVE-2026-86704 - https://wpscan.com/vulnerability/ff9d3053-be3e-4cb9-903e-cea48b
 CVE-2026-86835 - https://wpscan.com/vulnerability/01bb931a-1f54-4738-9672-8ba552f5d076/
 CVE-2026-87751 - https://wpscan.com/vulnerability/e6ba031f-261a-4b16-9a66-d00a11a06a4a/
 CVE-2026-97213 - https://wpscan.com/vulnerability/718f5caf-8af2-4ac8-94ac-f400273f3785/
+CVE-2025-4304 - https://github.com/3507998897/myCVE/issues/3
+CVE-2025-4308 - https://github.com/3507998897/myCVE/issues/5
+CVE-2025-4456 - https://github.com/3507998897/myCVE/issues/7
+CVE-2025-6474 - https://github.com/1609624781/cve/issues/1
