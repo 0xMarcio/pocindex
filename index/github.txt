@@ -28949,7 +28949,6 @@ CVE-2026-48500 - https://github.com/inj4ct0r/CVE-2026-48500
 CVE-2026-126714 - https://github.com/evenomn/cve-2026-126714-phpAfterShell
 CVE-2026-99312 - https://github.com/jmginer/pve-cve-2026-99312
 CVE-2026-70229 - https://github.com/oOSH4rpZOo/CVE-2026-70229
-CVE-2026-71965 - https://github.com/duypt02/CVE-2026-71965-PoC
 CVE-2026-119348 - https://github.com/aheybati/CVE-2026-119348
 CVE-2026-123158 - https://github.com/TheoCerveraLede/auditoria-ciberseguridad-ypf
 CVE-2026-133624 - https://github.com/googlesky/CVE-2026-133624
@@ -29217,7 +29216,6 @@ CVE-2026-14492 - https://github.com/cveForge/CVE-2026-14492
 CVE-2026-19868 - https://github.com/cveForge/CVE-2026-19868
 CVE-2026-20320 - https://github.com/cveForge/CVE-2026-20320
 CVE-2026-22679 - https://github.com/cveForge/CVE-2026-22679
-CVE-2026-33704 - https://github.com/duypt02/CVE-2026-33704-PoC
 CVE-2026-40217 - https://github.com/cveForge/CVE-2026-40217
 CVE-2026-45247 - https://github.com/cveForge/CVE-2026-45247
 CVE-2026-48356 - https://github.com/cveForge/CVE-2026-48356
@@ -31130,6 +31128,5 @@ CVE-2026-146477 - https://github.com/sadshade/CheckPoint-Unauthenticated-Certifi
 CVE-2026-146888 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-152079 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2019-2215 - https://github.com/lyzyyds66/mi-max2-cve-2019-2215
-CVE-2026-142748 - https://github.com/sadqwasfswasf/nemesiis-poc
 CVE-2026-55040 - https://github.com/maxprog-svg/CVE-2026-55040
 CVE-2026-98260 - https://github.com/murordev/MuraByte-pixel
