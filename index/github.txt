@@ -31127,3 +31127,6 @@ CVE-2019-2215 - https://github.com/cnwc/lg-g6-h870s-temp-root
 CVE-2025-32432 - https://github.com/batj44/CVE-2025-32432-CraftCMS-5.6.16
 CVE-2026-109619 - https://github.com/yakeworld/php2shell
 CVE-2026-143466 - https://github.com/mingyu0401/CVE-2026-143466-6.12.81
+CVE-2026-146477 - https://github.com/sadshade/CheckPoint-Unauthenticated-Certificate-Issuance-CVE-2026-146477
+CVE-2026-146888 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-152079 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
