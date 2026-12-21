@@ -438,7 +438,7 @@ def main() -> int:
         unavailable |= post_missing
         conflicts |= post_conflicts
     public_live_names.difference_update(post_archived)
-    newly_required = post_archived - set(archive_ids) - set(readings) - unavailable
+    newly_required = post_archived - archived_names - set(readings) - unavailable
     newly_unchecked = {name for name in newly_required if name not in pending_retries}
     failed |= newly_unchecked
     post_pending = post_unverified | post_missing | newly_unchecked
