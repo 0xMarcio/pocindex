@@ -1092,11 +1092,10 @@ def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None,
         sources_line=SOURCES_LINE, project_links=project_links(), website_schema=json_ld(website),
         total_cves=f"{trending['total_cves']:,}", with_pocs=f"{len(indexed):,}", kev=f"{len(kev):,}",
         landed_rows=trend_rows(trending.get("landed"), True, now, archives),
-        generated=esc(generated.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
         generated_iso=esc(generated.astimezone(timezone.utc).isoformat()),
         refreshed_iso=esc(refreshed.astimezone(timezone.utc).isoformat()) if refreshed else "",
-        refreshed_label=(" · last full refresh " + esc(refreshed.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
-                         if refreshed else ""),
+        footer_time=("index refreshed " if refreshed else "index built ") +
+                    esc((refreshed or generated).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
         file_digests=esc(json.dumps(files, sort_keys=True, separators=(",", ":"))),
         feed_digest=hashlib.sha256(json.dumps(trending, ensure_ascii=False, indent=2).encode("utf-8")).hexdigest(),
         year_links=" ".join(f'<a href="/{esc(year)}">{esc(year)}</a>' for year in years),

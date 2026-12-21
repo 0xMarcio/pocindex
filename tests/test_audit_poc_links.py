@@ -4,6 +4,7 @@ import io
 import json
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
@@ -35,7 +36,7 @@ class RepositorySurveyTests(unittest.TestCase):
         return {
             "nameWithOwner": "owner/poc",
             "isPrivate": False,
-            "visibility": "PUBLIC",
+            "visibility": "PUBLIC", "isDisabled": False,
             "stargazerCount": 10,
             "pushedAt": "2026-10-06T12:00:00Z",
             "root": {"entries": [{"name": filename, "type": "blob"}]},
@@ -97,6 +98,53 @@ class RepositorySurveyTests(unittest.TestCase):
             "errors": [{"type": "INTERNAL", "path": ["r0", "readmeMd"]}],
         }, ["owner/poc", "owner/healthy"]), (set(), {"owner/healthy": [10, "2026-10-06"]}))
 
+    def test_public_confirmation_caps_and_defers_unchecked_aliases(self) -> None:
+        names = [f'owner/{index:03d}' for index in range(audit_poc_links.PUBLIC_CONFIRM_LIMIT + 5)]
+
+        def response(_url, *, data, **_kwargs):
+            query = data['query']
+            self.assertIn('isDisabled', query)
+            count = query.count('repository(owner:')
+            return {'data': {}, 'errors': [{'type': 'FORBIDDEN', 'path': [f'r{index}']}
+                                           for index in range(count)]}
+
+        for deadline, expected in ((time.time() + 10000, audit_poc_links.PUBLIC_CONFIRM_LIMIT),
+                                   (time.time() - 1, 0), (0, 0)):
+            with self.subTest(expected=expected), \
+                    patch.object(audit_poc_links, 'http_json', side_effect=response), \
+                    patch.object(link_health, 'survey_urls', side_effect=lambda urls, **_: (set(urls), set())) as public:
+                missing, metadata, unavailable = audit_poc_links.survey(
+                    GitHubClient('test-token'), names, confirmation_deadline=deadline)
+            self.assertEqual(len(missing), expected)
+            self.assertEqual(unavailable, missing)
+            self.assertEqual(metadata, {})
+            self.assertEqual(sum(len(call.args[0]) for call in public.call_args_list), expected)
+
+    def test_public_confirmation_rotates_after_inconclusive_names(self) -> None:
+        names = ['owner/a', 'owner/b', 'owner/c']
+        state = {}
+        checked = []
+
+        def response(_url, *, data, **_kwargs):
+            count = data['query'].count('repository(owner:')
+            return {'data': {}, 'errors': [{'type': 'FORBIDDEN', 'path': [f'r{index}']}
+                                           for index in range(count)]}
+
+        with patch.object(audit_poc_links, 'PUBLIC_CONFIRM_LIMIT', 2), \
+                patch.object(audit_poc_links, 'http_json', side_effect=response), \
+                patch.object(link_health, 'check_url', side_effect=lambda url, _: checked.append(url) or True):
+            self.assertEqual(audit_poc_links.survey(
+                GitHubClient('test-token'), names, confirmation_deadline=time.time() + 10000,
+                confirmation_state=state), (set(), {}, set()))
+            self.assertEqual(set(checked), {'https://github.com/owner/a', 'https://github.com/owner/b'})
+            self.assertEqual(state['confirmation_cursor'], 'owner/b')
+            checked.clear()
+            self.assertEqual(audit_poc_links.survey(
+                GitHubClient('test-token'), names, confirmation_deadline=time.time() + 10000,
+                confirmation_state=state), (set(), {}, set()))
+        self.assertEqual(set(checked), {'https://github.com/owner/c', 'https://github.com/owner/a'})
+        self.assertEqual(state['confirmation_cursor'], 'owner/a')
+
 
 class ReferenceAuditTests(unittest.TestCase):
     def test_checks_get_instead_of_trusting_head_routes(self) -> None:
@@ -129,7 +177,7 @@ class RecoveredLinkTests(unittest.TestCase):
                           "section": "#### Github", "gone": "2026-10-01T00:00:00Z",
                           "gone_reason": "unavailable"}}
         repo = {"databaseId": 12, "createdAt": "2020-01-01T00:00:00Z",
-                "isPrivate": False, "visibility": "PUBLIC",
+                "isPrivate": False, "visibility": "PUBLIC", "isDisabled": False,
                 "defaultBranchRef": {"target": {"oid": current}}}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

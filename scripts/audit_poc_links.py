@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -60,6 +61,8 @@ SECTION_EMPTY = {
 }
 GITHUB_EMPTY = "No PoCs found on GitHub currently."
 BATCH = 20
+PUBLIC_CONFIRM_LIMIT = 250
+PUBLIC_CONFIRM_WORKERS = 8
 
 
 def collect_repositories() -> tuple[dict[str, list[tuple[Path, str]]], set[str]]:
@@ -96,7 +99,7 @@ def collect_repositories() -> tuple[dict[str, list[tuple[Path, str]]], set[str]]
 
 
 REPO_FIELDS = (
-    "{ nameWithOwner databaseId createdAt description isFork isPrivate visibility stargazerCount pushedAt "
+    "{ nameWithOwner databaseId createdAt description isFork isDisabled isPrivate visibility stargazerCount pushedAt "
     "defaultBranchRef { target { oid } } "
     "repositoryTopics(first: 20) { nodes { topic { name } } } "
     f"{README_FIELDS} "
@@ -105,7 +108,9 @@ REPO_FIELDS = (
 
 
 def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = None,
-           suppressed: set[str] | None = None) -> tuple[set[str], dict[str, list], set[str]]:
+           suppressed: set[str] | None = None,
+           confirmation_deadline: float | None = None,
+           confirmation_state: dict | None = None) -> tuple[set[str], dict[str, list], set[str]]:
     """Return the repositories to drop, and stars/last push for the rest.
 
     Dropped means an API absence or nonpublic response is confirmed by a public
@@ -117,10 +122,13 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
     batches = [names[index : index + BATCH] for index in range(0, len(names), BATCH)]
     missing: set[str] = set()
     unavailable: set[str] = set()
+    candidates: set[str] = set()
     metadata: dict[str, list] = {}
     checked = 0
+    if confirmation_deadline is None:
+        confirmation_deadline = time.time() + 8 * 60
 
-    def check(batch: list[str]) -> tuple[set[str], dict[str, list], set[str]]:
+    def check(batch: list[str]) -> tuple[set[str], dict[str, list], set[str], set[str]]:
         aliases = " ".join(
             f"r{index}: repository(owner: {json.dumps(name.split('/', 1)[0])}, "
             f"name: {json.dumps(name.split('/', 1)[1])}) "
@@ -140,31 +148,31 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
             print(f"::warning::GitHub repository batch of {len(batch)} deferred: "
                   f"{str(top_level[0].get('message') or top_level[0].get('type') or 'unknown error')[:200]}",
                   file=sys.stderr)
-            return set(), {}, set()
+            return set(), {}, set(), set()
         found: dict[str, list] = {}
+        confirm: set[str] = set()
         data = payload.get("data") or {}
         for index, name in enumerate(batch):
             alias = f"r{index}"
             # A failed README or root lookup is not evidence of a bare repo.
             problems = [entry for entry in errors if entry["path"][0] == alias]
             if problems:
-                if (all(entry.get("type") == "NOT_FOUND" and len(entry["path"]) == 1
-                        for entry in problems)
-                        and (name.lower() in suppressed
-                             or link_health.check_url(f"https://github.com/{name}") is False)):
-                    gone.add(name)
-                    absent.add(name)
+                if all(entry.get("type") in {"NOT_FOUND", "FORBIDDEN"} and len(entry["path"]) == 1
+                       for entry in problems):
+                    (gone if name.lower() in suppressed else confirm).add(name)
+                    if name.lower() in suppressed:
+                        absent.add(name)
                 continue
             repo = data.get(alias)
             if not repo:
                 continue
-            if repository_is_nonpublic(repo):
-                if (name.lower() in suppressed
-                        or link_health.check_url(f"https://github.com/{name}") is False):
-                    gone.add(name)
+            if repository_is_nonpublic(repo) or repo.get("isDisabled") is True:
+                (gone if name.lower() in suppressed else confirm).add(name)
+                if name.lower() in suppressed:
                     absent.add(name)
                 continue
-            if repo.get("isPrivate") is not False or repo.get("visibility") != "PUBLIC":
+            if (repo.get("isPrivate") is not False or repo.get("visibility") != "PUBLIC"
+                    or repo.get("isDisabled") is not False):
                 continue
             if recovery is not None and name.lower() in recovery:
                 recovery[name.lower()] = repo
@@ -178,22 +186,37 @@ def survey(client: GitHubClient, names: list[str], *, recovery: dict | None = No
                 int(repo.get("stargazerCount") or 0),
                 pushed,
             ]
-        return gone, found, absent
+        return gone, found, absent, confirm
 
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {executor.submit(check, batch): batch for batch in batches}
         for future in as_completed(futures):
             batch = futures[future]
             try:
-                gone, found, absent = future.result()
+                gone, found, absent, confirm = future.result()
                 missing |= gone
                 unavailable |= absent
                 metadata.update(found)
+                candidates |= confirm
             except Exception as exc:
                 print(f"Kept {len(batch)} repositories after a failed check: {exc}", file=sys.stderr)
             checked += len(batch)
             if checked % 5000 < len(batch):
                 print(f"Checked {checked} of {len(names)} repositories")
+    capacity = max(0, int((confirmation_deadline - time.time() - 60)
+                          * PUBLIC_CONFIRM_WORKERS // 8))
+    limit = min(PUBLIC_CONFIRM_LIMIT, capacity)
+    to_confirm = (slice_after(sorted(candidates), str((confirmation_state or {}).get("confirmation_cursor") or ""),
+                              limit) if limit else [])
+    if to_confirm:
+        urls = {f"https://github.com/{name}": name for name in to_confirm}
+        attempted: list[str] = []
+        dead, _ = link_health.survey_urls(list(urls), workers=PUBLIC_CONFIRM_WORKERS,
+                                          deadline=confirmation_deadline, attempted=attempted)
+        if attempted and confirmation_state is not None:
+            confirmation_state["confirmation_cursor"] = urls[attempted[-1]]
+        unavailable.update(urls[url] for url in dead)
+        missing.update(urls[url] for url in dead)
     return missing, metadata, unavailable
 
 
@@ -603,6 +626,7 @@ def main() -> int:
     if args.kev_only:
         return int(refresh_kev(dry_run=args.dry_run) is None)
 
+    audit_started = time.time()
     references, referenced = collect_repositories()
     from releases import load_ledger
     from build_site import build_cve_list, original_artifact, validate_repo_meta
@@ -649,6 +673,8 @@ def main() -> int:
         [name for name in scope if name not in blocked],
         recovery=recovery,
         suppressed=confirmed_suppressed,
+        confirmation_deadline=min(time.time() + 8 * 60, audit_started + 45 * 60),
+        confirmation_state=state,
     )
     unknown_ids = {name for name in archive_ids.keys() & metadata.keys()
                    if type((recovery.get(name) or {}).get("databaseId")) is not int}

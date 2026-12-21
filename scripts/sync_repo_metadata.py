@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import tempfile
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -21,6 +22,9 @@ METADATA = ROOT / "index" / "repo_meta.json"
 STATE = ROOT / ".github" / "repo_metadata_state.json"
 BATCH = 50
 RETRY_BACKLOG_LIMIT = 200
+RETRY_RECOVERY_LIMIT = 20
+PUBLIC_CONFIRM_LIMIT = 250
+PUBLIC_CONFIRM_WORKERS = 8
 
 
 def load(path: Path) -> dict:
@@ -52,7 +56,8 @@ def remember(repositories: list[dict]) -> None:
     for repo in repositories:
         name = repo_from_url(repo.get("html_url") or "")
         stars = repo.get("stargazers_count")
-        if name and type(stars) is int and stars >= 0 and not repository_is_nonpublic(repo):
+        if (name and type(stars) is int and stars >= 0 and not repository_is_nonpublic(repo)
+                and repo.get("disabled") is not True):
             candidates[name] = repo
     if not candidates:
         return
@@ -90,7 +95,7 @@ def survey(names: list[str], client: GitHubClient,
         aliases = " ".join(
             f"r{i}: repository(owner: {json.dumps(name.split('/', 1)[0])}, "
             f"name: {json.dumps(name.split('/', 1)[1])}) "
-            "{ nameWithOwner databaseId isPrivate visibility stargazerCount pushedAt }"
+            "{ nameWithOwner databaseId isDisabled isPrivate visibility stargazerCount pushedAt }"
             for i, name in enumerate(batch)
         )
         try:
@@ -109,7 +114,8 @@ def survey(names: list[str], client: GitHubClient,
             alias = f"r{i}"
             problems = [e for e in errors if e["path"][0] == alias]
             if problems:
-                if all(e.get("type") == "NOT_FOUND" and len(e["path"]) == 1 for e in problems):
+                if all(e.get("type") in {"NOT_FOUND", "FORBIDDEN"} and len(e["path"]) == 1
+                       for e in problems):
                     unavailable.add(name)
                 else:
                     failed.add(name)
@@ -118,10 +124,11 @@ def survey(names: list[str], client: GitHubClient,
             if not isinstance(repo, dict):
                 failed.add(name)
                 continue
-            if repository_is_nonpublic(repo):
+            if repository_is_nonpublic(repo) or repo.get("isDisabled") is True:
                 unavailable.add(name)
                 continue
-            if repo.get("isPrivate") is not False or repo.get("visibility") != "PUBLIC":
+            if (repo.get("isPrivate") is not False or repo.get("visibility") != "PUBLIC"
+                    or repo.get("isDisabled") is not False):
                 failed.add(name)
                 continue
             if name in archive_ids:
@@ -256,8 +263,10 @@ def mark_unverified_retries(names: Iterable[str]) -> None:
     for name in names:
         row = retries.get(name, {})
         attempts = row.get("attempts", 0) + 1
+        previous_after = row.get("after", "")
         retries[name] = {"attempts": attempts,
-                         "after": (now + timedelta(hours=min(24, 2 ** min(attempts, 5)))).isoformat(),
+                         "after": (previous_after if previous_after > now.isoformat()
+                                   else (now + timedelta(hours=min(24, 2 ** min(attempts, 5)))).isoformat()),
                          "unverified": True}
     if retries != state.get("retries", {}):
         save(STATE, {**state, "retries": retries})
@@ -325,7 +334,32 @@ def main() -> int:
                or row.get("after", "") <= now.isoformat())}
     extra_due = sorted(due - set(names), key=lambda name: (name not in outstanding_before,
                         retries[name].get("after", ""), name))
-    names = sorted(set(names) | set(extra_due[:RETRY_BACKLOG_LIMIT]))
+    # Recheck a small rotating slice of published gaps even during cooldown.
+    # Repeated inconclusive responses can eventually defer verification for a day.
+    recovery = slice_after(sorted((outstanding_before & deferred) - due - set(names)),
+                           state.get("recovery_cursor", ""), RETRY_RECOVERY_LIMIT)
+    recovery_cursor = recovery[-1] if recovery else state.get("recovery_cursor", "")
+    names = sorted(set(names) | set(extra_due[:RETRY_BACKLOG_LIMIT]) | set(recovery))
+    try:
+        job_started = int(os.environ["JOB_STARTED"])
+    except (KeyError, ValueError):
+        job_started = 0
+    confirmation_deadline = min(time.time() + 8 * 60,
+                                job_started + 45 * 60 if job_started else float("inf"))
+    confirmation_remaining = PUBLIC_CONFIRM_LIMIT
+
+    def confirm_public(names_to_check: set[str]) -> tuple[set[str], set[str]]:
+        nonlocal confirmation_remaining
+        capacity = max(0, int((confirmation_deadline - time.time() - 60)
+                              * PUBLIC_CONFIRM_WORKERS // 8))
+        selected = sorted(names_to_check,
+                          key=lambda name: (name in suppressed, name not in outstanding_before, name))[
+            :min(confirmation_remaining, capacity)]
+        confirmation_remaining -= len(selected)
+        return (link_health.survey_urls([f"https://github.com/{name}" for name in selected],
+                                        workers=PUBLIC_CONFIRM_WORKERS, deadline=confirmation_deadline)
+                if selected else (set(), set()))
+
     client = GitHubClient(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "")
     print(f"Checking public availability and metadata for {len(names)} repositories", flush=True)
     readings, unavailable, failed, conflicts = survey(names, client, archive_ids)
@@ -334,15 +368,17 @@ def main() -> int:
                 for name in unavailable | failed}
     for name in unavailable | failed:
         hours = min(24, 2 ** min(attempts[name], 5))
+        previous_after = retries.get(name, {}).get("after", "")
+        after = (previous_after if previous_after > now.isoformat()
+                 else (now + timedelta(hours=hours)).isoformat())
         pending_retries[name] = {"attempts": attempts[name],
-                                 "after": (now + timedelta(hours=hours)).isoformat(),
+                                 "after": after,
                                  "unverified": True}
     if unavailable or failed:
         save(STATE, {**state, "retries": pending_retries})
     # An API NOT_FOUND can reflect token permissions. Require the same public
     # GET failure a visitor sees before withdrawing any existing public link.
-    public_urls = [f"https://github.com/{name}" for name in sorted(unavailable)]
-    confirmed, public_live = link_health.survey_urls(public_urls, workers=2)
+    confirmed, public_live = confirm_public(unavailable)
     missing = {name for name in unavailable if f"https://github.com/{name}" in confirmed}
     public_live_names = {name for name in unavailable if f"https://github.com/{name}" in public_live
                          and name not in archived_names}
@@ -354,7 +390,8 @@ def main() -> int:
             save(METADATA, retained)
     link_health.record(missing=unavailable, healthy=public_live_names)
     reference_cursor = state.get("reference_cursor", "")
-    repository_state = {**state, "cursor": cursor, "reference_cursor": reference_cursor,
+    repository_state = {**state, "cursor": cursor, "recovery_cursor": recovery_cursor,
+                        "reference_cursor": reference_cursor,
                         "checked": now.isoformat(), "retries": pending_retries}
     save(STATE, repository_state)
     artifact_summary = ""
@@ -387,8 +424,7 @@ def main() -> int:
     post_missing = set()
     if post_check:
         post_readings, post_unavailable, post_failed, post_conflicts = survey(post_check, client, post_ids)
-        confirmed, _ = link_health.survey_urls(
-            [f"https://github.com/{name}" for name in sorted(post_unavailable)], workers=2)
+        confirmed, _ = confirm_public(post_unavailable)
         post_missing = {name for name in post_unavailable if f"https://github.com/{name}" in confirmed}
         post_failed |= post_unavailable - post_missing
         post_unverified = post_failed
@@ -409,8 +445,10 @@ def main() -> int:
     if post_pending:
         for name in post_pending:
             attempt = pending_retries.get(name, {}).get("attempts", 0) + 1
+            previous_after = pending_retries.get(name, {}).get("after", "")
             pending_retries[name] = {"attempts": attempt,
-                                     "after": (now + timedelta(hours=min(24, 2 ** min(attempt, 5)))).isoformat(),
+                                     "after": (previous_after if previous_after > now.isoformat()
+                                               else (now + timedelta(hours=min(24, 2 ** min(attempt, 5)))).isoformat()),
                                      "unverified": True}
         save(STATE, {**repository_state, "reference_cursor": reference_cursor,
                      "retries": pending_retries})

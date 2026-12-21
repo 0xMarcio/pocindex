@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -116,40 +117,63 @@ def check_url(url: str, timeout: int = 8) -> bool | None:
         parsed = urlsplit(url)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
             return None
+        github_hosts = {"github.com", "www.github.com"}
+        repository_name = repository(url)
+        repository_root = (parsed.hostname in github_hosts
+                           and len(parsed.path.strip("/").split("/")) == 2
+                           and bool(repository_name))
+
+        def result(status: int, final_url: str, headers) -> bool | None:
+            final = urlsplit(final_url)
+            final_repository = repository(final_url)
+            if (parsed.path.strip("/") and not final.path.strip("/")) or (
+                final.hostname in github_hosts and final.path.strip("/").split("/")[0] in {"login", "session"}
+            ) or (repository_root and final.hostname not in github_hosts):
+                return None
+            if repository_root and (not final_repository or len(final.path.strip("/").split("/")) != 2):
+                return None
+            disabled = (bool(repository_name) and parsed.hostname in github_hosts and final.hostname in github_hosts
+                        and status in {200, 403, 451}
+                        and str((headers or {}).get("x-disabled", "")).strip().lower() == "true")
+            if disabled or status in {404, 410}:
+                return False
+            return True if 200 <= status < 300 else None
+
         req = request.Request(url, headers={"User-Agent": "pocindex-link-audit", "Accept": "*/*"})
         with request.urlopen(req, timeout=timeout) as response:
             response.read(1)
-            status = response.status
             final_url = response.geturl()
-            if isinstance(final_url, str):
-                final = urlsplit(final_url)
-                if (parsed.path.strip("/") and not final.path.strip("/")) or (
-                    final.hostname == "github.com" and final.path.rstrip("/") in {"/login", "/session"}
-                ):
-                    return None
-            return True if isinstance(status, int) and 200 <= status < 300 else None
+            return result(response.status, final_url, response.headers) if (
+                isinstance(response.status, int) and isinstance(final_url, str)) else None
     except error.HTTPError as exc:
-        code = exc.code
-        disabled = False
-        if code == 451 and parsed.hostname in {"github.com", "www.github.com"}:
-            try:
-                final = urlsplit(exc.geturl())
-                disabled = (final.hostname in {"github.com", "www.github.com"}
-                            and str((exc.headers or {}).get("x-disabled", "")).strip().lower() == "true")
-            except (TypeError, ValueError):
-                pass
-        exc.close()
-        return False if code in {404, 410} or disabled else None
+        try:
+            final_url = exc.geturl()
+            return result(exc.code, final_url, exc.headers) if (
+                isinstance(exc.code, int) and isinstance(final_url, str)) else None
+        except (TypeError, ValueError):
+            return None
+        finally:
+            exc.close()
     except (OSError, error.URLError, ValueError, HTTPException):
         return None
 
 
-def survey_urls(urls: list[str], *, workers: int = 8, timeout: int = 8) -> tuple[set[str], set[str]]:
+def survey_urls(urls: list[str], *, workers: int = 8, timeout: int = 8,
+                deadline: float | None = None, attempted: list[str] | None = None) -> tuple[set[str], set[str]]:
     dead, live = set(), set()
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for url, result in zip(urls, pool.map(lambda url: check_url(url, timeout), urls)):
-            if result is False:
-                dead.add(url)
-            elif result is True:
-                live.add(url)
+        batches = ([urls] if deadline is None else
+                   (urls[offset:offset + workers] for offset in range(0, len(urls), workers)))
+        for batch in batches:
+            # A redirect can spend one socket timeout connecting and another
+            # reading. Reserve ten redirects, the final request, and a minute.
+            if deadline is not None and time.time() + timeout * 22 + 60 >= deadline:
+                break
+            if attempted is not None:
+                attempted.extend(batch)
+            for url, result in zip(batch, pool.map(lambda url: check_url(url, timeout), batch)):
+                if result is False:
+                    dead.add(url)
+                elif result is True:
+                    live.add(url)
     return dead, live

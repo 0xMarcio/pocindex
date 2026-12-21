@@ -370,8 +370,8 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), true);
   finishOldMetadata({ 'owner/current': [1, '2020-01-01'] });
   await new Promise(setImmediate);
-  assert.equal(elements.get('[data-refreshed]').textContent, 'built 30m ago · last full refresh 2h ago');
-  assert.equal(elements.get('[data-refreshed]').title, 'Index built 2026-10-21 12:00 UTC\nLast full refresh 2026-10-21 11:00 UTC');
+  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 2 hours ago');
+  assert.equal(elements.get('[data-refreshed]').title, 'Index refreshed 2026-10-21 11:00 UTC\nIndex built 2026-10-21 12:00 UTC');
   assert.equal(vm.runInContext('state.query', context), 'widget');
   assert.equal(vm.runInContext('state.sort', context), 'NEWEST');
   assert.equal(vm.runInContext("[...state.filters.source].join(',')", context), 'GITHUB');
@@ -381,7 +381,7 @@ test('an open tab refreshes one complete data snapshot without losing its search
   assert.doesNotMatch(elements.get('[data-results]').innerHTML, /href="https:\/\/github.com\/owner\/poc"/);
   vm.runInContext("Date.now = () => Date.parse('2026-10-21T14:00:00Z')", context);
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), false);
-  assert.equal(elements.get('[data-refreshed]').textContent, 'built 2h ago · last full refresh 3h ago');
+  assert.equal(elements.get('[data-refreshed]').textContent, 'index refreshed 3 hours ago');
 });
 
 test('a fresh build does not hide a four-day gap in full refreshes', async t => {
@@ -391,8 +391,8 @@ test('a fresh build does not hide a four-day gap in full refreshes', async t => 
   vm.runInContext("Date.now = () => Date.parse('2026-12-20T06:05:05Z')", context);
   await new Promise(setImmediate);
   const label = elements.get('[data-refreshed]');
-  assert.equal(label.textContent, 'built 7m ago · last full refresh 99h ago');
-  assert.equal(label.title, 'Index built 2026-12-20 05:57 UTC\nLast full refresh 2026-12-16 03:22 UTC');
+  assert.equal(label.textContent, 'index refreshed 99 hours ago');
+  assert.equal(label.title, 'Index refreshed 2026-12-16 03:22 UTC\nIndex built 2026-12-20 05:57 UTC');
 });
 
 test('the footer distinguishes a build from a complete refresh and keeps aging offline', async t => {
@@ -434,7 +434,7 @@ test('failed or mixed-generation refreshes keep the previous searchable data', a
     assert.equal(vm.runInContext('indexMeta.refreshed', context), original.refreshed);
     const hours = failure === 'download' ? 6 : 8;
     assert.equal(elements.get('[data-refreshed]').textContent,
-      `built ${hours}h ago · last full refresh ${hours + 2}h ago`);
+      `index refreshed ${hours + 2} hours ago`);
   }
 });
 

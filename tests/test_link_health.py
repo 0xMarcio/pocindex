@@ -97,10 +97,10 @@ class LinkHealthTests(unittest.TestCase):
             'attempts': 1, 'after': '9999-01-01T00:00:00+00:00', 'unverified': True}}}))
         health.record(missing={name})
 
-        def replacement(_client, selected, *, recovery, suppressed):
+        def replacement(_client, selected, *, recovery, suppressed, confirmation_deadline, confirmation_state):
             self.assertEqual(selected, [name])
             recovery[name] = {'databaseId': 99, 'isPrivate': False,
-                              'visibility': 'PUBLIC'}
+                              'visibility': 'PUBLIC', 'isDisabled': False}
             return set(), {name: [990, '2026-12-20']}, set()
 
         with patch.multiple(audit, CVES=self.cves, REPO_META=cache), \
@@ -132,10 +132,10 @@ class LinkHealthTests(unittest.TestCase):
         cache = self.index / 'repo_meta.json'
         cache.write_text(json.dumps({name: [1, '2026-12-19']}))
 
-        def replacement(_client, selected, *, recovery, suppressed):
+        def replacement(_client, selected, *, recovery, suppressed, confirmation_deadline, confirmation_state):
             self.assertEqual(selected, [name])
             recovery[name] = {'databaseId': 99, 'isPrivate': False,
-                              'visibility': 'PUBLIC'}
+                              'visibility': 'PUBLIC', 'isDisabled': False}
             return set(), {name: [99, '2026-12-20']}, set()
 
         with patch.multiple(audit, CVES=self.cves, REPO_META=cache), \
@@ -315,7 +315,7 @@ class LinkHealthTests(unittest.TestCase):
                 return [{'cve': cve, 'poc': [archive_url]}], 1
             return ([{'cve': cve, 'poc': [source]}], 1) if source in path.read_text() else ([], 1)
 
-        def survey(_client, selected, *, recovery, suppressed):
+        def survey(_client, selected, *, recovery, suppressed, confirmation_deadline, confirmation_state):
             self.assertEqual(selected, [checked])
             return set(), {checked: [2, '2026-12-20']}, set()
 
@@ -361,7 +361,7 @@ class LinkHealthTests(unittest.TestCase):
                 links.append(source)
             return [{'cve': cve, 'poc': links}], 1
 
-        def survey(_client, selected, *, recovery, suppressed):
+        def survey(_client, selected, *, recovery, suppressed, confirmation_deadline, confirmation_state):
             self.assertEqual(selected, [checked])
             return set(), {checked: [2, '2026-12-20']}, set()
 
@@ -400,7 +400,7 @@ class LinkHealthTests(unittest.TestCase):
         prior = {name: [1, '2026-12-19']}
         cache.write_text(json.dumps(prior))
 
-        def inconclusive(_client, selected, *, recovery, suppressed):
+        def inconclusive(_client, selected, *, recovery, suppressed, confirmation_deadline, confirmation_state):
             self.assertEqual(selected, [name])
             recovery[name] = {'databaseId': None}
             return set(), {name: [99, '2026-12-20']}, set()
@@ -449,7 +449,7 @@ class LinkHealthTests(unittest.TestCase):
                         entries.append({'cve': cve_b, 'poc': [archive_b]})
                     return entries, 2
 
-                def survey(_client, selected, *, recovery, suppressed):
+                def survey(_client, selected, *, recovery, suppressed, confirmation_deadline, confirmation_state):
                     self.assertEqual(selected, [checked])
                     return set(), {checked: [2, '2026-12-20']}, set()
 
@@ -613,7 +613,7 @@ class LinkHealthTests(unittest.TestCase):
             with self.subTest(failure=str(failure)), patch.object(health.request, 'urlopen', side_effect=failure):
                 self.assertEqual(health.survey_urls([url]), (set(), set()))
 
-    def test_only_githubs_disabled_451_confirms_unavailability(self):
+    def test_only_githubs_disabled_responses_confirm_unavailability(self):
         original = 'https://github.com/old-owner/disabled'
         final = 'https://github.com/new-owner/disabled'
         cases = [
@@ -621,12 +621,17 @@ class LinkHealthTests(unittest.TestCase):
             (original, final, 451, {'x-disabled': ' false '}, None),
             (original, final, 451, {}, None),
             (original, 'https://notgithub.com/new-owner/disabled', 451, {'x-disabled': 'true'}, None),
+            (original, 'https://[broken', 451, {'x-disabled': 'true'}, None),
             ('https://example.org/poc', final, 451, {'x-disabled': 'true'}, None),
             ('https://example.org/poc', 'https://example.org/poc', 451, {'x-disabled': 'true'}, None),
             (original, final, 401, {'x-disabled': 'true'}, None),
-            (original, final, 403, {'x-disabled': 'true'}, None),
+            (original, final, 403, {'x-disabled': 'true'}, False),
+            (original, final, 403, {}, None),
+            (original, final, 429, {'x-disabled': 'true'}, None),
+            (original, final, 503, {'x-disabled': 'true'}, None),
             (original, final, 404, {}, False),
             (original, final, 410, {}, False),
+            (original, 'https://notgithub.com/new-owner/disabled', 404, {}, None),
         ]
         for requested, destination, status, headers, expected in cases:
             failure = HTTPError(destination, status, 'Unavailable', headers, None)
@@ -634,12 +639,108 @@ class LinkHealthTests(unittest.TestCase):
                               headers=headers), patch.object(health.request, 'urlopen', side_effect=failure):
                 self.assertIs(health.check_url(requested), expected)
 
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.status = 200
+        response.read.return_value = b'x'
+        for requested, destination, headers, expected in (
+            (original, final, {'x-disabled': 'true'}, False),
+            (original, final, {}, True),
+            (original, 'https://github.com/topics/security', {'x-disabled': 'true'}, None),
+            (original, 'https://www.github.com/login', {'x-disabled': 'true'}, None),
+            ('https://github.com/owner/poc/blob/main/poc.py',
+             'https://www.github.com/login/device', {}, None),
+            ('https://github.com/topics/security', 'https://github.com/topics/security',
+             {'x-disabled': 'true'}, True),
+            (original, 'https://example.org/disabled', {'x-disabled': 'true'}, None),
+            ('https://github.com/owner/poc/blob/main/poc.py',
+             'https://raw.githubusercontent.com/owner/poc/main/poc.py', {}, True),
+        ):
+            response.geturl.return_value = destination
+            response.headers = headers
+            with self.subTest(requested=requested, destination=destination, headers=headers), \
+                    patch.object(health.request, 'urlopen', return_value=response):
+                self.assertIs(health.check_url(requested), expected)
+
+    def test_public_url_survey_stops_before_a_partly_spent_deadline(self):
+        urls = ['https://github.com/owner/first', 'https://github.com/owner/second']
+        clock = {'now': 0}
+        attempted = []
+
+        def check(_url, _timeout):
+            clock['now'] = 35
+            return False
+
+        with patch.object(health.time, 'time', side_effect=lambda: clock['now']), \
+                patch.object(health, 'check_url', side_effect=check) as check_url:
+            self.assertEqual(health.survey_urls(urls, workers=1, timeout=1,
+                                                deadline=100, attempted=attempted), ({urls[0]}, set()))
+        self.assertEqual(attempted, [urls[0]])
+        check_url.assert_called_once_with(urls[0], 1)
+
     def test_api_not_found_without_public_404_does_not_prune(self):
-        payload = {'data': {'r0': None}, 'errors': [{'type': 'NOT_FOUND', 'path': ['r0']}]}
-        for public_result in (True, None):
-            with patch.object(audit, 'http_json', return_value=payload), \
+        for kind in ('NOT_FOUND', 'FORBIDDEN'):
+            payload = {'data': {'r0': None}, 'errors': [{'type': kind, 'path': ['r0']}]}
+            for public_result in (False, True, None):
+                with self.subTest(kind=kind, public_result=public_result), \
+                        patch.object(audit, 'http_json', return_value=payload), \
+                        patch.object(health, 'check_url', return_value=public_result):
+                    expected = ({'owner/poc'}, {}, {'owner/poc'}) if public_result is False else (set(), {}, set())
+                    self.assertEqual(audit.survey(update_cves.GitHubClient('test'), ['owner/poc']), expected)
+
+        payload = {'data': {'r0': None}, 'errors': [{'type': 'FORBIDDEN', 'path': ['r0', 'root']}]}
+        with patch.object(audit, 'http_json', return_value=payload), \
+                patch.object(health, 'check_url', return_value=False) as check:
+            self.assertEqual(audit.survey(update_cves.GitHubClient('test'), ['owner/poc']), (set(), {}, set()))
+        check.assert_not_called()
+
+    def test_hourly_alias_forbidden_needs_public_confirmation(self):
+        name, url = 'owner/blocked', 'https://github.com/owner/blocked'
+        entries = [{'poc': [url]}]
+        payload = {'data': {'r0': None}, 'errors': [{'type': 'FORBIDDEN', 'path': ['r0']}]}
+        for public_result in (False, None):
+            with self.subTest(public_result=public_result), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                cache, state = root / 'metadata.json', root / 'state.json'
+                cache.write_text(json.dumps({name: [10, '2026-12-19']}))
+                with patch.multiple(metadata, METADATA=cache, STATE=state), \
+                        patch.object(health, 'STATE', root / 'health.json'), \
+                        patch.multiple(build_site, build_cve_list=lambda _: (entries, 1),
+                                       build_trending=lambda _: [], build_landed=lambda *args: []), \
+                        patch.object(metadata, 'http_json', return_value=payload), \
+                        patch.object(health, 'check_url', return_value=public_result), \
+                        patch.object(audit, 'prune_unavailable'), \
+                        patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
+                        patch.object(sys, 'argv', ['sync_repo_metadata', '--limit', '0', '--references', '0']):
+                    health.load.cache_clear()
+                    self.assertEqual(metadata.main(), int(public_result is not False))
+                    self.assertEqual(health.unavailable(url), public_result is False)
+                    self.assertEqual(json.loads(cache.read_text()) == {}, public_result is False)
+                    self.assertEqual(json.loads(state.read_text())['retries'][name]['unverified'],
+                                     public_result is not False)
+                health.load.cache_clear()
+
+    def test_public_disabled_graphql_object_needs_public_confirmation(self):
+        name = 'owner/disabled'
+        repo = {'nameWithOwner': name, 'databaseId': 12, 'isDisabled': True,
+                'isPrivate': False, 'visibility': 'PUBLIC', 'stargazerCount': 10,
+                'pushedAt': '2026-12-20T00:00:00Z'}
+        payload = {'data': {'r0': repo}}
+
+        def hourly_response(_url, *, data, **_kwargs):
+            self.assertIn('isDisabled', data['query'])
+            return payload
+
+        with patch.object(metadata, 'http_json', side_effect=hourly_response):
+            self.assertEqual(metadata.survey([name], update_cves.GitHubClient('test')),
+                             ({}, {name}, set(), set()))
+        for public_result in (False, None):
+            with self.subTest(public_result=public_result), \
+                    patch.object(audit, 'http_json', return_value=payload), \
                     patch.object(health, 'check_url', return_value=public_result):
-                self.assertEqual(audit.survey(update_cves.GitHubClient('test'), ['owner/poc']), (set(), {}, set()))
+                missing, readings, unavailable = audit.survey(update_cves.GitHubClient('test'), [name])
+                expected = {name} if public_result is False else set()
+                self.assertEqual((missing, readings, unavailable), (expected, {}, expected))
 
     def test_suppressed_repository_stays_unavailable_without_another_get(self):
         health.record(missing={'owner/gone'})
@@ -657,12 +758,12 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(health, 'check_url', return_value=None) as check:
             self.assertEqual(audit.survey(update_cves.GitHubClient('test'), ['owner/new'],
                                           suppressed={'owner/gone'}), (set(), {}, set()))
-        check.assert_called_once_with('https://github.com/owner/new')
+        check.assert_called_once_with('https://github.com/owner/new', 8)
 
     def test_suppressed_repository_restores_when_graphql_finds_it_public(self):
         health.record(missing={'owner/restored'})
         repo = {'nameWithOwner': 'owner/restored', 'isPrivate': False,
-                'visibility': 'PUBLIC', 'stargazerCount': 3,
+                'visibility': 'PUBLIC', 'isDisabled': False, 'stargazerCount': 3,
                 'pushedAt': '2026-12-08T00:00:00Z'}
         recovery = {'owner/restored': None}
         with patch.object(audit, 'http_json', return_value={'data': {'r0': repo}}), \
@@ -714,7 +815,7 @@ class LinkHealthTests(unittest.TestCase):
             stack.enter_context(patch.object(sys, 'argv', ['audit_poc_links.py', '--dry-run']))
             check = stack.enter_context(patch.object(health, 'check_url', return_value=None))
             self.assertEqual(audit.main(), 1)
-            check.assert_called_once_with('https://github.com/owner/new')
+            check.assert_called_once_with('https://github.com/owner/new', 8)
             health.record(missing={'owner/new'})
             (self.index / 'repo_metadata_state.json').write_text(json.dumps({'retries': {
                 'owner/new': {'attempts': 1, 'after': '2026-12-20T00:00:00+00:00',
@@ -849,7 +950,7 @@ class LinkHealthTests(unittest.TestCase):
         path = self.cves / f'2026/{cve}.md'
         path.write_text(f'### Description\nExample\n\n### POC\n\n#### Github\n- {root}\n'
                         f'\n#### Collections\n- {file}\n\n#### Reference\n- {reference}\n')
-        repo = {'nameWithOwner': name, 'databaseId': 123, 'isPrivate': False, 'visibility': 'PUBLIC',
+        repo = {'nameWithOwner': name, 'databaseId': 123, 'isPrivate': False, 'visibility': 'PUBLIC', 'isDisabled': False,
                 'root': {'entries': [{'name': 'exploit.py', 'type': 'blob'}]}}
         ledger = {str(i): {'cve': cve, 'url': url, 'gone_reason': 'unavailable', **extra}
                   for i, (url, extra) in enumerate([(root, {'repo': 123, 'field': 'poc'}),
@@ -885,7 +986,7 @@ class LinkHealthTests(unittest.TestCase):
         ]}))
         row = {'cve': cve, 'url': url, 'gone_reason': 'unavailable', 'repo': 123}
         base_repo = {'nameWithOwner': name, 'databaseId': 123, 'isPrivate': False,
-                     'visibility': 'PUBLIC', 'stargazerCount': 3,
+                     'visibility': 'PUBLIC', 'isDisabled': False, 'stargazerCount': 3,
                      'pushedAt': '2026-12-08T00:00:00Z',
                      'root': {'entries': [{'name': 'exploit.py', 'type': 'blob'}]}}
         with patch.object(source_artifacts, 'REVIEWS', registry), self.recovery_context():
@@ -917,7 +1018,7 @@ class LinkHealthTests(unittest.TestCase):
              'revision_scoped': True, 'reason': 'Pinned source is only a model.'}
         ]}))
         repo = {'nameWithOwner': name, 'databaseId': 123, 'isPrivate': False,
-                'visibility': 'PUBLIC', 'defaultBranchRef': {'target': {'oid': 'b' * 40}}}
+                'visibility': 'PUBLIC', 'isDisabled': False, 'defaultBranchRef': {'target': {'oid': 'b' * 40}}}
         row = {'cve': cve, 'url': url, 'gone_reason': 'unavailable',
                'repo': 123, 'field': 'collections'}
         with patch.object(source_artifacts, 'REVIEWS', registry), self.recovery_context():
@@ -930,7 +1031,7 @@ class LinkHealthTests(unittest.TestCase):
         path = self.cves / f'2026/{cve}.md'
         empty = '### Description\nExample\n\n### POC\n\n#### Github\nNo PoCs found on GitHub currently.\n'
         row = {'cve': cve, 'url': url, 'gone_reason': 'unavailable', 'repo': 123}
-        repo = {'nameWithOwner': name, 'databaseId': 123, 'isPrivate': False, 'visibility': 'PUBLIC',
+        repo = {'nameWithOwner': name, 'databaseId': 123, 'isPrivate': False, 'visibility': 'PUBLIC', 'isDisabled': False,
                 'root': {'entries': [{'name': 'exploit.py', 'type': 'blob'}]}}
         cases = [({'gone_reason': 'withdrawn'}, {}, {}), ({}, {'databaseId': 456}, {}),
                  ({}, {'isPrivate': True, 'visibility': 'PRIVATE'}, {}),
@@ -975,12 +1076,12 @@ class LinkHealthTests(unittest.TestCase):
         empty = '### Description\nExample\n\n#### Collections\nNo PoCs from collections.\n'
         row = {'cve': cve, 'url': url, 'gone_reason': 'unavailable', 'gone': '2026-10-01T00:00:00Z', 'field': 'collections'}
         repos = [None, {'isPrivate': True, 'visibility': 'PRIVATE', 'databaseId': 12},
-                 {'isPrivate': False, 'visibility': 'PUBLIC', 'databaseId': 99}]
+                 {'isPrivate': False, 'visibility': 'PUBLIC', 'isDisabled': False, 'databaseId': 99}]
         with self.recovery_context():
             for repo in repos:
                 path.write_text(empty)
                 self.assertEqual(audit.restore_recovered({'x': {**row, 'repo': 12}}, {name: repo}, {url}), 0)
-            public = {'isPrivate': False, 'visibility': 'PUBLIC', 'createdAt': '2026-10-02T00:00:00Z'}
+            public = {'isPrivate': False, 'visibility': 'PUBLIC', 'isDisabled': False, 'createdAt': '2026-10-02T00:00:00Z'}
             self.assertEqual(audit.restore_recovered({'x': row}, {name: public}, {url}), 0)
             public['createdAt'] = '2026-09-01T00:00:00Z'
             path.write_text('<!-- CVE record: ABSENT -->\n' + empty)
@@ -1135,7 +1236,7 @@ class LinkHealthTests(unittest.TestCase):
                     return [], 1
 
                 found = {'data': {'r0': {'databaseId': identifier, 'isPrivate': False,
-                                         'visibility': 'PUBLIC', 'stargazerCount': 20,
+                                         'visibility': 'PUBLIC', 'isDisabled': False, 'stargazerCount': 20,
                                          'pushedAt': '2026-12-20T00:00:00Z'}}}
                 disabled = HTTPError(source, 451, 'Disabled', {'x-disabled': 'true'}, None)
                 with patch.object(health, 'STATE', index / 'link_health.json'), \
@@ -1218,8 +1319,11 @@ class LinkHealthTests(unittest.TestCase):
         path.write_text(f'#### Github\n- {source}\n')
         cache, state = self.index / 'repo_meta.json', self.index / 'repo_metadata_state.json'
         cache.write_text(json.dumps({name: [1, '2026-12-19']}))
+        deadline = '9999-01-01T00:00:00+00:00'
+        state.write_text(json.dumps({'retries': {name: {
+            'attempts': 1, 'after': deadline, 'unverified': True}}}))
         first = {'data': {'r0': {'databaseId': 99, 'isPrivate': False,
-                                 'visibility': 'PUBLIC', 'stargazerCount': 990,
+                                 'visibility': 'PUBLIC', 'isDisabled': False, 'stargazerCount': 990,
                                  'pushedAt': '2026-12-20T00:00:00Z'}}}
         absent = {'data': {'r0': None}, 'errors': [{'type': 'NOT_FOUND', 'path': ['r0']}]}
         real_save = metadata.save
@@ -1248,7 +1352,8 @@ class LinkHealthTests(unittest.TestCase):
                             REFERENCE_LIST=self.index / 'references.txt'), \
                 patch.multiple(metadata, METADATA=cache, STATE=state), \
                 patch.multiple(build_site, build_cve_list=build,
-                               build_trending=lambda _: [], build_landed=lambda *args: []), \
+                               build_trending=lambda _: [{'url': root_url}],
+                               build_landed=lambda *args: []), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
                 patch('archive_pocs.load_records', return_value={}), \
@@ -1264,7 +1369,9 @@ class LinkHealthTests(unittest.TestCase):
         self.assertEqual(json.loads(cache.read_text()), {})
         self.assertFalse(health.unavailable(root_url))
         self.assertTrue(health.unavailable(source))
-        self.assertTrue(json.loads(state.read_text())['retries'][name]['unverified'])
+        retry = json.loads(state.read_text())['retries'][name]
+        self.assertTrue(retry['unverified'])
+        self.assertEqual(retry['after'], deadline)
         self.assertIn(source, path.read_text())
 
     def test_artifact_404_exposes_archive_identity_before_metadata_write(self):
@@ -1287,10 +1394,10 @@ class LinkHealthTests(unittest.TestCase):
                     return ([{'cve': cve, 'poc': [link]}], 1) if link == archive_url or source in path.read_text() else ([], 1)
 
                 first = {'data': {'r0': {'databaseId': 99, 'isPrivate': False,
-                                         'visibility': 'PUBLIC', 'stargazerCount': 990,
+                                         'visibility': 'PUBLIC', 'isDisabled': False, 'stargazerCount': 990,
                                          'pushedAt': '2026-12-20T00:00:00Z'}}}
                 second = {'data': {'r0': {'databaseId': identifier, 'isPrivate': False,
-                                          'visibility': 'PUBLIC', 'stargazerCount': 990,
+                                          'visibility': 'PUBLIC', 'isDisabled': False, 'stargazerCount': 990,
                                           'pushedAt': '2026-12-20T00:00:00Z'}}}
 
                 def gone(req, *, timeout):
@@ -1350,7 +1457,7 @@ class LinkHealthTests(unittest.TestCase):
                 patch('releases.load_ledger', return_value={'old': {'cve': cve, 'url': source}}), \
                 patch('archive_pocs.load_records', return_value={}), \
                 patch.object(metadata, 'http_json', return_value={'data': {'r0': {
-                    'databaseId': 11, 'isPrivate': False, 'visibility': 'PUBLIC',
+                    'databaseId': 11, 'isPrivate': False, 'visibility': 'PUBLIC', 'isDisabled': False,
                     'stargazerCount': 2, 'pushedAt': '2026-12-20T00:00:00Z'}}}), \
                 patch.object(health.request, 'urlopen', side_effect=gone) as get, \
                 patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
@@ -1381,7 +1488,7 @@ class LinkHealthTests(unittest.TestCase):
             return [{'cve': cve, 'poc': links}], 1
 
         def repo(identifier):
-            return {'databaseId': identifier, 'isPrivate': False, 'visibility': 'PUBLIC',
+            return {'databaseId': identifier, 'isPrivate': False, 'visibility': 'PUBLIC', 'isDisabled': False,
                     'stargazerCount': identifier, 'pushedAt': '2026-12-20T00:00:00Z'}
 
         def gone(req, *, timeout):
