@@ -18186,7 +18186,6 @@ CVE-2025-6218 - https://github.com/skimask1690/CVE-2025-6218-POC
 CVE-2025-6218 - https://github.com/speinador/CVE-2025-6218_WinRAR
 CVE-2025-6218 - https://github.com/tasox/rarADSExtractor
 CVE-2025-6220 - https://github.com/d0n601/CVE-2025-6220
-CVE-2025-6335 - https://github.com/jujubooom/CVE-2025-6335
 CVE-2025-6384 - https://github.com/maestro-ant/CrafterCMS-CVE-2025-6384
 CVE-2025-6384 - https://github.com/mbadanoiu/CVE-2025-6384
 CVE-2025-6514 - https://github.com/galgantar/mcp-remote-cve
@@ -26308,7 +26307,6 @@ CVE-2026-73319 - https://github.com/BomboBombone/CVE-2026-73319
 CVE-2026-73320 - https://github.com/BomboBombone/CVE-2026-73320
 CVE-2026-73321 - https://github.com/BomboBombone/CVE-2026-73321
 CVE-2026-74239 - https://github.com/BomboBombone/CVE-2026-74239
-CVE-2026-97163 - https://github.com/kize7/cve-2026-97163-payload
 CVE-2025-25983 - https://github.com/Toutoubae/V380-WiFi-Command-Injection
 CVE-2025-25985 - https://github.com/Toutoubae/V380-WiFi-Command-Injection
 CVE-2025-7503 - https://github.com/Toutoubae/V380-WiFi-Command-Injection
@@ -31140,3 +31138,4 @@ CVE-2026-33543 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-cha
 CVE-2026-42341 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
 CVE-2026-98432 - https://github.com/armBookCodeExamples/mptcp-race-98432
 CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC
+CVE-2026-145404 - https://github.com/speedyfriend433/CVE-2026-145404-PoC
