@@ -21074,7 +21074,6 @@ CVE-2022-38694 - https://github.com/Gadorach/vankyo-s30-bootloader-unlock
 CVE-2022-38694 - https://github.com/Gopartner/realme-c53-unlock-root
 CVE-2022-38694 - https://github.com/JoshAtticus/ztewaste
 CVE-2022-38694 - https://github.com/LeoChen-CoreMind/spd_flasher
-CVE-2022-38694 - https://github.com/TripleU613/Tabwee-T20-Booloader-Unlock
 CVE-2022-38694 - https://github.com/sloden1977-lang/ROOT-ZTE-X1001
 CVE-2022-39197 - https://github.com/luelueking/Java-CVE-Lists
 CVE-2022-39227 - https://github.com/melikesraoz/cve-2022-39227-jwt-auth-bypass-demo
