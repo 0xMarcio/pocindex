@@ -31142,3 +31142,4 @@ CVE-2026-145404 - https://github.com/speedyfriend433/CVE-2026-145404-PoC
 CVE-2021-1905 - https://github.com/kaislate/lg-g7-thinq-root
 CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-1
 CVE-2024-45195 - https://github.com/rogant7991/CVE-2024-45195
+CVE-2026-156317 - https://github.com/googlesky/CVE-2026-156317
