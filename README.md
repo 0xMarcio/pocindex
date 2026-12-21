@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179679-88438-1339" alt="PoC Index" width="100%"></a>
+<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179682-88439-1339" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-21%20Dec%202026%2019%3A36%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612211936)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C438-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C339-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612211936)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-21%20Dec%202026%2020%3A39%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612212039)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C439-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C339-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612212039)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,16 +14,16 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 3h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2021-4034](https://github.com/MarcelloMorettoni/CVE-2021-4034) | A local privilege escalation vulnerability was found on polkit's pkexec utility. The pkexec application is a… |
-| 0⭐ | 4h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [cve-2026-105519](https://github.com/kayabaguette/cve-2026-105519) | PoC for CVE-2026-105519 (IIS 10 + ASP.NET 4.8): Forms authentication bypass, web.config disclosure and… |
-| 0⭐ | 4h ago | [CVE-2026-132058](https://github.com/YongSheng109/CVE-2026-132058) | Perfex CRM is vulnerable to insecure deserialization of untrusted data at the /admin/authentication/… |
-| 0⭐ | 5h ago | [CVE-2026-156317](https://github.com/googlesky/CVE-2026-156317) | Floci host filesystem access (CVE-2026-156317, CRITICAL): Lambda hot-reload S3Key accepts arbitrary host… |
-| 0⭐ | 7h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2024-45195](https://github.com/rogant7991/CVE-2024-45195) | Direct Request ('Forced Browsing') vulnerability in Apache OFBiz.This issue affects Apache OFBiz: before… |
-| 0⭐ | 17h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-32432-CraftCMS-5.6.16](https://github.com/batj44/CVE-2025-32432-CraftCMS-5.6.16) | Craft is a flexible, user-friendly CMS for creating custom digital experiences on the web and beyond.… |
-| 0⭐ | 20h ago | [CVE-2026-156125](https://github.com/googlesky/CVE-2026-156125) | Snipe-IT auth bypass (CVE-2026-156125, CRITICAL): HTTP_-prefixed remote user header spoofing. Differential:… |
-| 0⭐ | 21h ago | [CVE-2026-143466-6.12.81](https://github.com/mingyu0401/CVE-2026-143466-6.12.81) | CVE-2026-143466 for HONOR HES-W00 (kernel 6.12.81): temporary KernelSU root |
-| 0⭐ | 21h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [lg-g6-h870s-temp-root](https://github.com/cnwc/lg-g6-h870s-temp-root) | Temporary root (CVE-2019-2215) and battery charge limiter for the bootloader-locked LG G6 H870S |
-| 0⭐ | 1d ago | [CVE-2026-125812](https://github.com/alsoftspoken/CVE-2026-125812) | alxploit-cve |
+| 0⭐ | 33m ago | [cve-2026-156781](https://github.com/googlesky/CVE-2026-156781) | Authlib joserfc signature forgery (CVE-2026-156781, CRITICAL): prefixed public key accepted as oct key.… |
+| 0⭐ | 1h ago | [cve-2026-125632_poc](https://github.com/Dannners/CVE-2026-125632_POC) | Official CVE details are pending. |
+| 0⭐ | 4h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2021-4034](https://github.com/MarcelloMorettoni/CVE-2021-4034) | A local privilege escalation vulnerability was found on polkit's pkexec utility. The pkexec application is a… |
+| 0⭐ | 5h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [cve-2026-105519](https://github.com/kayabaguette/cve-2026-105519) | PoC for CVE-2026-105519 (IIS 10 + ASP.NET 4.8): Forms authentication bypass, web.config disclosure and… |
+| 0⭐ | 6h ago | [CVE-2026-132058](https://github.com/YongSheng109/CVE-2026-132058) | Perfex CRM is vulnerable to insecure deserialization of untrusted data at the /admin/authentication/… |
+| 0⭐ | 6h ago | [CVE-2026-156317](https://github.com/googlesky/CVE-2026-156317) | Floci host filesystem access (CVE-2026-156317, CRITICAL): Lambda hot-reload S3Key accepts arbitrary host… |
+| 0⭐ | 8h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2024-45195](https://github.com/rogant7991/CVE-2024-45195) | Direct Request ('Forced Browsing') vulnerability in Apache OFBiz.This issue affects Apache OFBiz: before… |
+| 0⭐ | 18h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-32432-CraftCMS-5.6.16](https://github.com/batj44/CVE-2025-32432-CraftCMS-5.6.16) | Craft is a flexible, user-friendly CMS for creating custom digital experiences on the web and beyond.… |
+| 0⭐ | 21h ago | [CVE-2026-156125](https://github.com/googlesky/CVE-2026-156125) | Snipe-IT auth bypass (CVE-2026-156125, CRITICAL): HTTP_-prefixed remote user header spoofing. Differential:… |
+| 0⭐ | 22h ago | [CVE-2026-143466-6.12.81](https://github.com/mingyu0401/CVE-2026-143466-6.12.81) | CVE-2026-143466 for HONOR HES-W00 (kernel 6.12.81): temporary KernelSU root |
 
 ## Trending in 2026
 

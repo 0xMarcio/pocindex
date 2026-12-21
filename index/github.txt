@@ -31121,3 +31121,5 @@ CVE-2026-156317 - https://github.com/googlesky/CVE-2026-156317
 CVE-2026-105519 - https://github.com/kayabaguette/cve-2026-105519
 CVE-2026-132058 - https://github.com/YongSheng109/CVE-2026-132058
 CVE-2021-4034 - https://github.com/MarcelloMorettoni/CVE-2021-4034
+CVE-2026-125632 - https://github.com/Dannners/CVE-2026-125632_POC
+CVE-2026-156781 - https://github.com/googlesky/CVE-2026-156781

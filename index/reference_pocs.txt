@@ -40202,7 +40202,6 @@ CVE-2026-150718 - https://github.com/user-attachments/files/34924278/poc_crx_no_
 CVE-2026-150719 - https://github.com/chenfan0/fideo-live-record/issues/86
 CVE-2026-150720 - https://github.com/BlueBubblesApp/bluebubbles-server/issues/858
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
-CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035
 CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
 CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588

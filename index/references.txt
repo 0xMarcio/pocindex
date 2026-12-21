@@ -117191,7 +117191,6 @@ CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
 CVE-2025-8330 - https://github.com/zgqsdx/cve/issues/1
 CVE-2026-1196 - https://github.com/SourByte05/MineAdmin-Vulnerability/issues/3
-CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035
 CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
 CVE-2021-46743 - https://github.com/firebase/php-jwt/issues/351
