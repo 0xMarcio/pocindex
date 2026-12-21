@@ -26391,9 +26391,7 @@ CVE-2026-21096 - https://github.com/Xen0nize/CVE-2026-21096
 CVE-2026-105221 - https://github.com/abraxas/cve-2026-105221-gist-tls
 CVE-2026-96940 - https://github.com/HORKimhab/CVE-2026-96940
 CVE-2026-104905 - https://github.com/wvllxe/CVE-2026-104905-facturascripts-object-injection
-CVE-2007-2447 - https://github.com/sagarjain0456/Metasploit-Project-using-KaliLinux-plus-Metasploitable2-VMs
 CVE-2009-1185 - https://github.com/mujtaba815/metasploitable2-privilege-escalation
-CVE-2011-2523 - https://github.com/sagarjain0456/Metasploit-Project-using-KaliLinux-plus-Metasploitable2-VMs
 CVE-2012-1823 - https://github.com/mujtaba815/metasploitable2-privilege-escalation
 CVE-2020-24186 - https://github.com/w0rmgh4d/Wordpress---Auto-Exploit
 CVE-2020-25213 - https://github.com/HackfutSecRoot/wordpress-auto-upload-shell
