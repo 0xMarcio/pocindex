@@ -30314,7 +30314,6 @@ CVE-2026-147536 - https://github.com/mda1r/CVE-2026-147536
 CVE-2026-38945 - https://github.com/Var-Group-Iberia/CVE-2026-38945
 CVE-2026-53435 - https://github.com/BigColaXD/CVE-2026-53435
 CVE-2026-89633 - https://github.com/rockmelodies/CVE-2026-89633
-CVE-2026-105519 - https://github.com/ItsMeBrille/CVE-2026-105519-POC
 CVE-2026-105519 - https://github.com/leetnooblet/iis-oob-pdq
 CVE-2026-142748 - https://github.com/Cobrastrike62/CVE-2026-142748-NemesIIS
 CVE-2025-57801 - https://github.com/enessubass/hardened-j0-gnark-batch-plume
@@ -31127,3 +31126,6 @@ CVE-2026-125812 - https://github.com/alsoftspoken/CVE-2026-125812
 CVE-2026-43499 - https://github.com/krant0r/rmx2063-temp-root
 CVE-2026-156125 - https://github.com/googlesky/CVE-2026-156125
 CVE-2019-2215 - https://github.com/cnwc/lg-g6-h870s-temp-root
+CVE-2025-32432 - https://github.com/batj44/CVE-2025-32432-CraftCMS-5.6.16
+CVE-2026-109619 - https://github.com/yakeworld/php2shell
+CVE-2026-143466 - https://github.com/mingyu0401/CVE-2026-143466-6.12.81

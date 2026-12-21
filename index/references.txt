@@ -117572,7 +117572,6 @@ CVE-2026-155973 - https://github.com/opaquevector/advisories/blob/main/2026/help
 CVE-2026-155974 - https://github.com/recyvan/cve/issues/1
 CVE-2026-155978 - https://github.com/jac40577-art/EasyAdmin/blob/main/EasyAdmin%20NginxUI%20Configuration%20Read%20Function%20Arbitrary%20File%20Read%20Vulnerability.md
 CVE-2026-155987 - https://github.com/elunez/eladmin/issues/945
-CVE-2017-16016 - https://github.com/punkave/sanitize-html/issues/100
 CVE-2017-7571 - https://github.com/ladybirdweb/faveo-helpdesk/issues/446
 CVE-2018-14017 - https://github.com/radare/radare2/issues/10498
 CVE-2018-19661 - https://github.com/erikd/libsndfile/issues/429
