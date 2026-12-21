@@ -31130,3 +31130,6 @@ CVE-2026-152079 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2019-2215 - https://github.com/lyzyyds66/mi-max2-cve-2019-2215
 CVE-2026-55040 - https://github.com/maxprog-svg/CVE-2026-55040
 CVE-2026-98260 - https://github.com/murordev/MuraByte-pixel
+CVE-2026-137307 - https://github.com/yuwkaaa/CVE-2026-137307
+CVE-2026-149801 - https://github.com/yuwkaaa/CVE-2026-149801
+CVE-2026-43503 - https://github.com/flipphoneguy/dirtyclone-cli
