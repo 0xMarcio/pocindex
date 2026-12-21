@@ -26108,7 +26108,6 @@ CVE-2026-94132 - https://github.com/murrez/CVE-2026-94132
 CVE-2026-97160 - https://github.com/murrez/CVE-2026-97160
 CVE-2026-97161 - https://github.com/murrez/CVE-2026-97161
 CVE-2026-97163 - https://github.com/murrez/CVE-2026-97163
-CVE-2026-97163 - https://github.com/qeize/cve-2026-97163-payload
 CVE-2026-43786 - https://github.com/0xBlackash/CVE-2026-43786
 CVE-2026-82901 - https://github.com/murrez/CVE-2026-82901
 CVE-2025-11201 - https://github.com/rmhowe425/POC-CVE-2025-11201
@@ -31145,3 +31144,4 @@ CVE-2024-45195 - https://github.com/rogant7991/CVE-2024-45195
 CVE-2026-156317 - https://github.com/googlesky/CVE-2026-156317
 CVE-2026-105519 - https://github.com/kayabaguette/cve-2026-105519
 CVE-2026-132058 - https://github.com/YongSheng109/CVE-2026-132058
+CVE-2021-4034 - https://github.com/MarcelloMorettoni/CVE-2021-4034
