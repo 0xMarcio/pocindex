@@ -416,6 +416,49 @@ class RepositoryMetadataTests(unittest.TestCase):
                 self.assertEqual(metadata.main(), 0)
             self.assertEqual(set(checked[-1]), set(names))
 
+    def test_existing_archived_sources_without_ids_finish_recovery_across_runs(self):
+        names = [f'owner/{index:03d}' for index in range(metadata.RETRY_RECOVERY_LIMIT + 5)]
+        entries = [{'cve': 'CVE-2026-1234', 'poc': [
+            'https://web.archive.org/web/20261220000000/'
+            f'https://github.com/{name}/blob/main/poc.py' for name in names]}]
+        retries = {name: {'attempts': 1, 'after': '9999-01-01T00:00:00+00:00',
+                          'unverified': True} for name in names}
+        with tempfile.TemporaryDirectory() as directory:
+            cache, state = Path(directory) / 'metadata.json', Path(directory) / 'state.json'
+            cache.write_text(json.dumps({name: [1, '2026-12-19'] for name in names}))
+            state.write_text(json.dumps({'cursor': names[metadata.RETRY_RECOVERY_LIMIT - 1],
+                                         'recovery_cursor': '', 'retries': retries}))
+            calls = []
+
+            def survey(selected, _client, archive_ids):
+                self.assertEqual(archive_ids, {})
+                calls.append(selected)
+                return {name: [2, '2026-12-20'] for name in selected}, set(), set(), set()
+
+            with patch.multiple(metadata, METADATA=cache, STATE=state), \
+                    patch.multiple(build_site, build_cve_list=lambda _: (entries, 1),
+                                   build_trending=lambda _: [], build_landed=lambda *args: []), \
+                    patch('releases.load_ledger', return_value={}), \
+                    patch('archive_pocs.load_records', return_value={}), \
+                    patch.object(metadata, 'survey', side_effect=survey), \
+                    patch.object(metadata.link_health, 'record'), \
+                    patch('audit_poc_links.prune_unavailable'), \
+                    patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
+                    patch.object(sys, 'argv', ['sync_repo_metadata', '--limit', '1', '--references', '0']):
+                self.assertEqual(metadata.main(), 1)
+                self.assertEqual(set(json.loads(state.read_text())['retries']),
+                                 set(names[metadata.RETRY_RECOVERY_LIMIT:]))
+                self.assertEqual(json.loads(cache.read_text()), {
+                    name: [2, '2026-12-20'] if name in names[:metadata.RETRY_RECOVERY_LIMIT]
+                    else [1, '2026-12-19']
+                    for name in names})
+                self.assertEqual(metadata.main(), 0)
+            self.assertEqual(calls, [names[:metadata.RETRY_RECOVERY_LIMIT],
+                                     names[metadata.RETRY_RECOVERY_LIMIT:]])
+            self.assertEqual(json.loads(state.read_text())['retries'], {})
+            self.assertEqual(json.loads(cache.read_text()), {
+                name: [2, '2026-12-20'] for name in names})
+
     def test_public_confirmation_caps_and_respects_publishing_deadline(self):
         cases = ((164, '9999999999', 164),
                  (metadata.PUBLIC_CONFIRM_LIMIT + 5, '9999999999', metadata.PUBLIC_CONFIRM_LIMIT),
