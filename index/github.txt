@@ -31138,3 +31138,4 @@ CVE-2026-146654 - https://github.com/rahulreddykarne/CVE-2026-146654-DataHub
 CVE-2026-27604 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
 CVE-2026-33543 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
 CVE-2026-42341 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
+CVE-2026-98432 - https://github.com/armBookCodeExamples/mptcp-race-98432

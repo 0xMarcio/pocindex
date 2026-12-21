@@ -115463,7 +115463,6 @@ CVE-2026-77309 - https://github.com/advisories/GHSA-jrjx-9jjw-747m
 CVE-2026-134541 - https://github.com/Surya2Developer/Online_shopping_-system/issues/5
 CVE-2026-134543 - https://ucn9h68n9289.feishu.cn/wiki/ZkAEwbKNSitfe4kKz9GcEtNXnY6?from=from_copylink
 CVE-2026-134623 - https://drive.google.com/file/d/12i44uf7aLyHZOWdpJXaXco4mGxdl7bBv/view?usp=drive_link
-CVE-2017-5517 - https://github.com/semplon/GeniXCMS/issues/66
 CVE-2019-12728 - https://github.com/grails/grails-core/issues/11250
 CVE-2023-39661 - https://github.com/gventuri/pandas-ai/issues/410
 CVE-2025-5252 - https://github.com/Schatten-42/MyCVE/issues/12
@@ -115497,7 +115496,6 @@ CVE-2017-12980 - https://github.com/splitbrain/dokuwiki/issues/2081
 CVE-2021-41497 - https://github.com/RaRe-Technologies/bounter/issues/47
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
-CVE-2025-29568 - https://github.com/secloverwang/-Vulnerability-recurrence/issues/1
 CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
 CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11
 CVE-2026-129995 - https://github.com/advisories/GHSA-qwwm-vrm9-4mw8
@@ -117198,7 +117196,6 @@ CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2017-12979 - https://github.com/splitbrain/dokuwiki/issues/2080
 CVE-2020-22312 - https://github.com/wlx65003/HZNUOJ/issues/17
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
-CVE-2025-28055 - https://github.com/shinnku-nikaidou/upset-gal-web/issues/132
 CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
 CVE-2025-8330 - https://github.com/zgqsdx/cve/issues/1
 CVE-2026-1196 - https://github.com/SourByte05/MineAdmin-Vulnerability/issues/3
