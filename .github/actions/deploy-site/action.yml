@@ -69,6 +69,7 @@ runs:
             break
           fi
           if [ "$retries_left" -eq 0 ] || ! grep -Eq '^(failed to get (run|jobs|annotations): |error connecting to )' "$watch_error"; then
+            verify_head
             exit "$status"
           fi
           retries_left=$((retries_left - 1))
