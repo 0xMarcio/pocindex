@@ -40567,6 +40567,4 @@ CVE-2026-155978 - https://github.com/jac40577-art/EasyAdmin/blob/main/EasyAdmin%
 CVE-2026-155987 - https://github.com/elunez/eladmin/issues/945
 CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
 CVE-2025-5137 - https://github.com/CyberPunk-Infernity/Advisory/issues/2
-CVE-2026-10225 - https://github.com/raisulislamg4/student_management_system_by_php/issues/2
-CVE-2026-10228 - https://github.com/raisulislamg4/student_management_system_by_php/issues/5
 CVE-2026-156237 - https://github.com/tyldx/shandong-school-deeplink-jsbridge/blob/1.0/REPORT.md

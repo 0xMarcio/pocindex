@@ -2,7 +2,7 @@
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179537-88300-1339" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-21%20Dec%202026%2003%3A26%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612210326)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C300-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C339-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612210326)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-21%20Dec%202026%2004%3A26%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612210426)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C300-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C339-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612210426)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,16 +14,16 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 1h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [cve-2025-32432-craftcms-5.6.16](https://github.com/batj44/CVE-2025-32432-CraftCMS-5.6.16) | Craft is a flexible, user-friendly CMS for creating custom digital experiences on the web and beyond.… |
-| 0⭐ | 4h ago | [CVE-2026-156125](https://github.com/googlesky/CVE-2026-156125) | Snipe-IT auth bypass (CVE-2026-156125, CRITICAL): HTTP_-prefixed remote user header spoofing. Differential:… |
-| 0⭐ | 5h ago | [cve-2026-143466-6.12.81](https://github.com/mingyu0401/CVE-2026-143466-6.12.81) | CVE-2026-143466 for HONOR HES-W00 (kernel 6.12.81): temporary KernelSU root |
-| 0⭐ | 5h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [lg-g6-h870s-temp-root](https://github.com/cnwc/lg-g6-h870s-temp-root) | Temporary root (CVE-2019-2215) and battery charge limiter for the bootloader-locked LG G6 H870S |
-| 0⭐ | 9h ago | [CVE-2026-125812](https://github.com/alsoftspoken/CVE-2026-125812) | alxploit-cve |
-| 2⭐ | 10h ago | [CVE-2026-143204-WinPad](https://github.com/mingyu0401/CVE-2026-143204-WinPad) | CVE-2026-143204 (Use-After-Rebirth) exploit port for HONOR Win Pad HES-W00 - kernel 6.12.81 g890797cbdad4 |
-| 0⭐ | 11h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-152070-152079-POC](https://github.com/Christbowel/CVE-2026-152070-152079-POC) | Local privilege escalation PoCs for the Acronis Backup plugin for cPanel & WHM (CVE-2026-152070,… |
-| 0⭐ | 11h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-152070-152079-POC](https://github.com/Christbowel/CVE-2026-152070-152079-POC) | Local privilege escalation due to OS command injection vulnerability. The following products are affected:… |
-| 0⭐ | 11h ago | [CVE-2026-143147-PoC-pagecache](https://github.com/tsalulsatou/CVE-2026-143147-PoC-pagecache) | Linux kernel LPE (CVE-2026-143147): XFRM AH-tunnel + UDP corked skb_shared_info OOB write, forged cred in a… |
-| 0⭐ | 11h ago | [CVE-2026-143147-PoC-SMAP-OFF-2](https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-2) | Linux kernel LPE (CVE-2026-143147): XFRM AH-tunnel + UDP corked skb_shared_info OOB write, forged cred in a… |
+| 0⭐ | 2h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2025-32432-CraftCMS-5.6.16](https://github.com/batj44/CVE-2025-32432-CraftCMS-5.6.16) | Craft is a flexible, user-friendly CMS for creating custom digital experiences on the web and beyond.… |
+| 0⭐ | 5h ago | [CVE-2026-156125](https://github.com/googlesky/CVE-2026-156125) | Snipe-IT auth bypass (CVE-2026-156125, CRITICAL): HTTP_-prefixed remote user header spoofing. Differential:… |
+| 0⭐ | 6h ago | [CVE-2026-143466-6.12.81](https://github.com/mingyu0401/CVE-2026-143466-6.12.81) | CVE-2026-143466 for HONOR HES-W00 (kernel 6.12.81): temporary KernelSU root |
+| 0⭐ | 6h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [lg-g6-h870s-temp-root](https://github.com/cnwc/lg-g6-h870s-temp-root) | Temporary root (CVE-2019-2215) and battery charge limiter for the bootloader-locked LG G6 H870S |
+| 0⭐ | 10h ago | [CVE-2026-125812](https://github.com/alsoftspoken/CVE-2026-125812) | alxploit-cve |
+| 2⭐ | 11h ago | [CVE-2026-143204-WinPad](https://github.com/mingyu0401/CVE-2026-143204-WinPad) | CVE-2026-143204 (Use-After-Rebirth) exploit port for HONOR Win Pad HES-W00 - kernel 6.12.81 g890797cbdad4 |
+| 0⭐ | 12h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-152070-152079-POC](https://github.com/Christbowel/CVE-2026-152070-152079-POC) | Local privilege escalation PoCs for the Acronis Backup plugin for cPanel & WHM (CVE-2026-152070,… |
+| 0⭐ | 12h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-152070-152079-POC](https://github.com/Christbowel/CVE-2026-152070-152079-POC) | Local privilege escalation due to OS command injection vulnerability. The following products are affected:… |
+| 0⭐ | 12h ago | [CVE-2026-143147-PoC-pagecache](https://github.com/tsalulsatou/CVE-2026-143147-PoC-pagecache) | Linux kernel LPE (CVE-2026-143147): XFRM AH-tunnel + UDP corked skb_shared_info OOB write, forged cred in a… |
+| 0⭐ | 12h ago | [CVE-2026-143147-PoC-SMAP-OFF-2](https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-2) | Linux kernel LPE (CVE-2026-143147): XFRM AH-tunnel + UDP corked skb_shared_info OOB write, forged cred in a… |
 
 ## Trending in 2026
 
@@ -35,11 +35,11 @@
 | 335⭐ | 3d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
 | 98⭐ | 2d ago | [1Root-S26](https://github.com/jonrazta89/1Root-S26) | 1Root-S26 (CVE-2026-99491) - Samsung Galaxy S26 family universal root app |
 | 247⭐ | 6d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
-| 49⭐ | 10h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
+| 49⭐ | 11h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
 | 200⭐ | 10d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [IISniper](https://github.com/ynsmroztas/IISniper) | IISniper - NemesIIS (CVE-2026-142748) Pre-Auth RCE for IIS + ASP.NET Framework |
 | 186⭐ | 11d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/cssxn/CVE-2026-142748/blob/716dc76fe0a3fee4b6cd736786c63491fc5d0118/nemesiis_universal.py) | Improper control of generation of code ('code injection') in .NET Framework allows an unauthorized attacker… |
+| 86⭐ | 3d ago | [pcx](https://github.com/B1a0k/pcx) | Docker 容器横向移动利用工具（EXP/PoC）：仅需普通容器权限（默认配置，无挂载/无特权），通过 Dirty Wrap (CVE-2026-145930)、Copy Fail (CVE-2026-31431)… |
 | 332⭐ | 32d ago | [CVE-2026-123007](https://github.com/sfewer-r7/CVE-2026-123007) | Proof-of-concept (PoC) scripts for CVE-2026-123007, an integer underflow in NGINX HTTP/2. |
-| 84⭐ | 3d ago | [pcx](https://github.com/B1a0k/pcx) | Docker 容器横向移动利用工具（EXP/PoC）：仅需普通容器权限（默认配置，无挂载/无特权），通过 Dirty Wrap (CVE-2026-145930)、Copy Fail (CVE-2026-31431)… |
 | 164⭐ | 11d ago | [UAR](https://github.com/V4bel/UAR) | In the Linux kernel, the following vulnerability has been resolved: tcp: Do not allow buggy transitions… |
 | 122⭐ | 10d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/bdziyi/CVE-2026-142748) | CVE-2026-142748 (NemesIIS) 单文件利用工具：35 条 WinSxS 载体路径、检测/命令执行/反弹 shell，仅标准库 |
 | 554⭐ | 9d ago | [Root-My-Pixel](https://github.com/alex193a/Root-My-Pixel) | Jailbreak supported Google Pixel phones with CVE-2026-43499 |
@@ -77,11 +77,12 @@
 
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
-| 10⭐ | 21h ago | [TomcatVulnToolkit](https://github.com/ZapcoMan/TomcatVulnToolkit) | Tomcat 弱密码检测 与漏洞利用 |
+| 10⭐ | 22h ago | [TomcatVulnToolkit](https://github.com/ZapcoMan/TomcatVulnToolkit) | Tomcat 弱密码检测 与漏洞利用 |
 | 21⭐ | 78d ago | [CVE-2024-56426](https://github.com/Creeeeger/CVE-2024-56426) | PoC of CVE-2024-56426 |
 | 3⭐ | 32d ago | [CVE-2024-36821](https://github.com/IvanGlinkin/CVE-2024-36821) | The public reference that contains the minimum require information for the vulnerability covered by… |
 | 3⭐ | 45d ago | [cve-2024-26229-bof](https://github.com/stillbigjosh/cve-2024-26229-bof) | Beacon Object File that exploits the Windows CSC (Client-Side Caching) driver for local privilege escalation. |
 | 6⭐ | 27d ago | [CVE-2024-24590-ClearML-RCE-Exploit](https://github.com/rippsec/CVE-2024-24590-ClearML-RCE-Exploit) | CVE-2024-24590 - ClearML RCE via unsafe pickle artifact deserialization (0.17.0-1.14.2) |
+| 39⭐ | 27d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [agent_asteroid](https://github.com/Ostorlab/agent_asteroid/blob/1a69d8191e15abdf04822e0eea04eba226c4022f/agent/exploits/cve_2024_0012.py) | Agent responsible for detecting remote vulnerabilities, a robust scanner. |
 
 ## Trending in 2023
 
@@ -101,7 +102,7 @@
 | 49⭐ | 58d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [SCRoot](https://github.com/hackintoanetwork/SCRoot) | One-click rooting and KernelSU-Next tool for the Samsung SM-H412J / SCR-01 ( Galaxy 5G Mobile Wi-Fi ) |
 | 5⭐ | 54d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [Sony-XBR-65X850D](https://github.com/BennyWaitWhat/Sony-XBR-65X850D) | Kernel root exploit & boot persistence research on Sony Bravia Android TV (MT5890): CVE-2022-22706 page-cache… |
 | 4⭐ | 40d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [sberportal-root](https://github.com/sber-portal/sberportal-root) | SberPortal (stargate, Amlogic A311D) - getting and keeping root: CVE-2022-38181, persistent root via u-boot… |
-| 9⭐ | 21h ago | [CVE-2022-22077](https://github.com/grisuno/CVE-2022-22077) | CVE-2022-22077 is a high-severity vulnerability (CVSS score 7.8) affecting the RTCore64.sys driver… |
+| 9⭐ | 22h ago | [CVE-2022-22077](https://github.com/grisuno/CVE-2022-22077) | CVE-2022-22077 is a high-severity vulnerability (CVSS score 7.8) affecting the RTCore64.sys driver… |
 
 </details>
 

@@ -27321,7 +27321,6 @@ CVE-2026-77622 - https://github.com/Squ1shification/PNGboomer-CVE-2026-77622
 CVE-2026-78804 - https://github.com/repo4Chu/CVE-2026-78804_Dolibarr_authenticated_SQL_injection
 CVE-2026-8461 - https://github.com/se1ims/PixelSmash
 CVE-2026-87902 - https://github.com/xiaxiu555/cve-2026-87902
-CVE-2026-87902 - https://github.com/zyphorixofficialmain-lab/cve-2026-87902
 CVE-2026-88533 - https://github.com/HEMLOCK-LYK/CVE-2026-88533
 CVE-2026-93680 - https://github.com/rmhowe425/POC-CVE-2026-93680
 CVE-2026-109618 - https://github.com/LeminEly/CVE-2026-109618-109619
@@ -29474,7 +29473,6 @@ CVE-2025-67906 - https://github.com/franckferman/CVE-2025-67906
 CVE-2026-111497 - https://github.com/OrnisLab/2shell-advisories
 CVE-2026-129991 - https://github.com/The-G0lden/CVE-2026-129991-dokploy
 CVE-2026-137043 - https://github.com/googlesky/CVE-2026-137043
-CVE-2026-41940 - https://github.com/zwanski2019/cPanelSniper
 CVE-2026-6224 - https://github.com/Yxuan18/nocobase-cve-2026-6224
 CVE-2026-63030 - https://github.com/QGQ123-qwq/CVE-2026-63030-poc
 CVE-2026-76904 - https://github.com/himfatihoner/CVE-2026-76904
