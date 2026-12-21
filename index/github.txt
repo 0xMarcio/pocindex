@@ -15398,7 +15398,6 @@ CVE-2024-29269 - https://github.com/YongYe-Security/CVE-2024-29269
 CVE-2024-29272 - https://github.com/awjkjflkwlekfdjs/CVE-2024-29272
 CVE-2024-2928 - https://github.com/nuridincersaygili/CVE-2024-2928
 CVE-2024-29296 - https://github.com/Lavender-exe/CVE-2024-29296-PoC
-CVE-2024-29375 - https://github.com/c0rvane/CVE-2024-29375
 CVE-2024-29384 - https://github.com/randshell/CVE-2024-29384
 CVE-2024-29510 - https://github.com/swsmith2391/CVE-2024-29510
 CVE-2024-2961 - https://github.com/4wayhandshake/CVE-2024-2961
