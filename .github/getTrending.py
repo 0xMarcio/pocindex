@@ -1347,7 +1347,7 @@ enrich the listing when available; pending CVE records do not hide PoC links.
 
 | Job | Cadence | Picks up |
 | --- | --- | --- |
-| [Trending sweep](.github/workflows/hot_cves.yml) | hourly | Front-page repositories, new repository metadata, recent-year GitHub PoCs, a rotating refresh of older repositories and CVE Program scores received during discovery |
+| [Hourly index refresh](.github/workflows/hot_cves.yml) | hourly | Front-page repositories, new repository metadata, recent-year GitHub PoCs, a rotating refresh of older repositories and CVE Program scores received during discovery |
 | [CVE sync](.github/workflows/sync_cve_pocs.yml) | daily | New CVEs and CNA references, recent-year GitHub PoCs and one older CVE year scanned through today |
 | [Metadata sync](.github/workflows/sync_metadata.yml) | daily plus weekly full pass | CVSS, advisories, rejected records, current CISA KEV status and reviewed Gist and mailing list reproducers |
 | [Nuclei sync](.github/workflows/sync_nuclei.yml) | daily | New templates and rating changes |

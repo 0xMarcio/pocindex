@@ -36,7 +36,7 @@ jobs:
         env:
           TARGET_SHA: ${{ inputs.target_sha }}
         run: test "$(git rev-parse HEAD)" = "$TARGET_SHA"
-      - name: Rebuild and deploy the site
+      - name: Publish the committed site
         uses: ./.github/actions/deploy-site
         with:
           token: ${{ github.token }}

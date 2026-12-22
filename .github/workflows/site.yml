@@ -25,6 +25,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+      - name: Verify the deployment coordinator with the runner's Python
+        run: /usr/bin/python3 -m unittest discover -s tests -p test_deploy_site.py --buffer
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -33,6 +35,8 @@ jobs:
           node --test tests/test_search.js
 
   build:
+    outputs:
+      superseded: ${{ steps.publication.outputs.superseded }}
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -109,8 +113,14 @@ jobs:
         with:
           path: docs
 
+      - name: Check publication revision
+        id: publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/deploy_site.py --check-current
+
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && needs.build.outputs.superseded != 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -122,15 +132,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Verify the deployment is current
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts/deploy_site.py
+          sparse-checkout-cone-mode: false
+      - name: Check publication revision
+        id: publication
         env:
           GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/deploy_site.py --check-current
+      - name: Reject superseded build
+        if: steps.publication.outputs.superseded == 'true'
         run: |
-          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          if [ "$current" != "$GITHUB_SHA" ]; then
-            echo "::error title=Stale Pages build::main is $current, build is $GITHUB_SHA"
-            exit 1
-          fi
+          echo "::error title=Stale Pages build::main advanced after the build; this artifact will not be published"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deploy

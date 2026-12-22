@@ -11,6 +11,8 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+from deploy_site import deployment_succeeded
+
 
 REPO = "0xMarcio/pocindex"
 BOT_ID = 41898282
@@ -114,7 +116,7 @@ def jobs(run: dict, api=gh_api) -> list[dict]:
 
 
 def annotation(job: dict, title: str, api=gh_api) -> bool:
-    return any(row.get("title") == title for row in
+    return any(row.get("title") == title and row.get("annotation_level") == "failure" for row in
                pages(f"repos/{REPO}/check-runs/{job['id']}/annotations", None, api))
 
 
@@ -290,7 +292,7 @@ def run_evidence(file: str, job_name: str, superseded_title: str,
                 latest_superseded = annotation(latest_job, superseded_title, api)
         if file == "site.yml":
             for job in rows:
-                if job.get("name") == "deploy" and job.get("conclusion") == "success" and \
+                if deployment_succeeded(job) and \
                         stamp(job.get("completed_at")) and \
                         (last_success is None or job["completed_at"] > last_success["completed_at"]):
                     last_success = {"run_id": run["id"], "attempt": job.get("run_attempt"),

@@ -112,11 +112,12 @@ class FreshnessTests(unittest.TestCase):
                 rows = [
                     {"id": 21, "name": "build", "run_attempt": 1, "conclusion": "success"},
                     {"id": 23, "name": "deploy", "run_attempt": 1,
-                     "conclusion": "success", "completed_at": "2026-12-20T09:00:00Z"},
+                     "conclusion": "success", "completed_at": "2026-12-20T09:00:00Z",
+                     "steps": [{"name": "Deploy to GitHub Pages", "conclusion": "success"}]},
                     {"id": 22, "name": "deploy", "run_attempt": 2, "conclusion": "failure"}]
                 return {"jobs": rows if "filter=all" in path else rows[-1:]}
             if "check-runs/22/annotations" in path:
-                return [{"title": "Stale Pages build"}]
+                return [{"title": "Stale Pages build", "annotation_level": "failure"}]
             if path.endswith("/actions/runs/20"):
                 return recent
             raise AssertionError(path)
@@ -148,6 +149,34 @@ class FreshnessTests(unittest.TestCase):
         self.assertIn("no job start", monitor.format_run(result, NOW))
         self.assertEqual(len(result["outstanding"]), 2)
         self.assertIn("over 90m", monitor.format_run(result["outstanding"][1], NOW))
+
+    def test_notice_cannot_excuse_failure_and_skipped_publication_is_not_success(self):
+        run = {"id": 20, "run_attempt": 1, "status": "completed",
+               "updated_at": "2026-12-20T11:00:00Z", "head_sha": "b" * 40}
+        job = {"id": 21, "name": "deploy", "run_attempt": 1, "status": "completed",
+               "conclusion": "failure", "completed_at": "2026-12-20T11:00:00Z",
+               "steps": [{"name": "Deploy to GitHub Pages", "conclusion": "skipped"}]}
+
+        def api(path):
+            if "site.yml/runs" in path:
+                return {"workflow_runs": [run]}
+            if "runs/20/jobs" in path:
+                return {"jobs": [job]}
+            if "check-runs/21/annotations" in path:
+                return [{"title": "Stale Pages build", "annotation_level": "notice"}]
+            if path.endswith("/actions/runs/20"):
+                return run
+            raise AssertionError(path)
+
+        result = monitor.run_evidence("site.yml", "deploy", "Stale Pages build", api)
+        self.assertFalse(result["superseded"])
+        self.assertIsNone(result["last_success"])
+        job["conclusion"] = "success"
+        result = monitor.run_evidence("site.yml", "deploy", "Stale Pages build", api)
+        self.assertIsNone(result["last_success"])
+        job["steps"][0]["conclusion"] = "success"
+        result = monitor.run_evidence("site.yml", "deploy", "Stale Pages build", api)
+        self.assertEqual(result["last_success"]["run_id"], 20)
 
     def test_hourly_deployment_failure_and_deployment_only_retry_keep_writer_evidence(self):
         run = {"id": 80, "run_attempt": 2, "status": "completed",
@@ -774,10 +803,12 @@ class FreshnessTests(unittest.TestCase):
                         [older] if "status=in_progress" in path else []}
             if "runs/1/jobs" in path:
                 return {"jobs": [{"id": 10, "name": "deploy", "run_attempt": 1, "status": "completed",
-                                  "conclusion": "success", "completed_at": "2026-12-20T12:00:00Z"}]}
+                                  "conclusion": "success", "completed_at": "2026-12-20T12:00:00Z",
+                                  "steps": [{"name": "Deploy to GitHub Pages", "conclusion": "success"}]}]}
             if "runs/2/jobs" in path:
                 return {"jobs": [{"id": 20, "name": "deploy", "run_attempt": 1, "status": "completed",
-                                  "conclusion": "success", "completed_at": "2026-12-20T11:00:00Z"}]}
+                                  "conclusion": "success", "completed_at": "2026-12-20T11:00:00Z",
+                                  "steps": [{"name": "Deploy to GitHub Pages", "conclusion": "success"}]}]}
             if path.endswith("/actions/runs/1"):
                 return finished
             if path.endswith("/actions/runs/2"):
