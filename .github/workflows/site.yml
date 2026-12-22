@@ -102,6 +102,8 @@ jobs:
           git diff --exit-code -- \
             README.md \
             docs/hero.svg \
+            docs/kev.svg \
+            docs/search.svg \
             docs/social-card.svg \
             docs/stats.json
 

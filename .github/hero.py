@@ -17,22 +17,22 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 BUILD_SITE = os.path.join(ROOT, "scripts", "build_site.py")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
-from brand import BRAND, SUBTITLE, host
+from brand import BRAND, host
 
 HERO = os.path.join(ROOT, "docs", "hero.svg")
 SOCIAL = os.path.join(ROOT, "docs", "social-card.svg")
 STATS = os.path.join(ROOT, "docs", "stats.json")
 KEV_PILL = os.path.join(ROOT, "docs", "kev.svg")
+SEARCH = os.path.join(ROOT, "docs", "search.svg")
 
-CANVAS = "#0d1117"
-SUBTLE = "#161b22"
-BORDER = "#30363d"
-FG = "#e6edf3"
-MUTED = "#8b949e"
-NEUTRAL = "#6e7681"
-ACCENT = "#2f81f7"
-DANGER = "#f85149"
-MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+GLYPHS = os.path.join(ROOT, ".github", "glyphs.json")
+
+# The dark palette of docs/style.css.
+PAPER = "#1a1a1a"
+INK = "#efefec"
+SOFT = "#b3b3ad"
+MARK = "#ffe34f"
+EXPLOITED = "#ff7d69"
 
 
 def corpus_counts() -> dict:
@@ -59,86 +59,55 @@ def group(value: int) -> str:
     return f"{value:,}"
 
 
-def sweep(cx: float, cy: float, radius: float, opacity: float) -> str:
-    """Radar rings with a hand rotating over them once every eight seconds."""
-    rings = "".join(
-        f'<circle cx="{cx}" cy="{cy}" r="{radius * scale:.1f}" fill="none" '
-        f'stroke="{ACCENT}" stroke-width="1" opacity="{opacity * fade:.3f}"/>'
-        for scale, fade in ((0.35, 0.9), (0.62, 0.65), (0.85, 0.45), (1.0, 0.3))
-    )
-    return f"""<g>
-    {rings}
-    <line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - radius:.1f}" stroke="{ACCENT}"
-          stroke-width="1.5" stroke-linecap="round" opacity="{opacity * 1.6:.3f}">
-      <animateTransform attributeName="transform" type="rotate"
-                        from="0 {cx} {cy}" to="360 {cx} {cy}"
-                        dur="8s" repeatCount="indefinite"/>
-    </line>
-  </g>"""
+def line(x: float, y: float, size: float, text: str, colour: str, weight: int = 650) -> tuple[str, float]:
+    """One line of text as shapes, and where it ends. See make_glyphs.py."""
+    with open(GLYPHS, encoding="utf-8") as handle:
+        glyphs = json.load(handle)[str(weight)]
+    tracking = -22 if weight > 400 and size > 30 else 0
+    at, shapes = 0, []
+    for char in text:
+        advance, outline = glyphs[char]
+        if outline:
+            shapes.append(f'<path transform="translate({at})" d="{outline}"/>')
+        at += advance + tracking
+    scale = size / 1000
+    return (f'<g fill="{colour}" transform="translate({x:g} {y:g}) scale({scale:g} {-scale:g})">{"".join(shapes)}</g>',
+            x + (at - tracking) * scale)
 
 
-def stat_block(x: float, y: float, value: str, label: str, colour: str, size: int) -> str:
-    return f"""<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" font-weight="700"
-        fill="{colour}" letter-spacing="-0.5">{value}</text>
-  <text x="{x}" y="{y + size * 0.62:.0f}" font-family="{MONO}" font-size="{size * 0.34:.0f}"
-        fill="{NEUTRAL}" letter-spacing="1.6">{label}</text>"""
+def marked(x: float, y: float, size: float, text: str) -> tuple[str, float]:
+    """A line under the site's highlighter."""
+    shapes, end = line(x, y, size, text, PAPER)
+    pad = size * .07
+    return (f'<rect x="{x - pad:g}" y="{y - size * .92:g}" width="{end - x + 2 * pad:g}" height="{size * 1.2:g}" fill="{MARK}"/>'
+            + shapes, end)
+
+
+def card(width: int, height: int, label: str, *shapes: str) -> str:
+    body = "\n".join(shapes)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+            f'role="img" aria-label="{label}">\n<rect width="{width}" height="{height}" fill="{PAPER}"/>\n{body}\n</svg>\n')
 
 
 def hero(counts: dict) -> str:
-    blocks = "".join(
-        stat_block(x, 96, value, label, colour, 34)
-        for x, value, label, colour in (
-            (620, group(counts["total_cves"]), "CVES INDEXED", FG),
-            (840, group(counts["with_pocs"]), "WITH POCS", ACCENT),
-            (1010, group(counts["kev"]), "KNOWN EXPLOITED", DANGER),
-        )
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="180" viewBox="0 0 1200 180"
-     role="img" aria-label="{BRAND}, {group(counts['with_pocs'])} CVEs with public proof-of-concept exploits">
-  <clipPath id="card"><rect x="1" y="1" width="1198" height="178" rx="12"/></clipPath>
-  <rect x="0.5" y="0.5" width="1199" height="179" rx="12" fill="{CANVAS}" stroke="{BORDER}"/>
-  <g clip-path="url(#card)" opacity="0.6">{sweep(1090, 90, 160, 0.3)}</g>
-
-  <text x="56" y="70" font-family="{MONO}" font-size="44" font-weight="700"
-        fill="{FG}" letter-spacing="2">{BRAND}</text>
-  <text x="56" y="104" font-family="{MONO}" font-size="15" fill="{MUTED}">
-    {SUBTITLE}</text>
-  <text x="56" y="132" font-family="{MONO}" font-size="15" fill="{ACCENT}">{host()}</text>
-
-  {blocks}
-</svg>
-"""
+    """1200x180 banner of the README."""
+    found, end = line(48, 126, 54, f"{group(counts['with_pocs'])} CVEs with ", INK)
+    return card(1200, 180, f"{BRAND}, {group(counts['with_pocs'])} CVEs with public exploits",
+                line(48, 58, 24, BRAND, INK)[0], found, marked(end, 126, 54, "public exploits")[0],
+                line(1152 - line(0, 0, 22, f"{group(counts['kev'])} exploited", INK, 400)[1], 126, 22,
+                     f"{group(counts['kev'])} exploited", EXPLOITED, 400)[0])
 
 
 def social(counts: dict) -> str:
     """1280x640 card for the repository social preview and the site og:image."""
-    blocks = "".join(
-        stat_block(x, 430, value, label, colour, 46)
-        for x, value, label, colour in (
-            (96, group(counts["total_cves"]), "CVES INDEXED", FG),
-            (500, group(counts["with_pocs"]), "WITH POCS", ACCENT),
-            (880, group(counts["kev"]), "KNOWN EXPLOITED", DANGER),
-        )
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640"
-     role="img" aria-label="{BRAND}">
-  <clipPath id="card"><rect x="56" y="56" width="1168" height="528" rx="16"/></clipPath>
-  <rect width="1280" height="640" fill="{CANVAS}"/>
-  <g clip-path="url(#card)" opacity="0.6">{sweep(1000, 300, 220, 0.26)}</g>
-  <rect x="56" y="56" width="1168" height="528" rx="16" fill="none" stroke="{BORDER}"/>
-
-  <text x="96" y="215" font-family="{MONO}" font-size="76" font-weight="700"
-        fill="{FG}" letter-spacing="3">{BRAND}</text>
-  <text x="96" y="272" font-family="{MONO}" font-size="24" fill="{MUTED}">
-    {SUBTITLE}</text>
-
-  <rect x="96" y="344" width="1088" height="1" fill="{BORDER}"/>
-  {blocks}
-
-  <text x="96" y="532" font-family="{MONO}" font-size="22" fill="{ACCENT}"
-        letter-spacing="1">{host()}</text>
-</svg>
-"""
+    start, end = line(80, 402, 118, "with ", INK)
+    site = line(0, 0, 32, host(), INK, 400)[1]
+    return card(1280, 640, BRAND,
+                line(80, 116, 40, BRAND, INK)[0],
+                line(80, 264, 118, f"{group(counts['with_pocs'])} CVEs", INK)[0], start,
+                marked(end, 402, 118, "public exploits")[0],
+                line(80, 560, 32, f"{group(counts['kev'])} exploited in the wild", EXPLOITED, 400)[0],
+                line(1200 - site, 560, 32, host(), SOFT, 400)[0])
 
 
 def kev_pill() -> str:
@@ -147,20 +116,21 @@ def kev_pill() -> str:
     Every flagged row points at this one file, so GitHub's image proxy fetches
     it once and the table stays cheap however many rows carry it.
     """
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="16" viewBox="0 0 34 16" '
-        'role="img" aria-label="CISA known exploited">'
-        f'<rect x="0.5" y="0.5" width="33" height="15" rx="3" fill="rgba(248,81,73,0.14)" '
-        f'stroke="{DANGER}" stroke-opacity="0.45"/>'
-        f'<text x="17" y="11.5" font-family="{MONO}" font-size="9" font-weight="700" '
-        f'letter-spacing="0.9" text-anchor="middle" fill="{DANGER}">KEV</text>'
-        "</svg>\n"
-    )
+    word = line(5, 11.7, 10.5, "KEV", "#fff")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{word[1] + 5:.1f}" height="16" viewBox="0 0 {word[1] + 5:.1f} 16" '
+            f'role="img" aria-label="CISA known exploited"><rect width="100%" height="16" rx="2" fill="#c1230a"/>{word[0]}</svg>\n')
+
+
+def search() -> str:
+    """The README's way to the site's search. getTrending.py links a pinned revision of it."""
+    return card(1200, 92, f"Search {BRAND}", f'<rect x="48" y="26" width="2.5" height="38" fill="{MARK}"/>',
+                line(58, 57, 34, "Search CVE, vendor, product or keyword", "#91918b")[0],
+                f'<rect x="48" y="74" width="1104" height="2" fill="{INK}"/>')
 
 
 def render(counts: dict) -> None:
     """Draw both cards and leave the figures behind for the README build."""
-    for path, markup in ((HERO, hero(counts)), (SOCIAL, social(counts)), (KEV_PILL, kev_pill())):
+    for path, markup in ((HERO, hero(counts)), (SOCIAL, social(counts)), (KEV_PILL, kev_pill()), (SEARCH, search())):
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(markup)
     # No timestamp: this file should only change when the figures do, so the

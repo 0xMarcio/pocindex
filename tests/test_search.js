@@ -10,10 +10,9 @@ const { createHash, webcrypto } = require('node:crypto');
 
 const script = fs.readFileSync(path.join(__dirname, '../docs/logic.js'), 'utf8');
 
-function startPage(t, { search = '', trending, kev = {}, repositories = {}, archives = {}, published = [],
+function startPage(t, { search = '', trending, kev = {}, repositories = {}, archives = {},
                         indexError = false, cvssError = false, archivesError = false, entries,
-                        staticBuild = {}, fileBodies = null, clock = null, fetchImpl = null,
-                        staticTotal = 1 }) {
+                        staticBuild = {}, fileBodies = null, clock = null, fetchImpl = null }) {
   const elements = new Map();
   const calls = [];
   const documentEvents = new Map();
@@ -27,14 +26,15 @@ function startPage(t, { search = '', trending, kev = {}, repositories = {}, arch
         value: '',
         disabled: selector === '[data-filter-kev]',
         textContent: selector === '[data-refreshed]' ? 'index built 2026-10-05 10:00 UTC'
-          : selector === '[data-stat-kev]' ? '7' : selector === '[data-stat-total]' ? String(staticTotal)
+          : selector === '[data-stat-kev]' ? '7'
             : selector === '[data-stat-pocs]' ? String(trending?.with_pocs ??
               fileBodies?.['/trending_poc.json']?.with_pocs ?? entries?.length ?? 1) : '',
         innerHTML: selector === '[data-trend-rows]' ? '<a href="/CVE-2026-1234">Prerendered PoC</a>' : '',
-        addEventListener() {}, setAttribute() {},
-        getAttribute(name) { return selector === '[data-refreshed]' ? staticBuild[name] ?? null : null; },
-        // The snapshot links a prerendered homepage carries.
-        querySelectorAll: () => selector === '[data-trend-rows]' ? published : []
+        addEventListener(name, callback) { (this.events ||= {})[name] = callback; }, setAttribute() {},
+        getAttribute(name) {
+          return selector === '[data-refreshed]' ? staticBuild[name] ?? null : null;
+        },
+        querySelectorAll: () => []
       });
       return elements.get(selector);
     }
@@ -140,6 +140,12 @@ async function within(promise, milliseconds = 2000) {
     clearTimeout(timer);
   }
 }
+
+/** The CVEs a results view lists, in order. */
+const resultIds = html => [...html.matchAll(/class="result-id"><a href="\/([^"]+)"/g)].map(match => match[1]);
+/** The exploits it lists, without the references some rows unfold. */
+const exploits = html => [...html.replace(/<div class="result-refs">[^]*?<\/div><\/div>/g, '')
+  .matchAll(/<div class="poc-row"><span class="poc-name"><a href="([^"]+)"/g)].map(match => match[1]);
 
 async function searchFixture(t, entries, options = {}) {
   const { context } = startPage(t, { entries, trending: new Promise(() => {}), ...options });
@@ -272,7 +278,7 @@ test('pending CVEs are searchable by identifier and PoC name without NVD metadat
     const { elements } = startPage(t, { search: `?q=${query}`, entries, trending: new Promise(() => {}) });
     await new Promise(setImmediate);
     const html = elements.get('[data-results]').innerHTML;
-    assert.match(html, /CVE metadata pending/);
+    assert.match(html, /Official CVE details are pending\./);
     assert.match(html, /https:\/\/github.com\/example\/php2shell-poc/);
     assert.match(html, new RegExp(query === 'php2shell' ? 'CVE-2026-109618' : query));
   }
@@ -293,19 +299,19 @@ test('repository security advisories have GHSA filtering without repository star
 test('repository and artifact rows distinguish zero, missing metadata and non-repository links', async t => {
   const { context } = startPage(t, { trending: new Promise(() => {}) });
   await new Promise(setImmediate);
-  vm.runInContext('repoMeta = { "owner/poc": [0, "2026-10-21"] };', context);
+  vm.runInContext('repoMeta = { "owner/poc": [0, "2026-10-21"], "owner/starred": [1250, "2026-10-21"] };', context);
+  assert.match(vm.runInContext("pocRow('https://github.com/owner/starred')", context),
+    /<span class="poc-stars" title="Repository stars: owner\/starred">1\.3k <span class="star">★<\/span><\/span>/);
   for (const suffix of ['', '/blob/main/reproduce.py']) {
     const row = vm.runInContext(`pocRow('https://github.com/Owner/PoC${suffix}', true)`, context);
-    assert.match(row, /0 <span class="star">★<\/span>/);
-    assert.match(row, /Repository stars: owner\/poc/);
+    // Nobody starred it, which is known; the list only prints stars there are.
+    assert.match(row, /<span class="poc-stars" title="Repository stars: owner\/poc"><\/span>/);
     assert.match(row, /Repository last push: 2026-10-21 UTC/);
   }
   const missing = vm.runInContext("pocRow('https://github.com/owner/missing')", context);
-  assert.match(missing, /Repository stars: owner\/missing \(unavailable\)/);
-  assert.match(missing, />N\/A<\/span>/);
-  assert.doesNotMatch(missing, /★/);
+  assert.doesNotMatch(missing, /poc-stars|poc-age|★/);
   const external = vm.runInContext("trendRow({url:'https://www.exploit-db.com/exploits/12345', stars:5000, artifact:true}, true)", context);
-  assert.match(external, /No GitHub repository/);
+  assert.match(external, /<span class="trend-stars"><\/span>/);
   assert.doesNotMatch(external, /★|5\.0k/);
   const today = new Date().toISOString().slice(0, 10);
   vm.runInContext(`repoMeta['owner/poc'][1] = '${today}'`, context);
@@ -319,7 +325,7 @@ test('ordinary pinned PoCs retain repository styling and nofollow while showing 
   const revision = 'a'.repeat(40);
   const first = `${root}/blob/${revision}/exploit/first.py`;
   const second = `${root}/blob/${revision}/exploit/second.py`;
-  const links = vm.runInContext(`uniqueSourceLinks(${JSON.stringify([root, first, second])})`, context);
+  const links = vm.runInContext(`entryLinks({ poc: ${JSON.stringify([first, second])} })`, context);
   assert.deepEqual(Array.from(links), [first, second]);
   for (const [url, path] of [[first, 'first.py'], [second, 'second.py']]) {
     const row = vm.runInContext(`pocRow(${JSON.stringify(url)})`, context);
@@ -443,15 +449,15 @@ test('invalid KEV responses do not turn a bookmarked filter into a false zero', 
   for (const lateFeed of [false, true]) for (const kev of [null, [], 'invalid']) {
     let finishFeed;
     const trending = lateFeed ? new Promise(resolve => { finishFeed = resolve; }) : feed;
-    const { elements } = startPage(t, { search: '?q=widget&kev=1', kev, trending, staticTotal: 99 });
+    const { elements } = startPage(t, { search: '?q=widget&kev=1', kev, trending });
     await new Promise(setImmediate);
     if (lateFeed) {
       assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
       finishFeed(feed);
       await new Promise(setImmediate);
     }
-    assert.equal(elements.get('[data-stat-total]').textContent, '1');
-    assert.equal(elements.get('[data-stat-kev]').textContent, 'N/A');
+    assert.equal(elements.get('[data-stat-pocs]').textContent, '1');
+    assert.equal(elements.get('[data-stat-kev]').textContent, '');
     assert.equal(elements.get('[data-filter-kev]').disabled, true);
     assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
     assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
@@ -476,7 +482,7 @@ test('a malformed index fails visibly and a mismatched first load retries the sa
   for (const entries of [{}, []]) {
     const { elements, context } = startPage(t, { search: '?q=widget', entries, trending: feed });
     await new Promise(setImmediate);
-    assert.equal(elements.get('[data-status]').textContent, 'index unavailable');
+    assert.equal(elements.get('[data-status]').textContent, 'Index unavailable');
     if (Array.isArray(entries)) assert.equal(elements.get('[data-years]').innerHTML, '');
     context.fetch = async url => ({ ok: true, json: async () => url.startsWith('/trending_poc.json') ? feed
       : url.startsWith('/CVE_list.json') ? [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://example.org/report'] }] : {} });
@@ -535,30 +541,34 @@ test('equal-star links use the same code-point ordering as static CVE pages', as
   assert.deepEqual(Array.from(vm.runInContext('rankedLinks(dataset[0])', context)), [...urls].sort());
 });
 
-test('missing repository metadata is visible and retried even without a newer publication', async t => {
+test('missing repository metadata is noted and retried even without a newer publication', async t => {
   const feed = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [] };
-  const entries = [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://github.com/owner/poc'] }];
+  const entries = [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://github.com/owner/poc', 'https://github.com/owner/unstarred'] }];
   const { context, elements } = startPage(t, { search: '?q=widget', entries, trending: feed,
     repositories: Promise.reject(new Error('Metadata temporarily unavailable')) });
   await new Promise(setImmediate);
   assert.match(elements.get('[data-notices]').textContent, /repository metadata unavailable/);
+  assert.doesNotMatch(elements.get('[data-results]').innerHTML, /poc-stars|poc-age/);
   context.fetch = async url => ({ ok: true, json: async () => {
     const file = url.split('?')[0];
     return file === '/trending_poc.json' ? feed : file === '/CVE_list.json' ? entries
-      : file === '/repo_meta.json' ? { 'owner/poc': [0, '2026-10-21'] } : {};
+      : file === '/repo_meta.json' ? { 'owner/poc': [3, '2026-10-21'], 'owner/unstarred': [0, '2026-10-21'] } : {};
   }});
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), false);
-  assert.match(elements.get('[data-results]').innerHTML, /0 <span class="star">★/);
+  assert.match(elements.get('[data-results]').innerHTML, /3 <span class="star">★/);
+  // A measured zero prints no stars, and its last push says it was measured.
+  assert.match(elements.get('[data-results]').innerHTML,
+    /title="Repository stars: owner\/unstarred"><\/span><span class="poc-age" title="Repository last push: 2026-10-21 UTC">/);
   assert.doesNotMatch(elements.get('[data-notices]').textContent, /repository metadata unavailable/);
 });
 
-test('curated artifact paths survive search rendering without duplicate repository roots', async t => {
+test('curated artifact paths survive search rendering', async t => {
   const { context } = startPage(t, { trending: new Promise(() => {}) });
   await new Promise(setImmediate);
   const base = 'https://github.com/google/security-research';
   const variants = ['lts', 'mitigation'].map(kind => `${base}/tree/master/pocs/linux/kernelctf/CVE-2024-26642_${kind}`);
   const template = 'https://github.com/projectdiscovery/nuclei-templates/blob/main/http/Test.yaml?version=One#Request';
-  const entry = { cve: 'CVE-2024-26642', poc: [base, 'https://github.com/example/poc', 'https://github.com/EXAMPLE/POC/blob/main/exploit.py'],
+  const entry = { cve: 'CVE-2024-26642', poc: ['https://github.com/example/poc'],
     collections: [...variants, variants[0].replace('google/security-research', 'GOOGLE/Security-Research')],
     nuclei: [template, template.replace('Test.yaml', 'test.yaml')] };
   context.variantEntry = entry;
@@ -567,13 +577,13 @@ test('curated artifact paths survive search rendering without duplicate reposito
     const links = Array.from(vm.runInContext(`${fn}(variantEntry)`, context));
     assert.equal(links.length, 5);
     for (const url of [...variants, template, template.replace('Test.yaml', 'test.yaml')]) assert.ok(links.includes(url), url);
-    assert.ok(!links.includes(base));
   }
-  const html = vm.runInContext('resultRow(variantEntry)', context);
+  assert.match(vm.runInContext('resultRow(variantEntry)', context), /aria-expanded="false">1 reference<\/button>/);
+  assert.ok(!vm.runInContext('resultRow(variantEntry)', context).includes(`href="${base}"`));
+  const html = vm.runInContext("state.advisoryOpen.add('CVE-2024-26642'); resultRow(variantEntry)", context);
   for (const url of variants) assert.ok(html.includes(`href="${url}"`));
-  assert.match(html, /CVE REFERENCES <span>1<\/span>/);
-  assert.ok(html.includes(`<a class="plain" href="${base}"`));
-  assert.equal(vm.runInContext(`normalizedLink(${JSON.stringify(variants[0])}) === normalizedLink(${JSON.stringify(base)})`, context), true);
+  assert.match(html, /aria-expanded="true">1 reference<\/button>/);
+  assert.ok(html.slice(html.indexOf('<div class="result-refs">')).includes(`<a href="${base}"`));
 });
 
 test('search keeps distinct reviewed source files from one repository', async t => {
@@ -582,13 +592,13 @@ test('search keeps distinct reviewed source files from one repository', async t 
   const repo = 'https://github.com/ananyadwivedi1010/INE_Assignment';
   const base = `${repo}/blob/a6f10a8397f0460c8b8cadab7676b0b433fae9d9/scripts/`;
   const pins = ['detect_cve.py', 'validate_cgi_handling.py', 'validate_traversal.py'].map(path => base + path);
-  context.reviewedEntry = { cve: 'CVE-2021-41773', poc: [repo, ...pins] };
+  context.reviewedEntry = { cve: 'CVE-2021-41773', poc: pins };
   const links = Array.from(vm.runInContext('rankedLinks(reviewedEntry)', context));
   assert.deepEqual(links, pins.slice().sort());
   const html = vm.runInContext('resultRow(reviewedEntry)', context);
   for (const pin of pins) assert.ok(html.includes(`href="${pin}"`), pin);
   for (const path of ['detect_cve.py', 'validate_cgi_handling.py', 'validate_traversal.py']) {
-    assert.ok(html.includes(`>INE_Assignment/scripts/${path}</a>`), path);
+    assert.ok(html.includes(`>ananyadwivedi1010/INE_Assignment/scripts/${path}</a>`), path);
   }
 });
 
@@ -601,7 +611,7 @@ test('a curated branch does not hide a reviewed immutable source', async t => {
   const collection = `${repo}/blob/master/${path}`;
   context.reviewedEntry = { cve: 'CVE-2018-8840', poc: [pin], collections: [collection] };
   const links = Array.from(vm.runInContext('entryLinks(reviewedEntry)', context));
-  assert.deepEqual(links, [pin, collection]);
+  assert.deepEqual(links, [collection, pin]);
   const html = vm.runInContext('resultRow(reviewedEntry)', context);
   assert.ok(html.includes(`href="${pin}"`));
   assert.ok(html.includes(`href="${collection}"`));
@@ -616,48 +626,46 @@ test('advisories from a PoC repository are hidden only when they repeat a listed
     template.replace('CVE-2026-1234', 'cve-2026-1234'), `${template}?plain=1`, `${template}#L10`];
   const duplicates = [repo, 'https://github.com/OWNER/PoC', template,
     template.replace('projectdiscovery/nuclei-templates', 'ProjectDiscovery/Nuclei-Templates')];
-  context.advisoryEntry = { cve: 'CVE-2026-1234', poc: [repo, `${repo}/blob/main/exploit.py`], nuclei: [template] };
+  context.advisoryEntry = { cve: 'CVE-2026-1234', poc: [repo], nuclei: [template] };
   context.advisoryRows = [...duplicates, ...distinct].map(url => [url, ['Patch']]);
   vm.runInContext("metadata = { 'CVE-2026-1234': { advisories: advisoryRows } }; state.advisoryOpen.add('CVE-2026-1234')", context);
   const html = vm.runInContext('resultRow(advisoryEntry)', context);
-  assert.match(html, /2 linked PoCs/);
-  const advisories = html.slice(html.indexOf('<div class="advisory-list">'));
-  assert.match(advisories, /CVE REFERENCES <span>7<\/span>/);
-  assert.deepEqual([...advisories.matchAll(/class="plain" href="([^"]+)"/g)].map(match => match[1]), distinct);
+  assert.deepEqual(exploits(html), [repo, template]);
+  assert.match(html, />7 references<\/button>/);
+  const advisories = html.slice(html.indexOf('<div class="result-refs">'), html.lastIndexOf('</div>\n  <div>'));
+  assert.deepEqual([...advisories.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]), distinct);
 });
 
-test('CVE references label neutral and Exploit-only links as nofollow references below VENDOR, PATCH and ADVISORY', async t => {
+test('CVE references name vendor, patch and advisory links and leave the rest nofollow and unnamed', async t => {
   const { context } = startPage(t, { trending: new Promise(() => {}) });
   await new Promise(setImmediate);
   const rows = [
-    ['https://vendor.example/advisory', ['Vendor Advisory', 'Patch', 'Exploit'], 'VENDOR', 'noopener'],
-    ['https://github.com/vendor/project/commit/0123abc', ['Patch', 'Exploit'], 'PATCH', 'noopener'],
-    ['https://lists.example/thread', ['Third Party Advisory', 'Exploit'], 'ADVISORY', 'noopener'],
-    ['https://research.example/report', ['Third Party Advisory', 'CVE Record'], 'ADVISORY', 'noopener'],
-    ['https://github.com/advisories/GHSA-2345-6789-abcd', ['GitHub Advisory'], 'ADVISORY', 'noopener'],
-    ['https://vendor.example/workaround', ['Mitigation'], 'ADVISORY', 'noopener'],
-    ['https://cert.example/notes/1234', ['Advisory'], 'ADVISORY', 'noopener'],
-    ['https://github.com/vendor/project', ['Product', 'CVE Record'], 'REFERENCE', 'nofollow noopener'],
-    ['https://github.com/vendor/project/issues/7', ['Issue Tracking'], 'REFERENCE', 'nofollow noopener'],
-    ['https://github.com/vendor/project/releases/tag/v1.2.3', ['Release Notes'], 'REFERENCE', 'nofollow noopener'],
-    ['https://blog.example/analysis', ['Reference'], 'REFERENCE', 'nofollow noopener'],
-    ['https://cna.example/record', ['CVE Record'], 'REFERENCE', 'nofollow noopener'],
-    ['https://research.example/reproduction', ['Exploit', 'CVE Record'], 'REFERENCE', 'nofollow noopener'],
-    ['https://github.com/user-attachments/files/24473682/environment_newline_injection.sh', ['Exploit'], 'REFERENCE', 'nofollow noopener'],
-    ['https://www.rfc-editor.org/rfc/rfc9110', ['Exploit'], 'REFERENCE', 'nofollow noopener'],
-    ['https://archive.example/untagged', [], 'REFERENCE', 'nofollow noopener']
+    ['https://vendor.example/advisory', ['Vendor Advisory', 'Patch', 'Exploit'], 'Vendor', 'noopener'],
+    ['https://github.com/vendor/project/commit/0123abc', ['Patch', 'Exploit'], 'Patch', 'noopener'],
+    ['https://lists.example/thread', ['Third Party Advisory', 'Exploit'], 'Advisory', 'noopener'],
+    ['https://research.example/report', ['Third Party Advisory', 'CVE Record'], 'Advisory', 'noopener'],
+    ['https://github.com/advisories/GHSA-2345-6789-abcd', ['GitHub Advisory'], 'Advisory', 'noopener'],
+    ['https://vendor.example/workaround', ['Mitigation'], 'Advisory', 'noopener'],
+    ['https://cert.example/notes/1234', ['Advisory'], 'Advisory', 'noopener'],
+    ['https://github.com/vendor/project', ['Product', 'CVE Record'], '', 'nofollow noopener'],
+    ['https://github.com/vendor/project/issues/7', ['Issue Tracking'], '', 'nofollow noopener'],
+    ['https://github.com/vendor/project/releases/tag/v1.2.3', ['Release Notes'], '', 'nofollow noopener'],
+    ['https://blog.example/analysis', ['Reference'], '', 'nofollow noopener'],
+    ['https://cna.example/record', ['CVE Record'], '', 'nofollow noopener'],
+    ['https://research.example/reproduction', ['Exploit', 'CVE Record'], '', 'nofollow noopener'],
+    ['https://github.com/user-attachments/files/24473682/environment_newline_injection.sh', ['Exploit'], '', 'nofollow noopener'],
+    ['https://www.rfc-editor.org/rfc/rfc9110', ['Exploit'], '', 'nofollow noopener'],
+    ['https://archive.example/untagged', [], '', 'nofollow noopener']
   ];
   context.referenceEntry = { cve: 'CVE-2026-1234', poc: ['https://github.com/owner/poc'] };
   context.referenceRows = rows.map(([url, tags]) => [url, tags]);
   vm.runInContext("metadata = { 'CVE-2026-1234': { advisories: referenceRows } }; state.advisoryOpen.add('CVE-2026-1234')", context);
   const html = vm.runInContext('resultRow(referenceEntry)', context);
-  assert.match(html, /1 linked PoC</);
-  assert.doesNotMatch(html, /CREDIBLE ADVISORIES/);
-  const references = html.slice(html.indexOf('<div class="advisory-list">'));
-  assert.match(references, /CVE REFERENCES <span>16<\/span>/);
-  const pattern = /title="([^"]*)">([A-Z]+)<\/span><a class="plain" href="([^"]+)" target="_blank" rel="([^"]+)"/g;
-  assert.deepEqual([...references.matchAll(pattern)].map(([, title, tag, url, rel]) => [url, title, tag, rel]),
-    rows.map(([url, tags, tag, rel]) => [url, tags.join(', ') || 'Reference', tag, rel]));
+  assert.match(html, />16 references<\/button>/);
+  const references = html.slice(html.indexOf('<div class="result-refs">'), html.lastIndexOf('</div>\n  <div>'));
+  const pattern = /<a href="([^"]+)" target="_blank" rel="([^"]+)">[^<]+<\/a><\/span>(?:<span class="poc-tag" title="([^"]*)">([A-Z][a-z]+)<\/span>)?<\/div>/g;
+  assert.deepEqual([...references.matchAll(pattern)].map(([, url, rel, title = '', tag = '']) => [url, title, tag, rel]),
+    rows.map(([url, tags, tag, rel]) => [url, tag && tags.join(', '), tag, rel]));
 });
 
 test('PoC rows link a confirmed Wayback snapshot and otherwise offer a labelled lookup', async t => {
@@ -674,11 +682,11 @@ test('PoC rows link a confirmed Wayback snapshot and otherwise offer a labelled 
     'aria-label="snapshot of owner/archived-poc on the Wayback Machine, captured 2025-10-21 09:30 UTC">snapshot</a>'));
   assert.ok(html.includes(`<a class="wayback is-lookup" href="https://web.archive.org/web/*/${other}" target="_blank" rel="nofollow noopener" ` +
     'title="Search the Wayback Machine for captures; none confirmed" ' +
-    'aria-label="find archive of exploit-db.com/50592 on the Wayback Machine">find archive</a>'));
+    'aria-label="find archive of EDB-50592 on the Wayback Machine">find archive</a>'));
   assert.equal(html.match(/class="wayback /g).length, 2);
   // The original stays the PoC link and the count is unchanged.
-  assert.ok(html.includes(`<a href="${archived}" target="_blank" rel="nofollow noopener">archived-poc</a>`));
-  assert.match(html, /2 linked PoCs/);
+  assert.ok(html.includes(`<a href="${archived}" target="_blank" rel="nofollow noopener">owner/archived-poc</a>`));
+  assert.deepEqual(exploits(html), [archived, other]);
   assert.doesNotMatch(html, /web\.archive\.org\/save/);
 });
 
@@ -781,18 +789,19 @@ test('an archived fallback stands in for its original without a second archive l
   assert.deepEqual([...vm.runInContext('entrySources(dataset[0])', context)], ['GITHUB']);
   assert.deepEqual(Array.from(vm.runInContext('rankedLinks(dataset[0])', context)), [fallback, live]);
   const html = elements.get('[data-results]').innerHTML;
-  assert.match(html, /2 linked PoCs/);
-  assert.ok(html.includes(`owner<span class="poc-sep"> / </span><a href="${fallback}" ` +
-    'aria-label="php2shell-poc, archived page snapshot captured 2024-01-01 12:00 UTC" target="_blank" rel="nofollow noopener">php2shell-poc</a>'));
+  assert.deepEqual(exploits(html), [fallback, live, 'https://github.com/owner/unrelated']);
+  assert.ok(html.includes(`<a href="${fallback}" ` +
+    'aria-label="owner/php2shell-poc, archived page snapshot captured 2024-01-01 12:00 UTC" target="_blank" ' +
+    'rel="nofollow noopener">owner/<mark>php2shell</mark>-poc</a>'));
   assert.ok(html.includes('<span class="wayback is-archived" title="Wayback Machine page snapshot captured 2024-01-01 12:00 UTC, ' +
-    'linked in place of the original" aria-hidden="true">ARCHIVED</span>'));
+    'linked in place of the original" aria-hidden="true">archived</span>'));
   // The lost original is never linked, and the snapshot gets no archive link of its own.
   assert.ok(!html.includes(`href="${original}"`));
   assert.ok(!html.includes(`/web/*/${fallback}`));
   assert.equal(html.match(/class="wayback is-lookup"/g).length, 2);
   const template = 'https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2021/CVE-2021-44228.yaml';
   assert.match(vm.runInContext(`pocRow('https://web.archive.org/web/20240101120000/${template}', true)`, context),
-    /<span class="poc-tag is-nuclei"[^>]*>NUCLEI<\/span><a href="https:\/\/web\.archive\.org\/web\/20240101120000\/https:[^"]+" aria-label="CVE-2021-44228\.yaml, archived page snapshot captured 2024-01-01 12:00 UTC"[^>]*>CVE-2021-44228\.yaml<\/a>/);
+    /<a href="https:\/\/web\.archive\.org\/web\/20240101120000\/https:[^"]+" aria-label="CVE-2021-44228\.yaml, archived page snapshot captured 2024-01-01 12:00 UTC"[^>]*>CVE-2021-44228\.yaml<\/a><span class="poc-tag"[^>]*>Nuclei<\/span>/);
   // Other archive links, readable or not, get no Wayback control at all.
   for (const url of ['https://web.archive.org/web/2011/https://example.com/old', 'https://archive.org/details/exploit-kit']) {
     assert.doesNotMatch(vm.runInContext(`pocRow(${JSON.stringify(url)})`, context), /class="wayback/);
@@ -827,7 +836,7 @@ test('saved files are disclosed beside a snapshot or a lookup without counting a
   const order = [live, repo, pending, report].map(url => html.indexOf(`href="${url}"`));
   assert.ok(order[0] >= 0);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.match(html, /4 linked PoCs/);
+  assert.equal(exploits(html).length, 4);
   assert.equal(html.match(/class="wayback /g).length, 4);
   assert.equal(html.match(/<details /g).length, 3);
   assert.ok(html.includes(`<div class="poc-archive"><a class="wayback is-snapshot" href="${page}"`));
@@ -872,6 +881,176 @@ test('a shared archive shows only files and snapshots released for the displayed
     `sourceFiles(${JSON.stringify(repo)}, 'poc', new Set(), 'CVE-2026-5678')`, context);
   assert.match(correct, /class="wayback is-snapshot"/);
   assert.match(correct, /class="sources"/);
+});
+
+test('an exploit is listed once in a result however its address is written', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const listed = 'https://www.exploit-db.com/exploits/20605';
+  const module = 'https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/widget.rb';
+  const raw = module.replace('github.com', 'raw.githubusercontent.com').replace('/blob', '');
+  context.entry = { cve: 'CVE-2026-1234', desc: 'Flaw.', msf: [module], edb: [listed], poc: [raw, raw.replace('master', '6.4'), 'http://www.exploit-db.com/exploits/20605/',
+    'https://github.com/owner/poc', 'http://example.org/poc.html', 'https://www.example.org/poc.html'] };
+  context.references = [['http://exploit-db.com/exploits/20605', []], ['https://example.org/advisory', []],
+    ['https://github.com/Owner/PoC#readme', []]];
+  const html = vm.runInContext("metadata = { 'CVE-2026-1234': { advisories: references } }; resultRow(entry)", context);
+  assert.deepEqual(exploits(html).sort(), ['http://example.org/poc.html', 'https://github.com/owner/poc', module, raw.replace('master', '6.4'), listed]);
+  assert.match(html, />1 reference<\/button>/);
+  context.twin = { cve: 'CVE-2026-1235', edb: [listed], poc: ['http://www.exploit-db.com/exploits/20605/'] };
+  assert.deepEqual([...vm.runInContext('entrySources(twin)', context)], ['EDB'], 'nor does its other address count as another site');
+});
+
+test('a reference is listed once in a result and a snapshot is never lost', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const original = 'http://example.org/poc.html', snapshot = `https://web.archive.org/web/20261021100000/${original}`;
+  const vendor = 'http://example.org/advisory';
+  vm.runInContext("state.advisoryOpen.add('CVE-2026-1234')", context);
+  for (const [exploit, references, shown] of [
+    [original, [[snapshot, []]], [[snapshot, '', '']]],
+    [snapshot, [[original, []], [snapshot, []]], []],
+    [original, [[vendor, ['Reference']], ['https://www.example.org/advisory/', ['Vendor Advisory']]], [[vendor, 'Reference, Vendor Advisory', 'Vendor']]],
+    [original, [['https://lists.example.org/a%40b/1', []], ['https://lists.example.org/a@b/1', []]], [['https://lists.example.org/a%40b/1', '', '']]]
+  ]) {
+    Object.assign(context, { entry: { cve: 'CVE-2026-1234', desc: 'Flaw.', poc: [exploit] }, references });
+    const html = vm.runInContext("metadata = { 'CVE-2026-1234': { advisories: references } }; resultRow(entry)", context);
+    const left = html.slice(0, html.lastIndexOf('</div>\n  <div>'));
+    assert.deepEqual([...left.matchAll(/class="poc-name"><a href="([^"]*)"[^>]*>[^<]*<\/a><\/span>(?:<span class="poc-tag" title="([^"]*)">([^<]*)<)?/g)]
+      .map(([, url, tags = '', tag = '']) => [url, tags, tag]), shown);
+  }
+  context.both = [original, snapshot];
+  assert.equal(vm.runInContext("entryLinks({ poc: both }).length", context), 2);
+  assert.equal(vm.runInContext("entryLinks({ poc: both.reverse() }).length", context), 1);
+});
+
+test('a likelihood is never rounded to a certainty in a result', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  context.entry = { cve: 'CVE-2026-1234', desc: 'Flaw.', poc: ['https://github.com/owner/poc'] };
+  for (const [scores, shown, rank] of [[[0.99999, 1], '99%', '99th'], [[0.9431, 0.99], '94%', '99th'], [[0.0012, 0.12], '0.1%', '12th'], [[0.0012, 0.125], '0.1%', '13th']]) {
+    context.scores = scores;
+    const html = vm.runInContext("epss = { 'CVE-2026-1234': scores }; resultRow(entry)", context);
+    assert.match(html, new RegExp(`${rank} percentile">EPSS ${shown.replace('.', '\\.')}</span>`), String(scores));
+  }
+});
+
+test('a description that is the title is printed once in a result', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  for (const [desc, shown] of [['Exchange Server Flaw.', 0], ['Exchange Server  Flaw\n', 0], ['Exchange Server Flaw in OWA.', 1]]) {
+    context.entry = { cve: 'CVE-2021-26855', title: 'Exchange Server Flaw', desc, poc: ['https://github.com/owner/poc'] };
+    const html = vm.runInContext('resultRow(entry)', context);
+    assert.equal((html.match(/class="result-desc"/g) || []).length, shown, desc);
+    assert.equal((html.match(/data-toggle-desc/g) || []).length, shown, desc);
+    assert.match(html, /<p class="result-title">Exchange Server Flaw<\/p>/);
+  }
+  // Nothing is known of either: no title, and an empty description says so by its absence.
+  context.entry = { cve: 'CVE-2021-26855', desc: '', poc: ['https://github.com/owner/poc'] };
+  assert.doesNotMatch(vm.runInContext('resultRow(entry)', context), /result-desc|result-title/);
+});
+
+test('a source is told by its exact repository, and only what the index collects is vouched for', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const shown = (url, artifact) => {
+    Object.assign(context, { url, artifact });
+    const html = vm.runInContext('pocRow(url, artifact)', context);
+    assert.match(html, /<span class="poc-name"><a [^>]*>(?:<span[^>]*>)?[^<]/, `${url} has a name`);
+    return [/rel="([^"]*)"/.exec(html)[1], (/class="poc-tag"[^>]*>([^<]*)</.exec(html) || [, ''])[1]];
+  };
+  const template = 'nuclei-templates/blob/main/http/cves/2026/CVE-2026-1234.yaml';
+  const module = 'rapid7/metasploit-framework/master/modules/exploits/linux/http/widget.rb';
+  for (const [url, artifact, rel, tag] of [
+    [`https://github.com/projectdiscovery/${template}`, true, 'noopener', 'Nuclei'],
+    [`https://github.com/projectdiscovery/${template}`, false, 'nofollow noopener', 'Nuclei'],
+    [`https://github.com/someone/${template}`, false, 'nofollow noopener', ''],
+    [`https://github.com/someone/${template}`, true, 'noopener', 'someone'],
+    [`https://raw.githubusercontent.com/${module}`, false, 'nofollow noopener', 'Metasploit'],
+    [`https://github.com/someone/mirror/blob/main/${module}`, false, 'nofollow noopener', ''],
+    ['https://www.exploit-db.com/exploits/50592', true, 'noopener', 'Exploit-DB'],
+    ['https://example.org/exploit-db.com/exploits/50592', false, 'nofollow noopener', ''],
+    ['https://github.com/projectdiscovery/nuclei-templates/issues/37', false, 'nofollow noopener', ''],
+    ['https://github.com/vulhub/vulhub/tree/master', false, 'nofollow noopener', 'Vulhub'],
+    ['https://github.com/advisories/GHSA-7f33-f4f5-xwgw/', false, 'nofollow noopener', 'GHSA'],
+    ['https://github.com/GHSA-tools/demo', false, 'nofollow noopener', ''],
+    // An escape that does not decode is no reason to lose the results.
+    ['https://github.com/Zan8in/afrog/blob/main/demo%FF.yaml', false, 'nofollow noopener', 'afrog']
+  ]) assert.deepEqual(shown(url, artifact), [rel, tag], `${url} ${artifact}`);
+});
+
+test('a file keeps its folder when another of its repository has its name', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const modules = 'https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits';
+  const templates = 'https://github.com/projectdiscovery/nuclei-templates/blob/main';
+  const research = 'https://github.com/google/security-research/blob/master/pocs';
+  const collected = 'https://github.com/helloexp/0day/tree/master';
+  // The folder a small screen leaves out, and the name every screen shows.
+  const names = entry => {
+    context.entry = { cve: 'CVE-2003-0201', desc: 'Flaw.', ...entry };
+    const html = vm.runInContext('resultRow(entry)', context);
+    // Nothing is measured, so nothing takes room beside the names.
+    assert.doesNotMatch(html, /poc-stars|poc-age/);
+    return [...html.matchAll(/class="poc-name"><a [^>]*>(?:<span class="poc-folder">([^<]*)<\/span>)?([^<]*)</g)].map(([, folder = '', name]) => [folder, name]).sort();
+  };
+  assert.deepEqual(names({ msf: [`${modules}/linux/samba/trans2open.rb`, `${modules}/osx/samba/trans2open.rb`, `${modules}/linux/samba/other.rb/`] }),
+    [['', 'exploits/linux/samba/trans2open'], ['', 'exploits/osx/samba/trans2open'], ['exploits/linux/samba/', 'other']]);
+  assert.deepEqual(names({ collections: [`${research}/linux/README.md#L10`, `${research}/windows/README.md#L20`] }),
+    [['', 'linux/README.md'], ['', 'windows/README.md']]);
+  assert.deepEqual(names({ nuclei: [`${templates}/http/one.yaml`, `${templates}/dast/one.yaml`, `${templates}/http/two.yaml`], poc: ['https://github.com/owner/two.yaml'] }),
+    [['', 'dast/one.yaml'], ['', 'http/one.yaml'], ['', 'owner/two.yaml'], ['', 'two.yaml']]);
+  assert.deepEqual(names({ collections: [`https://web.archive.org/web/20250102030405/${collected}/one/CVE-2003-0201`, `${collected}/two/CVE-2003-0201`] }),
+    [['', 'one/CVE-2003-0201'], ['', 'two/CVE-2003-0201']]);
+});
+
+test('an empty search says what it looked for and whether filters narrowed it', async t => {
+  const entries = [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://github.com/owner/poc'] }];
+  for (const [search, status, message] of [
+    ['?q=absent', '0 CVEs', 'No CVE with a public exploit for absent.'],
+    ['?q=widget&src=msf', '0 CVEs', 'No CVE for widget matches these filters.'],
+    // Both name the word that was searched, not the one that was typed.
+    ['?q=wdiget&src=msf', '0 CVEs for widget', 'No CVE for widget matches these filters.'],
+    ['?src=msf', '0 CVEs', 'No CVE matches these filters.']
+  ]) {
+    const { elements, context } = startPage(t, { search, entries, trending: new Promise(() => {}) });
+    await until(context, 'wordIndex.ready');
+    await new Promise(setImmediate);
+    assert.equal(elements.get('[data-status]').textContent, status, search);
+    assert.equal(elements.get('[data-results]').innerHTML, `<p class="empty">${message}</p>`, search);
+  }
+});
+
+test('a description offers its full text whenever its width cuts it', async t => {
+  const { elements, context, windowEvents } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const button = { hidden: false };
+  const desc = { classList: { contains: () => desc.open }, open: false, scrollHeight: 60, clientHeight: 60 };
+  elements.get('[data-results]').querySelectorAll = () => [{ querySelector: selector => selector === '.expander' ? button : desc }];
+  vm.runInContext('pruneExpanders()', context);
+  assert.equal(button.hidden, true);
+  for (const [height, open, hidden] of [[120, false, false], [60, false, true], [60, true, false]]) {
+    Object.assign(desc, { scrollHeight: height, open });
+    windowEvents.get('resize')();
+    assert.equal(button.hidden, hidden, `${height} ${open}`);
+  }
+});
+
+test('one file saved at two commits is told apart by them', async t => {
+  const { context } = startPage(t, { trending: new Promise(() => {}) });
+  await new Promise(setImmediate);
+  const repo = 'https://github.com/owner/poc';
+  const names = files => {
+    context.record = { files: files.map(file => savedFile(file)) };
+    const html = vm.runInContext(`archives = { ${JSON.stringify(repo)}: record }; sourceFiles(${JSON.stringify(repo)}, 'poc')`, context);
+    return [...html.matchAll(/aria-label="([^"]*) of poc, [^"]*">(?:<span>([^<]*)<\/span> )?([^<]+)<\/a>/g)]
+      .map(([, spoken, commit = '', name]) => [spoken, commit, name]);
+  };
+  const other = 'f'.repeat(40);
+  // A name read aloud starts with what is shown.
+  assert.deepEqual(names([rawFile('poc.py'), rawFile('poc.py', 'owner/poc', other)]),
+    [['0123456 poc.py', '0123456', 'poc.py'], ['fffffff poc.py', 'fffffff', 'poc.py']]);
+  assert.deepEqual(names([rawFile('poc.py'), rawFile('run.sh', 'owner/poc', other)]),
+    [['poc.py at commit 0123456', '', 'poc.py'], ['run.sh at commit fffffff', '', 'run.sh']]);
 });
 
 test('saved files must be captures of the linked page\'s own files', async t => {
@@ -981,9 +1160,9 @@ test('an archived fallback discloses its original\'s saved files and no file rep
   const { elements } = startPage(t, { search: '?q=widget', entries, archives, trending: new Promise(() => {}) });
   await new Promise(setImmediate);
   const html = elements.get('[data-results]').innerHTML;
-  assert.match(html, /3 linked PoCs/);
+  assert.equal(exploits(html).length, 3);
   assert.ok(html.includes('<div class="poc-archive"><span class="wayback is-archived" title="Wayback Machine page snapshot captured ' +
-    '2024-01-01 12:00 UTC, linked in place of the original" aria-hidden="true">ARCHIVED</span>' +
+    '2024-01-01 12:00 UTC, linked in place of the original" aria-hidden="true">archived</span>' +
     `<details class="sources" style="--files:1" data-sources="${fallback}"><summary`));
   assert.ok(html.includes(`<a href="${exploit.url}" target="_blank" rel="nofollow noopener" ` +
     'title="Wayback Machine capture of exploit.c at commit 0123456, 2026-10-22 16:10 UTC" ' +
@@ -1011,7 +1190,7 @@ test('a pinned raw fallback discloses its sibling files once and stays one PoC',
     const { elements } = startPage(t, { search: '?q=widget', entries, archives, trending: new Promise(() => {}) });
     await new Promise(setImmediate);
     const html = elements.get('[data-results]').innerHTML;
-    assert.match(html, /1 linked PoC</, poc);
+    assert.deepEqual(exploits(html), [poc]);
     assert.ok(html.includes(`<details class="sources" style="--files:2" data-sources="${poc}"><summary`), poc);
     for (const file of [helper, readme]) assert.ok(html.includes(`<a href="${file.url}" target="_blank"`), poc);
     assert.equal(html.split(`href="${primary.url}"`).length, 2, poc);
@@ -1045,7 +1224,7 @@ test('late or failed archive data never blocks search, reorders results or drops
   const { context, elements } = startPage(t, { search: '?q=widget', entries, archives, trending: new Promise(() => {}) });
   await new Promise(setImmediate);
   const results = () => elements.get('[data-results]').innerHTML;
-  const ids = () => [...results().matchAll(/class="result-id" href="\/([^"]+)"/g)].map(match => match[1]);
+  const ids = () => resultIds(results());
   assert.deepEqual(ids(), ['CVE-2025-1234', 'CVE-2024-1234']);
   assert.equal(results().match(/class="wayback is-lookup"/g).length, 2);
   const status = elements.get('[data-status]').textContent;
@@ -1276,50 +1455,164 @@ test('a rejected new archive row stays a lookup without retrying the same public
   assert.equal(downloaded, 1);
 });
 
-test('snapshots and saved files published with the homepage survive a failed archive download', async t => {
-  const original = 'https://github.com/owner/poc';
-  const snapshot = `https://web.archive.org/web/20251021093000/${original}`;
-  const file = savedFile(rawFile('poc.py'));
-  const name = { getAttribute: () => original };
-  const detail = { getAttribute: () => '/CVE-2026-1234' };
-  const row = { querySelector: selector => selector === '.trend-detail' ? detail : name };
-  const sources = { getAttribute: attribute => attribute === 'data-sources' ? original : null };
-  const published = [
-    { getAttribute: () => snapshot, closest: selector => selector === '.trend-row' ? row : null },
-    { getAttribute: () => file.url, closest: selector => selector === 'details.sources' ? sources : row }
-  ];
-  const feed = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [
-    { cve: 'CVE-2026-1234', url: original, name: 'poc', stars: 1, released: '2026-10-21T09:00:00Z', page: '/CVE-2026-1234' }] };
-  const { elements, calls } = startPage(t, { trending: feed, published, archivesError: true });
-  await new Promise(setImmediate);
-  assert.ok(calls.includes('/archives.json'));
-  const rows = elements.get('[data-trend-rows]').innerHTML;
-  assert.ok(rows.includes('<div class="trend-sub"><a class="trend-detail" href="/CVE-2026-1234">CVE-2026-1234 details</a>' +
-    `<a class="wayback is-snapshot" href="${snapshot}"`));
-  assert.ok(rows.includes(`<details class="sources" style="--files:1" data-sources="${original}"><summary`));
-  assert.ok(rows.includes(`<a href="${file.url}"`));
-  assert.doesNotMatch(rows, /is-lookup/);
+test('late data leaves the homepage alone while nothing is searched', async t => {
+  for (const search of ['', '?q=x']) {
+    const late = {};
+    const pending = Object.fromEntries(['/advisories.json', '/repo_meta.json', '/epss.json', '/nuclei.json', '/cvss.json', '/archives.json']
+      .map(file => [file, new Promise(resolve => { late[file] = resolve; })]));
+    const entries = [{ cve: 'CVE-2026-1234', desc: 'x widget', poc: ['https://github.com/owner/poc'] }];
+    const { elements, context } = startPage(t, { search, fetchImpl: async url => ({ ok: true, json: async () =>
+      url === '/CVE_list.json' ? entries : url === '/trending_poc.json' ? new Promise(() => {}) : pending[url] || {} }) });
+    await until(context, 'state.ready');
+    const data = { '/advisories.json': { 'CVE-2026-1234': [['https://example.org/advisory', []]] },
+      '/repo_meta.json': { 'owner/poc': [3, '2026-10-21'] }, '/epss.json': { 'CVE-2026-1234': [0.5, 0.9] },
+      '/nuclei.json': {}, '/cvss.json': { 'CVE-2026-1234': [['3.1', 9.8, 'CRITICAL', '', 'nvd@nist.gov', 'Primary']] },
+      '/archives.json': {} };
+    for (const [file, finish] of Object.entries(late)) {
+      finish(data[file]);
+      for (let turn = 0; turn < 5; turn++) await new Promise(setImmediate);
+      assert.equal(elements.get('[data-trending]').hidden, false, `${search} ${file}`);
+      assert.equal(elements.get('[data-results]').hidden, true, `${search} ${file}`);
+    }
+    assert.equal(elements.get('[data-trend-rows]').innerHTML, '<a href="/CVE-2026-1234">Prerendered PoC</a>');
+  }
 });
 
-test('homepage snapshots keep their CVE when the archive download fails', async t => {
-  const original = 'https://github.com/owner/poc';
-  const snapshot = `https://web.archive.org/web/20261021120000/${original}`;
-  const file = savedFile(rawFile('CVE-2026-1234.py'));
-  const row = { querySelector: selector => ({ getAttribute: () =>
-    selector === '.trend-detail' ? '/CVE-2026-1234' : original }) };
-  const sources = { getAttribute: () => original };
-  const published = [
-    { getAttribute: () => snapshot, closest: selector => selector === '.trend-row' ? row : null },
-    { getAttribute: () => file.url, closest: selector => selector === 'details.sources' ? sources : row }
+test('a match is marked where it stands, whatever its letters do in lower case', async t => {
+  const cases = [
+    ['di', 'BİLGİ DİSK Yönetimi', 'BİLGİ <mark>Dİ</mark>SK Yönetimi'],
+    ['İzmir', 'İzmir <Belediyesi>', '<mark>İzmir</mark> &lt;Belediyesi&gt;'],
+    ['widget', 'İİ 😀 Widget & more', 'İİ 😀 <mark>Widget</mark> &amp; more'],
+    ['widget', 'A <b>Widget</b>', 'A &lt;b&gt;<mark>Widget</mark>&lt;/b&gt;'],
+    // One match ends where the next begins, and the longest text wins.
+    ['c++ 17', 'A C++17 parser', 'A <mark>C++</mark><mark>17</mark> parser'],
+    ['libstdc++', 'GNU libstdc++ flaw', 'GNU <mark>libstdc++</mark> flaw'],
+    ['log4j log4j-core', 'Apache log4j_core flaw', 'Apache <mark>log4j_core</mark> flaw'],
+    ['foo-bar foobars', 'A foo-bars flaw', 'A <mark>foo-bars</mark> flaw'],
+    ['log4j log4j++', 'A log4j++ flaw', 'A <mark>log4j++</mark> flaw']
   ];
-  const entries = ['CVE-2026-1234', 'CVE-2026-5678'].map(cve => ({ cve, desc: 'widget', poc: [original] }));
-  const { context } = startPage(t, { search: '?q=widget', entries, published,
-    trending: new Promise(() => {}), archivesError: true });
+  for (const [query, desc, expected] of cases) {
+    const { elements, context } = startPage(t, { search: `?q=${encodeURIComponent(query)}`, trending: new Promise(() => {}),
+      entries: [{ cve: 'CVE-2026-1234', desc, poc: ['https://example.org/poc'] }] });
+    await until(context, 'wordIndex.ready');
+    await new Promise(setImmediate);
+    const shown = elements.get('[data-results]').innerHTML.match(/<p class="result-desc">([^]*?)<\/p>/);
+    assert.equal(shown?.[1], expected, query);
+  }
+});
+
+/** A list that keeps the elements painted into it, so that they can be found, clicked and focused. */
+function paintedList(document) {
+  let all = [];
+  return {
+    querySelectorAll: selector => all.filter(element => element.matches(selector)),
+    set innerHTML(html) {
+      document.activeElement = null;
+      all = [];
+      const open = [];
+      for (const [, closing, tag, written] of html.matchAll(/<(\/?)(article|div|details|summary|a|button)\b([^>]*)>/g)) {
+        if (closing) { open.pop(); continue; }
+        const attributes = Object.fromEntries([...written.matchAll(/ ([\w-]+)(?:="([^"]*)")?/g)].map(([, name, value = '']) => [name, value]));
+        const around = [...open];
+        const element = {
+          dataset: Object.fromEntries(Object.entries(attributes).filter(([name]) => name.startsWith('data-'))
+            .map(([name, value]) => [name.slice(5).replace(/-(.)/g, (_, letter) => letter.toUpperCase()), value])),
+          getAttribute: name => attributes[name] ?? null,
+          matches: selector => selector.split(', ').some(part => part.startsWith('.') ? (attributes.class || '').split(' ').includes(part.slice(1))
+            : part.startsWith('[') ? part.slice(1, -1) in attributes : part === tag),
+          closest: selector => [...around, element].reverse().find(parent => parent.matches(selector)) || null,
+          querySelectorAll: selector => all.filter(other => other.around.includes(element) && other.matches(selector)),
+          querySelector: selector => element.querySelectorAll(selector)[0] || null,
+          focus() { document.activeElement = element; },
+          around
+        };
+        all.push(element);
+        open.push(element);
+      }
+    }
+  };
+}
+
+test('redrawing a list leaves the focus where it was', async t => {
+  const { context, document } = startPage(t, { trending: new Promise(() => {}) });
   await new Promise(setImmediate);
-  assert.ok(vm.runInContext(`confirmedSnapshot(${JSON.stringify(original)}, 'CVE-2026-1234')`, context));
-  assert.equal(vm.runInContext(`confirmedSnapshot(${JSON.stringify(original)}, 'CVE-2026-5678')`, context), null);
-  assert.equal(vm.runInContext(`savedFiles(${JSON.stringify(original)}, 'CVE-2026-1234').length`, context), 1);
-  assert.equal(vm.runInContext(`savedFiles(${JSON.stringify(original)}, 'CVE-2026-5678').length`, context), 0);
+  const list = paintedList(document);
+  const controls = () => list.querySelectorAll('a, button, summary');
+  const redraw = (from, at, to, added = false) => {
+    list.innerHTML = from;
+    if (at !== null) controls()[at].focus();
+    Object.assign(context, { list, html: to, added });
+    vm.runInContext('paint(list, html, added)', context);
+    return controls().indexOf(document.activeElement);
+  };
+  const link = href => `<a href="${href}">x</a>`;
+  const button = data => `<button type="button" ${data}>x</button>`;
+  const rows = link('/one') + link('/two') + link('/one') + button('data-poc="CVE-1"');
+  // In place, though the same address stands higher up; moved; gone; never in the list.
+  assert.equal(redraw(rows, 2, rows), 2);
+  assert.equal(redraw(rows, 3, link('/new') + rows), 4);
+  assert.equal(redraw(rows, 1, link('/one')), -1);
+  assert.equal(redraw(rows, null, rows), -1);
+  // The files saved of an exploit open from its own row.
+  const files = name => `<details class="sources" data-sources="${name}"><summary>2 files</summary></details>`;
+  assert.equal(redraw(files('a') + files('b'), 1, link('/new') + files('a') + files('b')), 2);
+  // Late data adds a control to the first CVE, and the second lists the same exploit.
+  const result = (cve, more = '') => `<article class="result-row">${link(cve)}${link('/one')}${more}</article>`;
+  assert.equal(redraw(result('/CVE-1') + result('/CVE-2'), 3, result('/CVE-1', button('data-refs="CVE-1"')) + result('/CVE-2')), 4);
+  // What a button adds takes the focus where it begins; late data around that button does not.
+  const [before, after] = [link('/one') + button('data-more'), link('/one') + link('/two') + link('/three') + button('data-more')];
+  assert.equal(redraw(before, 1, after, true), 1);
+  assert.equal(redraw(before, 1, after), 3);
+  // Another exploit lands above two CVEs that share one, and above two of one CVE.
+  const landed = (...rows) => {
+    context.rows = rows.map(([cve, repo]) => ({ cve, title: 'Flaw', page: `/${cve}`, url: `https://github.com/owner/${repo}`, kev: false }));
+    return vm.runInContext("rows.map(row => trendRow(row, true)).join('')", context);
+  };
+  assert.equal(redraw(landed(['CVE-1', 'poc'], ['CVE-2', 'poc']), 3, landed(['CVE-3', 'new'], ['CVE-1', 'poc'], ['CVE-2', 'poc'])), 5);
+  assert.equal(redraw(landed(['CVE-1', 'first'], ['CVE-1', 'second']), 2, landed(['CVE-3', 'new'], ['CVE-1', 'first'], ['CVE-1', 'second'])), 4);
+});
+
+test('what a button adds to the results takes the focus where it begins', async t => {
+  const links = n => Array.from({ length: n }, (_, i) => `https://github.com/owner${i}/poc`);
+  const entries = Array.from({ length: 60 }, (_, i) => ({ cve: `CVE-2026-${1000 + i}`, desc: 'widget', poc: links(i ? 1 : 8) }));
+  const { context, document, elements } = startPage(t, { search: '?q=widget&sort=pocs', entries, trending: new Promise(() => {}) });
+  await until(context, 'wordIndex.ready');
+  await new Promise(setImmediate);
+  context.list = paintedList(document);
+  vm.runInContext('el.results = list; renderResults()', context);
+  assert.equal(vm.runInContext('state.results[0].cve', context), 'CVE-2026-1000');
+  const press = data => {
+    const [button] = context.list.querySelectorAll(`[${data}]`);
+    button.focus();
+    elements.get('[data-results]').events.click({ target: button });
+    return document.activeElement;
+  };
+  assert.equal(press('data-toggle-poc').getAttribute('href'), links(8)[5]);
+  assert.equal(press('data-toggle-poc').dataset.togglePoc, 'CVE-2026-1000', 'closing the list keeps its button');
+  assert.equal(press('data-more-results').getAttribute('href'), `/${vm.runInContext('state.results[50].cve', context)}`);
+});
+
+test('homepage rows with an impossible score or a malformed text field are refused', async t => {
+  const row = { cve: 'CVE-2026-1234', url: 'https://github.com/owner/poc', page: '/CVE-2026-1234', kev: false };
+  const feed = { generated: '2026-10-21T10:00:00Z', with_pocs: 1, total_cves: 1, items: [], landed: [{ ...row, title: 'First', cvss: 9.8 }] };
+  const { context, elements } = startPage(t, { trending: feed });
+  await until(context, 'indexMeta');
+  const shown = elements.get('[data-trend-rows]').innerHTML;
+  assert.match(shown, /<span>First<\/span>/);
+  assert.match(shown, /<span class="score is-high">9\.8<\/span>/);
+  const entries = [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://github.com/owner/poc'] }];
+  const refresh = async (minute, change) => {
+    const next = { ...feed, generated: `2026-10-21T11:${minute}:00Z`, landed: [{ ...row, title: 'Second', ...change }] };
+    context.fetch = async url => ({ ok: true, json: async () => url.startsWith('/trending_poc.json') ? next
+      : url.startsWith('/CVE_list.json') ? entries : {} });
+    return within(vm.runInContext('refreshData(true)', context));
+  };
+  for (const [at, change] of [{ cvss: 11 }, { cvss: -1 }, { cvss: '9.8' }, { about: {} }, { title: 7 }].entries()) {
+    assert.equal(await refresh(10 + at, change), false, JSON.stringify(change));
+    assert.equal(elements.get('[data-trend-rows]').innerHTML, shown, JSON.stringify(change));
+  }
+  assert.equal(await refresh(30, { cvss: 0, about: 'Proof of concept' }), true);
+  assert.match(elements.get('[data-trend-rows]').innerHTML, /<span>Second<\/span>[^]*<span class="score">0\.0<\/span>[^]*Proof of concept/);
 });
 
 test('a stalled trending feed does not block a bookmarked search', async t => {
@@ -1339,7 +1632,7 @@ test('a bookmarked typo is corrected when indexing finishes without changing fil
   await new Promise(setImmediate);
   assert.equal(vm.runInContext('wordIndex.ready', context), true);
   assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
-  assert.match(elements.get('[data-status]').textContent, /widget for wdiget/);
+  assert.equal(elements.get('[data-status]').textContent, '1 CVE for widget');
   assert.equal(elements.get('[data-search]').value, 'wdiget');
   assert.equal(vm.runInContext('state.query', context), 'wdiget');
   assert.equal(vm.runInContext('state.sort', context), 'NEWEST');
@@ -1357,7 +1650,7 @@ test('newest sorts by publication date rather than identifier allocation order',
   ].map(row => ({ ...row, desc: 'widget', poc: ['https://github.com/owner/' + row.cve] }));
   const { elements } = startPage(t, { search: '?q=widget&sort=newest', entries, trending: new Promise(() => {}) });
   await new Promise(setImmediate);
-  const ids = [...elements.get('[data-results]').innerHTML.matchAll(/class="result-id" href="\/([^"]+)"/g)].map(match => match[1]);
+  const ids = resultIds(elements.get('[data-results]').innerHTML);
   assert.deepEqual(ids, ['CVE-2026-1234', 'CVE-2025-1234', 'CVE-2026-88888', 'CVE-2026-99999', 'CVE-2026-99998']);
   assert.match(elements.get('[data-results]').innerHTML, /PoC observed 2026-10-22/);
 });
@@ -1382,7 +1675,7 @@ test('unavailable homepage feeds keep the published view until a complete feed a
     assert.equal(await within(vm.runInContext('refreshData(true)', context)), true);
     assert.equal(elements.get('[data-refreshed]').textContent, 'index built 5 minutes ago');
     assert.equal(elements.get('[data-notices]').hidden, true);
-    assert.match(elements.get('[data-trend-rows]').innerHTML, /No recent releases in this build\./);
+    assert.match(elements.get('[data-trend-rows]').innerHTML, /No recent releases\./);
   }
 });
 
@@ -1390,7 +1683,7 @@ test('an empty successful feed replaces stale homepage rows', async t => {
   const { elements } = startPage(t, { trending: { items: [], landed: [], total_cves: 1,
     with_pocs: 1, generated: '2026-10-06T09:00:00Z' } });
   await new Promise(setImmediate);
-  assert.equal(elements.get('[data-trend-rows]').innerHTML, '<div class="empty">No recent releases in this build.</div>');
+  assert.equal(elements.get('[data-trend-rows]').innerHTML, '<div class="empty">No recent releases.</div>');
 });
 
 test('an index failure stays visible when the optional trending feed arrives later', async t => {
@@ -1405,7 +1698,7 @@ test('an index failure stays visible when the optional trending feed arrives lat
   await new Promise(setImmediate);
   assert.match(elements.get('[data-results]').innerHTML, /could not be loaded/);
   assert.equal(elements.get('[data-results]').hidden, false);
-  assert.equal(elements.get('[data-status]').textContent, 'index unavailable');
+  assert.equal(elements.get('[data-status]').textContent, 'Index unavailable');
 });
 
 test('late KEV data cannot hide a bookmarked search failure', async t => {
@@ -1472,15 +1765,14 @@ for (const sort of ['relevance', 'newest']) {
     });
     vm.runInContext(script, context);
     t.after(() => vm.runInContext('yieldPort.port1.close(); yieldPort.port2.close();', context));
-    const resultIds = () => [...elements.get('[data-results]').innerHTML
-      .matchAll(/class="result-id" href="\/([^"]+)"/g)].map(match => match[1]);
+    const listed = () => resultIds(elements.get('[data-results]').innerHTML);
 
     await new Promise(setImmediate);
-    assert.deepEqual(resultIds(), ['CVE-2025-1234', 'CVE-2024-1234']);
+    assert.deepEqual(listed(), ['CVE-2025-1234', 'CVE-2024-1234']);
 
     finishEpss({ 'CVE-2025-1234': [0.01, 0.1], 'CVE-2024-1234': [0.99, 0.999] });
     await new Promise(setImmediate);
-    assert.deepEqual(resultIds(), sort === 'relevance'
+    assert.deepEqual(listed(), sort === 'relevance'
       ? ['CVE-2024-1234', 'CVE-2025-1234']
       : ['CVE-2025-1234', 'CVE-2024-1234']);
     assert.match(elements.get('[data-results]').innerHTML, /EPSS 99%/);
@@ -1685,7 +1977,7 @@ test('an initial index body timeout keeps the loading view usable and visible as
       ? { ok: true, arrayBuffer: () => new Promise(() => {}) }
       : byteResponse(a.bodies[url.split('?')[0]]) });
   await new Promise(setImmediate);
-  assert.match(elements.get('[data-results]').innerHTML, /Loading the CVE index/);
+  assert.equal(elements.get('[data-status]').textContent, 'Loading');
   clock.advance(120001);
   await until(context, 'state.loadFailed');
   assert.match(elements.get('[data-results]').innerHTML, /could not be loaded/);
@@ -1817,8 +2109,8 @@ test('missing row names and KEV flags use verified URL and catalogue fallbacks',
   context.fetch = async url => byteResponse(url.startsWith('/trending_poc.json')
     ? b.feed : b.bodies[url.split('?')[0]]);
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), true);
-  assert.match(elements.get('[data-trend-rows]').innerHTML, />https:\/\/example.org\/new<\/a>/);
-  assert.match(elements.get('[data-trend-rows]').innerHTML, /class="trend-kev"/);
+  assert.match(elements.get('[data-trend-rows]').innerHTML, />example.org\/new<\/a>/);
+  assert.match(elements.get('[data-trend-rows]').innerHTML, /<span class="kev">Exploited<\/span>/);
 });
 
 test('a verified feed cannot fall back to undigested file responses', async t => {
@@ -1940,15 +2232,15 @@ test('failed startup KEV repaints the published count before feed recovery', asy
   const { elements } = startPage(t, { trending: Promise.reject(new Error('feed failed')),
     kev: Promise.reject(new Error('KEV failed')) });
   await new Promise(setImmediate);
-  assert.equal(elements.get('[data-stat-kev]').textContent, 'N/A');
+  assert.equal(elements.get('[data-stat-kev]').textContent, '');
 });
 
 test('row fallback and links reject whitespace names and Unicode controls', async t => {
   const { context } = startPage(t, { trending: new Promise(() => {}) });
   const url = 'https://example.org/poc';
   const row = vm.runInContext('trendRow({url: "https://example.org/poc", source: "example.org", name: "  ", artifact: true}, true)', context);
-  assert.match(row, />https:\/\/example.org\/poc<\/a>/);
-  assert.doesNotMatch(row, /example.org\/<\/a>/);
+  assert.match(row, />example.org\/poc<\/a>/);
+  assert.doesNotMatch(row, /example.org\/?<\/a>/);
   context.badUrl = url + '\u2028next';
   assert.equal(vm.runInContext('publicLink(badUrl)', context), false);
   context.badUrl = url + '\u0085next';
@@ -1973,7 +2265,7 @@ test('a recovered KEV file must agree with the accepted homepage badges', async 
   failKev = false;
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), false);
   assert.equal(vm.runInContext('kevLoaded', context), false);
-  assert.equal(elements.get('[data-stat-kev]').textContent, 'N/A');
+  assert.equal(elements.get('[data-stat-kev]').textContent, '');
   assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
 });
 
@@ -2088,6 +2380,8 @@ test('same-build advisory recovery accepts a download longer than fifteen second
   clock.advance(20001);
   assert.equal(await within(pending), false);
   assert.doesNotMatch(elements.get('[data-notices]').textContent, /advisories unavailable/);
+  assert.match(elements.get('[data-results]').innerHTML, />1 reference<\/button>/);
+  vm.runInContext("state.advisoryOpen.add('CVE-2026-1234'); renderResults()", context);
   assert.match(elements.get('[data-results]').innerHTML, /https:\/\/example.org\/advisory/);
 });
 
