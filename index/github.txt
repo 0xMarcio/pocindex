@@ -31180,3 +31180,4 @@ CVE-2026-145377 - https://github.com/Javitha080/skip-research
 CVE-2026-145705 - https://github.com/godylockz/CVE-2026-145705
 CVE-2026-43499 - https://github.com/TheSayOL/GhostRoot
 CVE-2026-88235 - https://github.com/godylockz/CVE-2026-88235
+CVE-2026-43499 - https://github.com/OpenZybTeam/T20Pro-v4.3.0-GhostLock
