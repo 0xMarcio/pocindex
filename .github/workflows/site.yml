@@ -32,7 +32,7 @@ jobs:
           python-version: '3.13'
       - run: |
           python3 -m unittest discover -s tests --buffer
-          node --test tests/test_search.js
+          node --test tests/test_*.js
 
   build:
     outputs:
@@ -60,7 +60,7 @@ jobs:
       - name: Verify code
         run: |
           python3 -m unittest discover -s tests --buffer
-          node --test tests/test_search.js
+          node --test tests/test_*.js
 
       - name: Build site data
         run: python3 scripts/build_site.py

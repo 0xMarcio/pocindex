@@ -18,13 +18,14 @@ function notice(elements) {
 
 function startPage(t, { search = '', trending, kev = {}, repositories = {}, archives = {},
                         indexError = false, cvssError = false, archivesError = false, entries,
-                        staticBuild = {}, fileBodies = null, clock = null, fetchImpl = null }) {
+                        staticBuild = {}, fileBodies = null, clock = null, fetchImpl = null, wide = false, focused = null }) {
   const elements = new Map();
   const calls = [];
   const documentEvents = new Map();
   const windowEvents = new Map();
+  const body = {};
   const document = {
-    hidden: false,
+    hidden: false, body, activeElement: focused || body,
     addEventListener(name, callback) { documentEvents.set(name, callback); },
     querySelectorAll: () => [],
     querySelector(selector) {
@@ -37,6 +38,7 @@ function startPage(t, { search = '', trending, kev = {}, repositories = {}, arch
               fileBodies?.['/trending_poc.json']?.with_pocs ?? entries?.length ?? 1) : '',
         innerHTML: selector === '[data-trend-rows]' ? '<a href="/CVE-2026-1234">Prerendered PoC</a>' : '',
         addEventListener(name, callback) { (this.events ||= {})[name] = callback; }, setAttribute() {},
+        focus() { document.activeElement = this; },
         getAttribute(name) {
           return selector === '[data-refreshed]' ? staticBuild[name] ?? null : null;
         },
@@ -49,7 +51,7 @@ function startPage(t, { search = '', trending, kev = {}, repositories = {}, arch
     console: { warn() {} }, document, performance, MessageChannel, URLSearchParams, URL,
     crypto: webcrypto, TextDecoder, AbortController,
     location: { pathname: '/', search },
-    window: { matchMedia: () => ({ matches: false }),
+    window: { matchMedia: query => ({ matches: wide && query === '(min-width: 900px)' }),
       addEventListener(name, callback) { windowEvents.set(name, callback); } },
     setTimeout: clock ? clock.setTimeout.bind(clock) : () => {},
     clearTimeout: clock ? clock.clearTimeout.bind(clock) : () => {},
@@ -2225,6 +2227,14 @@ test('a hidden startup mismatch is retried when the tab becomes visible', async 
   documentEvents.get('visibilitychange')();
   await until(context, 'indexMeta?.generated === "2026-10-21T11:00:00Z"');
   assert.equal(vm.runInContext('dataset[0].desc', context), 'new widget');
+});
+
+test('the search field is ready to type where a keyboard is likely, and takes the focus from nothing', t => {
+  const reached = {};
+  for (const [options, taken] of [[{ wide: true }, true], [{ wide: false }, false], [{ wide: true, focused: reached }, false]]) {
+    const { document, elements } = startPage(t, { trending: new Promise(() => {}), ...options });
+    assert.equal(document.activeElement === elements.get('[data-search]'), taken);
+  }
 });
 
 test('constructor is a search term, not an inherited alias', async t => {
