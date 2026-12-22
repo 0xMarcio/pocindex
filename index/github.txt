@@ -31186,3 +31186,5 @@ CVE-2026-43284 - https://github.com/themasterofpeaceandchaos/Maorth
 CVE-2026-43499 - https://github.com/viperulez/tcl-32s5k-root
 CVE-2021-44228 - https://github.com/dogasantos/PoC-in-GitHub-index
 CVE-2026-40217 - https://github.com/hikmat-m/CVE-2026-40217-litellm-guardrail-sandbox-escape
+CVE-2026-112554 - https://github.com/furkuki-dev/cve-2026-112554
+CVE-2026-146652 - https://github.com/Structured-Faultline/CVE-2026-146652
