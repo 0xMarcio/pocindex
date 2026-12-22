@@ -96786,12 +96786,6 @@ CVE-2026-14653 - https://github.com/Yuesswor/cve/issues/3
 CVE-2026-14654 - https://github.com/Yuesswor/cve/issues/4
 CVE-2026-14660 - https://github.com/aiyuyuyu/cve/blob/main/job_portal_sql.md
 CVE-2026-14689 - https://github.com/yihaofuweng/cve/issues/70
-CVE-2026-14690 - https://github.com/lee945/cve/issues/1
-CVE-2026-14691 - https://github.com/lee945/cve/issues/2
-CVE-2026-14692 - https://github.com/lee945/cve/issues/3
-CVE-2026-14693 - https://github.com/lee945/cve/issues/4
-CVE-2026-14694 - https://github.com/lee945/cve/issues/5
-CVE-2026-14695 - https://github.com/lee945/cve/issues/6
 CVE-2026-14713 - https://github.com/J4ng3ay/CVE/issues/1
 CVE-2026-14734 - https://github.com/cyberdrinclc-bot/cves/issues/1
 CVE-2026-14743 - https://github.com/6Justdododo6/CVE/issues/22
@@ -117816,3 +117810,4 @@ CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-81847 - https://github.com/MAA-AI/MaaMCP/issues/31
 CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-46495_OpenDJ_RCE_Proof-of-Concept
 CVE-2026-157312 - https://johnjean.io/advisories/proxmox-ve-hypervisor-takeover-from-console/
+CVE-2026-77229 - https://codeant.ai/security-research/cve-2026-77229-camunda-zeebe-kryo-deserialization

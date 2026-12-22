@@ -31065,12 +31065,6 @@ CVE-2026-14685 - https://github.com/HdrHistogram/HdrHistogram/issues/221
 CVE-2026-14686 - https://github.com/HdrHistogram/HdrHistogram/issues/222
 CVE-2026-14688 - https://github.com/geminipolo1991-vampire/CVE---Web/issues/1
 CVE-2026-14689 - https://github.com/yihaofuweng/cve/issues/70
-CVE-2026-14690 - https://github.com/lee945/cve/issues/1
-CVE-2026-14691 - https://github.com/lee945/cve/issues/2
-CVE-2026-14692 - https://github.com/lee945/cve/issues/3
-CVE-2026-14693 - https://github.com/lee945/cve/issues/4
-CVE-2026-14694 - https://github.com/lee945/cve/issues/5
-CVE-2026-14695 - https://github.com/lee945/cve/issues/6
 CVE-2026-14698 - https://pastebin.com/PNJvBZwT
 CVE-2026-14700 - https://github.com/zzzxc643/CVE1/blob/main/assessment/vul7.md
 CVE-2026-14701 - https://github.com/zzzxc643/CVE1/blob/main/assessment/vul8.md
@@ -40764,3 +40758,4 @@ CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-81847 - https://github.com/MAA-AI/MaaMCP/issues/31
 CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-46495_OpenDJ_RCE_Proof-of-Concept
 CVE-2026-157312 - https://johnjean.io/advisories/proxmox-ve-hypervisor-takeover-from-console/
+CVE-2026-77229 - https://codeant.ai/security-research/cve-2026-77229-camunda-zeebe-kryo-deserialization
