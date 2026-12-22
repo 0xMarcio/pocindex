@@ -23,9 +23,9 @@ DOCS = os.path.join(ROOT, "docs")
 ROBOTS = os.path.join(DOCS, "robots.txt")
 SITEMAP = os.path.join(DOCS, "sitemap.xml")
 
-# These only feed the search box, which a crawler never types into. Together they
-# are over 13 MB on the wire, which is crawl budget spent on nothing. Blocking
-# them here does not touch curl: robots.txt binds crawlers, not clients.
+# Data for other programs, and the pieces the search box reads, which a crawler
+# never types into: crawl budget spent on nothing. Blocking them here does not
+# touch curl: robots.txt binds crawlers, not clients.
 BULK_PAYLOADS = (
     "page_state.json",
     "CVE_list.json",
@@ -35,6 +35,7 @@ BULK_PAYLOADS = (
     "epss.json",
     "repo_meta.json",
     "nuclei.json",
+    "search/",
 )
 
 

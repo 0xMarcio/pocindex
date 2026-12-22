@@ -79,7 +79,7 @@ summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid currentcolor; outline-offset: 3px; }
-mark { background: var(--mark); color: var(--on-mark); }
+::highlight(match) { background-color: var(--mark); color: var(--on-mark); }
 
 .wrap { width: min(100% - 2 * var(--gutter), 1216px); margin-inline: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -138,7 +138,6 @@ input::-webkit-search-cancel-button { display: none; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 10px 46px; min-height: 24px; margin-top: 18px; color: var(--soft); font-size: 15px; }
 .filter-group { display: flex; flex-wrap: wrap; gap: 10px 22px; }
-.filter:disabled { color: var(--faint); }
 .filter:not(:disabled):hover { color: var(--ink); }
 .filter[aria-pressed="true"]:enabled, .years [aria-current] {
   background: var(--mark); color: var(--on-mark); box-shadow: 0 0 0 4px var(--mark);
@@ -147,6 +146,8 @@ input::-webkit-search-cancel-button { display: none; }
 .filter[aria-pressed="true"] span { color: inherit; }
 .filter-clear { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .notices { margin-top: 14px; color: var(--soft); font-size: 15px; }
+
+[data-waiting] :is([data-home], [data-rows], [data-more]) { visibility: hidden; }
 
 /* ---- lists ---- */
 
@@ -255,7 +256,7 @@ p.empty { margin-top: 44px; padding: 0; border: 0; }
 .result-desc.is-open { display: block; }
 .result-meta { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 10px; color: var(--faint); font-size: 14.5px; white-space: nowrap; }
 .result-meta a, .result-meta button { color: var(--soft); }
-.result-refs { margin-top: 8px; }
+.result-meta + div { margin-top: 8px; }
 
 /* ---- a CVE ---- */
 
@@ -279,7 +280,7 @@ p.empty { margin-top: 44px; padding: 0; border: 0; }
 .group > :not(h3) { grid-column: 2; min-width: 0; }
 .rest > summary { padding: 6px 0; }
 .rest[open] > summary { display: none; }
-.cve-body > h2 + .cve-links { border-top: 1px solid var(--rule); padding-top: 10px; }
+.cve-body h2 + .cve-links { border-top: 1px solid var(--rule); padding-top: 10px; }
 /* A CVE's page gives every name in full; results shorten it. */
 .cve-links { overflow-wrap: anywhere; }
 .cve-links .poc-name { flex-wrap: wrap; gap: 0 10px; white-space: normal; }

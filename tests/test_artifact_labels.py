@@ -1,24 +1,22 @@
-"""Curated collection paths are named by place, not by their repository's stars.
-
-The CVE page comes from build_pages; the search results come from logic.js, run
-in node the way tests/test_search.js runs it, so the two can be compared.
-"""
+"""Curated collection paths are named by place, not by their repository's stars,
+on a CVE's page and in its search result alike."""
 
 from __future__ import annotations
 
 import html
-import json
 import re
-import shutil
-import subprocess
 import sys
 import unittest
+import zlib
+from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_pages
+import build_search
 
 KERNELCTF = "https://github.com/google/security-research/tree/master/pocs/linux/kernelctf/CVE-2024-26642_"
 VARIANTS = [KERNELCTF + target for target in ("cos", "lts", "mitigation")]
@@ -78,41 +76,6 @@ CROWD_SOURCED = {
 }
 CROWD_ENTRY = {"cve": "CVE-2026-1234", "desc": "widget", "poc": list(CROWD_SOURCED)}
 
-HARNESS = r"""
-const fs = require('node:fs');
-const vm = require('node:vm');
-const { MessageChannel } = require('node:worker_threads');
-const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-const elements = new Map();
-const document = {
-  addEventListener() {},
-  querySelectorAll: () => [],
-  querySelector(selector) {
-    if (!elements.has(selector)) elements.set(selector, {
-      value: '', innerHTML: '', addEventListener() {}, setAttribute() {}, querySelectorAll: () => []
-    });
-    return elements.get(selector);
-  }
-};
-const context = vm.createContext({
-  console: { warn() {} }, document, performance, MessageChannel, URLSearchParams, URL, AbortController,
-  location: { pathname: '/', search: '' },
-  window: { matchMedia: () => ({ matches: false }) },
-  setTimeout() {}, clearTimeout() {},
-  fetch: () => new Promise(() => {})
-});
-vm.runInContext(fs.readFileSync(input.script, 'utf8'), context);
-context.input = input;
-const markup = vm.runInContext(
-  'repoMeta = input.repoMeta; state.pocOpen.add(input.entry.cve); resultRow(input.entry)', context);
-const pages = vm.runInContext('input.pages.map(pageKey)', context);
-const filters = vm.runInContext(
-  'Object.fromEntries(input.entry.poc.map(url => [url, [...entrySources({ poc: [url] })].map(key => Object.fromEntries(FILTER_OPTIONS.source)[key]).join()]))', context);
-vm.runInContext('yieldPort.port1.close(); yieldPort.port2.close();', context);
-process.stdout.write(JSON.stringify({ markup, filters, pages }));
-"""
-
-
 def page_blocks(entry: dict) -> dict[str, list[tuple[str, str, str, str, str]]]:
     """(href, label, repository, stars, last push) for each row under each source
     a CVE page groups its exploits by."""
@@ -133,31 +96,27 @@ def measured(repository: str) -> tuple[str, str]:
     return f"{build_pages.star_label(stars)} ★" if stars else "", pushed
 
 
-def search(entry: dict, pages: list[str] = []) -> dict:
-    """A CVE's search result, the source filter each of its crowd-sourced links
-    answers to, and what the browser takes for the page of each address."""
-    node = shutil.which("node")
-    if node is None:
-        raise unittest.SkipTest("node renders the search results")
-    payload = {"script": str(ROOT / "docs" / "logic.js"), "entry": entry, "repoMeta": REPO_META, "pages": pages}
-    done = subprocess.run([node, "-e", HARNESS], input=json.dumps(payload), capture_output=True,
-                          text=True, timeout=60)
-    if done.returncode:
-        raise AssertionError(done.stderr)
-    return json.loads(done.stdout)
+def searched(entry: dict, read):
+    """What a part of the search index's builder makes of a site with this one CVE."""
+    data = {"CVE_list.json": [entry], "repo_meta.json": REPO_META, **{f"{name}.json": {} for name in ("cve_metadata", "epss", "kev", "nuclei", "archives")}}
+    with patch.object(build_pages, "load", side_effect=data.__getitem__), patch.object(build_pages, "load_optional", side_effect=data.__getitem__):
+        for cached in (build_search.corpus, build_search.facts):
+            cached.cache_clear()
+        made = read()
+        for cached in (build_search.corpus, build_search.facts):
+            cached.cache_clear()
+    return made
 
 
 def search_rows(entry: dict) -> dict[str, dict]:
-    """The tag, label and star and age cells of each search result PoC row, by href."""
+    """The tag, label and star and age cells of each exploit in a CVE's search result, by address."""
     rows = {}
-    for row in search(entry)["markup"].split('<div class="poc-row">')[1:]:
+    for row in searched(entry, lambda: build_search.link_rows(0, date(2026, 10, 7))):
         tag = re.search(r'<span class="poc-tag[^"]*"[^>]*>([^<]*)</span>', row)
         href, label = re.search(r'<a href="([^"]*)"[^>]*>(.*?)</a>', row).groups()
-        label = re.sub(r"</?span[^>]*>", "", label)
-        measured = re.search(r'<span class="poc-stars"[^>]*>(.*?)</span><span class="poc-age"[^>]*>([^<]*)</span></div>', row, re.S)
+        measured = re.search(r'<span class="poc-stars">(.*?)</span><span class="poc-age"[^>]*>([^<]*)</span></div>', row)
         stars, age = measured.groups() if measured else ("", "")
-        rows[html.unescape(href)] = {"tag": tag[1] if tag else "", "label": html.unescape(label),
-                                     "stars": stars, "age": age}
+        rows[html.unescape(href)] = {"tag": tag[1] if tag else "", "label": html.unescape(re.sub(r"</?span[^>]*>", "", label)), "stars": stars, "age": age}
     return rows
 
 
@@ -256,20 +215,19 @@ class SearchAgreementTests(unittest.TestCase):
                          ("Nuclei", "CVE-2021-44228.yaml", '13.0k <span class="star">★</span>'))
         self.assertTrue(template["age"])
 
-    def test_search_names_and_filters_a_crowd_sourced_link_as_the_cve_page_lists_it(self) -> None:
+    def test_search_names_and_groups_a_crowd_sourced_link_as_the_cve_page_lists_it(self) -> None:
         page = {href: (group, label) for group, rows in page_blocks(CROWD_ENTRY).items() for href, label, *_ in rows}
         self.assertEqual(page, CROWD_SOURCED)
-        filters, rows = search(CROWD_ENTRY)["filters"], search_rows(CROWD_ENTRY)
-        for url, (group, label) in CROWD_SOURCED.items():
-            with self.subTest(url=url):
-                self.assertEqual((filters[url], rows[url]["label"]), (group, label))
+        rows = search_rows(CROWD_ENTRY)
+        # The filter for sources goes by the bits of a column.
+        filed = {url: zlib.decompress(searched({**CROWD_ENTRY, "poc": [url]}, build_search.columns)["source"], -15)[0] for url in CROWD_SOURCED}
+        names = {1 << place: name for place, name in enumerate(build_search.SOURCES)}
+        self.assertEqual({url: (names[filed[url]], row["label"]) for url, row in rows.items()}, CROWD_SOURCED)
 
-    def test_both_take_the_same_addresses_for_one_page(self) -> None:
-        addresses = [url for page in PAGES for url in page]
-        keys = [build_pages.page_key(url) for url in addresses]
-        self.assertEqual(search(ROOT_ENTRY, addresses)["pages"], keys)
-        self.assertEqual([len({build_pages.page_key(url) for url in page}) for page in PAGES], [1] * len(PAGES))
-        self.assertEqual(len(set(keys)), len(PAGES))
+    def test_the_addresses_of_one_page_are_one_page(self) -> None:
+        keys = [{build_pages.page_key(url) for url in page} for page in PAGES]
+        self.assertEqual([len(each) for each in keys], [1] * len(PAGES))
+        self.assertEqual(len(set().union(*keys)), len(PAGES))
 
 
 if __name__ == "__main__":

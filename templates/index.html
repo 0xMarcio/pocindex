@@ -19,50 +19,86 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <script type="application/ld+json">${website_schema}</script>
 ${assets}
+<link rel="preload" href="/search/index.json" as="fetch"/>
+<script src="${script_url}" defer onerror="delete document.documentElement.dataset.waiting"></script>
 </head>
 <body>
 ${header}
 <main class="wrap">
 <form class="search" role="search" action="/" method="get" autocomplete="off">
 <input id="q" type="search" name="q" spellcheck="false" placeholder=" " data-search/>
-<label for="q">Search <span data-stat-pocs data-nosnippet>${with_pocs}</span> CVEs<span class="wide"> with public exploits</span></label>
+<label for="q">Search <span data-fresh="count" data-nosnippet>${with_pocs}</span> CVEs<span class="wide"> with public exploits</span></label>
 <span class="search-status" data-status aria-live="polite"></span>
 <button type="submit" class="sr-only">Search</button>
 </form>
 <div class="filters" role="group" aria-label="Filters">
-<button type="button" class="filter" data-filter-kev aria-pressed="false" disabled>Exploited <span data-stat-kev data-nosnippet>${kev}</span></button>
-<div class="filter-group" role="group" aria-label="Severity" data-filter-chips="severity"></div>
-<div class="filter-group" role="group" aria-label="Source" data-filter-chips="source"></div>
-<button type="button" class="filter-clear" data-clear-filters hidden>Clear</button>
+<button type="button" class="filter" data-filter="kev" aria-pressed="false" disabled>Exploited <span data-fresh="exploited" data-nosnippet>${kev}</span></button>
+<div class="filter-group" role="group" aria-label="Severity">
+<button type="button" class="filter" data-filter="severity" value="CRITICAL" aria-pressed="false" disabled>Critical</button>
+<button type="button" class="filter" data-filter="severity" value="HIGH" aria-pressed="false" disabled>High</button>
+<button type="button" class="filter" data-filter="severity" value="MEDIUM" aria-pressed="false" disabled>Medium</button>
+<button type="button" class="filter" data-filter="severity" value="LOW" aria-pressed="false" disabled>Low</button>
 </div>
-<p class="notices" data-notices role="status" hidden></p>
+<div class="filter-group" role="group" aria-label="Source">
+<button type="button" class="filter" data-filter="source" value="MSF" aria-pressed="false" disabled>Metasploit</button>
+<button type="button" class="filter" data-filter="source" value="NUCLEI" aria-pressed="false" disabled>Nuclei</button>
+<button type="button" class="filter" data-filter="source" value="EDB" aria-pressed="false" disabled>Exploit-DB</button>
+<button type="button" class="filter" data-filter="source" value="VULHUB" aria-pressed="false" disabled>Vulhub</button>
+<button type="button" class="filter" data-filter="source" value="COLLECTIONS" aria-pressed="false" disabled>Collections</button>
+<button type="button" class="filter" data-filter="source" value="GITHUB" aria-pressed="false" disabled>GitHub</button>
+<button type="button" class="filter" data-filter="source" value="GHSA" aria-pressed="false" disabled>GHSA</button>
+<button type="button" class="filter" data-filter="source" value="REFERENCE" aria-pressed="false" disabled>Other sites</button>
+</div>
+<button type="button" class="filter-clear" data-clear hidden>Clear</button>
+</div>
+<script>
+// A search that comes with the address stands in its field from the first paint, and the lists make way for it.
+{
+  const asked = new URLSearchParams(location.search);
+  if (asked.get('q')) document.querySelector('[data-search]').value = asked.get('q').trim();
+  if (['q', 'kev', 'sev', 'src'].some(each => asked.get(each))) document.documentElement.dataset.waiting = '';
+}
+</script>
 <noscript><p class="notices">Search needs JavaScript. Every CVE is listed by year below.</p></noscript>
 
-<section data-results hidden></section>
-<section data-trending data-nosnippet aria-label="Latest exploits">
-<div class="tabs trend-controls">
+<section data-results aria-label="Results" hidden>
+<div class="sort" role="group" aria-label="Order" data-sort>
+<button type="button" value="RELEVANCE" aria-pressed="true">Relevance</button>
+<button type="button" value="NEWEST" aria-pressed="false">Newest</button>
+<button type="button" value="POCS" aria-pressed="false">Most exploits</button>
+</div>
+<div data-rows></div>
+<button type="button" class="more" data-more hidden></button>
+</section>
+<section data-home data-nosnippet aria-label="Latest exploits">
+<div class="tabs">
 <div class="switch" role="group" aria-label="List">
-<button type="button" data-mode="LANDED" aria-pressed="true">Just landed</button>
-<button type="button" data-mode="TRENDING" aria-pressed="false" disabled>Trending</button>
+<button type="button" data-list="landed" aria-pressed="true">Just landed</button>
+<button type="button" data-list="trending" aria-pressed="false">Trending</button>
 </div>
 </div>
-<div class="list-head"><span>CVE</span><span></span><span>CVSS</span><span>Exploit</span><span>Stars</span><span data-trend-date title="First release (UTC)">Released</span></div>
-<div data-trend-rows>${landed_rows}</div>
+<div data-rows-of="landed" data-fresh="landed">
+<div class="list-head"><span>CVE</span><span></span><span>CVSS</span><span>Exploit</span><span>Stars</span><span title="First release (UTC)">Released</span></div>
+<div data-trend-rows>${landed}</div>
+</div>
+<div data-rows-of="trending" data-fresh="trending" hidden>
+<div class="list-head"><span>CVE</span><span></span><span>CVSS</span><span>Exploit</span><span>Stars</span><span title="Latest artifact commit (UTC)">Updated</span></div>
+<div data-trend-rows>${trending}</div>
+</div>
 </section>
 
 <section id="years" data-nosnippet>
 <h2>By year</h2>
-<nav class="years" data-years aria-label="Browse by year">${years}</nav>
+<nav class="years" data-fresh="years" aria-label="Browse by year">${years}</nav>
 </section>
 <section id="sources">
 <div class="tabs">
 <h2>Sources</h2>
-<span class="aside" data-refreshed data-nosnippet data-generated="${generated_iso}" data-full-refresh="${refreshed_iso}" data-feed-digest="${feed_digest}" data-files="${file_digests}">${refreshed}</span>
+<span class="aside" data-refreshed data-fresh="refreshed" data-nosnippet data-built="${built}">${refreshed}</span>
 </div>
 <div class="credits">${credits}</div>
 </section>
 </main>
 ${footer}
-<script src="${script_url}"></script>
 </body>
 </html>
