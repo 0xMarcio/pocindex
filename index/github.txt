@@ -31151,3 +31151,4 @@ CVE-2026-71203 - https://github.com/cipheryx/CVE-2026-71203-PoC
 CVE-2026-71204 - https://github.com/cipheryx/CVE-2026-71204-PoC
 CVE-2026-71205 - https://github.com/cipheryx/CVE-2026-71205-PoC
 CVE-2026-71206 - https://github.com/cipheryx/CVE-2026-71206-PoC
+CVE-2025-46337 - https://github.com/mahdirakizadeh/CVE-2025-46337
