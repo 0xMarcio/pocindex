@@ -31135,3 +31135,7 @@ CVE-2026-150222 - https://github.com/begzaad/CVE-2026-150222-poc
 CVE-2026-151977 - https://github.com/begzaad/CVE-2026-151977-poc
 CVE-2026-152920 - https://github.com/begzaad/CVE-2026-152920-poc
 CVE-2026-155420 - https://github.com/begzaad/CVE-2026-155420-poc
+CVE-2026-134352 - https://github.com/Saku0512/CVE-2026-134352-poc
+CVE-2026-142748 - https://github.com/thiagosmith/CVE-2026-142748
+CVE-2026-145705 - https://github.com/thiagosmith/CVE-2026-145705
+CVE-2026-156964 - https://github.com/googlesky/CVE-2026-156964
