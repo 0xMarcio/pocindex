@@ -40758,3 +40758,7 @@ CVE-2026-75074 - https://github.com/Caycon/cve-advisories/blob/main/2026/MMGIS/C
 CVE-2026-77230 - https://codeant.ai/security-research/cve-2026-77230-camunda-8-session-deserialization
 CVE-2026-97216 - https://wpscan.com/vulnerability/895d77de-c2df-43c7-92dc-291fdd93449f/
 CVE-2026-97221 - https://wpscan.com/vulnerability/bed8ccde-6bc5-49af-b975-cde948d7a9d8/
+CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
+CVE-2026-10661 - https://github.com/ahujasid/blender-mcp/issues/202
+CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
+CVE-2026-81847 - https://github.com/MAA-AI/MaaMCP/issues/31

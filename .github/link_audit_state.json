@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-21T11:49:55.857294+00:00",
-  "cursor": "binaryhk/cve",
-  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/D-Link/DIR-605L/formSetWanL2TP.md",
-  "reference_cursor": "https://lists.gnu.org/archive/html/screen-devel/2017-01/msg00025.html",
-  "repository_recovery_cursor": "aduli198/cve-2026-21589"
+  "checked": "2026-12-22T11:01:58.259354+00:00",
+  "cursor": "dinosn/cve-2026-21606",
+  "recovery_cursor": "https://github.com/raulpazemecxas/pocvuldb/blob/main/README2.md",
+  "reference_cursor": "https://wpscan.com/vulnerability/14eded96-f061-4220-af30-decb43b40e66/",
+  "repository_recovery_cursor": "redsplit/shiguresh"
 }
