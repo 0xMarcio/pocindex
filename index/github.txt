@@ -31191,3 +31191,4 @@ CVE-2026-146652 - https://github.com/Structured-Faultline/CVE-2026-146652
 CVE-2026-156569 - https://github.com/thehackerwire/CVE-2026-156569
 CVE-2026-93603 - https://github.com/googlesky/CVE-2026-93603
 CVE-2026-157272 - https://github.com/YonLiud/CVE-2026-157272
+CVE-2026-125632 - https://github.com/its-mr-monday/cve-2026-125632
