@@ -4,6 +4,8 @@ import copy
 import io
 import json
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import build_pages
 import build_seo
+import build_site
 
 # A source file saved at a pinned commit, as archives.json lists it under its page.
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
@@ -177,7 +180,7 @@ class SeoOutputTests(unittest.TestCase):
         entry = {"cve": "CVE-2024-0001", "poc": ["https://github.com/owner/poc"]}
         hubs = build_pages.hub_pages([entry], {"kev": {}, "lastmod": {entry["cve"]: "2024-01-01"}, "today": "2026-10-06"})
         self.assertIn("CVE-2024-0000 to CVE-2024-0999", hubs["pages"]["CVE-2024-0xxx.html"])
-        self.assertIn("CVE-2024-0000 to 0999", hubs["pages"]["2024.html"])
+        self.assertIn('<a href="/CVE-2024-0xxx"><span class="wide">CVE-2024-</span>0xxx</a><span>1</span>', hubs["pages"]["2024.html"])
 
     def test_opensearch_escapes_description_as_xml(self) -> None:
         from xml.etree import ElementTree
@@ -201,28 +204,34 @@ class ParsedPage(HTMLParser):
 
 
 class PageShellTests(unittest.TestCase):
-    def test_generated_pages_share_accessible_search_and_source_credits(self) -> None:
-        entries = [{"cve": cid, "poc": ["https://github.com/owner/poc"]}
-                   for cid in ("CVE-2024-1001", "CVE-2024-2001", "CVE-2025-1001")]
-        data = {"meta": {}, "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {},
-                "lastmod": {entry["cve"]: "2025-01-01" for entry in entries}, "today": "2026-12-22"}
-        sources = {
-            "https://nvd.nist.gov/", "https://www.cve.org/",
-            "https://github.com/search?q=cve+poc&type=repositories", "https://github.com/advisories",
-            "https://github.com/cisagov/vulnrichment",
-            "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "https://www.first.org/epss/",
-        }
+    ENTRIES = [{"cve": cid, "poc": ["https://github.com/owner/poc"]}
+               for cid in ("CVE-2024-1001", "CVE-2024-2001", "CVE-2025-1001")]
+    DATA = {"meta": {}, "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {},
+            "lastmod": {entry["cve"]: "2025-01-01" for entry in ENTRIES}, "today": "2026-12-22"}
+
+    def test_every_page_has_the_same_foot_and_an_accessible_search(self) -> None:
+        def part(tag: str, markup: str) -> str:
+            found = re.findall(rf"<{tag}\b[^>]*>(.*?)</{tag}>", markup, re.S)
+            self.assertEqual(len(found), 1)
+            return found[0]
+
         for sponsor in ("false", "true"):
             with patch.dict(build_pages.os.environ, {"POCINDEX_SPONSORS_ENABLED": sponsor}):
-                pages = {"cve": build_pages.page(entries[0], data), "404": build_pages.not_found(),
-                         **build_pages.hub_pages(entries, data)["pages"]}
+                home = HomepageTests().render()
+                pages = {"cve": build_pages.page(self.ENTRIES[0], self.DATA), "404": build_pages.not_found(),
+                         **build_pages.hub_pages(self.ENTRIES, self.DATA)["pages"]}
+            links = {attrs.get("href") for tag, attrs in ParsedPage(part("footer", home)).tags if tag == "a"}
+            self.assertEqual(links, {"/", "#sources", "https://github.com/0xMarcio/pocindex"} |
+                             ({"https://github.com/sponsors/0xMarcio"} if sponsor == "true" else set()))
+            nav = re.search(r'<nav aria-label="Site">.*?</nav>', home).group(0)
+            # The homepage reaches its own sections without dropping the search in its address.
+            self.assertIn('<a href="#years">Years</a>', nav)
             for name, markup in pages.items():
                 with self.subTest(page=name, sponsor=sponsor):
-                    header = re.findall(r"<header\b[^>]*>(.*?)</header>", markup, re.S)
-                    footer = re.findall(r"<footer\b[^>]*>(.*?)</footer>", markup, re.S)
-                    self.assertEqual(len(header), 1)
-                    self.assertEqual(len(footer), 1)
-                    top, bottom = ParsedPage(header[0]), ParsedPage(footer[0])
+                    self.assertEqual(part("footer", markup), part("footer", home).replace('"#sources"', '"/#sources"'))
+                    header = part("header", markup)
+                    self.assertIn(nav.replace('"#years"', '"/#years"'), header)
+                    top = ParsedPage(header)
                     forms = [attrs for tag, attrs in top.tags if tag == "form"]
                     self.assertEqual(len(forms), 1)
                     self.assertEqual({key: forms[0].get(key) for key in ("role", "action", "method")},
@@ -232,40 +241,69 @@ class PageShellTests(unittest.TestCase):
                     self.assertEqual(fields[0]["name"], "q")
                     self.assertEqual(fields[0]["type"], "search")
                     self.assertTrue(fields[0].get("aria-label"))
-                    buttons = [attrs for tag, attrs in top.tags if tag == "button"]
-                    self.assertEqual(len(buttons), 1)
-                    self.assertEqual(buttons[0]["type"], "submit")
-                    self.assertNotIn("sr-only", buttons[0].get("class", ""))
-                    self.assertRegex(header[0], r'<button[^>]*>Search</button>')
-                    links = {attrs.get("href") for tag, attrs in bottom.tags if tag == "a"}
-                    self.assertTrue(sources <= links)
-                    self.assertIn("/", links)
-                    self.assertIn("https://github.com/0xMarcio/pocindex", links)
-                    self.assertIn("PoC Index on GitHub", " ".join(bottom.text))
-                    self.assertTrue({"https://www.exploit-db.com/",
-                                     "https://github.com/rapid7/metasploit-framework",
-                                     "https://github.com/projectdiscovery/nuclei-templates",
-                                     "https://github.com/vulhub/vulhub"} <= links)
-                    self.assertEqual("https://github.com/sponsors/0xMarcio" in links, sponsor == "true")
-                    for section in (top, bottom):
-                        self.assertNotRegex(" ".join(section.text), r"\b3\b")
-                        self.assertNotIn("CVEs with PoCs", " ".join(section.text))
+                    self.assertRegex(header, r'<button type="submit">Search</button>')
+                    # Counts change hourly and belong to the homepage.
+                    self.assertNotRegex(" ".join(top.text), r"\d")
 
-    def test_shell_changes_preserve_existing_hub_fingerprints_and_dates(self) -> None:
-        entries = [{"cve": "CVE-2024-1001", "poc": ["https://github.com/owner/poc"]},
-                   {"cve": "CVE-2024-2001", "poc": ["https://github.com/owner/other"]}]
-        # Captured before the shell change; hashing two new renders would miss a date regression.
+    def test_redesign_kept_year_dates_and_dated_blocks_for_their_scores(self) -> None:
+        # Fingerprints published before pages were dated by their data alone. A year
+        # lists what it did; a block lists scores it did not.
         previous = {
             "CVE-2024-1xxx": ["a43935c8952264a435cdde68247daa45e6f402b00f407e7237b6ea48a4c99a5f", "2024-01-01"],
             "CVE-2024-2xxx": ["308d398775e7d8c82b0882741118d8957a6d0ee6a6b663f67e035e5211271fec", "2024-01-01"],
             "2024": ["360bcb0b7f2dd20e6282431af8126674ed73ffdfc42fdaeada8b77aa41099eb1", "2024-01-01"],
         }
-        result = build_pages.hub_pages(entries, {
-            "kev": {}, "lastmod": {entry["cve"]: "2024-01-01" for entry in entries},
-            "today": "2026-12-23", "previous": previous,
-        })
-        self.assertEqual(result["states"], previous)
-        self.assertEqual(set(result["lastmod"].values()), {"2024-01-01"})
+        entries = [self.ENTRIES[0], {**self.ENTRIES[1], "poc": ["https://github.com/owner/other"]}]
+        data = {**self.DATA, "today": "2026-12-23", "previous": previous}
+        self.assertEqual(build_pages.hub_pages(entries, data)["lastmod"],
+                         {"CVE-2024-1xxx": "2026-12-23", "CVE-2024-2xxx": "2026-12-23", "2024": "2024-01-01"})
+        # A year that appears with the same build is a neighbour the old page did not have.
+        self.assertEqual(build_pages.hub_pages([*entries, self.ENTRIES[2]], data)["lastmod"]["2024"], "2024-01-01")
+
+    def test_a_hub_page_is_dated_by_what_it_lists(self) -> None:
+        first = build_pages.hub_pages(self.ENTRIES, self.DATA)
+        later = {**self.DATA, "today": "2027-01-01", "previous": first["states"]}
+        with patch.object(build_pages, "header", return_value="<header>New</header>"), \
+                patch.object(build_pages, "score_cell", return_value="<i>new markup</i>"):
+            self.assertEqual(build_pages.hub_pages(self.ENTRIES, later)["states"], first["states"])
+        for field, value in (("meta", {"cvss": [["3.1", 9.8, "CRITICAL"]]}), ("nuclei", {"severity": "critical", "cvss": 9.8}),
+                             ("kev", ["2026-12-01", False])):
+            with self.subTest(field=field):
+                dates = build_pages.hub_pages(self.ENTRIES, {**later, field: {"CVE-2024-2001": value}})["lastmod"]
+                self.assertEqual({name for name, day in dates.items() if day == "2027-01-01"}, {"CVE-2024-2xxx"})
+        added = build_pages.hub_pages([*self.ENTRIES, {"cve": "CVE-2026-0001", "poc": []}],
+                                      {**later, "lastmod": {**self.DATA["lastmod"], "CVE-2026-0001": "2027-01-01"}})["lastmod"]
+        self.assertEqual({name for name, day in added.items() if day == "2027-01-01"}, {"2026", "CVE-2026-0xxx"})
+
+    def test_missing_page_names_exactly_the_cves_an_address_can_name(self) -> None:
+        pattern = re.search(r"= /(.+)/i\.exec", build_pages.not_found()).group(1).replace("\\/", "/")
+        for path, named in (("/CVE-2026-1234", "CVE-2026-1234"), ("/cve-1999-0001/", "cve-1999-0001"),
+                            ("/CVE-2100-123456", "CVE-2100-123456"), ("/CVE-1998-1234", None), ("/CVE-2101-1234", None),
+                            ("/CVE-2026-123", None), ("/CVE-2026-01234", None), ("/CVE-2026-1234/poc", None),
+                            ("/x/CVE-2026-1234", None), ("/CVE-2026-1234<b>", None)):
+            with self.subTest(path=path):
+                found = re.match(pattern + r"\Z", path, re.I)
+                self.assertEqual(found.group(1) if found else None, named)
+
+    def test_missing_page_sends_another_spelling_to_the_cves_own_address(self) -> None:
+        node = shutil.which("node")
+        if node is None:
+            raise unittest.SkipTest("node runs the page's script")
+        script = re.search(r"<script>(.*?)</script>", build_pages.not_found(), re.S).group(1)
+        paths = ["/CVE-2024-26642", "/CVE-2024-26642/", "/cve-2024-26642", "/nothing-here"]
+        done = subprocess.run([node, "-e", '''
+const { script, paths } = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify(paths.map(pathname => {
+  const heading = {}, notice = { hidden: true }, seen = { to: null };
+  const location = { pathname, replace: address => { seen.to = address; } };
+  const document = { querySelector: name => name === 'h1' ? heading : notice, querySelectorAll: () => [] };
+  new Function('location', 'document', script)(location, document);
+  return [seen.to, heading.textContent ?? null, notice.hidden];
+})));'''], input=json.dumps({"script": script, "paths": paths}), capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.stderr, "")
+        # Only the address a CVE's page would have can say that there is none.
+        self.assertEqual(json.loads(done.stdout), [[None, "CVE-2024-26642", False], ["/CVE-2024-26642", None, True],
+                                                   ["/CVE-2024-26642", None, True], [None, None, True]])
 
 
 class HomepageTests(unittest.TestCase):
@@ -275,42 +313,54 @@ class HomepageTests(unittest.TestCase):
             {"CVE-2024-3400": ["2024-04-12", False]},
             {"total_cves": total, "with_pocs": 2, "generated": "2030-01-02T12:00:00Z", "landed": [
                 {"cve": "CVE-2030-1234", "stars": 5, "released": "2030-01-02T09:00:00Z", "page": "/CVE-2030-1234",
-                 "name": "Example PoC", "url": "https://github.com/owner/poc", "desc": "A widget exploit"},
+                 "name": "Example PoC", "url": "https://github.com/owner/poc", "title": "A widget flaw", "cvss": 9.8},
                 {"cve": "CVE-2030-9999", "stars": None, "released": "2030-01-01T00:00:00Z", "page": None,
-                 "name": "New PoC", "url": "https://github.com/owner/new", "desc": "</script><script>alert(1)</script>"},
+                 "name": "New PoC", "url": "https://github.com/owner/new", "title": "</script><script>alert(1)</script>"},
             ], "items": [
                 {"cve": "CVE-2024-3400", "stars": 40, "pushed": "2030-01-01T00:00:00Z", "page": "/CVE-2024-3400",
-                 "name": "Trending PoC", "url": "https://github.com/owner/trending", "desc": "A trending exploit"},
+                 "name": "Trending PoC", "url": "https://github.com/owner/trending", "title": "A trending flaw"},
             ]},
         )
 
     def test_initial_html_has_current_counts_and_crawlable_links(self) -> None:
         for total in (123456, 123457):
             page = ParsedPage(self.render(total))
-            text = " ".join(page.text)
-            self.assertIn(f"{total:,}", text)
-            self.assertIn("Example PoC", text)
-            self.assertIn("A widget exploit", text)
+            text = " ".join("".join(page.text).split())
+            self.assertIn("Search 2 CVEs with public exploits", text)
+            self.assertIn("Exploited 1", text)
+            self.assertIn("owner/poc", text)
+            self.assertIn("A widget flaw", text)
             links = [attrs.get("href") for tag, attrs in page.tags if tag == "a"]
             self.assertIn("/2030", links)
             self.assertIn("/2024", links)
             self.assertNotIn("/2026", links)
             self.assertIn("/CVE-2030-1234", links)
             self.assertNotIn("/CVE-2030-9999", links)
+            # Every source the index draws on is credited here, where each page's footer points.
+            self.assertTrue({
+                "https://github.com/search?q=cve+poc&type=repositories", "https://www.exploit-db.com/",
+                "https://github.com/rapid7/metasploit-framework", "https://github.com/projectdiscovery/nuclei-templates",
+                "https://github.com/vulhub/vulhub", "https://nvd.nist.gov/", "https://www.cve.org/",
+                "https://github.com/advisories", "https://github.com/cisagov/vulnrichment",
+                "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "https://www.first.org/epss/",
+            } <= set(links))
+            self.assertTrue(any(attrs.get("id") == "sources" for _, attrs in page.tags))
 
     def test_metadata_is_consistent_and_does_not_bake_in_counts(self) -> None:
         page = ParsedPage(self.render())
         descriptions = [attrs["content"] for tag, attrs in page.tags if tag == "meta" and
                         (attrs.get("name") in {"description", "twitter:description"} or
                          attrs.get("property") == "og:description")]
-        self.assertEqual(descriptions, [build_pages.DESCRIPTION] * 3)
+        self.assertEqual(descriptions, [build_pages.DESCRIPTION] * 2)
         self.assertTrue(all("82,000" not in text and "123,456" not in text for text in descriptions))
         schemas = [json.loads(text) for text in page.text if text.startswith('{"@context"')]
         self.assertEqual(schemas[0]["description"], build_pages.DESCRIPTION)
         self.assertIn("pocindex", schemas[0]["alternateName"])
         self.assertTrue(any(tag == "section" and "data-trending" in attrs and
                             "data-nosnippet" in attrs for tag, attrs in page.tags))
-        self.assertEqual(sum(tag == "div" and "data-nosnippet" in attrs for tag, attrs in page.tags), 3)
+        # No snippet of the page quotes a number that the next build changes.
+        self.assertTrue(all("data-nosnippet" in attrs for _, attrs in page.tags
+                            if {"data-stat-pocs", "data-stat-kev", "data-refreshed"} & set(attrs) or attrs.get("id") == "years"))
 
     def test_untrusted_text_cannot_add_markup_or_end_structured_data(self) -> None:
         unsafe = '</script><script>alert("injected")</script>'
@@ -333,15 +383,111 @@ class AssessmentRenderingTests(unittest.TestCase):
         data = {"cves": [entry], "meta": {}, "epss": {}, "kev": {}, "nuclei": {},
                 "repo_meta": {}, "related": {}, "lastmod": {entry["cve"]: "2026-10-21"}}
         markup = build_pages.page(entry, data)
-        self.assertIn("CVE metadata pending</span>", markup)
-        self.assertFalse(any(tag == "dl" and attrs.get("class") == "cve-facts"
-                             for tag, attrs in ParsedPage(markup).tags))
-        self.assertIn("<h2>Official records</h2>", markup)
+        self.assertIn('<p class="cve-desc">Official CVE details are pending.</p>', markup)
+        self.assertNotIn('class="verdict"', markup)
+        self.assertEqual(re.findall(r"<dt>([^<]*)</dt>", markup), ["Official records"])
+        for record in ("https://www.cve.org/CVERecord?id=", "https://nvd.nist.gov/vuln/detail/"):
+            self.assertIn(f'<a href="{record}{entry["cve"]}" rel="noopener" target="_blank">', markup)
         self.assertIn('href="https://github.com/example/php2shell-poc"', markup)
-        del entry["metadata_pending"]
-        self.assertNotIn("CVE metadata pending", build_pages.page(entry, data))
 
-    def test_zero_cvss_score_is_visible_in_chip_and_assessment(self) -> None:
+    def test_an_exploit_is_listed_once_however_its_address_is_written(self) -> None:
+        listed = "https://www.exploit-db.com/exploits/20605"
+        captured = "https://www.example.org/poc.html"
+        module = "https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/widget.rb"
+        raw = module.replace("github.com", "raw.githubusercontent.com").replace("/blob", "")
+        entry = {"cve": "CVE-2026-1234", "desc": "Flaw.", "msf": [module], "edb": [listed, "http://Exploit-DB.com/exploits/20605"], "poc": [
+            raw, raw.replace("master", "6.4"), "http://www.exploit-db.com/exploits/20605/", "https://github.com/owner/poc", "http://example.org/poc.html",
+            captured, "https://example.org:8443/poc.html"]}
+        archives = {captured: {"url": f"https://web.archive.org/web/20261021100000/{captured}",
+                               "timestamp": "20261021100000", "cves": [entry["cve"]]}}
+        build_site.share_snapshots([entry], archives)
+        data = {"cves": [entry], "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {},
+                "meta": {entry["cve"]: {"advisories": [["http://exploit-db.com/exploits/20605", []], ["https://example.org/advisory", []],
+                                                         ["https://github.com/Owner/PoC#readme", []]]}},
+                "lastmod": {entry["cve"]: "2026-10-21"}, "archives": archives}
+        markup = build_pages.page(entry, data)
+        self.assertEqual(re.findall(r'<span class="poc-name"><a href="([^"]*)"', markup),
+                         [module, listed, "https://github.com/owner/poc", raw.replace("master", "6.4"),
+                          "http://example.org/poc.html", "https://example.org:8443/poc.html"])
+        self.assertIn("<h2>6 public exploits</h2>", markup)
+        # The copy was taken under the address that is not shown.
+        self.assertIn('aria-label="snapshot of example.org/poc.html on the Wayback Machine', markup)
+        self.assertIn("<h2>1 CVE reference</h2>", markup)
+        self.assertEqual(build_pages.link_count(entry), 6)
+
+    def test_two_files_of_one_name_show_their_folders(self) -> None:
+        base = "https://github.com/helloexp/0day/tree/master"
+        rows = "".join(build_pages.link_rows([
+            f"https://web.archive.org/web/20250102030405/{base}/00-CVE_EXP/CVE-2020-1472", f"{base}/97-Windows/CVE-2020-1472",
+            f"{base}/00-CVE_EXP/CVE-2020-0001", "https://github.com/github/securitylab/tree/main/SecurityExploits/CVE-2020-0001",
+        ], {}, trusted=True, collection=True))
+        self.assertEqual(re.findall(r'<a [^>]*>([^<]*)</a><span class="poc-tag">([^<]*)<', rows), [
+            ("CVE-2020-0001", "github/securitylab"), ("CVE-2020-0001", "helloexp/0day"),
+            ("00-CVE_EXP/CVE-2020-1472", "helloexp/0day"), ("97-Windows/CVE-2020-1472", "helloexp/0day")])
+
+    def test_a_reference_is_listed_once_and_a_snapshot_is_never_lost(self) -> None:
+        original, vendor = "http://example.org/poc.html", "http://example.org/advisory"
+        snapshot = f"https://web.archive.org/web/20261021100000/{original}"
+        for exploit, references, shown in (
+            (original, [[snapshot, []]], [(snapshot, "", "")]),
+            (snapshot, [[original, []], [snapshot, []]], []),
+            (original, [[vendor, ["Reference"]], ["https://www.example.org/advisory/", ["Vendor Advisory"]]],
+             [(vendor, "Reference, Vendor Advisory", "Vendor")]),
+            (original, [["https://lists.example.org/a%40b/1", []], ["https://lists.example.org/a@b/1", []]],
+             [("https://lists.example.org/a%40b/1", "", "")]),
+        ):
+            entry = {"cve": "CVE-2026-1234", "desc": "Flaw.", "poc": [exploit]}
+            markup = build_pages.page(entry, {"epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {},
+                                              "meta": {entry["cve"]: {"advisories": references}}, "lastmod": {entry["cve"]: "2026-10-21"}})
+            self.assertEqual(re.findall(r'<li><a href="([^"]*)" rel="[^"]*" target="_blank">[^<]*</a>(?:<span title="([^"]*)">([^<]*)<)?',
+                                        markup), shown)
+        self.assertEqual(build_pages.link_count({"poc": [original, snapshot]}), 2)
+        self.assertEqual(build_pages.link_count({"poc": [snapshot, original]}), 1)
+
+    def test_a_cve_page_gives_a_long_name_in_full(self) -> None:
+        source = "https://raw.githubusercontent.com/google/security-research/" + "a" * 40 + "/pocs/linux/kernelctf/exploit.c"
+        for rows in (build_pages.link_rows([source], {}), build_pages.advisory_rows({source: []})):
+            self.assertIn(f">{source.removeprefix('https://')}</a>", "".join(rows))
+
+    def test_a_likelihood_is_never_rounded_to_a_certainty(self) -> None:
+        entry = {"cve": "CVE-2026-1234", "desc": "Flaw.", "poc": ["https://github.com/owner/poc"]}
+        for epss, shown in (([0.99999, 1.0], "99.99%, 99th percentile"), ([0.9431, 0.99], "94.31%, 99th percentile"),
+                            ([0.0012, 0.12], "0.12%, 12th percentile"), ([0.0012, 0.125], "0.12%, 13th percentile")):
+            data = {"cves": [entry], "meta": {}, "epss": {entry["cve"]: epss}, "kev": {}, "nuclei": {}, "repo_meta": {},
+                    "related": {}, "lastmod": {entry["cve"]: "2026-10-21"}}
+            with self.subTest(epss=epss):
+                self.assertIn(f"<dt>EPSS</dt><dd>{shown}</dd>", build_pages.page(entry, data))
+
+    def test_affected_names_a_vendor_once_and_lists_several_products(self) -> None:
+        for vendor, product, shown in (
+            (["Apple"], ["macOS"], ["Apple, macOS"]),
+            (["Microsoft"], ["Microsoft Exchange Server 2016", "Microsoft Exchange Server 2019"],
+             ["Microsoft Exchange Server 2016, Microsoft Exchange Server 2019"]),
+            (["Iobit"], ["IObit Uninstaller"], ["IObit Uninstaller"]),
+            (["helm"], ["Helm"], ["Helm"]),
+            (["Go"], ["Google Chrome"], ["Go, Google Chrome"]),
+            (["Apple"], ["iOS <beta>", "macOS"], ["Apple", "iOS &lt;beta&gt;", "macOS"]),
+            ([], [], []),
+        ):
+            entry = {"cve": "CVE-2026-1234", "desc": "Flaw.", "poc": ["https://github.com/owner/poc"],
+                     "vendor": vendor, "product": product}
+            data = {"cves": [entry], "meta": {}, "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {},
+                    "lastmod": {entry["cve"]: "2026-10-21"}}
+            with self.subTest(vendor=vendor, product=product):
+                found = re.search(r"<dt>Affected</dt>((?:<dd>[^<]*</dd>)+)", build_pages.page(entry, data))
+                self.assertEqual(re.findall(r"<dd>([^<]*)</dd>", found[1]) if found else [], shown)
+
+    def test_a_description_that_is_the_title_is_printed_once(self) -> None:
+        entry = {"cve": "CVE-2021-26855", "title": "Exchange Server Flaw", "poc": ["https://github.com/owner/poc"]}
+        for desc, shown in (("Exchange Server Flaw.", []), ("Exchange Server  Flaw\n", []), ("Exchange Server Flaw in OWA.", ["Exchange Server Flaw in OWA."])):
+            data = {"cves": [entry], "meta": {}, "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {},
+                    "lastmod": {entry["cve"]: "2026-10-21"}}
+            with self.subTest(desc=desc):
+                markup = build_pages.page({**entry, "desc": desc}, data)
+                self.assertEqual(re.findall(r'<p class="cve-desc">([^<]*)</p>', markup), shown)
+                self.assertIn('<p class="lead">Exchange Server Flaw</p>', markup)
+
+    def test_zero_cvss_score_is_the_rating_and_beats_a_template(self) -> None:
         entry = {"cve": "CVE-1999-0497", "poc": ["https://example.com/poc"]}
         data = {
             "cves": [entry],
@@ -352,10 +498,87 @@ class AssessmentRenderingTests(unittest.TestCase):
             "lastmod": {entry["cve"]: "2026-10-06"},
         }
         markup = build_pages.page(entry, data)
-        self.assertIn("LOW 0.0</span>", markup)
-        self.assertIn("<dd>0.0 LOW<code>", markup)
+        self.assertIn('<p class="rating">0.0 Low</p>', markup)
+        # A single assessment is the rating already: the facts add who gave it and why.
+        self.assertIn('<dt>CVSS 2.0 NVD</dt><dd><code class="only">AV:N/AC:L/Au:N/C:N/I:N/A:N</code></dd>', markup)
+        data["meta"][entry["cve"]]["cvss"].append(["3.1", 5.3, "MEDIUM", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", "GitHub"])
+        both = build_pages.page(entry, data)
+        self.assertIn("<dd>0.0 Low<code>AV:N/AC:L/Au:N/C:N/I:N/A:N</code></dd>", both)
+        self.assertIn("<dt>CVSS 3.1 GitHub</dt><dd>5.3 Medium<code>", both)
+        data["meta"][entry["cve"]]["cvss"][:] = [["2.0", 0.0, "LOW", "", "nvd@nist.gov"]]
+        self.assertIn("<dt>CVSS 2.0 NVD</dt><dd>0.0 Low</dd>", build_pages.page(entry, data))
+        data["nuclei"] = {entry["cve"]: {"severity": "critical", "cvss": 9.8}}
+        self.assertIn('<p class="rating">0.0 Low</p>', build_pages.page(entry, data))
+        self.assertIn('<span class="score">0.0</span>', build_pages.hub_pages([entry], {**data, "today": "2026-10-06"})
+                      ["pages"]["CVE-1999-0xxx.html"])
 
-    def test_neutral_cve_references_are_nofollow_references(self) -> None:
+    def test_a_template_rates_a_cve_nobody_scored_wherever_it_is_listed(self) -> None:
+        import build_site
+        entry = {"cve": "CVE-2018-10818", "title": "Widget flaw", "poc": ["https://example.com/poc"]}
+        for template, page, listed in (
+            ({"severity": "critical", "cvss": 9.8}, "9.8 Critical", 9.8), ({"severity": "critical"}, "Critical", None),
+            ({"severity": "unknown", "cvss": 9.8}, None, None), (None, None, None),
+        ):
+            with self.subTest(template=template):
+                data = {"meta": {}, "epss": {}, "kev": {}, "nuclei": {entry["cve"]: template} if template else {},
+                        "repo_meta": {}, "related": {}, "lastmod": {entry["cve"]: "2026-10-06"}, "today": "2026-10-06"}
+                self.assertEqual(re.findall(r'<p class="rating">([^<]*)</p>', build_pages.page(entry, data)), [page] if page else [])
+                block = build_pages.hub_pages([entry], data)["pages"]["CVE-2018-10xxx.html"]
+                self.assertEqual('<span class="score is-high">9.8</span>' in block, listed == 9.8)
+                row = {"cve": entry["cve"]}
+                build_site.describe([row], [entry], {}, data["nuclei"])
+                self.assertEqual(row, {"cve": entry["cve"], "title": "Widget flaw", "cvss": listed})
+
+    def test_vectors_drop_undefined_metrics_and_can_break(self) -> None:
+        base = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        self.assertEqual(build_pages.vector_text("AV:N/AC:L/Au:N/C:P/I:P/A:P"), "AV:N/AC:L/Au:N/C:P/I:P/A:P")
+        self.assertEqual(build_pages.vector_text(base), base.replace("/", "/<wbr>"))
+        self.assertEqual(build_pages.vector_text(base + "/E:X/RL:X/MAV:X"), base.replace("/", "/<wbr>"))
+        self.assertEqual(build_pages.vector_text(base + "/E:H"), (base + "/E:H").replace("/", "/<wbr>"))
+        self.assertEqual(build_pages.vector_text(None), "")
+        self.assertNotIn("<b>", build_pages.vector_text("<b>"))
+
+    def test_long_lists_fold_after_their_first_rows(self) -> None:
+        for count, folded in ((25, 0), (26, 1), (60, 35)):
+            with self.subTest(count=count):
+                # Two repositories share every star count, so ties need their order too.
+                links = [f"https://github.com/owner/poc-{number:02}" for number in range(count)]
+                stars = {f"owner/poc-{number:02}": [number // 2, "2026-01-01"] for number in range(count)}
+                entry = {"cve": "CVE-2026-1234", "desc": "Widget flaw", "poc": links}
+                markup = build_pages.page(entry, {"meta": {}, "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": stars, "related": {},
+                                                  "lastmod": {entry["cve"]: "2026-10-06"},
+                                                  "archives": {links[0]: {"files": [saved_file(raw_file("a.py", "owner/poc-00"))]}}})
+                self.assertIn(f"<h2>{count} public exploits</h2>", markup)
+                shown, _, rest = markup.partition('<details class="rest">')
+                order = sorted(links, key=lambda link: (-stars[link[19:]][0], link))
+                rows = r'<li><span class="poc-name"><a href="([^"]+)"'
+                self.assertEqual(re.findall(rows, shown) + re.findall(rows, rest), order)
+                self.assertEqual(len(re.findall(rows, rest)), folded)
+                self.assertEqual(rest.startswith(f"<summary>{folded} more</summary>"), folded > 0)
+                self.assertEqual(markup.count('<details class="sources"'), 1)
+
+    def test_exploits_are_grouped_by_the_source_that_publishes_them(self) -> None:
+        entry = {"cve": "CVE-2026-1234", "desc": "Widget flaw", "edb": ["https://www.exploit-db.com/exploits/50592"],
+                 "msf": ["https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/multi/http/widget.rb"],
+                 "poc": ["https://github.com/owner/poc", "https://packetstormsecurity.com/files/1/widget.html",
+                         "https://web.archive.org/web/20240101120000/https://github.com/owner/gone",
+                         "https://gist.github.com/owner/0123"]}
+        data = {"meta": {}, "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {},
+                "lastmod": {entry["cve"]: "2026-10-06"}}
+
+        def groups() -> list:
+            return [(re.sub(r"<[^>]+>", "", name), re.findall(r'target="_blank"[^>]*>([^<]+)</a></span>', rows))
+                    for name, rows in re.findall(r'<section class="group"><h3>(.*?)</h3>(.*?)</section>', build_pages.page(entry, data))]
+
+        self.assertEqual(groups(), [
+            ("Metasploit 1", ["exploits/multi/http/widget.rb"]), ("Exploit-DB 1", ["EDB-50592"]),
+            ("GitHub 3", ["gist.github.com/owner/0123", "owner/gone", "owner/poc"]),
+            ("Other sites 1", ["packetstormsecurity.com/files/1/widget.html"])])
+        # A single source needs no count beside the page's own.
+        entry = {"cve": "CVE-2026-1234", "poc": ["https://github.com/owner/poc"]}
+        self.assertEqual(groups(), [("GitHub", ["owner/poc"])])
+
+    def test_neutral_cve_references_are_nofollow_and_unnamed(self) -> None:
         poc = "https://github.com/owner/poc"
         attachment = "https://github.com/user-attachments/files/24473682/environment_newline_injection.sh"
         rfc = "https://www.rfc-editor.org/rfc/rfc9110"
@@ -377,34 +600,37 @@ class AssessmentRenderingTests(unittest.TestCase):
                 "repo_meta": {}, "related": {}, "lastmod": {entry["cve"]: "2026-10-29"}}
         markup = build_pages.page(entry, data)
         self.assertNotIn("Security advisories", markup)
-        references = markup.split("<h2>CVE references</h2>", 1)[1].split("</ul>", 1)[0]
+        references = markup.split("<h2>16 CVE references</h2>", 1)[1].split("</ul>", 1)[0]
         self.assertEqual(re.findall(r'<li><a href="([^"]+)" rel="([^"]+)" target="_blank">[^<]*</a>'
-                                    r'<span title="([^"]*)">([A-Z]+)</span></li>', references), [
-            ("https://archive.example/untagged", "nofollow noopener", "Reference", "REFERENCE"),
-            ("https://blog.example/analysis", "nofollow noopener", "Reference", "REFERENCE"),
-            ("https://cert.example/notes/1234", "noopener", "Advisory", "ADVISORY"),
-            ("https://cna.example/record", "nofollow noopener", "CVE Record", "REFERENCE"),
-            (ghsa, "noopener", "GitHub Advisory", "ADVISORY"),
-            (attachment, "nofollow noopener", "Exploit", "REFERENCE"),
-            (product, "nofollow noopener", "Product, CVE Record", "REFERENCE"),
-            (commit, "noopener", "Patch, Exploit", "PATCH"),
-            (issue, "nofollow noopener", "Issue Tracking", "REFERENCE"),
-            (release, "nofollow noopener", "Release Notes", "REFERENCE"),
-            ("https://lists.example/thread", "noopener", "Third Party Advisory, Exploit", "ADVISORY"),
-            ("https://research.example/report", "noopener", "Third Party Advisory, CVE Record", "ADVISORY"),
-            ("https://research.example/reproduction", "nofollow noopener", "Exploit, CVE Record", "REFERENCE"),
-            ("https://vendor.example/advisory", "noopener", "Vendor Advisory, Patch, Exploit", "VENDOR"),
-            ("https://vendor.example/workaround", "noopener", "Mitigation", "ADVISORY"),
-            (rfc, "nofollow noopener", "Exploit", "REFERENCE"),
+                                    r'(?:<span title="([^"]*)">([A-Z][a-z]+)</span>)?</li>', references), [
+            ("https://archive.example/untagged", "nofollow noopener", "", ""),
+            ("https://blog.example/analysis", "nofollow noopener", "", ""),
+            ("https://cert.example/notes/1234", "noopener", "Advisory", "Advisory"),
+            ("https://cna.example/record", "nofollow noopener", "", ""),
+            (ghsa, "noopener", "GitHub Advisory", "Advisory"),
+            (attachment, "nofollow noopener", "", ""),
+            (product, "nofollow noopener", "", ""),
+            (commit, "noopener", "Patch, Exploit", "Patch"),
+            (issue, "nofollow noopener", "", ""),
+            (release, "nofollow noopener", "", ""),
+            ("https://lists.example/thread", "noopener", "Third Party Advisory, Exploit", "Advisory"),
+            ("https://research.example/report", "noopener", "Third Party Advisory, CVE Record", "Advisory"),
+            ("https://research.example/reproduction", "nofollow noopener", "", ""),
+            ("https://vendor.example/advisory", "noopener", "Vendor Advisory, Patch, Exploit", "Vendor"),
+            ("https://vendor.example/workaround", "noopener", "Mitigation", "Advisory"),
+            (rfc, "nofollow noopener", "", ""),
         ])
         # The listed PoC keeps its own section and count, and is not repeated as a reference.
         self.assertIn("<title>CVE-2026-1234: 1 public PoC exploit | PoC Index</title>", markup)
-        self.assertIn(f'<h2>Proof-of-concept exploits (1)</h2><ul class="cve-links"><li><a href="{poc}" '
-                      'rel="nofollow noopener" target="_blank">owner/poc</a>', markup)
+        self.assertIn('<h2>1 public exploit</h2>\n<section class="group"><h3>GitHub</h3><ul class="cve-links"><li>'
+                      f'<span class="poc-name"><a href="{poc}" rel="nofollow noopener" target="_blank">owner/poc</a></span>', markup)
 
     def test_ibm_assessment_names_its_scorer(self) -> None:
         row = ["3.0", 7.1, "HIGH", "", "psirt@us.ibm.com", "Secondary"]
         self.assertEqual(build_pages.assessor(row), "IBM")
+        for address, name in (("nvd@nist.gov", "NVD"), ("ics-cert@hq.dhs.gov", "ICS-CERT"), ("psirt@paloaltonetworks.com", "Palo Alto Networks"),
+                              ("security@zyxel.com", "Zyxel"), ("security@f5.com", "F5"), ("8254265b-2729-46b6-b9e3-3dfca2d5bfca", "CNA")):
+            self.assertEqual(build_pages.assessor([*row[:4], address, "Secondary"]), name)
 
 
 class RepositoryMetadataTests(unittest.TestCase):
@@ -416,12 +642,11 @@ class RepositoryMetadataTests(unittest.TestCase):
             "owner/cve-2021-1675": [0, "2026-10-21"],
             "nemo-wq/printnightmare-cve-2021-34527": [177, "2021-06-29"],
         })
-        self.assertLess(row.index(alias), row.index(named))
-        self.assertLess(row.index(named), row.index(unknown))
+        self.assertEqual([re.search(r'href="([^"]+)"', markup).group(1) for markup in row], [alias, named, unknown])
 
     def test_repository_advisories_do_not_inherit_repository_metadata(self) -> None:
         url = "https://github.com/vendor/project/security/advisories/GHSA-1234"
-        row = build_pages.link_rows([url], {"vendor/project": [5000, "2026-10-06"]})
+        row, = build_pages.link_rows([url], {"vendor/project": [5000, "2026-10-06"]})
         self.assertIn(f'href="{url}"', row)
         self.assertNotIn("★", row)
         self.assertIsNone(build_pages.owner_of(url))
@@ -431,20 +656,30 @@ class RepositoryMetadataTests(unittest.TestCase):
         for suffix in ("", "/blob/main/poc.py", "/tree/main", ".git"):
             url = f"https://github.com/Owner/Repo{suffix}"
             with self.subTest(url=url):
-                row = build_pages.link_rows([url], metadata)
+                row, = build_pages.link_rows([url], metadata)
                 self.assertIn(f'href="{url}"', row)
-                self.assertIn("Repo stars 123★ · pushed 2026-10-06", row)
+                self.assertIn('<span class="poc-stars">123 <span class="star">★</span></span>'
+                              '<span class="poc-age" title="Last push">2026-10-06</span>', row)
 
     def test_pinned_file_links_show_distinct_filenames(self) -> None:
         revision = "a6f10a8397f0460c8b8cadab7676b0b433fae9d9"
         base = f"https://github.com/ananyadwivedi1010/INE_Assignment/blob/{revision}/scripts/"
         row = build_pages.link_rows([base + "validate_cgi_handling.py", base + "validate_traversal.py"], {})
-        self.assertIn(">INE_Assignment/scripts/validate_cgi_handling.py</a>", row)
-        self.assertIn(">INE_Assignment/scripts/validate_traversal.py</a>", row)
+        self.assertIn(">ananyadwivedi1010/INE_Assignment/scripts/validate_cgi_handling.py</a>", row[0])
+        self.assertIn(">ananyadwivedi1010/INE_Assignment/scripts/validate_traversal.py</a>", row[1])
+
+    def test_a_linked_file_is_named_by_its_place_in_the_repository(self) -> None:
+        for link, label in (("owner/poc/blob/main/Online%20Exam/xss.md", "owner/poc/Online Exam/xss.md"),
+                            ("owner/poc/tree/master/cve", "owner/poc/cve"), ("owner/poc/tree/main", "owner/poc"),
+                            ("owner/poc", "owner/poc"), ("owner/poc/issues/7", "owner/poc/issues/7"),
+                            ("owner/poc/blob/main/%3Cb%3E.md", "owner/poc/&lt;b&gt;.md")):
+            row, = build_pages.link_rows([f"https://github.com/{link}"], {})
+            with self.subTest(link=link):
+                self.assertIn(f'<a href="https://github.com/{link}" rel="nofollow noopener" target="_blank">{label}</a>', row)
 
     def test_links_without_repository_metadata_are_still_rendered(self) -> None:
         url = "https://example.com/advisory"
-        row = build_pages.link_rows([url], {})
+        row, = build_pages.link_rows([url], {})
         self.assertIn(f'href="{url}"', row)
         self.assertNotIn("★", row)
 
@@ -467,18 +702,17 @@ class WaybackTests(unittest.TestCase):
         markup = self.render(entry, {self.URL: {"url": self.SNAPSHOT, "timestamp": self.STAMP}},
                              meta={entry["cve"]: {"advisories": [[advisory, ["Vendor Advisory"]]]}})
         self.assertIn(
-            'Repo metadata unavailable · '
-            f'<a class="wayback is-snapshot" href="{self.SNAPSHOT}" target="_blank" rel="nofollow noopener" '
+            f'<div class="poc-archive"><a class="wayback is-snapshot" href="{self.SNAPSHOT}" target="_blank" rel="nofollow noopener" '
             'title="Wayback Machine page snapshot, captured 2025-10-21 09:30 UTC" '
-            'aria-label="snapshot of owner/poc on the Wayback Machine, captured 2025-10-21 09:30 UTC">snapshot</a>', markup)
+            'aria-label="snapshot of owner/poc on the Wayback Machine, captured 2025-10-21 09:30 UTC">snapshot</a></div>', markup)
         self.assertIn(
-            f'<span><a class="wayback is-lookup" href="https://web.archive.org/web/*/{other}" target="_blank" '
+            f'<div class="poc-archive"><a class="wayback is-lookup" href="https://web.archive.org/web/*/{other}" target="_blank" '
             'rel="nofollow noopener" title="Search the Wayback Machine for captures; none confirmed" '
-            f'aria-label="find archive of {other} on the Wayback Machine">find archive</a></span>', markup)
+            'aria-label="find archive of EDB-50592 on the Wayback Machine">find archive</a></div>', markup)
         # The original stays the PoC link, counts are unchanged and advisories are not PoCs.
-        self.assertIn(f'<li><a href="{self.URL}" rel="nofollow noopener" target="_blank">owner/poc</a>', markup)
+        self.assertIn(f'<li><span class="poc-name"><a href="{self.URL}" rel="nofollow noopener" target="_blank">owner/poc</a></span>', markup)
         self.assertIn("<title>CVE-2026-1234: 2 public PoC exploits | PoC Index</title>", markup)
-        advisories = markup.split("<h2>CVE references</h2>", 1)[1].split("</ul>", 1)[0]
+        advisories = markup.split("<h2>1 CVE reference</h2>", 1)[1].split("</ul>", 1)[0]
         self.assertIn(f'href="{advisory}"', advisories)
         self.assertNotIn("wayback", advisories)
         self.assertNotIn("web.archive.org/save", markup)
@@ -560,27 +794,39 @@ class WaybackTests(unittest.TestCase):
         markup = self.render(entry, {original: {"url": fallback, "timestamp": "20240101120000"}},
                              {"owner/gone-poc": [50, "2024-01-01"], "owner/live": [10, "2026-10-01"]})
         stamp = ('<span class="wayback is-archived" title="Wayback Machine page snapshot captured 2024-01-01 12:00 UTC, '
-                 'linked in place of the original" aria-hidden="true">ARCHIVED</span>')
-        rows = re.findall(r'<li><a href="([^"]*)"([^>]*)>([^<]*)</a>(?:<span>(.*?)</span>)?</li>', markup)
+                 'linked in place of the original" aria-hidden="true">archived</span>')
+        rows = re.findall(r'<li><span class="poc-name"><a href="([^"]*)"([^>]*)>([^<]*)</a>(.*?)</span>'
+                          r'<div class="poc-archive">(.*?)</div>(.*?)</li>', markup)
+        cells = ('<span class="poc-stars">{} <span class="star">★</span></span><span class="poc-age" title="Last push">{}</span>')
         # Ranked, named and measured as the original, linked to the snapshot.
-        self.assertEqual(rows[:3], [
-            (fallback, ' rel="nofollow noopener" target="_blank" '
-                       'aria-label="owner/gone-poc, archived page snapshot captured 2024-01-01 12:00 UTC"',
-             "owner/gone-poc", f"Repo stars 50★ · pushed 2024-01-01 · {stamp}"),
-            (live, ' rel="nofollow noopener" target="_blank"', "owner/live",
-             "Repo stars 10★ · pushed 2026-10-01 · "
-             f'<a class="wayback is-lookup" href="https://web.archive.org/web/*/{live}" target="_blank" rel="nofollow noopener" '
-             'title="Search the Wayback Machine for captures; none confirmed" '
-             'aria-label="find archive of owner/live on the Wayback Machine">find archive</a>'),
+        self.assertEqual(rows, [
             (f"https://web.archive.org/web/20240101120000/{collection}",
              ' rel="noopener" target="_blank" aria-label="linux/kernelctf/CVE-2024-26642_lts, archived page snapshot '
              'captured 2024-01-01 12:00 UTC"',
-             "linux/kernelctf/CVE-2024-26642_lts", f"google/security-research · Repo metadata unavailable · {stamp}"),
+             "linux/kernelctf/CVE-2024-26642_lts", '<span class="poc-tag">google/security-research</span>', stamp, ""),
+            (fallback, ' rel="nofollow noopener" target="_blank" '
+                       'aria-label="owner/gone-poc, archived page snapshot captured 2024-01-01 12:00 UTC"',
+             "owner/gone-poc", "", stamp, cells.format(50, "2024-01-01")),
+            (live, ' rel="nofollow noopener" target="_blank"', "owner/live", "",
+             f'<a class="wayback is-lookup" href="https://web.archive.org/web/*/{live}" target="_blank" rel="nofollow noopener" '
+             'title="Search the Wayback Machine for captures; none confirmed" '
+             'aria-label="find archive of owner/live on the Wayback Machine">find archive</a>', cells.format(10, "2026-10-01")),
         ])
         self.assertNotIn(f'href="{original}"', markup)
         self.assertNotIn(f'href="{collection}"', markup)
         self.assertNotIn("/web/*/https://web.archive.org", markup)
         self.assertIn("3 public PoC exploits", markup)
+
+    def test_one_file_saved_at_two_commits_is_told_apart_by_them(self) -> None:
+        def names(*files: str) -> list:
+            archives = {self.URL: {"files": [saved_file(file) for file in files]}}
+            return re.findall(r'aria-label="([^"]*) of owner/poc, [^"]*">(?:<span>([^<]*)</span> )?([^<]+)</a>',
+                              build_pages.source_files(self.URL, "owner/poc", archives))
+        # A name read aloud starts with what is shown.
+        self.assertEqual(names(raw_file("poc.py"), raw_file("poc.py", commit="f" * 40)),
+                         [("0123456 poc.py", "0123456", "poc.py"), ("fffffff poc.py", "fffffff", "poc.py")])
+        self.assertEqual(names(raw_file("poc.py"), raw_file("run.sh", commit="f" * 40)),
+                         [("poc.py at commit 0123456", "", "poc.py"), ("run.sh at commit fffffff", "", "run.sh")])
 
     def test_cve_pages_disclose_saved_files_beside_snapshots_and_lookups(self) -> None:
         pending = "https://github.com/Owner/Other-PoC"
@@ -599,7 +845,7 @@ class WaybackTests(unittest.TestCase):
             newest["original"]: {"url": newest["url"], "timestamp": newest["timestamp"]},
         })
         self.assertIn(
-            'aria-label="snapshot of owner/poc on the Wayback Machine, captured 2025-10-21 09:30 UTC">snapshot</a></span>'
+            'aria-label="snapshot of owner/poc on the Wayback Machine, captured 2025-10-21 09:30 UTC">snapshot</a>'
             f'<details class="sources" style="--files:2" data-sources="{self.URL}"><summary title="{self.FILES_TITLE}" '
             'aria-label="2 files saved from owner/poc">2 files</summary><div class="sources-list">'
             f'<a href="{newest["url"]}" target="_blank" rel="nofollow noopener" '
@@ -608,18 +854,18 @@ class WaybackTests(unittest.TestCase):
             f'<a href="{spaced["url"]}" target="_blank" rel="nofollow noopener" '
             'title="Wayback Machine capture of src/exploit one.py at commit 0123456, 2026-10-22 16:10 UTC" '
             'aria-label="src/exploit one.py at commit 0123456 of owner/poc, Wayback Machine capture 2026-10-22 16:10 UTC">'
-            "src/exploit one.py</a></div></details></li>", markup)
+            "src/exploit one.py</a></div></details></div></li>", markup)
         self.assertNotIn("20261021120000", markup)
         self.assertIn(
-            f'find archive</a></span><details class="sources" style="--files:1" data-sources="{pending}">'
+            f'find archive</a><details class="sources" style="--files:1" data-sources="{pending}">'
             f'<summary title="{self.FILES_TITLE}" aria-label="1 file saved from Owner/Other-PoC">1 file</summary>', markup)
         self.assertIn(
-            f'find archive</a></span><details class="sources" style="--files:1" data-sources="{report}">'
-            f'<summary title="Wayback Machine capture of the report JSON" aria-label="1 file saved from {report}">1 file</summary>'
+            f'find archive</a><details class="sources" style="--files:1" data-sources="{report}">'
+            f'<summary title="Wayback Machine capture of the report JSON" aria-label="1 file saved from hackerone.com/reports/123456">1 file</summary>'
             f'<div class="sources-list"><a href="{report_json["url"]}" target="_blank" rel="nofollow noopener" '
             'title="Wayback Machine capture of 123456.json, the report JSON, 2026-10-22 16:10 UTC" '
-            f'aria-label="123456.json, the report JSON of {report}, Wayback Machine capture 2026-10-22 16:10 UTC">'
-            "123456.json</a></div></details></li>", markup)
+            'aria-label="123456.json, the report JSON of hackerone.com/reports/123456, Wayback Machine capture 2026-10-22 16:10 UTC">'
+            "123456.json</a></div></details></div></li>", markup)
         # Saved files are no PoCs of their own, and nothing saved is looked up again.
         self.assertIn("<title>CVE-2026-1234: 3 public PoC exploits | PoC Index</title>", markup)
         self.assertEqual(markup.count('class="wayback '), 3)
@@ -733,7 +979,7 @@ class WaybackTests(unittest.TestCase):
                     self.URL: {"files": [listed, helper]},
                     listed["original"]: {"url": listed["url"], "timestamp": listed["timestamp"]}}
         markup = self.render(entry, archives)
-        self.assertIn('linked in place of the original" aria-hidden="true">ARCHIVED</span></span>'
+        self.assertIn('linked in place of the original" aria-hidden="true">archived</span>'
                       f'<details class="sources" style="--files:1" data-sources="{fallback}"><summary', markup)
         self.assertIn(f'<a href="{exploit["url"]}" target="_blank" rel="nofollow noopener" '
                       'title="Wayback Machine capture of exploit.c at commit 0123456, 2026-10-22 16:10 UTC" '

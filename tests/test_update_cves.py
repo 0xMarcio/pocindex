@@ -1730,7 +1730,7 @@ class PublishedLinkDeduplicationTests(unittest.TestCase):
             "ordinary description text",
         ]
         block = "\n".join(f"- {url}" for url in [*invalid, *valid])
-        self.assertEqual(build_site.collect_links(block), valid)
+        self.assertEqual(build_site.collect_links(block), [*valid[:2], "https://example.com/CaseSensitive"])
 
     def test_unverified_reference_is_not_a_poc(self) -> None:
         cve_id = "CVE-2024-41968"

@@ -30,24 +30,24 @@ SHARED = "https://github.com/owner/CVE-2026-21589"
 # Published order. Sorting either list by stars or by date would change it.
 LANDED = [
     {"cve": "CVE-2024-26642", "url": KERNELCTF + "mitigation", "name": "CVE-2024-26642_mitigation", "stars": 5000,
-     "desc": "nf_tables", "released": "2026-10-06T23:30:00-02:00", "basis": "commit", "kev": False,
+     "desc": "nf_tables", "title": "nf_tables", "cvss": 0.0, "released": "2026-10-06T23:30:00-02:00", "basis": "commit", "kev": False,
      "page": "/CVE-2024-26642", "landed": True, "source": "github.com", "artifact": True},
     {"cve": "CVE-2026-21589", "url": SHARED, "name": "CVE-2026-21589", "stars": 5,
-     "desc": "Atlassian's <b>file read</b>", "released": "2026-10-06T15:51:43Z", "basis": "commit", "kev": True,
+     "desc": "Atlassian's <b>file read</b>", "title": "Atlassian's <b>file read</b>", "cvss": 9.8, "released": "2026-10-06T15:51:43Z", "basis": "commit", "kev": True,
      "page": "/CVE-2026-21589", "landed": True, "source": "github.com", "artifact": False},
     {"cve": "CVE-2021-44228", "url": "https://www.exploit-db.com/exploits/50592", "name": "50592", "stars": 4682,
-     "desc": "log4j", "released": "2026-10-05", "basis": "source", "kev": True,
+     "desc": "log4j", "title": "log4j", "cvss": 10.0, "released": "2026-10-05", "basis": "source", "kev": True,
      "page": "/CVE-2021-44228", "landed": True, "source": "www.exploit-db.com", "artifact": True},
 ]
 TRENDING = [
-    {"cve": "CVE-2026-21589", "url": SHARED, "name": "CVE-2026-21589", "stars": 5, "desc": "Atlassian",
+    {"cve": "CVE-2026-21589", "url": SHARED, "name": "CVE-2026-21589", "stars": 5, "desc": "Atlassian", "title": "Atlassian", "cvss": 9.8, "about": "Atlassian <file> read, proven",
      "pushed": "2026-10-06T15:51:43Z", "released": "2026-10-06T15:51:43Z", "basis": "commit", "score": 0.4,
      "trending": True, "kev": True, "page": "/CVE-2026-21589"},
     {"cve": "CVE-2026-24061", "url": "https://github.com/owner/CVE-2026-24061", "name": "CVE-2026-24061",
-     "stars": 1250, "desc": "telnetd", "pushed": "2026-10-03T16:24:22Z", "released": "2026-03-08T11:25:39Z",
+     "stars": 1250, "desc": "telnetd", "title": "telnetd", "cvss": None, "about": "", "pushed": "2026-10-03T16:24:22Z", "released": "2026-03-08T11:25:39Z",
      "basis": "commit", "score": 0.3, "trending": True, "kev": False, "page": "/CVE-2026-24061"},
-    {"cve": "CVE-2026-99999", "url": "https://github.com/owner/unpublished", "name": "unpublished", "stars": 40,
-     "desc": "", "pushed": None, "released": None, "basis": "unknown", "score": 0.2, "trending": True,
+    {"cve": "CVE-2026-99999", "url": "https://github.com/owner/unpublished/blob/main/run.py", "name": "unpublished", "stars": 40,
+     "artifact": True, "desc": "", "pushed": None, "released": None, "basis": "unknown", "score": 0.2, "trending": True,
      "kev": False, "page": "/CVE-2026-99999"},
 ]
 FEED = {"generated": "2026-10-07T09:00:00+00:00", "total_cves": 5, "with_pocs": 5,
@@ -73,6 +73,7 @@ const document = {
   querySelector(selector) {
     if (!elements.has(selector)) elements.set(selector, {
       value: '', innerHTML: '', textContent: selector === '[data-stat-pocs]' ? String(input.indexed.length) : '',
+      getAttribute: () => null,
       addEventListener() {}, setAttribute() {}, querySelectorAll: () => []
     });
     return elements.get(selector);
@@ -88,7 +89,6 @@ const context = vm.createContext({
     url === '/trending_poc.json' ? input.feed
     : url === '/CVE_list.json' ? input.indexed
     : url === '/kev.json' ? input.kev
-    : url === '/archives.json' ? input.archives || {}
     : {} })
 });
 vm.runInContext(fs.readFileSync(input.script, 'utf8'), context);
@@ -115,14 +115,13 @@ report();
 """
 
 
-def browser(feed: dict, archives: dict | None = None) -> dict:
-    """What logic.js shows once the feed, and any archive index, arrives, then
-    for each switch value."""
+def browser(feed: dict) -> dict:
+    """What logic.js shows once the feed arrives, then for each switch value."""
     node = shutil.which("node")
     if node is None:
         raise unittest.SkipTest("node renders the browser lists")
     payload = {"script": str(ROOT / "docs" / "logic.js"), "feed": feed, "now": NOW.isoformat(),
-               "archives": archives, "indexed": INDEXED, "kev": KEV}
+               "indexed": INDEXED, "kev": KEV}
     done = subprocess.run([node, "-e", HARNESS], input=json.dumps(payload), capture_output=True,
                           text=True, timeout=60)
     if done.returncode:
@@ -138,10 +137,14 @@ def as_browser(markup: str) -> str:
 def cells(markup: str) -> list[dict]:
     rows = []
     for row in re.findall(r'<div class="trend-row">(.*?)</div>', markup):
-        stars = re.search(r'<span class="trend-stars[^"]*"[^>]*>(.*?)</span><(?:span|time) class="trend-age"', row).group(1)
+        cve, title = re.search(r'<(?:a|span) class="entry"[^>]*><b>([^<]*)</b><span>([^<]*)</span></(?:a|span)>', row).groups()
+        score = re.search(r'<span class="score[^"]*">([^<]*)(<span class="kev">Exploited</span>)?</span>', row)
         href, name = re.search(r'<a class="trend-name" href="([^"]*)"[^>]*>([^<]*)</a>', row).groups()
-        rows.append({"href": html.unescape(href), "name": html.unescape(name),
-                     "stars": re.sub(r"<[^>]+>", "", stars), "kev": 'class="trend-kev"' in row,
+        about = re.search(r'<span class="trend-about">([^<]*)</span>', row)
+        stars = re.search(r'<span class="trend-stars">(.*?)</span><(?:span|time) class="trend-age"', row).group(1)
+        rows.append({"cve": cve, "title": html.unescape(title), "score": score[1], "kev": bool(score[2]),
+                     "href": html.unescape(href), "name": html.unescape(name),
+                     "about": html.unescape(about[1]) if about else "", "stars": re.sub(r"<[^>]+>", "", stars),
                      "date": re.search(r'<(?:span|time) class="trend-age"[^>]*>([^<]*)</(?:span|time)>', row).group(1)})
     return rows
 
@@ -180,7 +183,7 @@ class HomepageListTests(unittest.TestCase):
             build_site.write_json(output, feed, indent=2)
             self.assertIn('data-feed-digest="' + hashlib.sha256(output.read_bytes()).hexdigest() + '"', page)
         self.assertIn('<nav class="years" data-years', page)
-        self.assertIn('<a href="/2026">2026</a>', page)
+        self.assertIn('<a href="/2026">2026 <span>3</span></a>', page)
 
     def test_refresh_timestamp_and_file_digests_validate_at_publication(self) -> None:
         generated = datetime.fromisoformat("2026-10-07T09:00:00.123456+00:00")
@@ -215,14 +218,14 @@ class HomepageListTests(unittest.TestCase):
     def test_relative_dates_preserve_release_update_and_timestamp_precision(self) -> None:
         landed, trending = cells(self.views["LANDED"]["rows"]), cells(self.views["TRENDING"]["rows"])
         self.assertEqual([row["date"] for row in landed], ["7 hours ago", "17 hours ago", "2 days ago"])
-        self.assertEqual([row["date"] for row in trending], ["17 hours ago", "3 days ago", "N/A"])
+        self.assertEqual([row["date"] for row in trending], ["17 hours ago", "3 days ago", ""])
         self.assertEqual([self.views[mode]["date"] for mode in ("initial", "TRENDING", "RECENT")],
-                         ["RELEASED", "UPDATED", "RELEASED"])
+                         ["Released", "Updated", "Released"])
         self.assertIn('title="2026-10-07 01:30:00.000 UTC"', self.views["LANDED"]["rows"])
         self.assertIn('title="2026-10-05 UTC (time unavailable)"', self.views["LANDED"]["rows"])
 
     def test_relative_age_boundaries_match_in_browser_and_prerender(self) -> None:
-        cases = [(None, "N/A"), ("invalid", "N/A"), ("2026-02-30", "N/A"), ("2026-10-08T00:00:00Z", "just now"),
+        cases = [(None, ""), ("invalid", ""), ("2026-02-30", ""), ("2026-10-08T00:00:00Z", "just now"),
                  ("2026-10-07T08:59:01Z", "just now"), ("2026-10-07T08:59:00Z", "1 minute ago"),
                  ("2026-10-07T08:01:00", "59 minutes ago"), ("2026-10-07T08:00:00Z", "1 hour ago"),
                  ("2026-10-07 08:00:00", "1 hour ago"),
@@ -233,14 +236,31 @@ class HomepageListTests(unittest.TestCase):
         self.assertEqual(markup, as_browser(build_pages.trend_rows(items, True, NOW)))
         self.assertEqual([row["date"] for row in cells(markup)], [label for _, label in cases])
 
-    def test_artifacts_show_host_repository_stars_and_keep_their_variant_or_host(self) -> None:
-        landed = cells(self.views["LANDED"]["rows"])
-        self.assertEqual([(row["name"], row["stars"], row["kev"]) for row in landed], [
-            ("CVE-2024-26642_mitigation", "5.0k ★", False), ("CVE-2026-21589", "5 ★", True),
-            ("exploit-db.com/50592", "N/A", True)])
-        self.assertIn('title="Repository stars: google/security-research"', self.views["LANDED"]["rows"])
-        self.assertEqual(cells(self.views["TRENDING"]["rows"])[1]["stars"], "1.3k ★")
+    def test_rows_name_the_flaw_its_score_and_whose_exploit_it_is(self) -> None:
+        landed, trending = cells(self.views["LANDED"]["rows"]), cells(self.views["TRENDING"]["rows"])
+        fields = ("cve", "title", "score", "kev", "name", "about", "stars")
+        self.assertEqual([tuple(row[field] for field in fields) for row in landed], [
+            # A zero is a score, and one file of a shared repository keeps its own name.
+            ("CVE-2024-26642", "nf_tables", "0.0", False, "google/security-research", "CVE-2024-26642_mitigation", "5.0k ★"),
+            ("CVE-2026-21589", "Atlassian's <b>file read</b>", "9.8", True, "owner/CVE-2026-21589", "", "5 ★"),
+            # Stars belong to repositories; another site's exploit has none.
+            ("CVE-2021-44228", "log4j", "10.0", True, "exploit-db.com/exploits/50592", "", "")])
+        self.assertEqual([tuple(row[field] for field in fields) for row in trending], [
+            ("CVE-2026-21589", "Atlassian", "9.8", True, "owner/CVE-2026-21589", "Atlassian <file> read, proven", "5 ★"),
+            ("CVE-2026-24061", "telnetd", "", False, "owner/CVE-2026-24061", "", "1.3k ★"),
+            # The repository's own name says nothing twice.
+            ("CVE-2026-99999", "", "", False, "owner/unpublished", "", "40 ★")])
         self.assertIn("Atlassian&#39;s &lt;b&gt;file read&lt;/b&gt;", self.views["LANDED"]["rows"])
+        self.assertIn("Atlassian &lt;file&gt; read, proven", self.views["TRENDING"]["rows"])
+
+    def test_only_scores_of_nine_and_up_stand_out_in_both_renders(self) -> None:
+        # Two templates carry a second decimal, where the languages round a tie apart.
+        items = [{**LANDED[0], "cvss": score} for score in (None, 0.0, 8.25, 8.35, 8.9, 9.0, 9.88, 10.0)]
+        markup = browser({**FEED, "landed": items})["initial"]["rows"]
+        self.assertEqual(markup, as_browser(build_pages.trend_rows(items, True, NOW)))
+        self.assertEqual(re.findall(r'<span class="score( is-high)?">([\d.]*)</span>', markup),
+                         [("", ""), ("", "0.0"), ("", "8.3"), ("", "8.3"), ("", "8.9"), (" is-high", "9.0"),
+                          (" is-high", "9.9"), (" is-high", "10.0")])
 
     def test_whitespace_artifact_name_falls_back_to_url_in_both_renders(self) -> None:
         url = "https://example.org/%20"
@@ -250,7 +270,7 @@ class HomepageListTests(unittest.TestCase):
         prerendered = build_pages.trend_rows(feed["landed"], True, NOW)
         rendered = browser(feed)["initial"]["rows"]
         self.assertEqual(rendered, as_browser(prerendered))
-        self.assertEqual(cells(rendered)[0]["name"], url)
+        self.assertEqual(cells(rendered)[0]["name"], "example.org/%20")
 
     def test_switch_starts_on_just_landed_and_trending_waits_for_the_feed(self) -> None:
         page = build_pages.homepage(INDEXED, {}, FEED)
@@ -262,68 +282,22 @@ class HomepageListTests(unittest.TestCase):
         self.assertEqual([self.views[mode]["pressed"] for mode in ("initial", "TRENDING", "RECENT")],
                          [["true", "false"], ["false", "true"], ["true", "false"]])
 
-    def test_wayback_snapshots_and_lookups_match_in_browser_and_prerender(self) -> None:
-        stamp = "20261006160000"
-        archives = {
-            SHARED: {"url": f"https://web.archive.org/web/{stamp}/{SHARED}", "timestamp": stamp},
-            LANDED[2]["url"]: {"url": f"https://web.archive.org/web/{stamp}/{LANDED[2]['url']}",
-                               "timestamp": stamp},
-            # Another path on the same host is not this link's snapshot.
-            KERNELCTF + "mitigation": {"url": f"https://web.archive.org/web/{stamp}/{KERNELCTF}other", "timestamp": stamp},
-        }
-        views = browser(FEED, archives)
-        landed = build_pages.trend_rows(LANDED, True, NOW, archives)
-        self.assertEqual(views["initial"]["rows"], as_browser(landed))
-        self.assertEqual(views["TRENDING"]["rows"], as_browser(build_pages.trend_rows(TRENDING, False, NOW, archives)))
-        self.assertIn(landed, build_pages.homepage(INDEXED, {}, FEED, NOW, archives))
-        self.assertEqual(landed.count('class="wayback is-snapshot"'), 2)
-        self.assertIn(f'<a class="wayback is-lookup" href="https://web.archive.org/web/*/{KERNELCTF}mitigation"', landed)
-        self.assertIn('aria-label="snapshot of CVE-2026-21589 on the Wayback Machine, captured 2026-10-06 16:00 UTC"', landed)
-        # Everything else in the rows reads as it does without archives.
-        self.assertEqual(cells(views["initial"]["rows"]), cells(self.views["LANDED"]["rows"]))
-
-    def test_saved_files_match_in_browser_and_prerender(self) -> None:
-        stamp, commit = "20261006160000", "0123456789abcdef0123456789abcdef01234567"
-        exploit = (f"https://raw.githubusercontent.com/google/security-research/{commit}/"
-                   "pocs/linux/kernelctf/CVE-2024-26642_mitigation/exploit.c")
-        poc = f"https://raw.githubusercontent.com/owner/cve-2026-21589/{commit}/poc.py"
-
-        def saved(original: str) -> dict:
-            return {"original": original, "url": f"https://web.archive.org/web/{stamp}/{original}", "timestamp": stamp}
-
-        archives = {
-            SHARED: {"url": f"https://web.archive.org/web/{stamp}/{SHARED}", "timestamp": stamp, "files": [saved(poc)]},
-            # Saved files while the page snapshot is pending.
-            KERNELCTF + "mitigation": {"files": [saved(exploit)]},
-            # Not this page's file.
-            LANDED[2]["url"]: {"files": [saved(poc)]},
-        }
-        views = browser(FEED, archives)
-        landed = build_pages.trend_rows(LANDED, True, NOW, archives)
-        trending = build_pages.trend_rows(TRENDING, False, NOW, archives)
-        self.assertEqual(views["initial"]["rows"], as_browser(landed))
-        self.assertEqual(views["TRENDING"]["rows"], as_browser(trending))
-        self.assertIn(landed, build_pages.homepage(INDEXED, {}, FEED, NOW, archives))
-        self.assertEqual((landed.count("<details "), trending.count("<details ")), (2, 1))
-        self.assertIn(
-            f'find archive</a><details class="sources" style="--files:1" data-sources="{KERNELCTF}mitigation">'
-            '<summary title="Wayback Machine captures of individual files at pinned commits, not a copy of the whole '
-            'repository" aria-label="1 file saved from CVE-2024-26642_mitigation">1 file</summary>'
-            f'<div class="sources-list"><a href="https://web.archive.org/web/{stamp}/{exploit}" target="_blank" '
-            'rel="nofollow noopener" title="Wayback Machine capture of pocs/linux/kernelctf/CVE-2024-26642_mitigation/'
-            'exploit.c at commit 0123456, 2026-10-06 16:00 UTC" aria-label="pocs/linux/kernelctf/CVE-2024-26642_mitigation/'
-            'exploit.c at commit 0123456 of CVE-2024-26642_mitigation, Wayback Machine capture 2026-10-06 16:00 UTC">'
-            'pocs/linux/kernelctf/CVE-2024-26642_mitigation/exploit.c</a></div></details></div></div>', landed)
-        self.assertIn(f'snapshot</a><details class="sources" style="--files:1" data-sources="{SHARED}">', trending)
-        # Everything else in the rows reads as it does without archives.
-        self.assertEqual(cells(views["initial"]["rows"]), cells(self.views["LANDED"]["rows"]))
-        self.assertEqual(cells(views["TRENDING"]["rows"]), cells(self.views["TRENDING"]["rows"]))
+    def test_an_archived_original_keeps_its_name_in_both_lists(self) -> None:
+        url = "https://web.archive.org/web/20240101120000/https://github.com/owner/gone-poc"
+        items = [{**LANDED[1], "url": url, "stars": 50}, {**LANDED[1], "url": "https://github.com/Owner/Repo.GIT", "stars": 7}]
+        views = browser({**FEED, "landed": items, "items": items})
+        for mode, landed in (("initial", True), ("TRENDING", False)):
+            with self.subTest(mode=mode):
+                markup = views[mode]["rows"]
+                self.assertEqual(markup, as_browser(build_pages.trend_rows(items, landed, NOW)))
+                self.assertEqual([(row["href"], row["name"], row["stars"]) for row in cells(markup)],
+                                 [(url, "owner/gone-poc", "50 ★"), ("https://github.com/Owner/Repo.GIT", "Owner/Repo", "7 ★")])
 
     def test_an_empty_list_shows_the_empty_state_in_both(self) -> None:
         views = browser({**FEED, "landed": [], "items": []})
-        for mode, message in (("initial", "No recent releases in this build."),
-                              ("RECENT", "No recent releases in this build."),
-                              ("TRENDING", "No trending entries in this build.")):
+        for mode, message in (("initial", "No recent releases."),
+                              ("RECENT", "No recent releases."),
+                              ("TRENDING", "No trending entries.")):
             empty = f'<div class="empty">{message}</div>'
             self.assertEqual(views[mode]["rows"], empty)
             self.assertEqual(build_pages.trend_rows([], mode != "TRENDING"), empty)

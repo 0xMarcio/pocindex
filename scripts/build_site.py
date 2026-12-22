@@ -453,6 +453,7 @@ def collect_links(block: str, *, blacklist: Optional[Collection[str]] = None) ->
             continue
         if entry.startswith("- "):
             entry = entry[2:].strip()
+        entry = re.sub(r"\Ahttps?(?=:)", lambda scheme: scheme[0].lower(), entry, flags=re.I)
         if not entry:
             continue
         try:
@@ -574,6 +575,22 @@ def add_observed_dates(cve_entries: list[dict], ledger: dict) -> None:
 def original_artifact(url: str) -> str:
     match = re.fullmatch(r'https://web\.archive\.org/web/\d{14}/(https?://.+)', url)
     return match[1] if match else url
+
+
+def share_snapshots(entries: list[dict], snapshots: dict) -> None:
+    """Give each listed address the capture of its page. An exploit is shown once,
+    under one of its addresses, so a capture taken under http, https or www
+    serves the others. The CVEs a record names still decide where it appears."""
+    def page(url: str) -> str:
+        return re.sub(r"\Ahttps?://(?:www\.)?", "", link_health.url_key(url))
+
+    exact = {link_health.url_key(url): value for url, value in snapshots.items()}
+    pages = {page(url): value for url, value in snapshots.items()}
+    for entry in entries:
+        for field in ("poc", *(field for _, field in CURATED)):
+            for url in entry.get(field, []):
+                if value := exact.get(link_health.url_key(url)) or pages.get(page(url)):
+                    snapshots[url] = value
 
 
 def validate_repo_meta(stored: object) -> dict:
@@ -771,6 +788,16 @@ def build_landed(cve_payload: list[dict], repo_meta: dict, kev: dict,
     return rows[:100]
 
 
+def describe(rows: list[dict], cve_payload: list[dict], metadata: dict, nuclei: dict) -> None:
+    """Give homepage rows their CVE's title and score, as its own page shows them."""
+    from build_pages import rating, short
+    entries = {entry["cve"]: entry for entry in cve_payload}
+    for row in rows:
+        entry = entries[row["cve"]]
+        row["title"] = short(entry.get("title") or entry.get("desc") or "", 180)
+        row["cvss"], _ = rating((metadata.get(row["cve"]) or {}).get("cvss"), nuclei.get(row["cve"]))
+
+
 def write_json(path: Path, data, *, indent: Optional[int] = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
@@ -835,12 +862,7 @@ def main() -> int:
                    for parent in (row.get('parents') or ([row['parent']] if row.get('parent') else [])))
     snapshots = archive_pocs.published_snapshots(archive_rows, allowed,
                                                  release_rows=archive_pocs.eligible_ledger())
-    aliases = {archive_pocs.identity(url): value for url, value in snapshots.items()}
-    for entry in cve_payload:
-        for field in ['poc', *(field for _, field in CURATED)]:
-            for url in entry.get(field, []):
-                if value := aliases.get(archive_pocs.identity(url)):
-                    snapshots[url] = value
+    share_snapshots(cve_payload, snapshots)
     write_json(DOCS_DIR / 'archives.json', snapshots)
 
     repo_meta = build_repo_meta(cve_payload)
@@ -864,6 +886,7 @@ def main() -> int:
     frontpage_candidates = build_trending(blacklist)
     trending_items = enrich_trending(frontpage_candidates, repo_meta, kev, indexed)
     landed_items = build_landed(cve_payload, repo_meta, kev, ledger, candidates=frontpage_candidates)
+    describe([*trending_items, *landed_items], cve_payload, metadata, nuclei)
     generated = datetime.now(timezone.utc)
     refreshed = None
     if DISCOVERY_STATE.exists():

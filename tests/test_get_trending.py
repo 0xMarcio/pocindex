@@ -1201,8 +1201,37 @@ class MainTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["url"], payload)
         self.assertEqual(items[0]["stars"], 500)
+        self.assertEqual(items[0]["about"], "Proof of concept")
         self.remember.assert_called_once()
         self.assertTrue(items[0]["artifact"] and items[0]["landed"] and items[0]["trending"])
+
+    def test_a_row_tells_the_repositorys_own_words_from_the_cves(self):
+        cases = ((f"Working exploit for {CVE}", f"Working exploit for {CVE}", f"Working exploit for {CVE}"),
+                 (CVE, "The CVE's own summary", ""), ("TODO", "The CVE's own summary", ""), (None, "The CVE's own summary", ""),
+                 (f"{CVE} | TODO", "The CVE's own summary", ""))
+        for described, desc, about in cases:
+            row = {"description": described}
+            with self.subTest(described=described), \
+                    patch.object(trending, "nvd_description", return_value="The CVE's own summary"):
+                self.assertEqual((trending.repository_summary(row, CVE), trending.own_words(row)), (desc, about))
+        # Nothing better is known: the README keeps what there is, the site leaves it out.
+        with patch.object(trending, "nvd_description", return_value=""):
+            self.assertEqual((trending.repository_summary({"description": "TODO"}, CVE), trending.own_words({"description": "TODO"})),
+                             ("TODO", ""))
+
+    def test_count_refresh_rewrites_the_readme_head_as_a_full_run_draws_it(self):
+        counts = {"total_cves": 179763, "with_pocs": 88513, "kev": 1340}
+        with tempfile.TemporaryDirectory() as directory:
+            readme = Path(directory, "README.md")
+            with patch.multiple(trending, README=str(readme), figures=lambda: counts):
+                current = "\n".join(trending.header("202612221055", "22 Dec 2026 10:55 UTC"))
+                # The head as the last corpus change left it, artwork and colours included.
+                stale = current.replace("v=2-179763-88513-1340", "v=179000-88000-1300").replace("88%2C513", "88%2C000")
+                self.assertNotEqual(stale, current)
+                readme.write_text(stale, encoding="utf-8")
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(trending.refresh_count_header(), 0)
+                self.assertEqual(readme.read_text(encoding="utf-8"), current)
 
     def test_ledger_only_rows_carry_cached_zero_and_artifact_stars_into_readme_and_feed(self):
         root = 'https://github.com/owner/new'

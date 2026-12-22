@@ -1,9 +1,7 @@
-"""Shared site names, URLs, typography and source credits."""
+"""Shared site names, URLs, typeface and source credits."""
 
 BRAND = "PoC Index"
 TITLE = f"{BRAND}: Search CVE Proof-of-Concept Exploits"
-# Short line under the wordmark, on the site and on both cards.
-SUBTITLE = "Public proof-of-concept exploits, indexed by CVE."
 # Meta description, the JSON-LD description and the GitHub About box, which are
 # three places a reader meets the same sentence and so should be one string.
 # Keep this evergreen: search engines cache snippets independently of the
@@ -26,26 +24,29 @@ def host() -> str:
     """SITE without the scheme, for the places that display a bare domain."""
     return SITE.split("://", 1)[-1].rstrip("/")
 
-FONTS = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com"/>\n'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>\n'
-    '<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600'
-    '&amp;family=IBM+Plex+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>'
-)
+# Self-hosted: one variable file, the same on every page.
+FONT = "/fonts/atkinson-hyperlegible-next.woff2"
 
-SOURCES_LINE = (
-    'sources: <a href="https://nvd.nist.gov/">nvd</a>&nbsp;&middot; '
-    '<a href="https://www.cve.org/">cve program</a>&nbsp;&middot; '
-    '<a href="https://github.com/search?q=cve+poc&amp;type=repositories">github</a>&nbsp;&middot; '
-    '<a href="https://github.com/advisories">github advisories</a>&nbsp;&middot; '
-    '<a href="https://github.com/cisagov/vulnrichment">cisa vulnrichment</a>&nbsp;&middot; '
-    '<a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">cisa kev</a>&nbsp;&middot; '
-    '<a href="https://www.first.org/epss/">first epss</a>&nbsp;&middot; '
-    '<a href="https://www.exploit-db.com/">exploitdb</a>&nbsp;&middot; '
-    '<a href="https://github.com/rapid7/metasploit-framework">metasploit</a>&nbsp;&middot; '
-    '<a href="https://github.com/projectdiscovery/nuclei-templates">nuclei</a>&nbsp;&middot; '
-    '<a href="https://github.com/vulhub/vulhub">vulhub</a>'
+# What the index is made from, credited on the homepage.
+CREDITS = (
+    ("Exploits", (
+        ("GitHub", "https://github.com/search?q=cve+poc&type=repositories"),
+        ("Exploit-DB", "https://www.exploit-db.com/"),
+        ("Metasploit", "https://github.com/rapid7/metasploit-framework"),
+        ("Nuclei", "https://github.com/projectdiscovery/nuclei-templates"),
+        ("Vulhub", "https://github.com/vulhub/vulhub"),
+    )),
+    ("CVE records", (
+        ("NVD", "https://nvd.nist.gov/"),
+        ("CVE Program", "https://www.cve.org/"),
+        ("GitHub Advisories", "https://github.com/advisories"),
+        ("CISA Vulnrichment", "https://github.com/cisagov/vulnrichment"),
+    )),
+    ("Exploitation", (
+        ("CISA KEV", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
+        ("FIRST EPSS", "https://www.first.org/epss/"),
+    )),
 )
-REPO_LINK = f'<a href="https://github.com/{SLUG}">PoC Index on GitHub</a>'
-# Rendered beside REPO_LINK only once the Sponsors profile is public.
-SPONSOR_LINK = '<a href="https://github.com/sponsors/0xMarcio">sponsor</a>'
+REPO = f"https://github.com/{SLUG}"
+# Linked in the footer only once the Sponsors profile is public.
+SPONSOR = "https://github.com/sponsors/0xMarcio"

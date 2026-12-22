@@ -68,15 +68,18 @@ TRENDING = os.path.join(ROOT, "index", "trending.json")
 GITHUB_INDEX = os.path.join(ROOT, "index", "github.txt")
 KEV = os.path.join(ROOT, "index", "kev.json")
 STATS = os.path.join(ROOT, "docs", "stats.json")
+INK, SOFT, EXPLOITED = "1a1a1a", "575753", "c1230a"   # the site's own colours, for the badges
 DESC_LIMIT = 110
 FOLDED_AFTER = 2   # years past the newest two are collapsed behind a summary
 CVE_ID = re.compile(r"(?<![A-Z0-9])CVE[-_](\d{4})[-_](\d{4,})(?![A-Z0-9])", re.IGNORECASE)
 SEARCH_NOT_BEFORE = 0.0
 RAW = f"https://raw.githubusercontent.com/{SLUG}/main/docs"
+# GitHub's image proxy caches by address: raise this when the artwork is redrawn.
+ARTWORK = 2
 HERO_URL = f"{RAW}/hero.svg"
-SEARCH_CTA_REV = "8dec6181e823d641132e0ee8a52a1612c2b5dd37"
+SEARCH_CTA_REV = "e7802bd80362260ba630204c8bdab064d3b42c60"
 SEARCH_CTA_URL = f"https://raw.githubusercontent.com/{SLUG}/{SEARCH_CTA_REV}/docs/search.svg"
-KEV_MARK = f'<img src="{RAW}/kev.svg" alt="KEV" title="CISA known exploited" height="14"> '
+KEV_MARK = f'<img src="{RAW}/kev.svg?v={ARTWORK}" alt="KEV" title="CISA known exploited" height="14"> '
 
 
 class OutOfTime(RuntimeError):
@@ -1122,17 +1125,21 @@ def cve_of(repo: dict) -> str:
                  if is_valid_cve(cve := f"CVE-{year}-{number}")), "")
 
 
-def repository_summary(repo: dict, cve: str) -> str:
-    """Prefer the CVE summary when a repository only has placeholder copy."""
-    summary = cell(repo.get("description"))
-    remainder = CVE_ID.sub("", summary).strip(" -:|")
+def own_words(repo: dict) -> str:
+    """What a repository says about itself, unless that is only the CVE's number
+    or a placeholder."""
+    words = cell(repo.get("description"))
+    remainder = CVE_ID.sub("", words).strip(" -:/")  # cell writes a pipe as a slash
     placeholder = re.fullmatch(
         r"(?i)(?:draft|todo|tbd|placeholder)(?:\s+or\s+(?:draft|todo|tbd|placeholder))*",
         remainder,
     )
-    if not remainder or placeholder:
-        return cell(nvd_description(cve)) or summary
-    return summary
+    return words if remainder and not placeholder else ""
+
+
+def repository_summary(repo: dict, cve: str) -> str:
+    """Prefer the CVE summary when a repository only has placeholder copy."""
+    return own_words(repo) or cell(nvd_description(cve)) or cell(repo.get("description"))
 
 
 def shorten(text: str) -> str:
@@ -1176,7 +1183,7 @@ def pill(label: str, value: str, colour: str, link: str) -> str:
     """
     return (f"[![{label}](https://img.shields.io/badge/"
             f"{shields(label)}-{shields(value)}-{colour}"
-            f"?style=flat-square&labelColor=161b22)]({link})")
+            f"?style=flat-square&labelColor={INK})]({link})")
 
 
 def live_pill(path: str, label: str, colour: str, link: str, stamp: str) -> str:
@@ -1187,14 +1194,14 @@ def live_pill(path: str, label: str, colour: str, link: str, stamp: str) -> str:
     """
     return (f"[![{label}](https://img.shields.io/github/{path}"
             f"?style=flat-square&label={parse.quote(label)}&color={colour}"
-            f"&labelColor=161b22&_={stamp})]({link})")
+            f"&labelColor={INK}&_={stamp})]({link})")
 
 
 def count_stamp(counts: dict) -> str:
     keys = ("total_cves", "with_pocs", "kev")
     if any(not counts.get(key) for key in keys):
         raise RuntimeError("docs/stats.json does not contain usable corpus counts")
-    return "-".join(str(int(counts[key])) for key in keys)
+    return "-".join(str(int(part)) for part in (ARTWORK, *(counts[key] for key in keys)))
 
 
 def refresh_count_header() -> int:
@@ -1212,11 +1219,11 @@ def refresh_count_header() -> int:
     )
     badges = {
         "CVEs with PoCs": pill(
-            "CVEs with PoCs", f"{counts['with_pocs']:,}", "2f81f7",
+            "CVEs with PoCs", f"{counts['with_pocs']:,}", SOFT,
             f"{SITE}/",
         ),
         "known exploited": pill(
-            "known exploited", f"{counts['kev']:,}", "f85149",
+            "known exploited", f"{counts['kev']:,}", EXPLOITED,
             f"{SITE}/",
         ),
     }
@@ -1245,15 +1252,15 @@ def header(stamp: str, synced: str) -> list[str]:
     counts = figures()
     home = f"{SITE}/"
     badges = [
-        pill("last sync", synced, "2f81f7", f"https://github.com/{SLUG}/commits/main"),
-        live_pill("actions/workflow/status/" + SLUG + "/hot_cves.yml", "CI", "2f81f7",
+        pill("last sync", synced, SOFT, f"https://github.com/{SLUG}/commits/main"),
+        live_pill("actions/workflow/status/" + SLUG + "/hot_cves.yml", "CI", SOFT,
                   f"https://github.com/{SLUG}/actions/workflows/hot_cves.yml", stamp),
     ]
     if counts.get("with_pocs"):
-        badges.append(pill("CVEs with PoCs", f"{counts['with_pocs']:,}", "2f81f7", home))
+        badges.append(pill("CVEs with PoCs", f"{counts['with_pocs']:,}", SOFT, home))
     if counts.get("kev"):
-        badges.append(pill("known exploited", f"{counts['kev']:,}", "f85149", home))
-    badges.append(live_pill("stars/" + SLUG, "stars", "e3b341",
+        badges.append(pill("known exploited", f"{counts['kev']:,}", EXPLOITED, home))
+    badges.append(live_pill("stars/" + SLUG, "stars", SOFT,
                             f"https://github.com/{SLUG}/stargazers", stamp))
     return [
         '<div align="center">',
@@ -1508,7 +1515,6 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
                 pushed = repo["_shipped"]
                 cve = cve_of(repo)
                 url, artifact = artifact_link(repo)
-                summary = repository_summary(repo, cve)
                 rows.append({
                     "year": year,
                     "stars": repo.get("stargazers_count"),
@@ -1517,7 +1523,8 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
                     "artifact": artifact,
                     "shared_repository": bool(repo.get("_shared_repository")),
                     "source": parse.urlsplit(url).hostname,
-                    "desc": summary,
+                    "desc": repository_summary(repo, cve),
+                    "about": own_words(repo),
                     "pushed": pushed,
                     "released": repo.get("_released"),
                     "basis": repo.get("_basis"),

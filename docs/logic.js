@@ -3,20 +3,16 @@
 const REPLACE_STRINGS = ['HackTheBox - ', 'VulnHub - ', 'UHC - '];
 const PAGE_SIZE = 50;
 const POC_PREVIEW = 5;
-const ADVISORY_PREVIEW = 3;
 const TREND_ROWS = 20;
 const MIN_QUERY = 2;
-const POC_FIELDS = ['poc', 'nuclei', 'msf', 'edb', 'vulhub', 'collections'];
+// Where the index finds links: the sources it collects itself, then the crowd-sourced ones.
+const POC_FIELDS = ['msf', 'nuclei', 'edb', 'vulhub', 'collections', 'poc'];
 const ADVISORY_TAGS = new Set(['Third Party Advisory', 'GitHub Advisory', 'Mitigation', 'Advisory']);
 const FILTER_OPTIONS = {
-  severity: [
-    ['CRITICAL', 'CRITICAL'], ['HIGH', 'HIGH'], ['MEDIUM', 'MEDIUM'],
-    ['LOW', 'LOW']
-  ],
+  severity: [['CRITICAL', 'Critical'], ['HIGH', 'High'], ['MEDIUM', 'Medium'], ['LOW', 'Low']],
   source: [
-    ['GITHUB', 'GITHUB'], ['GHSA', 'GHSA'], ['REFERENCE', 'REFERENCE'],
-    ['NUCLEI', 'NUCLEI'], ['MSF', 'METASPLOIT'], ['EDB', 'EXPLOITDB'],
-    ['VULHUB', 'VULHUB'], ['COLLECTIONS', 'COLLECTIONS']
+    ['MSF', 'Metasploit'], ['NUCLEI', 'Nuclei'], ['EDB', 'Exploit-DB'], ['VULHUB', 'Vulhub'],
+    ['COLLECTIONS', 'Collections'], ['GITHUB', 'GitHub'], ['GHSA', 'GHSA'], ['REFERENCE', 'Other sites']
   ]
 };
 
@@ -100,7 +96,7 @@ function utcDay(value) {
 
 /** Keep day-only sources honest: they cannot tell us how many hours ago. */
 function trendAge(value, now = Date.now()) {
-  if (!utcDay(value)) return '<span class="trend-age">N/A</span>';
+  if (!utcDay(value)) return '<span class="trend-age"></span>';
   const dayOnly = value.length === 10;
   const time = Date.parse(/[T ][\d:.]+$/.test(value) ? value.replace(' ', 'T') + 'Z' : value);
   const age = Math.max(0, now - time);
@@ -169,14 +165,9 @@ function publicLink(url) {
   }
 }
 
-/** Everything after the host, for links that are not GitHub repositories. */
-function plainLinkLabel(url) {
-  try {
-    const parsed = new URL(url);
-    return parsed.host.replace(/^www\./, '') + parsed.pathname.replace(/\/$/, '');
-  } catch (err) {
-    return url;
-  }
+/** A link as a reader names it: without scheme, www., GitHub's own address or a closing slash. */
+function bareLink(url) {
+  return url.replace(/^https?:\/\/(?:www\.)?(?:github\.com\/(?:advisories\/(?=GHSA-))?)?|\/$/g, '');
 }
 
 /* ---- wayback machine --------------------------------------------------- */
@@ -242,7 +233,7 @@ function archiveLink(url, label, cve) {
   const capture = waybackCapture(url);
   if (capture) {
     return `<span class="wayback is-archived" title="Wayback Machine page snapshot captured ${captureDate(capture.stamp)}, ` +
-      'linked in place of the original" aria-hidden="true">ARCHIVED</span>';
+      'linked in place of the original" aria-hidden="true">archived</span>';
   }
   const host = linkHost(url);
   if (!host || /(?:^|\.)archive\.org$/.test(host)) return '';
@@ -280,6 +271,23 @@ function linkIdentity(url) {
   return host ? host + linkPath(target) : target;
 }
 
+/** The page a link opens: its address without http, www or a closing slash,
+ *  with a repository in lower case and a raw file as its page. page_key in
+ *  build_pages.py. */
+function pageKey(url) {
+  let [, host, path] = /^(?:https?:\/\/)?(?:www\.)?([^/?#]*)(.*)$/is.exec(url.replaceAll('%40', '@'));
+  host = host.toLowerCase();
+  if (host === 'raw.githubusercontent.com') {
+    host = 'github.com';
+    path = path.replace(/^(\/[^/]+\/[^/]+)\//, '$1/blob/');
+  }
+  // Every anchor on a repository's front page is that one page.
+  if (host === 'github.com') {
+    path = path.replace(/^(\/[^/?#]+\/[^/?#]+?)(?:\.git)?(?:\/?#.*)?(?=[/?]|$)/is, (_, repo) => repo.toLowerCase());
+  }
+  return host + path.replace(/\/$/, '');
+}
+
 /** A captured page's identity. Only a GitHub repository root may vary its
  *  trailing slash; other paths and explicit ports identify different pages. */
 function snapshotPageIdentity(url) {
@@ -301,6 +309,15 @@ function snapshotPageIdentity(url) {
   return host + path + query;
 }
 
+/** A path as a reader writes it. A malformed escape is shown as written. */
+function decoded(path) {
+  try {
+    return decodeURIComponent(path);
+  } catch (_) {
+    return path;
+  }
+}
+
 /** The file a saved original is, when it belongs to the page at parent. */
 function sourceFile(parent, original) {
   const pinned = RAW_FILE.exec(parent);
@@ -311,13 +328,7 @@ function sourceFile(parent, original) {
     // A dot segment would resolve into another repository's files.
     if (`${raw[1]}/${raw[2]}`.toLowerCase() !== `${repo.owner}/${repo.repo}`.toLowerCase() ||
         checked.split('/').some(part => !part || /^(?:\.|%2e){1,2}$/i.test(part))) return null;
-    let name = raw[4];
-    try {
-      name = decodeURIComponent(name);
-    } catch (err) {
-      // A malformed escape is shown as written.
-    }
-    return { key: `${raw[3]}/${raw[4]}`, name, commit: raw[3] };
+    return { key: `${raw[3]}/${raw[4]}`, name: decoded(raw[4]), commit: raw[3] };
   }
   const report = linkHost(parent) === 'hackerone.com' ? REPORT_PAGE.exec(parent) : null;
   const json = report && REPORT_JSON.exec(original);
@@ -356,12 +367,15 @@ function sourceFiles(url, label, listed = new Set(), cve) {
   const title = files[0].commit
     ? 'Wayback Machine captures of individual files at pinned commits, not a copy of the whole repository'
     : 'Wayback Machine capture of the report JSON';
+  // One file saved at several commits: the commit is what tells them apart.
+  const repeats = new Set(files.map(file => file.name)).size < files.length;
   const links = files.map(file => {
     const date = captureDate(file.capture.stamp);
-    const what = file.commit ? `${file.name} at commit ${file.commit.slice(0, 7)}` : `${file.name}, the report JSON`;
+    const commit = file.commit && file.commit.slice(0, 7);
+    const what = !commit ? `${file.name}, the report JSON` : repeats ? `${commit} ${file.name}` : `${file.name} at commit ${commit}`;
     return `<a href="${escapeHTML(file.capture.url)}" target="_blank" rel="nofollow noopener" ` +
       `title="${escapeHTML(`Wayback Machine capture of ${what}, ${date}`)}" ` +
-      `aria-label="${escapeHTML(`${what} of ${label}, Wayback Machine capture ${date}`)}">${escapeHTML(file.name)}</a>`;
+      `aria-label="${escapeHTML(`${what} of ${label}, Wayback Machine capture ${date}`)}">${repeats && commit ? `<span>${escapeHTML(commit)}</span> ` : ''}${escapeHTML(file.name)}</a>`;
   }).join('');
   // The count sizes the room the open list takes, so nothing beside it moves.
   return `<details class="sources" style="--files:${files.length}" data-sources="${escapeHTML(url)}"` +
@@ -399,6 +413,17 @@ function buildMatcher(term) {
   };
 }
 
+/** What a search's terms match, as one pattern over text as it is written, so
+ *  a match never relies on its place in a lower-cased or respaced copy. */
+function matchPattern(matchers) {
+  // The longest first: the one that takes more letters and digits, then the one spelled out in full.
+  const parts = matchers.flatMap(({ raw, compact, isPhrase, phrase, loose }) => isPhrase
+    ? (phrase ? [[compact.length, 0, phrase.split(' ').join('[^a-z0-9]+')]] : [])
+    : [[compact.length, raw.length, raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')], ...(loose ? [[compact.length, 0, compact.split('').join('[-_.]*')]] : [])]);
+  if (!parts.length) return null;
+  return new RegExp(`(^|[^a-z0-9])(${parts.sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(part => part[2]).join('|')})`, 'g');
+}
+
 // Plain substring matching made "rce" hit "open source" and "sudo" hit
 // "pseudo". Require the term to start a word; matching into the end of one is
 // still allowed so that "word" finds "wordpress".
@@ -430,11 +455,19 @@ function pocText(entry) {
   return entry._pocText;
 }
 
+/** A CVE's links, each page once and rather under its source than among the
+ *  crowd-sourced links, as listed_links in build_pages.py. A snapshot stands
+ *  for its original too, but not the original for a snapshot, which may be all
+ *  that is left of it. */
 function entryLinks(entry) {
   if (entry._allLinks === undefined) {
-    entry._allLinks = uniqueSourceLinks(
-      POC_FIELDS.flatMap(field => entry[field] || []),
-      POC_FIELDS.slice(1).flatMap(field => entry[field] || []));
+    const seen = new Set();
+    entry._allLinks = POC_FIELDS.flatMap(field => entry[field] || []).filter(url => {
+      const page = pageKey(url);
+      if (seen.has(page)) return false;
+      seen.add(page).add(pageKey(linkTarget(url)));
+      return true;
+    });
   }
   return entry._allLinks;
 }
@@ -455,7 +488,7 @@ function descSpace(entry) {
 
 function identityText(entry) {
   if (entry._identityText === undefined) {
-    const artifacts = new Set(POC_FIELDS.slice(1).flatMap(field => entry[field] || []));
+    const artifacts = new Set(POC_FIELDS.slice(0, -1).flatMap(field => entry[field] || []));
     entry._identityText = entryLinks(entry).map(url => {
       const source = linkTarget(url);
       const repo = repoFromUrl(source);
@@ -559,28 +592,32 @@ function entrySeverity(entry) {
   return severity;
 }
 
+/** A query long enough to run, or a filter that runs without one. */
+function searching() {
+  return state.query.length >= MIN_QUERY || hasActiveFilters();
+}
+
 function hasActiveFilters() {
   return state.kevOnly || Object.entries(state.filters).some(
     ([kind, filter]) => filter.size !== FILTER_OPTIONS[kind].length
   );
 }
 
+/** Where a crowd-sourced link leads, by the groups of a CVE page: poc_source
+ *  in build_pages.py. */
+function pocSource(url) {
+  const target = linkTarget(url);
+  if (/^https?:\/\/(?:www\.)?github\.com\/(?:advisories|[^/?#]+\/[^/?#]+\/security\/advisories)\/GHSA-/i.test(target)) return 'GHSA';
+  return /^https?:\/\/(?:[^/?#@]+\.)?github(?:usercontent)?\.com(?::\d+)?(?:[/?#]|$)/i.test(target) ? 'GITHUB' : 'REFERENCE';
+}
+
 function entrySources(entry) {
   if (entry._sources) return entry._sources;
   const sources = new Set();
-  const fields = {
-    NUCLEI: 'nuclei', MSF: 'msf', EDB: 'edb', VULHUB: 'vulhub', COLLECTIONS: 'collections'
-  };
-  for (const [source, field] of Object.entries(fields)) {
-    if ((entry[field] || []).length) sources.add(source);
-  }
-  for (const url of (entry.poc || []).map(linkTarget)) {
-    if (/^https?:\/\/(?:www\.)?github\.com\/(?:advisories|[^/]+\/[^/]+\/security\/advisories)\/GHSA-/i.test(url)) {
-      sources.add('GHSA');
-    } else if (repoFromUrl(url)) {
-      sources.add('GITHUB');
-    } else {
-      sources.add('REFERENCE');
+  const listed = new Set(entryLinks(entry));
+  for (const field of POC_FIELDS) {
+    for (const url of entry[field] || []) {
+      if (listed.delete(url)) sources.add(field === 'poc' ? pocSource(url) : field.toUpperCase());
     }
   }
   entry._sources = sources;
@@ -890,7 +927,7 @@ function correctTerms(terms) {
 
 /* ---- search ------------------------------------------------------------ */
 
-const SORTS = [['RELEVANCE', 'RELEVANCE'], ['NEWEST', 'NEWEST'], ['POCS', 'MOST POCS']];
+const SORTS = [['RELEVANCE', 'Relevance'], ['NEWEST', 'Newest'], ['POCS', 'Most exploits']];
 
 // Coarse steps so that one extra repository never decides the order on its own.
 function linkBucket(count) {
@@ -953,7 +990,7 @@ function runSearch(query, scan = false, corrected = false) {
   const counts = !scan && wordIndex.ready && groups.length ? candidateCounts(groups) : null;
   const compoundCounts = counts && compound ? candidateCounts([[compound]]) : null;
   const results = [];
-  results.pocTotal = 0;
+  results.pattern = matchPattern([...groups.flat(), compound].filter(Boolean));
   for (let at = 0; at < dataset.length; at++) {
     if (counts && counts[at] !== groups.length && !compoundCounts?.[at]) continue;
     const entry = dataset[at];
@@ -989,7 +1026,6 @@ function runSearch(query, scan = false, corrected = false) {
     // Within the same match tier, several PoCs using a name are stronger
     // evidence than a single link mentioning it on an unrelated, newer CVE.
     entry._hits = linked ? countLinkHits(entry, compoundScore >= 350 ? [compound] : matchers) : 0;
-    results.pocTotal += entryLinks(entry).length;
     results.push(entry);
   }
 
@@ -999,7 +1035,7 @@ function runSearch(query, scan = false, corrected = false) {
     const fix = correctTerms(terms);
     if (fix) {
       const again = runSearch(fix.query, false, true);
-      again.corrected = fix.changes;
+      again.corrected = fix.query;
       return again;
     }
   }
@@ -1012,7 +1048,6 @@ function runSearch(query, scan = false, corrected = false) {
       if (entry && matchesFilters(entry)) {
         entry._score = 0;
         entry._hits = 0;
-        out.pocTotal += entryLinks(entry).length;
         out.push(entry);
       }
     }
@@ -1074,7 +1109,6 @@ const el = {
   trending: document.querySelector('[data-trending]'),
   trendDate: document.querySelector('[data-trend-date]'),
   trendRows: document.querySelector('[data-trend-rows]'),
-  statTotal: document.querySelector('[data-stat-total]'),
   statPocs: document.querySelector('[data-stat-pocs]'),
   statKev: document.querySelector('[data-stat-kev]'),
   refreshed: document.querySelector('[data-refreshed]'),
@@ -1100,34 +1134,35 @@ try {
 }
 requireDigests = Boolean(staticBuild.files && Object.keys(staticBuild.files).length);
 
+/** The last part of a link's path. */
+function leafName(url) {
+  return decoded(linkPath(url).split(/[?#]/)[0].split('/').filter(Boolean).pop() || '');
+}
+
+// Told by the exact site, or the exact repository and a file in it, which is
+// all a tag says: an address does not tell what the file is good for.
+const fileIn = (repo, tag, label = leafName) =>
+  ({ match: new RegExp(`^https?://(?:www\\.)?github\\.com/${repo}/(?:blob|tree)/`, 'i'), tag, hint: repo, label });
 const CURATED = [
-  { match: 'github.com/advisories/GHSA-', tag: 'GHSA', hint: 'GitHub reviewed advisory with reproducible exploit material',
-    label: url => url.split('/').pop() },
-  { match: '/zan8in/afrog/', tag: 'AFROG', hint: 'Runnable afrog CVE template',
-    label: url => decodeURIComponent(url.split('/').pop()) },
-  { match: '/chaitin/xray/', tag: 'XRAY', hint: 'Runnable xray CVE template',
-    label: url => decodeURIComponent(url.split('/').pop()) },
-  { match: '/helloexp/0day/', tag: '0DAY', hint: 'CVE-specific exploit collection path',
-    label: url => decodeURIComponent(url.split('/').pop()) },
-  { match: '/tzwlhack/Vulnerability/', tag: 'POC', hint: 'CVE-specific reproduction guide',
-    label: url => decodeURIComponent(url.split('/').pop()) },
-  { match: '/nuclei-templates/', tag: 'NUCLEI', hint: 'Runnable nuclei detection template',
-    label: url => url.split('/').pop() },
-  { match: '/metasploit-framework/', tag: 'MSF', hint: 'Metasploit module',
-    label: url => url.split('/modules/').pop().replace(/\.rb$/, '') },
-  { match: 'exploit-db.com/exploits/', tag: 'EDB', hint: 'ExploitDB entry',
-    label: url => 'exploit-db.com/' + url.split('/').pop() },
-  { match: '/vulhub/vulhub/tree/', tag: 'VULHUB', hint: 'Runnable Vulhub environment',
-    label: url => url.split('/tree/master/').pop() }
+  { match: /^https?:\/\/(?:www\.)?github\.com\/advisories\/GHSA-/i, tag: 'GHSA', hint: 'GitHub Advisory Database', label: leafName },
+  fileIn('zan8in/afrog', 'afrog'),
+  fileIn('chaitin/xray', 'xray'),
+  fileIn('helloexp/0day', '0day'),
+  fileIn('tzwlhack/Vulnerability', 'tzwlhack'),
+  fileIn('projectdiscovery/nuclei-templates', 'Nuclei'),
+  { match: /^https?:\/\/(?:(?:www\.)?github\.com\/rapid7\/metasploit-framework\/blob|raw\.githubusercontent\.com\/rapid7\/metasploit-framework)\/[^?#]+\/modules\//i,
+    tag: 'Metasploit', hint: 'rapid7/metasploit-framework', label: url => url.split('/modules/').pop().replace(/(?:\.rb)?\/?$/, '') },
+  { match: /^https?:\/\/(?:www\.)?exploit-db\.com\/exploits\/\d/i, tag: 'Exploit-DB', hint: 'exploit-db.com', label: url => `EDB-${leafName(url)}` },
+  fileIn('vulhub/vulhub', 'Vulhub', artifactPath)
 ];
 
 // Multi-CVE research collections. A path into one is labelled below the
 // collection's exploit directory, without the collection's stars.
 const COLLECTION_SOURCES = {
-  'google/security-research': { tag: 'GOOGLE', hint: 'Google Security Research exploit', root: 'pocs/' },
-  'github/securitylab': { tag: 'GHSL', hint: 'GitHub Security Lab exploit', root: 'SecurityExploits/' },
-  'tenable/poc': { tag: 'TENABLE', hint: 'Tenable Research proof of concept', root: '' },
-  'pedrib/poc': { tag: 'PEDRIB', hint: 'pedrib/PoC exploit or advisory', root: '' }
+  'google/security-research': { tag: 'Google', root: 'pocs/' },
+  'github/securitylab': { tag: 'GitHub Security Lab', root: 'SecurityExploits/' },
+  'tenable/poc': { tag: 'Tenable', root: '' },
+  'pedrib/poc': { tag: 'pedrib', root: '' }
 };
 
 /** A curated link's path below its collection's exploit directory, such as
@@ -1137,75 +1172,99 @@ function artifactPath(url) {
   if (!parsed) return '';
   let parts = new URL(url).pathname.split('/').filter(Boolean).slice(2);
   if (parts[0] === 'tree' || parts[0] === 'blob') parts = parts.slice(2);
-  let path = parts.join('/');
-  try {
-    path = decodeURIComponent(path);
-  } catch (err) {
-    // A malformed escape is shown as written.
-  }
+  const path = decoded(parts.join('/'));
   const root = (COLLECTION_SOURCES[`${parsed.owner}/${parsed.repo}`.toLowerCase()] || {}).root;
   return root && path.startsWith(root) && path.length > root.length ? path.slice(root.length) : path;
 }
 
-function isPinnedArtifact(url) {
-  return /^https?:\/\/(?:www\.)?github\.com\/[^/?#]+\/[^/?#]+\/(?:blob|tree)\/[0-9a-f]{40}(?:[0-9a-f]{24})?\/[^?#]+/i.test(linkTarget(url));
+/** Text as written, with what the current search matched in it marked. */
+function marked(value) {
+  const text = String(value || '');
+  const { pattern } = state.results;
+  if (!pattern) return escapeHTML(text);
+  // The search reads lower case, in which \u0130 takes two places: note where each came from.
+  const lower = text.toLowerCase();
+  const origin = lower.length === text.length ? null
+    : [...text].flatMap((letter, place) => Array(letter.toLowerCase().length).fill(place));
+  const letters = origin ? [...text] : text;
+  const part = (from, to) => escapeHTML(origin ? letters.slice(from, to).join('') : text.slice(from, to));
+  let html = '';
+  let at = 0;
+  pattern.lastIndex = 0;
+  for (let match; (match = pattern.exec(lower));) {
+    let start = match.index + match[1].length;
+    let end = start + match[2].length;
+    // The end of one match can be the boundary the next one needs.
+    pattern.lastIndex = Math.max(end - 1, match.index + 1);
+    if (origin) [start, end] = [origin[start], origin[end - 1] + 1];
+    html += `${part(at, start)}<mark>${part(start, end)}</mark>`;
+    at = end;
+  }
+  return html + part(at);
+}
+
+function capitalized(word) {
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+}
+
+/** Nothing for a repository without stars, or one nobody has measured. */
+function starCell(stars) {
+  return stars ? `${formatStars(stars)} <span class="star">★</span>` : '';
+}
+
+/** A CVSS score as the lists show it, with what CISA knows about the CVE. */
+function scoreCell(score, exploited) {
+  return `<span class="score${score >= 9 ? ' is-high' : ''}">${score == null ? '' : score.toFixed(1)}` +
+    `${exploited ? '<span class="kev">Exploited</span>' : ''}</span>`;
 }
 
 function repositoryCells(url) {
   const parsed = repoFromUrl(url);
-  const name = parsed ? (parsed.owner + '/' + parsed.repo).toLowerCase() : '';
-  const meta = repoMeta[name];
-  const stars = meta ? meta[0] : null;
-  const starCell = stars == null ? 'N/A' : `${formatStars(stars)} <span class="star">★</span>`;
-  const title = parsed ? `Repository stars: ${name}${stars == null ? ' (unavailable)' : ''}` : 'No GitHub repository';
-  const pushed = meta && meta[1];
+  const name = parsed && (parsed.owner + '/' + parsed.repo).toLowerCase();
+  if (!name || !repoMeta[name]) return '';
+  const [stars, pushed] = repoMeta[name];
   const hours = pushed ? hoursSince(pushed) : null;
   // The repository cache stores UTC dates, not exact push times.
-  const age = hours == null ? 'N/A' : /^\d{4}-\d{2}-\d{2}$/.test(pushed)
+  const age = hours == null ? '' : /^\d{4}-\d{2}-\d{2}$/.test(pushed)
     ? hours < 24 ? 'today' : shortAge(Math.floor(hours / 24) * 24)
     : shortAge(hours);
-  return `<span class="poc-stars${stars >= 500 ? ' is-popular' : ''}" title="${escapeHTML(title)}">${starCell}</span>` +
-    `<span class="poc-age" title="Repository last push${meta && meta[1] ? ': ' + escapeHTML(meta[1]) + ' UTC' : ' unavailable'}">${escapeHTML(age)}</span>`;
+  const title = `Repository stars: ${name}${stars == null ? ' (unavailable)' : ''}`;
+  return `<span class="poc-stars" title="${escapeHTML(title)}">${starCell(stars)}</span>` +
+    `<span class="poc-age" title="Repository last push${pushed ? `: ${escapeHTML(pushed)} UTC` : ' unavailable'}">${escapeHTML(age)}</span>`;
 }
 
-function pocRow(url, artifact = false, listed = new Set(), cve) {
+/** A file's repository and name, which two files of one CVE can share. */
+function fileName(url) {
+  const target = linkTarget(url);
+  return `${pageKey(target).split('/').slice(1, 3).join('/')} ${leafName(target)}`;
+}
+
+function pocRow(url, artifact = false, listed = new Set(), cve, twin = false) {
   // A snapshot published in place of a lost original is named, tagged and
   // measured as that original, and its link opens the snapshot.
   const capture = waybackCapture(url);
   const target = capture ? capture.original : url;
-  const href = escapeHTML(url);
-  const row = (name, label) => {
-    // Saved files share the Wayback control's cell, so the columns hold.
-    const files = sourceFiles(url, label, listed, cve);
-    const archive = files ? `<div class="poc-archive">${archiveLink(url, label, cve)}${files}</div>` : archiveLink(url, label, cve);
-    return '<div class="poc-row"><span class="poc-name">' + name + '</span>' + archive + repositoryCells(target) + '</div>';
+  // Only the sources the index collects itself are vouched for, as on the CVE's page.
+  const rel = artifact ? 'noopener' : 'nofollow noopener';
+  const row = (name, source = null) => {
+    const label = name || bareLink(target);
+    // Where space is short, a tagged file goes by its name without its folder,
+    // unless that is the product, as in Vulhub, or tells two files apart.
+    const folder = source && source.tag !== 'Vulhub' && !twin ? label.lastIndexOf('/') + 1 : 0;
+    return `<div class="poc-row"><span class="poc-name"><a href="${escapeHTML(url)}"${archivedName(label, capture)} target="_blank" rel="${rel}">` +
+    `${folder ? `<span class="poc-folder">${marked(label.slice(0, folder))}</span>` : ''}${marked(label.slice(folder))}</a>${source ? `<span class="poc-tag" title="${escapeHTML(source.hint)}">${escapeHTML(source.tag)}</span>` : ''}</span>` +
+    `<div class="poc-archive">${archiveLink(url, label, cve)}${sourceFiles(url, label, listed, cve)}</div>${repositoryCells(target)}</div>`;
   };
-  const curated = CURATED.find(source => target.includes(source.match));
-  if (curated) {
-    const label = curated.label(target);
-    return row(`<span class="poc-tag is-${curated.tag.toLowerCase()}" title="${escapeHTML(curated.hint)}">${curated.tag}</span>` +
-      `<a href="${href}"${archivedName(label, capture)} target="_blank" rel="noopener">${escapeHTML(label)}</a>`, label);
-  }
+  const curated = CURATED.find(source => source.match.test(target));
+  if (curated) return row(twin && curated.label === leafName ? artifactPath(target) : curated.label(target), curated);
   const parsed = repoFromUrl(target);
-  // Gists and advisories do not inherit a project's repository metadata.
-  if (!parsed) {
-    const label = plainLinkLabel(target);
-    return row(`<a class="plain" href="${href}"${archivedName(label, capture)} target="_blank" rel="nofollow noopener">` +
-      `${escapeHTML(label)}</a>`, label);
-  }
-  // Keep artifact identity while labelling stars and pushes as repository metadata.
-  const path = artifact ? artifactPath(target) : '';
-  if (path) {
-    const name = `${parsed.owner}/${parsed.repo}`;
-    const source = COLLECTION_SOURCES[name.toLowerCase()] || { tag: parsed.owner.toUpperCase(), hint: name };
-    return row(`<span class="poc-tag is-${escapeHTML(source.tag.toLowerCase())}" title="${escapeHTML(source.hint)}">${escapeHTML(source.tag)}</span>` +
-      `<a href="${href}"${archivedName(path, capture)} target="_blank" rel="noopener">${escapeHTML(path)}</a>`, path);
-  }
-  const pinnedPath = isPinnedArtifact(target) ? artifactPath(target) : '';
-  const label = pinnedPath ? `${parsed.repo}/${pinnedPath}` : parsed.repo;
-  return row(`${escapeHTML(parsed.owner)}<span class="poc-sep"> / </span>` +
-    `<a href="${href}"${archivedName(label, capture)} target="_blank" rel="nofollow noopener">${escapeHTML(label)}</a>`,
-    `${parsed.owner}/${label}`);
+  const name = parsed && `${parsed.owner}/${parsed.repo}`;
+  const path = parsed ? artifactPath(target) : '';
+  if (artifact && path) return row(path, { tag: (COLLECTION_SOURCES[name.toLowerCase()] || {}).tag || parsed.owner, hint: name });
+  // A linked file is the PoC, not just its repository. An issue, a gist or an
+  // advisory goes by its address.
+  if (parsed && (!path || /^(?:blob|tree)$/.test(target.split('/')[5]))) return row(path ? `${name}/${path}` : name);
+  return row(bareLink(target));
 }
 
 /** Published links are already scoped to the CVE. Rank their repositories by
@@ -1240,75 +1299,46 @@ function cvssTooltip(id) {
   }).join('\n\n');
 }
 
-function advisoryRow(item) {
-  if (!Array.isArray(item) || !item[0]) return '';
-  const url = String(item[0]);
-  const tags = Array.isArray(item[1]) ? item[1].map(String) : [];
+function advisoryRow([url, tagged]) {
+  const tags = [...tagged];
   const advisory = tags.some(tag => ADVISORY_TAGS.has(tag));
-  const tag = tags.includes('Vendor Advisory') ? 'VENDOR' : tags.includes('Patch') ? 'PATCH'
-    : advisory ? 'ADVISORY' : 'REFERENCE';
-  return '<div class="poc-row"><span class="poc-name">' +
-    `<span class="poc-tag is-advisory" title="${escapeHTML(tags.join(', ') || 'Reference')}">${tag}</span>` +
-    `<a class="plain" href="${escapeHTML(url)}" target="_blank" rel="${tag === 'REFERENCE' ? 'nofollow noopener' : 'noopener'}">` +
-    `${escapeHTML(plainLinkLabel(url))}</a>` +
-    '</span><span class="poc-stars"></span><span class="poc-age"></span></div>';
-}
-
-function normalizedLink(url, preservePath = false) {
-  const parsed = repoFromUrl(String(url || ''));
-  if (parsed) {
-    const key = `github:${parsed.owner.toLowerCase()}/${parsed.repo.toLowerCase()}`;
-    if (!preservePath) return key;
-    const location = new URL(url);
-    const path = location.pathname.split('/').filter(Boolean).slice(2).join('/');
-    return `${key}/${path}${location.search}${location.hash}`;
-  }
-  return String(url || '').replace(/\/$/, '');
-}
-
-function uniqueSourceLinks(urls, curated = []) {
-  const seen = new Set();
-  const artifacts = new Set(curated);
-  const sources = new Set(curated.map(url => normalizedLink(url)));
-  const pinnedRepos = new Set(urls.filter(isPinnedArtifact).map(url => normalizedLink(url)));
-  return urls.filter(url => {
-    const pinned = isPinnedArtifact(url);
-    if (!artifacts.has(url) && !pinned &&
-        (sources.has(normalizedLink(url)) || pinnedRepos.has(normalizedLink(url)))) return false;
-    const key = normalizedLink(url, artifacts.has(url) || pinned);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const tag = tags.includes('Vendor Advisory') ? 'Vendor' : tags.includes('Patch') ? 'Patch'
+    : advisory ? 'Advisory' : '';
+  return `<div class="poc-row"><span class="poc-name"><a href="${escapeHTML(url)}" target="_blank" ` +
+    `rel="${tag ? 'noopener' : 'nofollow noopener'}">${escapeHTML(bareLink(url))}</a></span>` +
+    `${tag ? `<span class="poc-tag" title="${escapeHTML(tags.join(', '))}">${tag}</span>` : ''}</div>`;
 }
 
 function resultRow(entry) {
   const id = entry.cve;
+  const key = escapeHTML(id);
   const open = state.descOpen.has(id);
   const all = state.pocOpen.has(id);
   const links = rankedLinks(entry);
   const visible = all ? links : links.slice(0, POC_PREVIEW);
-  const artifacts = new Set(POC_FIELDS.slice(1).flatMap(field => entry[field] || []));
+  const artifacts = new Set(POC_FIELDS.slice(0, -1).flatMap(field => entry[field] || []));
   const listed = new Set(links.map(linkIdentity));
+  const names = links.map(fileName);
+  const twin = url => names.indexOf(fileName(url)) !== names.lastIndexOf(fileName(url));
   // Nothing to expand means no control: a line reading "all repositories
   // shown" under a list of three is chrome that answers a question nobody has.
-  const moreButton = links.length > POC_PREVIEW
-    ? `<button type="button" class="poc-more" data-toggle-poc="${escapeHTML(id)}">` +
-      `${all ? '↑ show fewer' : '+ ' + formatCount(links.length - POC_PREVIEW) + ' more'}</button>`
+  const morePocs = links.length > POC_PREVIEW
+    ? `<button type="button" class="more" data-toggle-poc="${key}">${all ? 'Show fewer' : `Show all ${formatCount(links.length)}`}</button>`
     : '';
 
+  const pocLinks = new Set(links.flatMap(url => [url, linkTarget(url)]).map(pageKey));
+  const pages = new Map();
+  for (const [url, tags] of (metadata[id] || {}).advisories || []) {
+    const page = pageKey(url);
+    if (pocLinks.has(page)) continue;
+    if (!pages.has(page)) pages.set(page, [url, new Set()]);
+    for (const tag of tags) pages.get(page)[1].add(tag);
+  }
+  const advisories = [...pages.values()];
   const advisoryOpen = state.advisoryOpen.has(id);
-  const pocLinks = new Set(links.map(url => normalizedLink(url, true)));
-  const advisories = ((metadata[id] || {}).advisories || [])
-    .filter(item => Array.isArray(item) && !pocLinks.has(normalizedLink(item[0], true)));
-  const shownAdvisories = advisoryOpen ? advisories : advisories.slice(0, ADVISORY_PREVIEW);
-  const advisoryMore = advisories.length > ADVISORY_PREVIEW
-    ? `<button type="button" class="poc-more" data-toggle-advisory="${escapeHTML(id)}">` +
-      `${advisoryOpen ? '↑ show fewer' : '+ ' + formatCount(advisories.length - ADVISORY_PREVIEW) + ' more'}</button>`
-    : '';
-  const advisoryHtml = advisories.length
-    ? `<div class="advisory-list"><div class="advisory-head">CVE REFERENCES <span>${formatCount(advisories.length)}</span></div>` +
-      `${shownAdvisories.map(advisoryRow).join('')}${advisoryMore}</div>`
+  const references = advisories.length
+    ? `<button type="button" data-toggle-advisory="${key}" aria-expanded="${advisoryOpen}">` +
+      `${formatCount(advisories.length)} reference${advisories.length === 1 ? '' : 's'}</button>`
     : '';
 
   // NVD is canonical and carries every CVSS generation. Nuclei remains a
@@ -1318,146 +1348,129 @@ function resultRow(entry) {
   const severity = canonical ? canonical.severity : entrySeverity(entry);
   const cvss = canonical ? canonical.score : fallback.cvss;
   const tooltip = canonical ? cvssTooltip(id) : String(fallback.cvss_vector || '');
-  const severityChip = severity
-    ? `<span class="chip chip-sev is-${escapeHTML(severity.toLowerCase())}"${tooltip ? ` title="${escapeHTML(tooltip)}"` : ''}>` +
-      `${escapeHTML(severity)}${cvss != null ? ' ' + escapeHTML(cvss) : ''}</span>`
+  const score = severity
+    ? `<span class="score${cvss >= 9 ? ' is-high' : ''}" title="${escapeHTML(tooltip)}">` +
+      `${cvss != null ? `${cvss.toFixed(1)} ` : ''}${escapeHTML(capitalized(severity))}</span>`
     : '';
+  const flagged = kev[id];
+  const exploited = flagged
+    ? `<span class="kev" title="Added to CISA's Known Exploited Vulnerabilities catalogue on ${escapeHTML(flagged[0])}">` +
+      `Exploited${flagged[1] ? ', ransomware' : ''}</span>`
+    : '';
+
   // FIRST's feed covers nearly the whole index; a template's own score is the
   // fallback for the handful it misses.
-  const scored = epss[id] || null;
-  const epssChip = scored
-    ? `<span class="chip chip-epss${scored[0] >= 0.1 ? ' is-hot' : ''}" title="EPSS: estimated chance of exploitation in the next 30 days, ${ordinal(Math.round(scored[1] * 100))} percentile">` +
-      `EPSS ${(scored[0] * 100).toFixed(scored[0] >= 0.1 ? 0 : 1)}%</span>`
-    : '';
+  const scored = epss[id];
+  const facts = [
+    entry.published ? `<span>Published ${escapeHTML(entry.published)}</span>`
+      : entry.poc_observed ? `<span>PoC observed ${escapeHTML(entry.poc_observed)}</span>` : '',
+    // Rounding must not turn a likelihood into a certainty.
+    scored ? `<span title="Estimated chance of exploitation in the next 30 days, ${ordinal(Math.min(99, Math.round(scored[1] * 100)))} percentile">` +
+      `EPSS ${scored[0] >= 0.1 ? Math.min(99, Math.round(scored[0] * 100)) : (scored[0] * 100).toFixed(1)}%</span>` : '',
+    `<a href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}" target="_blank" rel="noopener">NVD</a>`,
+    `<a href="https://www.cve.org/CVERecord?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">CVE.org</a>`,
+    references
+  ];
 
-  const flagged = kev[id];
-  const kevChip = flagged
-    ? `<span class="chip chip-kev" title="Listed in CISA's Known Exploited Vulnerabilities catalogue on ${escapeHTML(flagged[0])}${flagged[1] ? ', used in ransomware campaigns' : ''}">` +
-      `KEV${flagged[1] ? ' RANSOMWARE' : ''}</span>`
-    : '';
-  const metadataChip = entry.metadata_pending
-    ? '<span class="chip">CVE metadata pending</span>'
-    : '';
+  // Some records repeat their title as the description.
+  const words = text => String(text || '').split(/\s+/).join(' ').trim().replace(/\.$/, '');
+  const description = words(entry.desc) === words(entry.title) ? ''
+    : `<p class="result-desc${open ? ' is-open' : ''}">${marked(entry.desc)}</p>
+    <button type="button" class="more expander" data-toggle-desc="${key}">${open ? 'Show less' : 'Full description'}</button>`;
 
-  const dates = [];
-  if (entry.published) dates.push(`published ${entry.published}`);
-  else if (entry.poc_observed) dates.push(`PoC observed ${entry.poc_observed}`);
-  if (entry.modified) dates.push(`modified ${entry.modified}`);
-  const dateHtml = dates.length
-    ? `<div class="result-dates">${dates.map(d => `<span>${escapeHTML(d)}</span>`).join('')}</div>`
-    : '';
-
-  return `<div class="result-row">
-  <div class="result-meta">
-    <a class="result-id" href="/${encodeURIComponent(id)}">${escapeHTML(id)}</a>
-    <div class="result-pocs">${formatCount(links.length)} linked PoC${links.length === 1 ? '' : 's'}</div>
-    ${dateHtml}
-    <div class="chips">${metadataChip}${kevChip}${severityChip}${epssChip}
-      <a class="chip" href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}" target="_blank" rel="noopener">NVD ↗</a>
-      <a class="chip" href="https://www.cve.org/CVERecord?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">CVE.ORG ↗</a>
-    </div>
+  return `<article class="result-row">
+  <div>
+    <div class="result-head"><h2 class="result-id"><a href="/${encodeURIComponent(id)}">${marked(id)}</a></h2>${score}${exploited}</div>
+    ${entry.title ? `<p class="result-title">${marked(entry.title)}</p>` : ''}
+    ${description}
+    <div class="result-meta">${facts.join('')}</div>
+    ${advisoryOpen ? `<div class="result-refs">${advisories.map(advisoryRow).join('')}</div>` : ''}
   </div>
-  <div class="result-body">
-    ${entry.title ? `<p class="result-title">${escapeHTML(entry.title)}</p>` : ''}
-    <p class="result-desc${open ? ' is-open' : ''}">${escapeHTML(entry.desc || '')}</p>
-    <button type="button" class="expander" data-toggle-desc="${escapeHTML(id)}">${open ? '↑ collapse' : '↓ full description'}</button>
-    <div class="poc-list">
-      ${visible.map(url => pocRow(url, artifacts.has(url), listed, id)).join('')}
-      ${moreButton}
-    </div>
-    ${advisoryHtml}
-  </div>
-</div>`;
+  <div>${visible.map(url => pocRow(url, artifacts.has(url), listed, id, twin(url))).join('')}${morePocs}</div>
+</article>`;
 }
 
-/** Hide the expander on descriptions that already fit; a button that does
+/** Show the expander only on descriptions that do not fit; a button that does
  *  nothing when clicked is worse than no button. */
 function pruneExpanders() {
   for (const row of el.results.querySelectorAll('.result-row')) {
     const desc = row.querySelector('.result-desc');
     const button = row.querySelector('.expander');
     if (!desc || !button) continue;
-    if (!desc.classList.contains('is-open') && desc.scrollHeight <= desc.clientHeight + 1) {
-      button.hidden = true;
-    }
+    button.hidden = !desc.classList.contains('is-open') && desc.scrollHeight <= desc.clientHeight + 1;
   }
 }
+window.addEventListener?.('resize', pruneExpanders);
+document.fonts?.ready.then(pruneExpanders);
 
-function renderResults(elapsed) {
+/** Replace a list's markup and leave the focus on the control that had it. A
+ *  button that just added something hands it to the first thing it added. */
+function paint(element, html, added = false) {
+  const controls = () => [...element.querySelectorAll('a, button, summary')];
+  // Two CVEs can list the same exploit, and one CVE can land with two, so a
+  // control is known by the first links of its row too.
+  const name = control => [...control.closest('.result-row, .trend-row')?.querySelectorAll('a') || []].slice(0, 2).concat(control)
+    .map(part => part.getAttribute('href') || JSON.stringify((part.closest('details') || part).dataset)).join(' ');
+  const before = controls();
+  const at = before.indexOf(document.activeElement);
+  const held = at < 0 ? '' : name(before[at]);
+  element.innerHTML = html;
+  if (!held) return;
+  const after = controls();
+  const inPlace = after[at] && (added || name(after[at]) === held);
+  (inPlace ? after[at] : after.find(control => name(control) === held))?.focus({ preventScroll: true });
+}
+
+function cveCount(count) {
+  return `${formatCount(count)} CVE${count === 1 ? '' : 's'}`;
+}
+
+function renderResults(added = false) {
   const results = state.results;
   el.trending.hidden = true;
   el.results.hidden = false;
+  // The live region is the only account of a search a screen reader gets.
+  el.status.textContent = cveCount(results.length) + (results.corrected ? ` for ${results.corrected}` : '');
 
   if (!results.length) {
-    const subject = state.query.length >= MIN_QUERY
-      ? ` for ${escapeHTML(state.query)}`
-      : ' for the active filters';
-    el.results.innerHTML = `<div class="empty">No results${subject}</div>`;
-    // The live region is the only account of this a screen reader gets, and
-    // returning here left it reading "loading index…" over a page that had
-    // already given up.
-    if (elapsed != null) {
-      el.status.textContent = `no results in ${Math.max(1, Math.round(elapsed))}ms`;
-    }
+    const query = state.query.length >= MIN_QUERY ? ` for ${escapeHTML(results.corrected || state.query)}` : '';
+    el.results.innerHTML = `<p class="empty">No CVE${hasActiveFilters() ? `${query} matches these filters` : ` with a public exploit${query}`}.</p>`;
     return;
   }
 
   const shown = results.slice(0, state.shown);
-  const pocTotal = results.pocTotal;
   const remaining = results.length - shown.length;
-  const footer = remaining > 0
-    ? `<button type="button" class="poc-more" style="padding:9px 16px" data-more-results>+ ${formatCount(remaining)} more matching CVEs</button>`
-    : '';
-
-  const sortSwitch = SORTS.map(([key, label]) =>
-    `<button type="button" data-sort="${key}" aria-pressed="${String(state.sort === key)}">${label}</button>`
-  ).join('');
-  el.results.innerHTML = `<div class="panel-head">
-      <h2>Results</h2>
-      <span class="panel-count">${formatCount(results.length)} CVE${results.length === 1 ? '' : 's'} · ${formatCount(pocTotal)} PoC${pocTotal === 1 ? '' : 's'}</span>
-      <div class="switch switch-sort" role="group" aria-label="Order">${sortSwitch}</div>
-    </div>
-    <div class="col-head"><span>CVE</span><span>DESCRIPTION / POC LINKS</span></div>
-    ${shown.map(resultRow).join('')}${footer}`;
+  const sorts = SORTS.map(([key, label]) =>
+    `<button type="button" data-sort="${key}" aria-pressed="${state.sort === key}">${label}</button>`).join('');
+  paint(el.results, `<div class="sort" role="group" aria-label="Order">${sorts}</div>` +
+    shown.map(resultRow).join('') +
+    (remaining > 0 ? `<button type="button" class="more" data-more-results>${cveCount(remaining)} more</button>` : ''), added);
   pruneExpanders();
-
-  if (elapsed != null) {
-    const note = results.corrected
-      ? results.corrected.map(([typed, used]) => `${used} for ${typed}`).join(', ') + ' · '
-      : '';
-    el.status.textContent = `${formatCount(results.length)} CVE${results.length === 1 ? '' : 's'} · ${note}matched in ${Math.max(1, Math.round(elapsed))}ms`;
-  }
 }
 
 // Switch value to the trending_poc.json list it shows. RECENT is the old
 // newest-first value, still sent by cached pages.
 const TREND_LISTS = { LANDED: 'landed', TRENDING: 'items', RECENT: 'landed' };
 
-function trendRow(item, landed, listed = new Set()) {
+function trendRow(item, landed) {
   const url = String(item.url || '');
-  const parsed = repoFromUrl(url);
-  const repository = parsed ? (parsed.owner + '/' + parsed.repo).toLowerCase() : '';
-  const stars = repository ? item.stars : null;
-  const starCell = stars == null ? 'N/A' : `${formatStars(stars)} <span class="star">★</span>`;
-  const title = repository ? `Repository stars: ${repository}${stars == null ? ' (unavailable)' : ''}` : 'No GitHub repository';
-  // Off GitHub the last path segment is a bare id, so it keeps its host.
-  const host = String(item.source || '').replace(/^www\./, '');
-  const named = typeof item.name === 'string' && item.name.trim() ? item.name.trim() : null;
-  const name = named && item.artifact && host && host !== 'github.com' ? `${host}/${named}` : named || url;
-  // The trending table flags the same catalogue the CVE rows do, so a row worth
-  // reading first is visible without opening it.
-  const flagged = (item.kev === undefined ? Boolean(kev[item.cve]) : item.kev)
-    ? '<span class="trend-kev" title="CISA known exploited">KEV</span>' : '';
-  const detail = item.page
-    ? `<a class="trend-detail" href="${escapeHTML(item.page)}">${escapeHTML(item.cve)} details</a>`
-    : '';
-  const label = String(name || url);
-  return `<div class="trend-row"><span class="trend-stars${stars >= 500 ? ' is-popular' : ''}" title="${escapeHTML(title)}">${starCell}</span>` +
-    trendAge(landed ? item.released : item.pushed) +
-    `<div class="trend-name-cell">${flagged}<a class="trend-name" href="${escapeHTML(item.url)}" target="_blank" rel="nofollow noopener"` +
-    `${archivedName(label, waybackCapture(url))}>${escapeHTML(name || label)}</a>` +
-    `<div class="trend-sub">${detail}${archiveLink(url, label, item.cve)}${sourceFiles(url, label, listed, item.cve)}</div></div>` +
-    `<span class="trend-desc">${escapeHTML(item.desc || 'Description unavailable')}</span></div>`;
+  const target = linkTarget(url);
+  const parsed = repoFromUrl(target);
+  const name = parsed ? `${parsed.owner}/${parsed.repo}` : bareLink(target);
+  // Several files of one repository can be listed; each needs its own name.
+  const words = item.about || (parsed && item.artifact ? item.name : '');
+  const about = words === name.slice(name.lastIndexOf('/') + 1) ? '' : words;
+  const entry = `<b>${escapeHTML(item.cve)}</b><span>${escapeHTML(item.title)}</span>`;
+  // The list flags the same catalogue the results do, so a row worth reading
+  // first is visible without opening it.
+  const exploited = item.kev === undefined ? Boolean(kev[item.cve]) : item.kev;
+  return `<div class="trend-row">${item.page ? `<a class="entry" href="${escapeHTML(item.page)}">${entry}</a>`
+    : `<span class="entry">${entry}</span>`}${scoreCell(item.cvss, exploited)}<span class="trend-poc">` +
+    `<a class="trend-name" href="${escapeHTML(url)}" target="_blank" rel="nofollow noopener"` +
+    `${archivedName(name, waybackCapture(url))}>${escapeHTML(name)}</a>` +
+    `${about ? `<span class="trend-about">${escapeHTML(about)}</span>` : ''}</span>` +
+    `<span class="trend-stars">${parsed ? starCell(item.stars) : ''}</span>` +
+    `${trendAge(landed ? item.released : item.pushed)}</div>`;
 }
 
 function renderTrending() {
@@ -1471,13 +1484,12 @@ function renderTrending() {
   const list = TREND_LISTS[state.mode];
   const landed = list === 'landed';
   const rows = indexMeta[list].slice(0, TREND_ROWS);
-  const listed = new Set(rows.map(item => linkIdentity(String(item.url || ''))));
-  const empty = landed ? 'No recent releases in this build.' : 'No trending entries in this build.';
-  el.trendRows.innerHTML = rows.length
-    ? rows.map(item => trendRow(item, landed, listed)).join('')
-    : `<div class="empty">${empty}</div>`;
+  const empty = landed ? 'No recent releases.' : 'No trending entries.';
+  paint(el.trendRows, rows.length
+    ? rows.map(item => trendRow(item, landed)).join('')
+    : `<div class="empty">${empty}</div>`);
   if (el.trendDate) {
-    el.trendDate.textContent = landed ? 'RELEASED' : 'UPDATED';
+    el.trendDate.textContent = landed ? 'Released' : 'Updated';
     el.trendDate.title = landed ? 'First release (UTC)' : 'Latest artifact commit (UTC)';
   }
 
@@ -1486,19 +1498,10 @@ function renderTrending() {
   });
 }
 
-function paintHeroStats() {
-  if (!el.statTotal) return;
-  if (indexMeta) {
-    el.statTotal.textContent = formatCount(indexMeta.total_cves);
-    el.statPocs.textContent = formatCount(indexMeta.with_pocs);
-  }
-  if (kevFailed) el.statKev.textContent = 'N/A';
+function paintCounts() {
+  if (indexMeta) el.statPocs.textContent = formatCount(indexMeta.with_pocs);
+  if (kevFailed) el.statKev.textContent = '';
   else if (!el.kevOnly.disabled) el.statKev.textContent = formatCount(Object.keys(kev).length);
-}
-
-function idleStatus() {
-  // The hero carries the totals now, so the field keeps its slot for timings.
-  return '';
 }
 
 /* ---- url state --------------------------------------------------------- */
@@ -1558,25 +1561,23 @@ function render() {
       ((!cvssLoaded && !cvssFailed) || (!ratingsLoaded && !ratingsFailed))) {
     notices.push('severity filter loading');
   }
-  el.notices.textContent = notices.join(' · ');
+  el.notices.textContent = notices.join(', ');
   el.notices.hidden = !notices.length;
-  if (state.query.length < MIN_QUERY && !hasActiveFilters()) {
-    el.status.textContent = state.ready ? idleStatus() : state.loadFailed ? 'index unavailable' : 'loading index…';
+  if (!searching()) {
+    el.status.textContent = state.loadFailed && !state.ready ? 'Index unavailable' : '';
     renderTrending();
     return;
   }
   if (!state.ready) {
     el.results.hidden = false;
     el.trending.hidden = true;
-    el.status.textContent = state.loadFailed ? 'index unavailable' : 'loading index…';
+    el.status.textContent = state.loadFailed ? 'Index unavailable' : 'Loading';
     el.results.innerHTML = state.loadFailed
-      ? '<div class="empty">The CVE index could not be loaded. Reload the page to try again, or browse by year below.</div>'
-      : '<div class="empty">Loading the CVE index…</div>';
+      ? '<p class="empty">The index could not be loaded. Every CVE is listed by year below.</p>' : '';
     return;
   }
-  const started = performance.now();
   state.results = runSearch(state.query.length >= MIN_QUERY ? state.query : '');
-  renderResults(performance.now() - started);
+  renderResults();
 }
 
 /* ---- wiring ------------------------------------------------------------ */
@@ -1606,8 +1607,7 @@ document.querySelector('.search').addEventListener('submit', event => event.prev
 function renderFilterOptions() {
   for (const [kind, options] of Object.entries(FILTER_OPTIONS)) {
     el.filterChips[kind].innerHTML = options.map(([value, label]) =>
-      `<button type="button" class="filter-chip is-${escapeHTML(value.toLowerCase())}" ` +
-      `data-filter-kind="${kind}" data-filter-value="${value}" aria-pressed="false" disabled>` +
+      `<button type="button" class="filter" data-filter-kind="${kind}" data-filter-value="${value}" aria-pressed="false" disabled>` +
       `${escapeHTML(label)}</button>`
     ).join('');
   }
@@ -1717,7 +1717,7 @@ document.addEventListener('keydown', event => {
 
 // A pointer landing on the page is not a request to type, so the field is only
 // focused up front where a keyboard is the likely input.
-if (window.matchMedia('(min-width: 900px)').matches) el.input.focus();
+if (window.matchMedia('(min-width: 900px)').matches) el.input.focus({ preventScroll: true });
 
 document.querySelector('.switch').addEventListener('click', event => {
   const button = event.target.closest('button[data-mode]');
@@ -1738,21 +1738,24 @@ el.results.addEventListener('click', event => {
   const poc = event.target.closest('[data-toggle-poc]');
   const advisory = event.target.closest('[data-toggle-advisory]');
   const more = event.target.closest('[data-more-results]');
+  let added = false;
   if (desc) {
     const id = desc.dataset.toggleDesc;
     state.descOpen.has(id) ? state.descOpen.delete(id) : state.descOpen.add(id);
   } else if (poc) {
     const id = poc.dataset.togglePoc;
-    state.pocOpen.has(id) ? state.pocOpen.delete(id) : state.pocOpen.add(id);
+    added = !state.pocOpen.delete(id);
+    if (added) state.pocOpen.add(id);
   } else if (advisory) {
     const id = advisory.dataset.toggleAdvisory;
     state.advisoryOpen.has(id) ? state.advisoryOpen.delete(id) : state.advisoryOpen.add(id);
   } else if (more) {
     state.shown += PAGE_SIZE;
+    added = true;
   } else {
     return;
   }
-  renderResults(null);
+  renderResults(added);
 });
 
 // An open saved-files list stays open through the re-renders that late data
@@ -1764,7 +1767,6 @@ function rememberSources(event) {
   else state.sourcesOpen.delete(box.dataset.sources);
 }
 el.results.addEventListener('toggle', rememberSources, true);
-el.trendRows.addEventListener('toggle', rememberSources, true);
 
 function beforeDeadline(promise, deadline, label, onTimeout = () => {}) {
   return new Promise((resolve, reject) => {
@@ -1966,40 +1968,9 @@ function landArchives(request, epoch) {
     if (!checked) throw new Error('Malformed archive index');
     archives = checked.rows;
     archiveLoadedEpoch = checked.complete ? epoch : -1;
-    if (state.query.length < MIN_QUERY && !hasActiveFilters()) renderTrending();
-    else if (state.ready) renderResults(null);
+    if (state.ready && searching()) renderResults();
   }).catch(err => console.warn(`Archive snapshots unavailable: ${err.message}`))
     .finally(() => { if (archivePendingEpoch === epoch) archivePendingEpoch = -1; });
-}
-
-/** Snapshots and saved files the build confirmed for the rows it published.
- *  They stand until archives.json lands, so a row never trades its snapshot
- *  for a lookup or loses its files. */
-function publishedSnapshots() {
-  const found = new Map();
-  const record = url => found.get(url) || found.set(url, {}).get(url);
-  for (const link of el.trendRows.querySelectorAll('.trend-row a.wayback.is-snapshot, .trend-row details.sources a')) {
-    const capture = waybackCapture(link.getAttribute('href'));
-    const row = capture && link.closest('.trend-row');
-    const cve = /^\/(CVE-\d{4}-\d{4,})$/.exec(row?.querySelector('.trend-detail')?.getAttribute('href') || '')?.[1];
-    if (!cve) continue;
-    const sources = capture && link.closest('details.sources');
-    if (sources) {
-      // A saved file, filed under the original its row discloses it for.
-      const parent = sources.getAttribute('data-sources');
-      const saved = parent ? record(linkTarget(parent)) : null;
-      if (saved) (saved.files || (saved.files = [])).push({ original: capture.original, url: capture.url,
-        timestamp: capture.stamp, cves: [cve] });
-      continue;
-    }
-    const name = row && row.querySelector('.trend-name');
-    if (name) {
-      const saved = record(name.getAttribute('href'));
-      if (!saved.timestamp || saved.timestamp <= capture.stamp) Object.assign(saved, { url: capture.url, timestamp: capture.stamp });
-      saved.cves = [...new Set([...(saved.cves || []), cve])];
-    }
-  }
-  return Object.fromEntries(found);
 }
 
 const BUILD_FILES = ['CVE_list.json', 'repo_meta.json', 'cvss.json', 'advisories.json',
@@ -2043,9 +2014,10 @@ function validBuildFeed(feed) {
         !publicLink(row.url) ||
         (row.page != null && row.page !== `/${row.cve}`) ||
         (row.kev !== undefined && typeof row.kev !== 'boolean') ||
-        ['name', 'desc', 'source', 'released', 'pushed'].some(field =>
+        ['name', 'desc', 'title', 'about', 'source', 'released', 'pushed'].some(field =>
           row[field] != null && typeof row[field] !== 'string') ||
         (row.stars != null && (!Number.isInteger(row.stars) || row.stars < 0)) ||
+        (row.cvss != null && (!Number.isFinite(row.cvss) || row.cvss < 0 || row.cvss > 10)) ||
         (row.artifact !== undefined && typeof row.artifact !== 'boolean') ||
         (row.score !== undefined && (!Number.isFinite(row.score) || row.score < 0)))) return false;
   }
@@ -2112,13 +2084,14 @@ function verifyHomepageRows(feed, entries, nextKev) {
 
 function renderYears() {
   if (!el.years) return;
-  const years = [...new Set(dataset.map(entry => entry.cve.slice(4, 8)))].sort().reverse();
-  el.years.innerHTML = '<span>browse by year</span> ' + years.map(year =>
-    `<a href="/${year}">${year}</a>`).join(' ');
+  const counts = {};
+  for (const { cve } of dataset) counts[cve.slice(4, 8)] = (counts[cve.slice(4, 8)] || 0) + 1;
+  paint(el.years, Object.keys(counts).sort().reverse().map(year =>
+    `<a href="/${year}">${year} <span>${formatCount(counts[year])}</span></a>`).join(''));
 }
 
 function saveRefreshState() {
-  const texts = [el.status, el.notices, el.statTotal, el.statPocs, el.statKev, el.refreshed, el.trendDate]
+  const texts = [el.status, el.notices, el.statPocs, el.statKev, el.refreshed, el.trendDate]
     .filter(Boolean).map(element => [element, element.textContent]);
   const html = [el.results, el.trendRows, el.years].filter(Boolean)
     .map(element => [element, element.innerHTML]);
@@ -2218,7 +2191,7 @@ async function retryEnrichment(feed, controller) {
     syncSeverityAvailability();
     el.kevOnly.disabled = !kevLoaded;
     syncFilterControls();
-    paintHeroStats();
+    paintCounts();
     paintRefreshTime(feed);
     render();
   } catch (err) {
@@ -2353,7 +2326,7 @@ async function refreshData(force = false) {
     el.kevOnly.disabled = !kevLoaded;
     syncFilterControls();
     document.querySelectorAll('.trend-controls .switch button').forEach(button => { button.disabled = false; });
-    paintHeroStats();
+    paintCounts();
     paintRefreshTime(feed);
     renderYears();
     render();
@@ -2384,7 +2357,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 window.addEventListener?.('focus', () => { refreshData(); });
 
 (async () => {
-  archives = publishedSnapshots();
   readURLState();
   syncFilterControls();
   render();
@@ -2411,7 +2383,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
       indexMeta = meta;
       paintRefreshTime(meta);
       document.querySelectorAll('.trend-controls .switch button').forEach(button => { button.disabled = false; });
-      paintHeroStats();
+      paintCounts();
       render();
       restore = null;
     } catch (err) {
@@ -2441,14 +2413,14 @@ window.addEventListener?.('focus', () => { refreshData(); });
     kev = data;
     kevLoaded = true;
     el.kevOnly.disabled = false;
-    paintHeroStats();
+    paintCounts();
     render();
     completeStartupFeed();
   }).catch(err => {
     if (dataEpoch) return;
     kevFailed = true;
     enrichmentUnavailable('kev', err);
-    paintHeroStats();
+    paintCounts();
     completeStartupFeed();
   });
 
@@ -2464,7 +2436,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     cvssFailed = false;
     severityEpoch += 1;
     syncSeverityAvailability();
-    if (state.ready && (state.query || hasActiveFilters())) render();
+    if (state.ready && searching()) render();
   }).catch(err => {
     if (dataEpoch) return;
     cvssFailed = true;
@@ -2475,7 +2447,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     if (dataEpoch) return;
     if (staticBuild.files?.['advisories.json']) loadedDigests.set('advisories', staticBuild.files['advisories.json']);
     for (const [id, rows] of Object.entries(data)) (metadata[id] || (metadata[id] = {})).advisories = rows;
-    if (state.ready && (state.query || hasActiveFilters())) renderResults(null);
+    if (state.ready && searching()) renderResults();
   }).catch(err => enrichmentUnavailable('advisories', err));
 
   loadMetadata('/nuclei.json', { cache: 'no-cache' }, staticBuild.files?.['nuclei.json']).then(data => {
@@ -2486,7 +2458,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     ratingsFailed = false;
     severityEpoch += 1;
     syncSeverityAvailability();
-    if (state.ready && (state.query || hasActiveFilters())) render();
+    if (state.ready && searching()) render();
   }).catch(err => {
     if (dataEpoch) return;
     ratingsFailed = true;
@@ -2497,7 +2469,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     if (dataEpoch) return;
     if (staticBuild.files?.['epss.json']) loadedDigests.set('epss', staticBuild.files['epss.json']);
     epss = data;
-    if (state.ready && (state.query || hasActiveFilters())) render();
+    if (state.ready && searching()) render();
   }).catch(err => enrichmentUnavailable('EPSS', err));
 
   loadMetadata('/repo_meta.json', { cache: 'no-cache' }, staticBuild.files?.['repo_meta.json']).then(data => {
@@ -2505,7 +2477,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     if (staticBuild.files?.['repo_meta.json']) loadedDigests.set('repo_meta', staticBuild.files['repo_meta.json']);
     repoMeta = data;
     for (const entry of dataset) entry._ranked = null;
-    if (state.ready && (state.query || hasActiveFilters())) renderResults(null);
+    if (state.ready && searching()) renderResults();
   }).catch(err => enrichmentUnavailable('repository metadata', err));
 
   try {

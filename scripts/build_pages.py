@@ -12,7 +12,7 @@ import json
 import re
 import os
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
@@ -23,30 +23,31 @@ from urllib.parse import unquote, urlsplit
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
-from brand import BRAND, DESCRIPTION, FONTS, REPO_LINK, SITE, SLUG, SOURCES_LINE, SPONSOR_LINK, SUBTITLE, TITLE, host
-from source_artifacts import pinned_revision
+from brand import BRAND, CREDITS, DESCRIPTION, FONT, REPO, SITE, SPONSOR, TITLE, host
 
 DOCS = os.path.join(ROOT, "docs")
 RELATED = 6
-GITHUB = "https://github.com/"
 SEVERITIES = {"NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"}
 ADVISORY_TAGS = {"Third Party Advisory", "GitHub Advisory", "Mitigation", "Advisory"}
 LASTMOD = "page_lastmod.json"
 PAGE_STATE = "page_state.json"
 TREND_ROWS = 20
+# Rows of one source a CVE page shows before the rest folds away.
+OPEN_ROWS = 25
 
 SOURCES = (
-    ("nuclei", "Nuclei templates", "projectdiscovery/nuclei-templates"),
-    ("msf", "Metasploit modules", "rapid7/metasploit-framework"),
-    ("edb", "ExploitDB entries", "exploit-db.com"),
-    ("vulhub", "Vulhub environments", "vulhub/vulhub"),
-    ("collections", "Exploit collections", ""),
+    ("msf", "Metasploit"),
+    ("nuclei", "Nuclei"),
+    ("edb", "Exploit-DB"),
+    ("vulhub", "Vulhub"),
+    ("collections", "Collections"),
 )
 
 # As logic.js labels curated paths: by leaf for these (CURATED there), and
 # below these collection roots for the rest (COLLECTION_SOURCES there).
 NAMED_BY_LEAF = {"zan8in/afrog", "chaitin/xray", "helloexp/0day", "tzwlhack/vulnerability"}
-COLLECTION_ROOTS = {"google/security-research": "pocs/", "github/securitylab": "SecurityExploits/"}
+COLLECTION_ROOTS = {"google/security-research": "pocs/", "github/securitylab": "SecurityExploits/",
+                    "rapid7/metasploit-framework": "modules/"}
 
 # As logic.js reads them. A page snapshot is https on web.archive.org, a 14-digit
 # UTC capture time and the http(s) page captured; a save request is not one.
@@ -112,6 +113,17 @@ def canonical_cvss(rows: list) -> list | None:
     return None
 
 
+def rating(rows: list, template: dict | None) -> tuple[float | None, str]:
+    """A CVE's score and severity: its first scored assessment, or else what a
+    Nuclei template says, as entrySeverity reads them in the browser."""
+    if cvss := canonical_cvss(rows):
+        return cvss[1], str(cvss[2] or "").upper()
+    score, word = (template or {}).get("cvss"), str((template or {}).get("severity") or "").upper()
+    if word not in SEVERITIES:
+        return None, ""
+    return score if isinstance(score, (int, float)) else None, word
+
+
 def unique_cvss(rows: list) -> list:
     """Keep one row per distinct version, score and vector."""
     seen: set = set()
@@ -127,11 +139,19 @@ def unique_cvss(rows: list) -> list:
     return kept
 
 
+# By address, or by the domain an address leaves.
 ASSESSORS = {
     "nvd@nist.gov": "NVD",
     "cve@mitre.org": "MITRE",
     "github advisory database": "GitHub",
     "psirt@us.ibm.com": "IBM",
+    "ics-cert@hq.dhs.gov": "ICS-CERT",
+    "cybersecurity@ch.abb.com": "ABB",
+    "cert": "CERT", "cyberdanube": "CyberDanube", "fluidattacks": "Fluid Attacks", "github": "GitHub",
+    "gitlab": "GitLab", "hackerone": "HackerOne", "incibe": "INCIBE", "jfrog": "JFrog", "jpcert": "JPCERT",
+    "mongodb": "MongoDB", "ncsc": "NCSC", "nvidia": "NVIDIA", "paloaltonetworks": "Palo Alto Networks",
+    "redhat": "Red Hat", "suse": "SUSE", "trendmicro": "Trend Micro", "usom": "USOM", "vmware": "VMware",
+    "vuldb": "VulDB", "vulncheck": "VulnCheck", "wpscan": "WPScan", "zephyrproject": "Zephyr",
 }
 
 
@@ -153,10 +173,18 @@ def assessor(row: list) -> str:
     if "@" in raw:
         domain = raw.rsplit("@", 1)[1].lower()
         parts = [p for p in domain.split(".") if p not in ("com", "org", "net", "gov", "io")]
-        return parts[0].upper() if parts else domain
+        name = parts[0] if parts else domain
+        return ASSESSORS.get(name) or (name.upper() if len(name) < 4 else name.capitalize())
     if re.fullmatch(r"[0-9a-f-]{32,36}", raw.lower()):
         return "CNA"
     return raw
+
+
+def vector_text(value: object) -> str:
+    """A CVSS vector without the metrics it leaves undefined, which says the
+    same. All but a plain version 2 one may break between metrics."""
+    vector = esc(re.sub(r"/[A-Z]+:X(?=/|\Z)", "", str(value or "")))
+    return vector.replace("/", "/<wbr>") if len(vector) > 26 else vector
 
 
 def ordinal(value: int) -> str:
@@ -177,8 +205,9 @@ def repo_of(url: str) -> str | None:
     return repo_from_url(url) or None
 
 
-def artifact_label(url: str) -> str:
-    """A curated link's path inside its repository, as logic.js labels it.
+def artifact_label(url: str, folder: bool = False) -> str:
+    """A curated link's path inside its repository, as logic.js labels it, which
+    is its name alone in some collections unless folder asks for the rest.
     Empty for a repository root or a link that is not into a repository."""
     repo = repo_of(url)
     if not repo:
@@ -186,9 +215,9 @@ def artifact_label(url: str) -> str:
     parts = [part for part in urlsplit(url).path.split("/") if part][2:]
     if parts[:1] in (["tree"], ["blob"]):
         parts = parts[2:]
-    if repo in NAMED_BY_LEAF:
+    if repo in NAMED_BY_LEAF and not folder:
         parts = parts[-1:]
-    path = unquote("/".join(parts))
+    path = decoded("/".join(parts))
     root = COLLECTION_ROOTS.get(repo, "")
     return path[len(root):] if root and path.startswith(root) and len(path) > len(root) else path
 
@@ -247,7 +276,7 @@ def archive_link(url: str, label: str, archives: dict, cve: str | None = None) -
     capture = wayback_capture(url)
     if capture:
         return ('<span class="wayback is-archived" title="Wayback Machine page snapshot captured '
-                f'{capture_date(capture["stamp"])}, linked in place of the original" aria-hidden="true">ARCHIVED</span>')
+                f'{capture_date(capture["stamp"])}, linked in place of the original" aria-hidden="true">archived</span>')
     host = link_host(url)
     if not host or re.search(r"(?:^|\.)archive\.org\Z", host):
         return ""
@@ -262,6 +291,11 @@ def archive_link(url: str, label: str, archives: dict, cve: str | None = None) -
             f'title="Search the Wayback Machine for captures; none confirmed" aria-label="{esc(name)}">find archive</a>')
 
 
+def bare_link(url: str) -> str:
+    """A link as a reader names it: without scheme, www., GitHub's own address or a closing slash."""
+    return re.sub(r"\Ahttps?://(?:www\.)?(?:github\.com/(?:advisories/(?=GHSA-))?)?|/\Z", "", url)
+
+
 def link_path(url: str) -> str:
     """What follows a link's host: its path, query and fragment."""
     return re.sub(r"\Ahttps?://[^/?#]*", "", url)
@@ -274,11 +308,48 @@ def link_target(url: str) -> str:
     return capture["original"] if capture else url
 
 
+def poc_source(url: str) -> str:
+    """Where a crowd-sourced link leads, as pocSource in logic.js filters it."""
+    target = link_target(url)
+    if re.match(r"https?://(?:www\.)?github\.com/(?:advisories|[^/?#]+/[^/?#]+/security/advisories)/GHSA-", target, re.I):
+        return "GHSA"
+    return "GitHub" if re.search(r"(?:^|\.)github(?:usercontent)?\.com\Z", link_host(target)) else "Other sites"
+
+
 def link_identity(url: str) -> str:
     """The page a link stands for, whatever scheme, www. or port it carries."""
     target = link_target(url)
     host = link_host(target)
     return host + link_path(target) if host else target
+
+
+def page_key(url: str) -> str:
+    """The page a link opens: its address without http, www or a closing slash,
+    with a repository in lower case and a raw file as its page. pageKey in
+    logic.js."""
+    host, path = re.match(r"(?:https?://)?(?:www\.)?([^/?#]*)(.*)\Z", url.replace("%40", "@"), re.I | re.S).groups()
+    host = host.lower()
+    if host == "raw.githubusercontent.com":
+        host, path = "github.com", re.sub(r"\A(/[^/]+/[^/]+)/", r"\1/blob/", path)
+    # Every anchor on a repository's front page is that one page.
+    if host == "github.com":
+        path = re.sub(r"\A(/[^/?#]+/[^/?#]+?)(?:\.git)?(?:/?#.*)?(?=[/?]|\Z)", lambda repo: repo[1].lower(), path, flags=re.I | re.S)
+    return host + path.removesuffix("/")
+
+
+def stands_for(url: str) -> set[str]:
+    """The pages a listed link stands for: a snapshot also for its original, but
+    not the original for a snapshot, which may be all that is left of it."""
+    return {page_key(url), page_key(link_target(url))}
+
+
+def listed_links(entry: dict) -> dict[str, list[str]]:
+    """A CVE's links by where the index found them, each page once and rather
+    under its source than among the crowd-sourced links, as entryLinks in
+    logic.js."""
+    seen: set[str] = set()
+    return {field: [url for url in entry.get(field) or [] if page_key(url) not in seen and not seen.update(stands_for(url))]
+            for field in (*(key for key, _ in SOURCES), "poc")}
 
 
 def snapshot_page_identity(url: str) -> str:
@@ -369,14 +440,17 @@ def source_files(url: str, label: str, archives: dict, listed: frozenset | set =
     count = f"{len(files)} file{'' if len(files) == 1 else 's'}"
     title = ("Wayback Machine captures of individual files at pinned commits, not a copy of the whole repository"
              if files[0]["commit"] else "Wayback Machine capture of the report JSON")
+    # One file saved at several commits: the commit is what tells them apart.
+    repeats = len({saved["name"] for saved in files}) < len(files)
     links = []
     for saved in files:
         date = capture_date(saved["capture"]["stamp"])
-        what = (f"{saved['name']} at commit {saved['commit'][:7]}" if saved["commit"]
-                else f"{saved['name']}, the report JSON")
+        commit = (saved["commit"] or "")[:7]
+        what = (f"{saved['name']}, the report JSON" if not commit else f"{commit} {saved['name']}" if repeats
+                else f"{saved['name']} at commit {commit}")
         links.append(f'<a href="{esc(saved["capture"]["url"])}" target="_blank" rel="nofollow noopener" '
                      f'title="{esc(f"Wayback Machine capture of {what}, {date}")}" '
-                     f'aria-label="{esc(f"{what} of {label}, Wayback Machine capture {date}")}">{esc(saved["name"])}</a>')
+                     f'aria-label="{esc(f"{what} of {label}, Wayback Machine capture {date}")}">{f"<span>{esc(commit)}</span> " if repeats and commit else ""}{esc(saved["name"])}</a>')
     # The count sizes the room the open list takes, so nothing beside it moves.
     return (f'<details class="sources" style="--files:{len(files)}" data-sources="{esc(url)}">'
             f'<summary title="{title}" aria-label="{esc(f"{count} saved from {label}")}">{count}</summary>'
@@ -444,7 +518,7 @@ def content_state(entry: dict, data: dict, previous: dict) -> list[str]:
     # saved file, so every other page keeps the fingerprint and date it was
     # published with.
     archives = data.get("archives") or {}
-    links = [url for field in ("poc", *(key for key, _, _ in SOURCES)) for url in entry.get(field) or []]
+    links = [url for field in ("poc", *(key for key, _ in SOURCES)) for url in entry.get(field) or []]
     snapshots = {url: [capture["url"], capture["stamp"]] for url in links
                  if (capture := confirmed_snapshot(url, archives, cid))}
     if snapshots:
@@ -505,8 +579,8 @@ def build_related(cves: list) -> dict:
 
 
 def link_rows(urls: list, repo_meta: dict, *, trusted: bool = False, collection: bool = False,
-              archives: dict | None = None, listed: frozenset = frozenset(), cve: str | None = None) -> str:
-    """One row per source link.
+              archives: dict | None = None, listed: frozenset = frozenset(), cve: str | None = None) -> list[str]:
+    """One row per source link, ranked by its repository's stars.
 
     The repository list is crowd-sourced: anyone can publish a repository named
     after a CVE and land in it, so those stay nofollow. Nuclei, ExploitDB,
@@ -517,98 +591,149 @@ def link_rows(urls: list, repo_meta: dict, *, trusted: bool = False, collection:
     Stars and push dates describe the repository, including for file links.
     Artifact release and update dates are kept separate on the homepage.
 
-    Given an archive index, each PoC row also offers the Wayback Machine, and
-    discloses its saved files other than those in listed, which have rows of
-    their own. A snapshot published in place of a lost original is named,
-    ranked and measured as that original, and its link opens the snapshot.
+    Each row also offers the Wayback Machine, and discloses its saved files
+    other than those in listed, which have rows of their own. A snapshot
+    published in place of a lost original is named, ranked and measured as
+    that original, and its link opens the snapshot.
     """
     rel = "noopener" if trusted else "nofollow noopener"
+    archives = archives or {}
     rows = []
 
-    def target(url: str) -> tuple[str, dict | None]:
-        capture = wayback_capture(url) if archives is not None else None
-        return (capture["original"] if capture else url), capture
-
     def rank(url: str) -> tuple:
-        source = target(url)[0]
+        source = link_target(url)
         meta = repo_meta.get(repo_of(source) or "")
         return -(meta[0] if meta else -1), source.lower()
 
+    def file_name(url: str) -> tuple:
+        target = link_target(url)
+        return page_key(target).split("/")[1:3], decoded(urlsplit(target).path.rstrip("/").rsplit("/", 1)[-1])
+
+    names = list(map(file_name, urls))
     for url in sorted(urls, key=rank):
-        source, capture = target(url)
-        label = source[len(GITHUB):] if source.startswith(GITHUB) else source
-        pinned_file = not trusted and "/blob/" in urlsplit(source).path and pinned_revision(source)
-        path = artifact_label(source) if trusted or pinned_file else ""
+        source, capture = link_target(url), wayback_capture(url)
         repository = repo_of(source)
-        meta = repo_meta.get(repository or "")
-        detail = (f"Repo stars {meta[0]}★ · pushed {esc(meta[1]) or 'N/A'}" if meta
-                  else "Repo metadata unavailable" if repository else "")
-        if path and collection:
-            repository = "/".join(urlsplit(source).path.strip("/").split("/")[:2])
-            label, detail = path, f"{esc(repository)} · {detail}"
-        # A pinned file is the PoC, not just its repository. Keep its path and
-        # filename visible so two files in one repository remain distinct.
-        if pinned_file and path:
-            label = f"{urlsplit(source).path.strip('/').split('/')[1]}/{path}"
+        parts = [part for part in urlsplit(source).path.split("/") if part]
+        place = re.sub(r"\.git\Z", "", "/".join(parts[:2]), flags=re.I)
+        inside = repository and parts[2:3] in ([], ["blob"], ["tree"])
+        path = artifact_label(source, names.count(file_name(url)) > 1) if trusted or inside else ""
+        host = ""
+        if path and trusted:
+            label, host = path, f'<span class="poc-tag">{esc(place)}</span>' if collection else ""
+        # A linked file is the PoC, not just its repository. Its path keeps two
+        # files of one repository distinct; the branch or commit names neither.
+        elif inside:
+            label = "/".join(filter(None, (place, path)))
         else:
-            label = short(label, 90)
-        archive = archive_link(url, label, archives, cve) if archives is not None else ""
-        note = " · ".join(part for part in (detail, archive) if part)
-        note = f"<span>{note}</span>" if note else ""
-        files = source_files(url, label, archives, listed, cve=cve) if archives is not None else ""
+            label = re.sub(r"\Aexploit-db\.com/exploits/", "EDB-", bare_link(source))
+        meta = repo_meta.get(repository or "")
+        cells = (f'<span class="poc-stars">{star_cell(meta[0])}</span>'
+                 f'<span class="poc-age" title="Last push">{esc(meta[1])}</span>' if meta else "")
         rows.append(
-            f'<li><a href="{esc(url)}" rel="{rel}" target="_blank"{archived_name(label, capture)}>'
-            f"{esc(label)}</a>{note}{files}</li>"
+            f'<li><span class="poc-name"><a href="{esc(url)}" rel="{rel}" target="_blank"{archived_name(label, capture)}>'
+            f'{esc(label)}</a>{host}</span><div class="poc-archive">{archive_link(url, label, archives, cve)}'
+            f'{source_files(url, label, archives, listed, cve=cve)}</div>{cells}</li>'
         )
-    return "".join(rows)
+    return rows
 
 
-def advisory_rows(advisories: dict) -> str:
-    """Render CVE references with their source tags."""
+def row_list(rows: list[str]) -> str:
+    """A ranked list, with everything past the first rows folded into the page."""
+    listed = f'<ul class="cve-links">{"".join(rows[:OPEN_ROWS])}</ul>'
+    if len(rows) <= OPEN_ROWS:
+        return listed
+    return (f'{listed}<details class="rest"><summary>{len(rows) - OPEN_ROWS:,} more</summary>'
+            f'<ul class="cve-links">{"".join(rows[OPEN_ROWS:])}</ul></details>')
+
+
+def advisory_rows(advisories: dict) -> list[str]:
+    """CVE references, naming those that are a vendor's word, a patch or an advisory."""
     rows = []
     for url in sorted(advisories, key=str.lower):
         tags = list(dict.fromkeys(map(str, advisories[url])))
         advisory = any(tag in ADVISORY_TAGS for tag in tags)
-        tag = ("VENDOR" if "Vendor Advisory" in tags else "PATCH" if "Patch" in tags
-               else "ADVISORY" if advisory else "REFERENCE")
-        rel = "nofollow noopener" if tag == "REFERENCE" else "noopener"
-        label = short(url[len(GITHUB):] if url.startswith(GITHUB) else url, 90)
-        rows.append(f'<li><a href="{esc(url)}" rel="{rel}" target="_blank">{esc(label)}</a>'
-                    f'<span title="{esc(", ".join(tags) or "Reference")}">{tag}</span></li>')
-    return "".join(rows)
+        tag = "Vendor" if "Vendor Advisory" in tags else "Patch" if "Patch" in tags else "Advisory" if advisory else ""
+        rel = "noopener" if tag else "nofollow noopener"
+        kind = f'<span title="{esc(", ".join(tags))}">{tag}</span>' if tag else ""
+        rows.append(f'<li><a href="{esc(url)}" rel="{rel}" target="_blank">{esc(bare_link(url))}</a>{kind}</li>')
+    return rows
 
 
-def header() -> str:
-    """Shared masthead; the homepage script reads the submitted search query."""
-    return f"""<header class="container page-header">
-<div class="page-masthead">
-<a class="page-brand" href="/">{BRAND}</a>
-<form class="page-search" role="search" action="/" method="get" autocomplete="off">
-<input type="search" name="q" spellcheck="false" placeholder="Search the index" aria-label="Search CVE, vendor, product or keyword"/>
+def head(title: str, description: str, path: str, *, kind: str = "website", extra: str = "") -> str:
+    """Everything above the body of a CVE or browse page."""
+    url = f"{SITE}/{path}"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}"/>
+<meta name="robots" content="index, follow, max-image-preview:large"/>
+<link rel="canonical" href="{url}"/>
+<meta property="og:type" content="{kind}"/>
+<meta property="og:site_name" content="{BRAND}"/>
+<meta property="og:title" content="{esc(title)}"/>
+<meta property="og:description" content="{esc(description)}"/>
+<meta property="og:url" content="{url}"/>
+<meta property="og:image" content="{SITE}/social-card.png"/>
+<meta property="og:image:width" content="1280"/>
+<meta property="og:image:height" content="640"/>
+<meta name="twitter:card" content="summary_large_image"/>
+{assets()}{extra}
+</head>
+<body>
+{header()}
+"""
+
+
+def assets() -> str:
+    return (f'<link rel="icon" href="{asset_url("favicon.ico")}"/>\n'
+            f'<link rel="preload" href="{FONT}" as="font" type="font/woff2" crossorigin/>\n'
+            f'<link rel="stylesheet" href="{asset_url("style.css")}"/>')
+
+
+def header(home: bool = False) -> str:
+    """The bar every page opens with. The homepage carries its search below it,
+    and reaches its own sections without leaving that search."""
+    brand = f'<a class="brand" href="/">{BRAND}</a>'
+    search = "" if home else """<form class="find" role="search" action="/" method="get" autocomplete="off">
+<input type="search" name="q" spellcheck="false" placeholder="CVE, vendor, product" aria-label="Search CVE, vendor, product or keyword"/>
 <button type="submit">Search</button>
 </form>
-</div>
+"""
+    return f"""<header class="wrap top">
+{f"<h1>{brand}</h1>" if home else brand}
+{search}<nav aria-label="Site"><a href="{"" if home else "/"}#years">Years</a><a href="{REPO}">GitHub</a></nav>
 </header>"""
 
 
-def project_links() -> str:
-    """Show the sponsor link only when the workflow confirms a public profile."""
-    if os.environ.get("POCINDEX_SPONSORS_ENABLED") != "true":
-        return REPO_LINK
-    return f"<span>{REPO_LINK}&nbsp;&middot; {SPONSOR_LINK}</span>"
+def footer(home: bool = False) -> str:
+    """The same line on every page. The sponsor link shows only when the
+    workflow confirms a public profile."""
+    sponsor = f'<a href="{SPONSOR}">Sponsor</a>' if os.environ.get("POCINDEX_SPONSORS_ENABLED") == "true" else ""
+    return (f'<footer class="wrap foot"><a href="/">{BRAND}</a><a href="{"" if home else "/"}#sources">Sources</a>'
+            f'<a href="{REPO}">GitHub</a>{sponsor}</footer>')
 
 
-def footer() -> str:
-    return (f'<footer class="container page-footer"><div class="page-footer-inner">'
-            f'<nav class="page-footer-nav" aria-label="Footer">'
-            f'<a href="/">Back to index</a><span>{project_links()}</span></nav>'
-            f'<p class="page-sources">{SOURCES_LINE}</p></div></footer>')
+def tenths(value: float) -> str:
+    """One decimal as toFixed writes it in logic.js: the exact binary value,
+    rounded half up. Python's own format prints 8.25 as 8.2."""
+    return str(Decimal(value).quantize(Decimal("0.1"), ROUND_HALF_UP))
+
+
+def score_cell(score: object, kev: object, word: str = "") -> str:
+    """A CVSS score as the lists show it, with what CISA knows about the CVE."""
+    known = isinstance(score, (int, float))
+    text = f"{tenths(score)}{f' {word}' if word else ''}" if known else ""
+    flagged = '<span class="kev">Exploited</span>' if kev else ""
+    return f'<span class="score{" is-high" if known and score >= 9 else ""}">{text}{flagged}</span>'
 
 
 def page(entry: dict, data: dict) -> str:
     cid = entry["cve"]
     desc = " ".join((entry.get("desc") or "").split())
-    pocs = entry.get("poc") or []
+    links = listed_links(entry)
     rows = (data["meta"].get(cid) or {}).get("cvss") or []
     cvss = canonical_cvss(rows)
     ep = data["epss"].get(cid)
@@ -616,7 +741,7 @@ def page(entry: dict, data: dict) -> str:
     tpl = data["nuclei"].get(cid)
 
     # Count all listed sources, including entries without a GitHub repository.
-    total = len(pocs) + sum(len(entry.get(key) or []) for key, _, _ in SOURCES)
+    total = sum(map(len, links.values()))
     count = f"{total:,} public PoC exploit" + ("" if total == 1 else "s")
     # The record's own title names the product and the flaw, which is what a
     # query says and what the description often leaves for the second line.
@@ -624,93 +749,69 @@ def page(entry: dict, data: dict) -> str:
     title = f"{cid}: {count}. {short(headline, 70)} | {BRAND}" if headline else f"{cid}: {count} | {BRAND}"
     meta_desc = short(f"{cid}. {headline + '. ' if headline else ''}{count}. {desc}", 155)
     url = f"{SITE}/{cid}"
-    affected = list(dict.fromkeys([*(entry.get("vendor") or [])[:3], *(entry.get("product") or [])[:6]]))
+    products = (entry.get("product") or [])[:6]
+    # A vendor whose name a product starts with is named there already.
+    vendors = [vendor for vendor in (entry.get("vendor") or [])[:3]
+               if not any(f"{product} ".lower().startswith(f"{vendor} ".lower()) for product in products)]
+    affected = [esc(name) for name in dict.fromkeys([*vendors, *products])]
 
-    chips = []
-    if entry.get("metadata_pending"):
-        chips.append('<span class="chip">CVE metadata pending</span>')
+    score, word = rating(rows, tpl)
+    verdict = [f'<p class="rating">{f"{tenths(score)} " if score is not None else ""}{esc(word.capitalize())}</p>'] if word else []
     if flagged:
-        ransom = " RANSOMWARE" if flagged[1] else ""
-        chips.append(f'<span class="chip chip-kev">KEV{ransom}</span>')
-    if cvss:
-        chips.append(
-            f'<span class="chip chip-sev is-{esc(str(cvss[2]).lower())}">'
-            f"{esc(cvss[2])} {esc(cvss[1])}</span>"
-        )
-    elif tpl and str(tpl.get("severity") or "").upper() in SEVERITIES:
-        # The same fallback entrySeverity applies in the browser. Without it a
-        # CVE rated only by a Nuclei template carried a severity chip in the
-        # search results and none at all on its own page.
-        score = tpl.get("cvss")
-        rating = f" {esc(score)}" if isinstance(score, (int, float)) else ""
-        chips.append(
-            f'<span class="chip chip-sev is-{esc(str(tpl["severity"]).lower())}">'
-            f'{esc(str(tpl["severity"]).upper())}{rating}</span>'
-        )
-    if ep:
-        hot = " is-hot" if ep[0] >= 0.1 else ""
-        chips.append(f'<span class="chip chip-epss{hot}">EPSS {ep[0] * 100:.1f}%</span>')
+        verdict.append(f'<p class="kev">Exploited in the wild{", ransomware" if flagged[1] else ""}</p>')
 
     facts = []
-    if affected:
-        facts.append(f"<dt>Affected</dt><dd>{esc(' · '.join(affected))}</dd>")
-    for row in unique_cvss(rows):
-        # Who scored it, so two surviving rows read as two opinions rather than
-        # as the page repeating itself.
-        who = esc(assessor(row))
-        label = f"CVSS v{esc(row[0])}" + (f" <span>{who}</span>" if who else "")
-        facts.append(
-            f"<dt>{label}</dt><dd>{esc(row[1])} {esc(row[2])}"
-            f'<code>{esc(row[3])}</code></dd>'
-        )
     if ep:
-        facts.append(
-            f"<dt>EPSS</dt><dd>{ep[0] * 100:.2f}% chance of exploitation in the next "
-            f"30 days, {ordinal(round(ep[1] * 100))} percentile</dd>"
-        )
+        # Rounding must not turn a likelihood into a certainty. A rank rounds as Math.round does in logic.js.
+        facts.append(("EPSS", f"{min(ep[0], .9999) * 100:.2f}%, {ordinal(min(int(ep[1] * 100 + .5), 99))} percentile"))
+    if affected:
+        facts.append(("Affected", (", " if len(affected) < 3 else "</dd><dd>").join(affected)))
+    assessments = unique_cvss(rows)
+    for row in assessments:
+        # Who scored it, so two surviving rows read as two opinions. A single
+        # one is the rating above already, so only its vector is left to say.
+        vector = vector_text(row[3])
+        facts.append((" ".join(filter(None, ("CVSS", esc(row[0]), esc(assessor(row))))),
+                      f'<code class="only">{vector}</code>' if vector and len(assessments) == 1
+                      else f"{tenths(row[1])} {esc(str(row[2]).capitalize())}{f'<code>{vector}</code>' if vector else ''}"))
+    if tpl and not cvss and word:
+        facts.append(("Rated by", "Nuclei template"))
+    if tpl and tpl.get("cwe"):
+        facts.append(("Weakness", esc(tpl["cwe"])))
     if flagged:
-        used = ", used in ransomware campaigns" if flagged[1] else ""
-        facts.append(f"<dt>CISA KEV</dt><dd>added {esc(flagged[0])}{used}</dd>")
-    if tpl:
-        cwe = f" · {esc(tpl.get('cwe'))}" if tpl.get("cwe") else ""
-        facts.append(f"<dt>Nuclei</dt><dd>{esc(tpl.get('severity'))}{cwe}</dd>")
+        facts.append(("Added to CISA KEV", esc(flagged[0])))
     if entry.get("published"):
-        facts.append(f"<dt>Published</dt><dd>{esc(entry['published'])}</dd>")
+        facts.append(("Published", esc(entry["published"])))
     elif entry.get("poc_observed"):
-        facts.append(f"<dt>PoC observed</dt><dd>{esc(entry['poc_observed'])}</dd>")
+        facts.append(("PoC observed", esc(entry["poc_observed"])))
     if entry.get("modified"):
-        facts.append(f"<dt>Updated</dt><dd>{esc(entry['modified'])}</dd>")
+        facts.append(("Updated", esc(entry["modified"])))
+    facts.append(("Official records", '<span class="records">'
+                  f'<a href="https://www.cve.org/CVERecord?id={cid}" rel="noopener" target="_blank">CVE.org</a>'
+                  f'<a href="https://nvd.nist.gov/vuln/detail/{cid}" rel="noopener" target="_blank">NVD</a></span>'))
 
-    # Without an archive index every PoC still offers a Wayback lookup.
-    archives = data.get("archives") or {}
     # Links with a row of their own here; no row's saved files repeat them.
-    rowed =frozenset(link_identity(link) for link in
-                      [*pocs, *(link for key, _, _ in SOURCES for link in entry.get(key) or [])])
-    blocks = []
-    if pocs:
-        blocks.append(
-            f"<h2>Proof-of-concept exploits ({len(pocs):,})</h2>"
-            f'<ul class="cve-links">{link_rows(pocs, data["repo_meta"], archives=archives, listed=rowed, cve=cid)}</ul>'
-        )
-    for key, heading, _ in SOURCES:
-        urls = entry.get(key) or []
-        if urls:
-            listed_rows = link_rows(urls, data["repo_meta"], trusted=True, collection=key == "collections",
-                                    archives=archives, listed=rowed, cve=cid)
-            blocks.append(f'<h2>{heading} ({len(urls)})</h2><ul class="cve-links">{listed_rows}</ul>')
+    linked = [link for listed in links.values() for link in listed]
+    shared = {"archives": data.get("archives"), "listed": frozenset(map(link_identity, linked)), "cve": cid}
+    groups = [(name, link_rows(links[key], data["repo_meta"], trusted=True, collection=key == "collections", **shared))
+              for key, name in SOURCES]
+    groups += [(name, link_rows([link for link in links["poc"] if poc_source(link) == name], data["repo_meta"], **shared))
+               for name in ("GitHub", "GHSA", "Other sites")]
+    groups = [(name, listed) for name, listed in groups if listed]
+    exploits = "".join(
+        f'<section class="group"><h3>{name}{f" <span>{len(listed):,}</span>" if len(groups) > 1 else ""}</h3>'
+        f"{row_list(listed)}</section>" for name, listed in groups)
 
-    siblings = "".join(
-        f'<li><a href="/{other}">{other}</a></li>' for other in data["related"].get(cid, ())
-    )
-    listed = set(pocs)
-    for key, _, _ in SOURCES:
-        listed.update(entry.get(key) or [])
-    advisories: dict[str, list] = {}
+    advisories: dict[str, tuple[str, list]] = {}
+    named = set().union(*map(stands_for, linked))
     for row in (data["meta"].get(cid) or {}).get("advisories") or []:
-        if row and row[0] not in listed:
-            advisories.setdefault(row[0], []).extend(row[1] if len(row) > 1 and isinstance(row[1], list) else [])
-    advisory_block = (f'<h2>CVE references</h2><ul class="cve-links">{advisory_rows(advisories)}</ul>'
-                      if advisories else "")
+        if row and (key := page_key(row[0])) not in named:
+            advisories.setdefault(key, (row[0], []))[1].extend(row[1] if len(row) > 1 and isinstance(row[1], list) else [])
+    references = (f'<h2>{len(advisories):,} CVE reference{"" if len(advisories) == 1 else "s"}</h2>'
+                  f"{row_list(advisory_rows(dict(advisories.values())))}" if advisories else "")
+    titles = data.get("titles") or {}
+    related = "".join(f'<li><a href="/{other}"><b>{other}</b> {esc(short(titles.get(other, ""), 90))}</a></li>'
+                      for other in data["related"].get(cid, ()))
 
     # dateModified is the page's content date, also used by the sitemap.
     ld = json_ld(
@@ -750,50 +851,25 @@ def page(entry: dict, data: dict) -> str:
         }
     )
 
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>{esc(title)}</title>
-<meta name="description" content="{esc(meta_desc)}"/>
-<meta name="robots" content="index, follow, max-image-preview:large"/>
-<link rel="canonical" href="{url}"/>
-<meta property="og:type" content="article"/>
-<meta property="og:site_name" content="{BRAND}"/>
-<meta property="og:title" content="{esc(title)}"/>
-<meta property="og:description" content="{esc(meta_desc)}"/>
-<meta property="og:url" content="{url}"/>
-<meta property="og:image" content="{SITE}/social-card.png"/>
-<meta property="og:image:width" content="1280"/>
-<meta property="og:image:height" content="640"/>
-<meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="{esc(title)}"/>
-<meta name="twitter:description" content="{esc(meta_desc)}"/>
-<meta name="twitter:image" content="{SITE}/social-card.png"/>
-<link rel="icon" href="/favicon.ico"/>
-{FONTS}
-<link rel="stylesheet" href="{asset_url('style.css')}"/>
-<script type="application/ld+json">{ld}</script>
-<script type="application/ld+json">{trail}</script>
-</head>
-<body>
-{header()}
-<main class="container cve-page">
-{crumbs(cid)}
-<h1>{cid}</h1>
-{f'<p class="cve-title">{esc(headline)}</p>' if headline else ''}
-<div class="chips">{''.join(chips)}</div>
-<p class="cve-desc">{esc(desc)}</p>
-{f'<dl class="cve-facts">{"".join(facts)}</dl>' if facts else ''}
-{''.join(blocks)}
-{advisory_block}
-<h2>Official records</h2>
-<ul class="cve-links">
-<li><a href="https://www.cve.org/CVERecord?id={cid}" rel="noopener" target="_blank">CVE Record</a></li>
-<li><a href="https://nvd.nist.gov/vuln/detail/{cid}" rel="noopener" target="_blank">NVD entry</a></li>
-</ul>
-{f'<h2>Related</h2><ul class="cve-related">{siblings}</ul>' if siblings else ''}
+    schema = "".join(f'\n<script type="application/ld+json">{block}</script>' for block in (ld, trail))
+    return f"""{head(title, meta_desc, cid, kind="article", extra=schema)}
+<main class="wrap cve-page">
+<div class="cve-head">
+{crumbs(year, f"CVE-{year}-{block}")}
+<h1 class="line">{cid}</h1>
+{f'<p class="lead">{esc(headline)}</p>' if headline else ""}
+</div>
+<aside>
+{f'<div class="verdict">{"".join(verdict)}</div>' if verdict else ""}
+<dl class="facts">{"".join(f"<dt>{name}</dt><dd>{value}</dd>" for name, value in facts)}</dl>
+</aside>
+<div class="cve-body">
+{f'<p class="cve-desc">{esc(desc)}</p>' if desc.strip().removesuffix(".") != headline.removesuffix(".") else ""}
+<h2>{total:,} public exploit{"" if total == 1 else "s"}</h2>
+{exploits}
+{references}
+{f'<h2>More by these authors</h2><ul class="cve-related">{related}</ul>' if related else ""}
+</div>
 </main>
 {footer()}
 </body>
@@ -807,37 +883,23 @@ def block_of(cid: str) -> tuple[str, str]:
     return year, f"{int(number) // 1000}xxx"
 
 
-def crumbs(cid: str) -> str:
-    year, block = block_of(cid)
-    return (f'<nav class="crumbs" aria-label="Browse"><a href="/{year}">{year}</a>'
-            f'<span>/</span><a href="/CVE-{year}-{block}">CVE-{year}-{block}</a></nav>')
+def crumbs(*pages: str) -> str:
+    """The browse pages above this one, nearest last."""
+    return f'<nav class="crumbs" aria-label="Browse">{"".join(f"""<a href="/{page}">{page}</a>""" for page in pages)}</nav>'
 
 
-def hub_shell(title: str, description: str, path: str, body: str) -> str:
-    url = f"{SITE}/{path}"
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>{esc(title)} | {BRAND}</title>
-<meta name="description" content="{esc(description)}"/>
-<meta name="robots" content="index, follow"/>
-<link rel="canonical" href="{url}"/>
-<meta property="og:type" content="website"/>
-<meta property="og:site_name" content="{BRAND}"/>
-<meta property="og:title" content="{esc(title)}"/>
-<meta property="og:description" content="{esc(description)}"/>
-<meta property="og:url" content="{url}"/>
-<meta property="og:image" content="{SITE}/social-card.png"/>
-<meta name="twitter:card" content="summary_large_image"/>
-<link rel="icon" href="/favicon.ico"/>
-{FONTS}
-<link rel="stylesheet" href="{asset_url('style.css')}"/>
-</head>
-<body>
-{header()}
-<main class="container cve-page hub">
+def year_links(counts: dict[str, int], current: str = "") -> str:
+    """Every year, newest first: with its count, or with the one being read marked."""
+    return "".join(
+        f'<a href="/{year}" aria-current="page">{year}</a>' if year == current
+        else f'<a href="/{year}">{year}</a>' if current
+        else f'<a href="/{year}">{year} <span>{count:,}</span></a>'
+        for year, count in sorted(counts.items(), reverse=True))
+
+
+def hub_page(title: str, description: str, path: str, body: str) -> str:
+    return f"""{head(title, description, path)}
+<main class="wrap">
 {body}
 </main>
 {footer()}
@@ -846,14 +908,44 @@ def hub_shell(title: str, description: str, path: str, body: str) -> str:
 """
 
 
+def earlier_year(year: str, blocks: list, ordered: list) -> str:
+    """A year page as it was fingerprinted before that covered data only, so
+    that the change of design did not date it. Goes once no manifest has it."""
+    rows = "".join(
+        f'<li><a href="/CVE-{year}-{block}">CVE-{year}-{int(block[:-3]) * 1000:04d} to {int(block[:-3]) * 1000 + 999:04d}</a>'
+        f'<span class="hub-count">{count:,} CVEs</span></li>' for block, count in blocks)
+    at = ordered.index(year)
+    neighbours = [f'<a href="/{other}">{other}</a>' for other in (*ordered[max(at - 1, 0):at], *ordered[at + 1:at + 2])]
+    return (f'<nav class="crumbs" aria-label="Browse"><a href="/">all years</a><span>/</span>{year}</nav>'
+            f"<h1>CVE-{year}</h1>"
+            f'<p class="cve-desc">{sum(count for _, count in blocks):,} CVEs with public proof-of-concept exploits, '
+            f'in {len(blocks)} blocks of a thousand ids.</p>'
+            f'<ul class="hub-list hub-blocks">{rows}</ul>'
+            + (f'<p class="hub-neighbours">{" · ".join(neighbours)}</p>' if neighbours else ""))
+
+
+def link_count(entry: dict) -> int:
+    return sum(map(len, listed_links(entry).values()))
+
+
+def exploit_count(count: int) -> str:
+    return f'{count:,} CVE{"" if count == 1 else "s"} with public exploits'
+
+
 def hub_pages(cves: list, data: dict) -> dict:
-    """Link every CVE through its year and thousand-ID block."""
+    """Link every CVE through its year and thousand-ID block.
+
+    A page is dated by what it lists: the CVEs of a block with their titles,
+    scores, known exploitation and exploit counts, the blocks of a year with
+    their sizes. Its markup and its links to neighbouring pages do not count.
+    """
     blocks: dict = defaultdict(list)
     for entry in cves:
         blocks[block_of(entry["cve"])].append(entry)
     years: dict = defaultdict(list)
-    for (year, block), entries in blocks.items():
-        years[year].append((block, entries))
+    for (year, block), entries in sorted(blocks.items(), key=lambda item: int(item[0][1][:-3])):
+        years[year].append((block, len(entries)))
+    totals = {year: sum(count for _, count in listed) for year, listed in years.items()}
     pages = {}
     lastmod = {}
     states = {}
@@ -863,53 +955,46 @@ def hub_pages(cves: list, data: dict) -> dict:
         entries.sort(key=lambda e: int(e["cve"].split("-")[2]))
         low = int(block[:-3]) * 1000
         name = f"CVE-{year}-{block}"
-        rows = []
+        listed = []
         for entry in entries:
-            cid = entry["cve"]
-            links = len(entry.get("poc") or []) + sum(len(entry.get(k) or []) for k, _, _ in SOURCES)
-            flagged = '<span class="hub-kev">KEV</span>' if data["kev"].get(cid) else ""
-            rows.append(
-                f'<li><a href="/{cid}">{cid}</a><span class="hub-count">{links:,} PoC{"" if links == 1 else "s"}</span>'
-                f'<span class="hub-desc">{flagged}{esc(short(entry.get("title") or entry.get("desc") or "", 140))}</span></li>'
-            )
+            score, _ = rating((data.get("meta", {}).get(entry["cve"]) or {}).get("cvss"), data.get("nuclei", {}).get(entry["cve"]))
+            listed.append([entry["cve"], short(entry.get("title") or entry.get("desc") or "", 140),
+                           score, bool(data["kev"].get(entry["cve"])), link_count(entry)])
+        rows = "".join(
+            f'<li><a class="entry" href="/{cid}"><b>{cid}</b><span>{esc(text)}</span></a>{score_cell(score, flagged)}'
+            f'<span class="count">{count:,}</span></li>' for cid, text, score, flagged, count in listed)
         title = f"CVE-{year}-{low:04d} to CVE-{year}-{low + 999:04d}: {len(entries):,} CVEs with public PoC exploits"
         description = (f"{len(entries):,} CVEs from CVE-{year}-{low:04d} to CVE-{year}-{low + 999:04d} "
                        "with public proof-of-concept exploits, with PoC counts and known-exploited status.")
-        body = (f'<nav class="crumbs" aria-label="Browse"><a href="/{year}">{year}</a><span>/</span>{name}</nav>'
-                f"<h1>CVE-{year}-{low:04d} to CVE-{year}-{low + 999:04d}</h1>"
-                f'<p class="cve-desc">{len(entries):,} CVEs with public proof-of-concept exploits.</p>'
-                f'<ul class="hub-list">{"".join(rows)}</ul>')
-        pages[f"{name}.html"] = hub_shell(title, description, name, body)
+        order = [other for other, _ in years[year]]
+        at = order.index(block)
+        around = "".join(f'<a href="/CVE-{year}-{other}" rel="{rel}">CVE-{year}-{other}</a>'
+                         for rel, near in (("prev", order[at - 1:at]), ("next", order[at + 1:at + 2])) for other in near)
+        pages[f"{name}.html"] = hub_page(title, description, name, f"""{crumbs(year)}
+<h1 class="line">{name}</h1>
+<p class="lead">{exploit_count(len(entries))}</p>
+<div class="list-head"><span>CVE</span><span></span><span>CVSS</span><span>Exploits</span></div>
+<ol class="block-list">{rows}</ol>
+<nav class="pager" aria-label="Neighbouring blocks">{around}</nav>""")
         fallback = max(data["lastmod"].get(e["cve"], "") for e in entries) or data["today"]
-        states[name] = tracked_state(name, [title, description, body], data["today"], fallback, previous)
+        states[name] = tracked_state(name, [title, description, listed], data["today"], fallback, previous)
         lastmod[name] = states[name][1]
 
-    ordered = sorted(years)
-    for year in ordered:
-        year_blocks = sorted(years[year], key=lambda item: int(item[0][:-3]))
-        count = sum(len(entries) for _, entries in year_blocks)
-        rows = "".join(
-            f'<li><a href="/CVE-{year}-{block}">CVE-{year}-{int(block[:-3]) * 1000:04d} to {int(block[:-3]) * 1000 + 999:04d}</a>'
-            f'<span class="hub-count">{len(entries):,} CVEs</span></li>'
-            for block, entries in year_blocks
-        )
-        at = ordered.index(year)
-        neighbours = []
-        if at > 0:
-            neighbours.append(f'<a href="/{ordered[at - 1]}">{ordered[at - 1]}</a>')
-        if at + 1 < len(ordered):
-            neighbours.append(f'<a href="/{ordered[at + 1]}">{ordered[at + 1]}</a>')
+    for year, listed in years.items():
+        count = totals[year]
         title = f"CVE-{year}: {count:,} CVEs with public PoC exploits"
-        description = (f"Every {year} CVE with a public proof-of-concept exploit, {count:,} in all, "
-                       "grouped by id with PoC counts and known-exploited status.")
-        body = (f'<nav class="crumbs" aria-label="Browse"><a href="/">all years</a><span>/</span>{year}</nav>'
-                f"<h1>CVE-{year}</h1>"
-                f'<p class="cve-desc">{count:,} CVEs with public proof-of-concept exploits, in {len(year_blocks)} blocks of a thousand ids.</p>'
-                f'<ul class="hub-list hub-blocks">{rows}</ul>'
-                + (f'<p class="hub-neighbours">{" · ".join(neighbours)}</p>' if neighbours else ""))
-        pages[f"{year}.html"] = hub_shell(title, description, year, body)
-        fallback = max(lastmod[f"CVE-{year}-{block}"] for block, _ in year_blocks)
-        states[year] = tracked_state(year, [title, description, body], data["today"], fallback, previous)
+        description = f"Every {year} CVE with a public proof-of-concept exploit, {count:,} in all, grouped by id."
+        rows = "".join(f'<li><a href="/CVE-{year}-{block}"><span class="wide">CVE-{year}-</span>{block}</a><span>{size:,}</span></li>'
+                       for block, size in listed)
+        pages[f"{year}.html"] = hub_page(title, description, year, f"""<h1 class="line">{year}</h1>
+<p class="lead">{exploit_count(count)}</p>
+<nav class="years" aria-label="Years">{year_links(totals, year)}</nav>
+<ol class="blocks">{rows}</ol>""")
+        fallback = max(lastmod[f"CVE-{year}-{block}"] for block, _ in listed)
+        states[year] = tracked_state(
+            year, [title, description, listed], data["today"], fallback, previous,
+            lambda: [title, f"{description[:-1]} with PoC counts and known-exploited status.",
+                     earlier_year(year, listed, sorted(key for key in previous if key.isdigit()))])
         lastmod[year] = states[year][1]
 
     return {"pages": pages, "lastmod": lastmod, "states": states}
@@ -928,17 +1013,19 @@ def utc_day(value: object) -> str:
 
 
 def star_label(stars: int) -> str:
-    """formatStars in logic.js. toFixed rounds the exact binary value half up,
-    so 1,250 stars is 1.3k there where Python's format would print 1.2k."""
-    if stars < 1000:
-        return str(stars)
-    return f"{Decimal(stars / 1000).quantize(Decimal('0.1'), ROUND_HALF_UP)}k"
+    """formatStars in logic.js."""
+    return str(stars) if stars < 1000 else f"{tenths(stars / 1000)}k"
+
+
+def star_cell(stars: int | None) -> str:
+    """Nothing for a repository without stars, or one nobody has measured."""
+    return f'{star_label(stars)} <span class="star">★</span>' if stars else ""
 
 
 def trend_age(value: object, now: datetime) -> str:
     """Relative age and exact UTC tooltip, matching logic.js's trendAge."""
     if not utc_day(value):
-        return '<span class="trend-age">N/A</span>'
+        return '<span class="trend-age"></span>'
     moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
     moment = moment.replace(tzinfo=timezone.utc) if moment.tzinfo is None else moment.astimezone(timezone.utc)
     day_only = len(value) == 10
@@ -963,51 +1050,40 @@ def trend_age(value: object, now: datetime) -> str:
     return f'<time class="trend-age" datetime="{iso}" title="{title}">{label}</time>'
 
 
-def trend_rows(items: object, landed: bool, now: datetime | None = None, archives: dict | None = None) -> str:
+def trend_rows(items: object, landed: bool, now: datetime | None = None) -> str:
     """A front-page list as logic.js renders it, in feed order. Just landed is
-    dated by first release, Trending by latest artifact commit. Each row offers
-    its Wayback snapshot or a lookup, and its saved files."""
+    dated by first release, Trending by latest artifact commit."""
     now = now or datetime.now(timezone.utc)
-    archives = archives or {}
     if not isinstance(items, list):
-        return '<div class="empty">This list is unavailable in this build.</div>'
-    shown = items[:TREND_ROWS]
-    listed = frozenset(link_identity(str(item.get("url") or "")) for item in shown)
+        return '<div class="empty">This list is unavailable.</div>'
     rows = []
-    for item in shown:
+    for item in items[:TREND_ROWS]:
         url = str(item.get("url") or "")
-        repository = repo_of(url)
+        # A snapshot listed in place of a lost original goes by the original's name.
+        source = link_target(url)
+        repository = repo_of(source)
         stars = item.get("stars") if repository else None
-        star_cell = "N/A" if stars is None else f'{star_label(stars)} <span class="star">★</span>'
-        star_title = f"Repository stars: {repository}" if repository else "No GitHub repository"
-        if repository and stars is None:
-            star_title += " (unavailable)"
-        popular = " is-popular" if stars is not None and stars >= 500 else ""
-        # Off GitHub the last path segment is a bare id, so it keeps its host.
-        source = str(item.get("source") or "").removeprefix("www.")
-        named = item.get("name")
-        named = named.strip() if isinstance(named, str) and named.strip() else None
-        name = (f"{source}/{named}" if named and item.get("artifact") and source and source != "github.com"
-                else named or url)
-        flagged = '<span class="trend-kev" title="CISA known exploited">KEV</span>' if item.get("kev") else ""
-        detail = (f'<a class="trend-detail" href="{esc(item["page"])}">{esc(item.get("cve"))} details</a>'
-                  if item.get("page") else "")
-        label = str(name or url)
+        name = (re.sub(r"\.git\Z", "", "/".join(urlsplit(source).path.split("/")[1:3]), flags=re.I) if repository
+                else bare_link(source))
+        # Several files of one repository can be listed; each needs its own name.
+        about = item.get("about") or (item.get("name") if repository and item.get("artifact") else "")
+        about = "" if about == name.rpartition("/")[2] else about
+        entry = f'<b>{esc(item.get("cve"))}</b><span>{esc(item.get("title"))}</span>'
+        entry = (f'<a class="entry" href="{esc(item["page"])}">{entry}</a>' if item.get("page")
+                 else f'<span class="entry">{entry}</span>')
         rows.append(
-            f'<div class="trend-row"><span class="trend-stars{popular}" title="{esc(star_title)}">{star_cell}</span>'
-            f'{trend_age(item.get("released" if landed else "pushed"), now)}'
-            f'<div class="trend-name-cell">{flagged}<a class="trend-name" href="{esc(item.get("url"))}" '
-            f'target="_blank" rel="nofollow noopener"{archived_name(label, wayback_capture(url))}>{esc(name)}</a>'
-            f'<div class="trend-sub">{detail}{archive_link(url, label, archives, item.get("cve"))}'
-            f'{source_files(url, label, archives, listed, cve=item.get("cve"))}</div></div>'
-            f'<span class="trend-desc">{esc(item.get("desc") or "Description unavailable")}</span></div>'
+            f'<div class="trend-row">{entry}{score_cell(item.get("cvss"), item.get("kev"))}<span class="trend-poc">'
+            f'<a class="trend-name" href="{esc(url)}" target="_blank" rel="nofollow noopener"'
+            f"{archived_name(name, wayback_capture(url))}>{esc(name)}</a>"
+            f'{f"""<span class="trend-about">{esc(about)}</span>""" if about else ""}</span>'
+            f'<span class="trend-stars">{star_cell(stars)}</span>'
+            f'{trend_age(item.get("released" if landed else "pushed"), now)}</div>'
         )
-    empty = "No recent releases in this build." if landed else "No trending entries in this build."
+    empty = "No recent releases." if landed else "No trending entries."
     return "".join(rows) or f'<div class="empty">{empty}</div>'
 
 
-def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None,
-             archives: dict | None = None) -> str:
+def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None) -> str:
     """Publish the same content before JavaScript or a crawler render runs."""
     indexed = {entry["cve"] for entry in cves}
     if trending["with_pocs"] != len(indexed) or trending["total_cves"] < len(indexed):
@@ -1035,35 +1111,30 @@ def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None,
         "alternateName": ["pocindex", host()],
         "url": f"{SITE}/",
         "description": DESCRIPTION,
-        "sameAs": f"https://github.com/{SLUG}",
+        "sameAs": REPO,
     }
-    years = sorted({cid.split("-")[1] for cid in indexed}, reverse=True)
+    landed = trending.get("landed")
     with open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8") as handle:
         template = Template(handle.read())
     return template.substitute(
-        brand=esc(BRAND), title=esc(TITLE), subtitle=esc(SUBTITLE),
-        description=esc(DESCRIPTION), site=esc(SITE), fonts=FONTS,
-        stylesheet_url=asset_url("style.css"), script_url=asset_url("logic.js"),
-        sources_line=SOURCES_LINE, project_links=project_links(), website_schema=json_ld(website),
-        total_cves=f"{trending['total_cves']:,}", with_pocs=f"{len(indexed):,}", kev=f"{len(kev):,}",
-        landed_rows=trend_rows(trending.get("landed"), True, now, archives),
+        brand=esc(BRAND), title=esc(TITLE), description=esc(DESCRIPTION), site=esc(SITE), assets=assets(),
+        header=header(home=True), footer=footer(home=True), script_url=asset_url("logic.js"), website_schema=json_ld(website),
+        with_pocs=f"{len(indexed):,}", kev=f"{len(kev):,}", landed_rows=trend_rows(landed, True, now),
         generated_iso=esc(generated.astimezone(timezone.utc).isoformat()),
         refreshed_iso=esc(refreshed.astimezone(timezone.utc).isoformat()) if refreshed else "",
-        footer_time=("index refreshed " if refreshed else "index built ") +
-                    esc((refreshed or generated).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
+        refreshed=("index refreshed " if refreshed else "index built ") +
+                  esc((refreshed or generated).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
         file_digests=esc(json.dumps(files, sort_keys=True, separators=(",", ":"))),
         feed_digest=hashlib.sha256(json.dumps(trending, ensure_ascii=False, indent=2).encode("utf-8")).hexdigest(),
-        year_links=" ".join(f'<a href="/{esc(year)}">{esc(year)}</a>' for year in years),
+        years=year_links(Counter(cid.split("-")[1] for cid in indexed)),
+        credits="".join(f"<div><h3>{esc(kind)}</h3>" + "".join(f'<a href="{esc(url)}">{esc(name)}</a>' for name, url in sources)
+                        + "</div>" for kind, sources in CREDITS),
     )
 
 
 def not_found() -> str:
-    """The 404, rendered from the same constants as every other page.
-
-    It used to be hand-written, and drifted: it referenced four CSS classes that
-    no longer existed, so it rendered unstyled, and it carried a meta refresh
-    that threw a reader out of a search two seconds after they arrived.
-    """
+    """The 404, rendered from the same constants as every other page. An address
+    that names a CVE says so: the index holds only those with a public exploit."""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1071,18 +1142,31 @@ def not_found() -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Page not found | {BRAND}</title>
 <meta name="robots" content="noindex, follow"/>
-<link rel="icon" href="/favicon.ico"/>
-{FONTS}
-<link rel="stylesheet" href="{asset_url('style.css')}"/>
+{assets()}
 </head>
 <body>
 {header()}
-<main class="container cve-page">
-<h1>404</h1>
-<p class="cve-desc">No page at this address. If you were after a CVE, search for it above, or
-<a href="/">browse the whole index</a>.</p>
+<main class="wrap">
+<h1 class="line">Page not found</h1>
+<div class="unlisted" hidden>
+<p class="lead">No public exploit in the index</p>
+<p class="records"><a data-record="https://www.cve.org/CVERecord?id=">CVE.org</a> <a data-record="https://nvd.nist.gov/vuln/detail/">NVD</a></p>
+</div>
 </main>
 {footer()}
+<script>
+(() => {{
+  // The ids is_valid_cve accepts, as the whole path.
+  const [, named] = /^\\/(CVE-(?:1999|20\\d\\d|2100)-(?:\\d{{4}}|[1-9]\\d{{4,}}))\\/?$/i.exec(location.pathname) || [];
+  if (!named) return;
+  const cve = named.toUpperCase();
+  if (location.pathname !== '/' + cve) {{ location.replace('/' + cve); return; }}
+  document.title = cve + ' | {BRAND}';
+  document.querySelector('h1').textContent = cve;
+  document.querySelector('.unlisted').hidden = false;
+  for (const link of document.querySelectorAll('[data-record]')) link.href = link.dataset.record + cve;
+}})();
+</script>
 </body>
 </html>
 """
@@ -1101,6 +1185,7 @@ def main() -> int:
         "today": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     }
     data["related"] = build_related(cves)
+    data["titles"] = {entry["cve"]: entry.get("title") or entry.get("desc") or "" for entry in cves}
     previous = previous_page_state()
     data["previous"] = previous
     states = {entry["cve"]: content_state(entry, data, previous) for entry in cves}
@@ -1133,7 +1218,7 @@ def main() -> int:
         handle.write(not_found())
 
     with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as handle:
-        handle.write(homepage(cves, data["kev"], load("trending_poc.json"), archives=data["archives"]))
+        handle.write(homepage(cves, data["kev"], load("trending_poc.json")))
 
     related = sum(1 for cid in lastmod if data["related"].get(cid))
     print(f"Wrote {written:,} CVE pages and {len(hubs['pages']):,} hub pages into {DOCS} "
