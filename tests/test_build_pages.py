@@ -245,6 +245,17 @@ class PageShellTests(unittest.TestCase):
                     # Counts change hourly and belong to the homepage.
                     self.assertNotRegex(" ".join(top.text), r"\d")
 
+    def test_every_page_has_the_switch_and_its_choice_before_the_stylesheet(self) -> None:
+        pages = {"home": HomepageTests().render(), "cve": build_pages.page(self.ENTRIES[0], self.DATA),
+                 "404": build_pages.not_found(), **build_pages.hub_pages(self.ENTRIES, self.DATA)["pages"]}
+        self.assertEqual(len(pages), 8)
+        for name, markup in pages.items():
+            with self.subTest(page=name):
+                self.assertEqual(markup.count('<button type="button" class="shade" aria-label="Dark mode"></button></nav>'), 1)
+                self.assertLess(markup.index(build_pages.THEME), markup.index('<link rel="stylesheet"'))
+                # The switch exists by the time its script can run, and nothing waits for that script.
+                self.assertRegex(markup, r'</header>\n<script src="/page\.js\?v=[0-9a-f]{16}" async></script>')
+
     def test_redesign_kept_year_dates_and_dated_blocks_for_their_scores(self) -> None:
         # Fingerprints published before pages were dated by their data alone. A year
         # lists what it did; a block lists scores it did not.
@@ -289,7 +300,7 @@ class PageShellTests(unittest.TestCase):
         node = shutil.which("node")
         if node is None:
             raise unittest.SkipTest("node runs the page's script")
-        script = re.search(r"<script>(.*?)</script>", build_pages.not_found(), re.S).group(1)
+        script = re.search(r"<script>(.*?)</script>", build_pages.not_found().split("<body>")[1], re.S).group(1)
         paths = ["/CVE-2024-26642", "/CVE-2024-26642/", "/cve-2024-26642", "/nothing-here"]
         done = subprocess.run([node, "-e", '''
 const { script, paths } = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
@@ -367,7 +378,8 @@ class HomepageTests(unittest.TestCase):
         with patch.object(build_pages, "DESCRIPTION", unsafe):
             page = ParsedPage(self.render())
         scripts = [attrs for tag, attrs in page.tags if tag == "script"]
-        self.assertEqual(len(scripts), 2)  # One JSON-LD block and logic.js.
+        self.assertEqual([attrs.get("type") or attrs.get("src", "inline").split("?")[0] for attrs in scripts],
+                         ["application/ld+json", "inline", "/page.js", "/logic.js"])
         schemas = [json.loads(text) for text in page.text if text.startswith('{"@context"')]
         self.assertEqual(schemas[0]["description"], unsafe)
 

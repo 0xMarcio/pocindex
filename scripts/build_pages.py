@@ -63,7 +63,7 @@ REPORT_JSON = re.compile(r"https://(?:www\.)?hackerone\.com/reports/([0-9]+)\.js
 DOT_SEGMENT = re.compile(r"(?:\.|%2e){1,2}", re.I)
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=None)
 def asset_url(name: str) -> str:
     with open(os.path.join(DOCS, name), "rb") as handle:
         version = hashlib.sha256(handle.read()).hexdigest()[:16]
@@ -687,8 +687,13 @@ def head(title: str, description: str, path: str, *, kind: str = "website", extr
 """
 
 
+# The reader's choice of light or dark, set before the page is drawn. page.js does the rest.
+THEME = ('<script>try{let t=localStorage.theme;if(t=="light"||t=="dark")'
+         'document.documentElement.dataset.theme=t}catch{}</script>')
+
+
 def assets() -> str:
-    return (f'<link rel="icon" href="{asset_url("favicon.ico")}"/>\n'
+    return (f'{THEME}\n<link rel="icon" href="{asset_url("favicon.ico")}"/>\n'
             f'<link rel="preload" href="{FONT}" as="font" type="font/woff2" crossorigin/>\n'
             f'<link rel="stylesheet" href="{asset_url("style.css")}"/>')
 
@@ -704,8 +709,9 @@ def header(home: bool = False) -> str:
 """
     return f"""<header class="wrap top">
 {f"<h1>{brand}</h1>" if home else brand}
-{search}<nav aria-label="Site"><a href="{"" if home else "/"}#years">Years</a><a href="{REPO}">GitHub</a></nav>
-</header>"""
+{search}<nav aria-label="Site"><a href="{"" if home else "/"}#years">Years</a><a href="{REPO}">GitHub</a><button type="button" class="shade" aria-label="Dark mode"></button></nav>
+</header>
+<script src="{asset_url("page.js")}" async></script>"""
 
 
 def footer(home: bool = False) -> str:

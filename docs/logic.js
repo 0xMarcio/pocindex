@@ -1734,8 +1734,9 @@ document.addEventListener('keydown', event => {
 });
 
 // A pointer landing on the page is not a request to type, so the field is only
-// focused up front where a keyboard is the likely input.
-if (window.matchMedia('(min-width: 900px)').matches) el.input.focus({ preventScroll: true });
+// focused up front where a keyboard is the likely input, and never taken from
+// something the reader has reached already.
+if (document.activeElement === document.body && window.matchMedia('(min-width: 900px)').matches) el.input.focus({ preventScroll: true });
 
 document.querySelector('.switch').addEventListener('click', event => {
   const button = event.target.closest('button[data-mode]');

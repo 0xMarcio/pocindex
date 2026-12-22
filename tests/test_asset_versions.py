@@ -23,7 +23,7 @@ class AssetVersionTests(unittest.TestCase):
                                           "generated": "2026-10-07T00:00:00Z", "landed": []}}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name, body in (("style.css", b"body { color: black; }"), ("logic.js", b"const version = 1;"), ("favicon.ico", b"icon")):
+            for name, body in (("style.css", b"body { color: black; }"), ("logic.js", b"const version = 1;"), ("page.js", b"const page = 1;"), ("favicon.ico", b"icon")):
                 (root / name).write_bytes(body)
             with patch.object(build_pages, "DOCS", directory), \
                     patch.object(build_pages, "load", side_effect=payloads.__getitem__), \
@@ -34,20 +34,23 @@ class AssetVersionTests(unittest.TestCase):
                 first = (root / "index.html").read_text()
                 css = "/style.css?v=" + hashlib.sha256((root / "style.css").read_bytes()).hexdigest()[:16]
                 js = "/logic.js?v=" + hashlib.sha256((root / "logic.js").read_bytes()).hexdigest()[:16]
+                every = "/page.js?v=" + hashlib.sha256((root / "page.js").read_bytes()).hexdigest()[:16]
                 icon = "/favicon.ico?v=" + hashlib.sha256((root / "favicon.ico").read_bytes()).hexdigest()[:16]
                 for name in ("index.html", "404.html", "CVE-2024-1234.html", "2024.html", "CVE-2024-1xxx.html"):
                     self.assertIn(f'href="{css}"', (root / name).read_text(), name)
                     self.assertIn(f'href="{icon}"', (root / name).read_text(), name)
+                    self.assertIn(f'<script src="{every}" async></script>', (root / name).read_text(), name)
                 self.assertIn(f'src="{js}"', first)
                 self.assertIn(f'href="{build_pages.SITE}/CVE-2024-1234"', (root / "CVE-2024-1234.html").read_text())
                 previous.return_value = json.loads(state)["pages"]
-                for name in ("style.css", "logic.js", "favicon.ico"):
+                for name in ("style.css", "logic.js", "page.js", "favicon.ico"):
                     with (root / name).open("ab") as handle:
                         handle.write(b"\n/* new bundle */")
                 build_pages.main()
                 second = (root / "index.html").read_text()
                 self.assertNotIn(css, second)
                 self.assertNotIn(js, second)
+                self.assertNotIn(every, second)
                 self.assertNotIn(icon, second)
                 self.assertEqual((root / build_pages.PAGE_STATE).read_bytes(), state)
                 self.assertEqual((root / build_pages.LASTMOD).read_bytes(), dates)
