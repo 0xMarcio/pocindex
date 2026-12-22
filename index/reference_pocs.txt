@@ -40762,3 +40762,4 @@ CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2026-10661 - https://github.com/ahujasid/blender-mcp/issues/202
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-81847 - https://github.com/MAA-AI/MaaMCP/issues/31
+CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-46495_OpenDJ_RCE_Proof-of-Concept
