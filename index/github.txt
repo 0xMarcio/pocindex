@@ -31065,8 +31065,6 @@ CVE-2026-98260 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
 CVE-2026-99491 - https://github.com/shunyungwang/Root-My-Lenovo-TB375FC
 CVE-2021-44228 - https://github.com/johnyProDev/CVE-2021-44228-Essay
 CVE-2025-48572 - https://github.com/StevenCCCCC/CVE-2025-48572-vulnerability-exp
-CVE-2026-26128 - https://github.com/lanyz1/TGSEC-Qtzuu
-CVE-2026-31431 - https://github.com/lanyz1/TGSEC-Qtzuu
 CVE-2026-146888 - https://github.com/dinosn/CVE-2026-146888
 CVE-2026-155121 - https://github.com/dinosn/CVE-2026-155121
 CVE-2016-5195 - https://github.com/vluxdev/lenovo-a1000g-mt8317-A412_01_09_130907-kernel-3.4.0-root-cve-2016-5195
@@ -31143,3 +31141,4 @@ CVE-2025-21479 - https://github.com/lzg134679/IQOO11Pro-root-unlock_bl
 CVE-2026-143204 - https://github.com/lzg134679/IQOO11Pro-root-unlock_bl
 CVE-2026-43499 - https://github.com/lzg134679/IQOO11Pro-root-unlock_bl
 CVE-2026-157031 - https://github.com/googlesky/CVE-2026-157031
+CVE-2026-143466 - https://github.com/xplicit-dev/RebirthRoot
