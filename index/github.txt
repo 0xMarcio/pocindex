@@ -31188,3 +31188,6 @@ CVE-2021-44228 - https://github.com/dogasantos/PoC-in-GitHub-index
 CVE-2026-40217 - https://github.com/hikmat-m/CVE-2026-40217-litellm-guardrail-sandbox-escape
 CVE-2026-112554 - https://github.com/furkuki-dev/cve-2026-112554
 CVE-2026-146652 - https://github.com/Structured-Faultline/CVE-2026-146652
+CVE-2026-156569 - https://github.com/thehackerwire/CVE-2026-156569
+CVE-2026-93603 - https://github.com/googlesky/CVE-2026-93603
+CVE-2026-157272 - https://github.com/YonLiud/CVE-2026-157272
