@@ -1,10 +1,4 @@
-"""Every user-facing name and URL, in one place.
-
-The site header, the browser title, the social card, the README banner and the
-GitHub About box all have to say the same thing. When they disagree Google picks
-its own site name, and mentions stop compounding into one brand. Change a string
-here and every generated surface follows.
-"""
+"""Shared site names, URLs, typography and source credits."""
 
 BRAND = "PoC Index"
 TITLE = f"{BRAND}: Search CVE Proof-of-Concept Exploits"
@@ -32,17 +26,13 @@ def host() -> str:
     """SITE without the scheme, for the places that display a bare domain."""
     return SITE.split("://", 1)[-1].rstrip("/")
 
-# The head fragment every page shares. The per-CVE pages rendered without it and
-# fell back to system fonts, which is why they read as a different site.
 FONTS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com"/>\n'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>\n'
     '<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600'
-    '&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>'
+    '&amp;family=IBM+Plex+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>'
 )
 
-# One footer credit line. The homepage and the generated pages listed different
-# sources, so a reader met two different claims about where the data comes from.
 SOURCES_LINE = (
     'sources: <a href="https://nvd.nist.gov/">nvd</a>&nbsp;&middot; '
     '<a href="https://www.cve.org/">cve program</a>&nbsp;&middot; '
@@ -50,8 +40,12 @@ SOURCES_LINE = (
     '<a href="https://github.com/advisories">github advisories</a>&nbsp;&middot; '
     '<a href="https://github.com/cisagov/vulnrichment">cisa vulnrichment</a>&nbsp;&middot; '
     '<a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">cisa kev</a>&nbsp;&middot; '
-    '<a href="https://www.first.org/epss/">first epss</a>'
+    '<a href="https://www.first.org/epss/">first epss</a>&nbsp;&middot; '
+    '<a href="https://www.exploit-db.com/">exploitdb</a>&nbsp;&middot; '
+    '<a href="https://github.com/rapid7/metasploit-framework">metasploit</a>&nbsp;&middot; '
+    '<a href="https://github.com/projectdiscovery/nuclei-templates">nuclei</a>&nbsp;&middot; '
+    '<a href="https://github.com/vulhub/vulhub">vulhub</a>'
 )
-REPO_LINK = f'<a href="https://github.com/{SLUG}">github.com/{SLUG}</a>'
+REPO_LINK = f'<a href="https://github.com/{SLUG}">PoC Index on GitHub</a>'
 # Rendered beside REPO_LINK only once the Sponsors profile is public.
 SPONSOR_LINK = '<a href="https://github.com/sponsors/0xMarcio">sponsor</a>'
