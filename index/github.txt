@@ -29973,7 +29973,6 @@ CVE-2024-2887 - https://github.com/J-Delsinne/samsung-tizen9-root
 CVE-2024-31755 - https://github.com/yjc-0000/Poc
 CVE-2024-38063 - https://github.com/SurajNair05/Windows-10-CVEs-Poc
 CVE-2024-38856 - https://github.com/MuoiDC/KTLHPM_Nhom_8
-CVE-2024-4367 - https://github.com/s-b-repo/firec2
 CVE-2025-24813 - https://github.com/MuoiDC/KTLHPM_Nhom_8
 CVE-2025-31650 - https://github.com/MuoiDC/KTLHPM_Nhom_8
 CVE-2025-6440 - https://github.com/SangSenimanWartefak/CVE_2025_6440
@@ -31152,3 +31151,6 @@ CVE-2026-71204 - https://github.com/cipheryx/CVE-2026-71204-PoC
 CVE-2026-71205 - https://github.com/cipheryx/CVE-2026-71205-PoC
 CVE-2026-71206 - https://github.com/cipheryx/CVE-2026-71206-PoC
 CVE-2025-46337 - https://github.com/mahdirakizadeh/CVE-2025-46337
+CVE-2025-5777 - https://github.com/maxprog-svg/CitrixBleedCVE-2026-8452-2025-5777
+CVE-2026-68820 - https://github.com/maxprog-svg/CVE-2026-68820
+CVE-2026-8452 - https://github.com/maxprog-svg/CitrixBleedCVE-2026-8452-2025-5777
