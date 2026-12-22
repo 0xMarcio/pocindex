@@ -1708,6 +1708,105 @@ test('a bookmarked typo is corrected when indexing finishes without changing fil
   assert.equal(vm.runInContext("[...state.filters.source].join(',')", context), 'GITHUB');
 });
 
+/** A page whose searches are answered with the word index held back or finished. */
+async function answers(t, entries, options = {}) {
+  const { context, elements } = startPage(t, { trending: new Promise(() => {}), ...options,
+    entries: entries.map(([cve, desc]) => ({ cve, desc, poc: ['https://github.com/owner/' + cve.slice(-4)] })) });
+  await until(context, 'wordIndex.ready');
+  return (query, ready, sources) => {
+    vm.runInContext(`wordIndex.ready = ${ready}; state.query = ${JSON.stringify(query)}; state.filters.source = new Set(${JSON.stringify(sources || [])});
+      if (!state.filters.source.size) state.filters.source = new Set(FILTER_OPTIONS.source.map(([value]) => value)); render()`, context);
+    const list = elements.get('[data-results]').innerHTML;
+    return [elements.get('[data-status]').textContent, resultIds(list).join() || list.replace(/<[^>]+>/g, '').replaceAll('&quot;', '"')];
+  };
+}
+
+test('a search that finds nothing is final only once no typo is left to correct', async t => {
+  const said = await answers(t, [['CVE-2026-1000', 'apache widget'], ['CVE-2026-1001', 'nginx gadget l2390dw']]);
+  const none = query => ['0 CVEs', `No CVE with a public exploit for ${query}.`];
+  // Nothing that is no plain word gets corrected, above all no number: another one is another CVE.
+  for (const query of ['CVE-2026-1005', 'cve20261005 -absent', '1005', 'zzz', '"wdiget"']) {
+    for (const ready of [false, true]) assert.deepEqual(said(query, ready), none(query));
+  }
+  for (const query of ['zzzzqq', 'apache gadget']) {
+    assert.deepEqual(said(query, false), ['Loading', `No exact match for ${query}.`]);
+    assert.deepEqual(said(query, true), none(query));
+  }
+  for (const [query, word, cve] of [['wdiget', 'widget', 'CVE-2026-1000'], ['l2391dw', 'l2390dw', 'CVE-2026-1001']]) {
+    assert.deepEqual(said(query, false), ['Loading', `No exact match for ${query}.`]);
+    assert.deepEqual(said(query, true), [`1 CVE for ${word}`, cve]);
+  }
+  assert.deepEqual(said('widget', false, ['VULHUB']), ['Loading', 'No exact match for widget with these filters.']);
+  assert.deepEqual(said('widget', true, ['VULHUB']), ['0 CVEs', 'No CVE for widget matches these filters.']);
+});
+
+test('a search left open is answered when the word index is finished', async t => {
+  const { context, elements } = startPage(t, { search: '?q=wdiget', trending: new Promise(() => {}) });
+  await until(context, 'wordIndex.ready');
+  for (const [query, answer] of [['wdiget', '1 CVE for widget'], ['zzzzqq', '0 CVEs']]) {
+    vm.runInContext(`state.query = '${query}'; wordIndex.ready = false; render()`, context);
+    assert.equal(elements.get('[data-status]').textContent, 'Loading');
+    vm.runInContext('buildWordIndex()', context);
+    await until(context, 'wordIndex.ready');
+    assert.equal(elements.get('[data-status]').textContent, answer);
+  }
+});
+
+test('the name of a vulnerability is never taken for a typo', async t => {
+  const said = await answers(t, [['CVE-2021-44228', 'Log4j'], ['CVE-2026-1000', 'log4shel'], ['CVE-2026-1001', 'constructr'],
+    ['CVE-2021-34527', 'Nightmare entry point']]);
+  for (const ready of [false, true]) {
+    for (const [name, cve] of [['log4shell', 'CVE-2021-44228'], ['print nightmare', 'CVE-2021-34527']]) {
+      assert.deepEqual(said(name, ready), ['1 CVE', cve]);
+      assert.deepEqual(said(name, ready, ['VULHUB']), ['0 CVEs', `No CVE for ${name} matches these filters.`]);
+    }
+    for (const query of ['log4shell -absent', 'print nightmare -absent']) {
+      assert.deepEqual(said(query, ready), ['0 CVEs', `No CVE with a public exploit for ${query}.`]);
+    }
+  }
+  assert.deepEqual(said('log4shell zzzzqq', true), ['0 CVEs', 'No CVE with a public exploit for log4shell zzzzqq.']);
+  // An excluded word is no part of a name.
+  assert.deepEqual(said('print -nightmare', false), ['Loading', 'No exact match for print -nightmare.']);
+  assert.deepEqual(said('print -nightmare', true),
+    ['0 CVEs for point -nightmare', 'No CVE with a public exploit for point -nightmare.']);
+  // A word every object knows is no name.
+  assert.deepEqual(said('constructor', false), ['Loading', 'No exact match for constructor.']);
+  assert.deepEqual(said('constructor', true), ['1 CVE for constructr', 'CVE-2026-1001']);
+});
+
+test('a file that lands while someone types does not answer for the search still to come', async t => {
+  const clock = fakeClock(Date.parse('2026-10-21T12:00:00Z'));
+  const { context, elements } = startPage(t, { clock, trending: new Promise(() => {}) });
+  await until(context, 'wordIndex.ready');
+  const input = elements.get('[data-search]'), results = elements.get('[data-results]');
+  const type = text => { input.value = text; input.events.input(); };
+  const lands = () => vm.runInContext('if (state.ready && searching()) renderResults()', context);
+  type('wdiget');
+  lands();
+  assert.equal(elements.get('[data-trending]').hidden, false);
+  assert.equal(elements.get('[data-status]').textContent, '');
+  clock.advance(160);
+  assert.equal(elements.get('[data-status]').textContent, '1 CVE for widget');
+  type('zzzzqq');
+  clock.advance(160);
+  type('widget');
+  lands();
+  assert.match(results.innerHTML, /for zzzzqq/);
+  clock.advance(160);
+  assert.deepEqual(resultIds(results.innerHTML), ['CVE-2026-1234']);
+  // The same words again after the page was home: the old answer had filters.
+  vm.runInContext("state.filters.source = new Set(['VULHUB']); render()", context);
+  assert.match(results.innerHTML, /for widget matches these filters/);
+  vm.runInContext("ratingsLoaded = false; state.filters.severity = new Set(['CRITICAL']); render()", context);
+  type('');
+  elements.get('[data-clear-filters]').events.click();
+  type('widget');
+  lands();
+  assert.equal(elements.get('[data-trending]').hidden, false);
+  clock.advance(160);
+  assert.deepEqual(resultIds(results.innerHTML), ['CVE-2026-1234']);
+});
+
 test('newest sorts by publication date rather than identifier allocation order', async t => {
   const entries = [
     { cve: 'CVE-2026-99999', published: '2026-01-01', poc_observed: '2026-10-23' },
