@@ -31129,3 +31129,4 @@ CVE-2026-156554 - https://github.com/googlesky/CVE-2026-156554
 CVE-2015-6564 - https://github.com/hackingyseguridad/ssha
 CVE-2016-6210 - https://github.com/hackingyseguridad/ssha
 CVE-2024-4367 - https://github.com/testalways/CVE-2024-4367-POC
+CVE-2026-147463 - https://github.com/gabrielwonheld/CVE-2026-147463
