@@ -4497,7 +4497,6 @@ CVE-2019-1130 - https://github.com/S3cur3Th1sSh1t/SharpByeBear
 CVE-2019-1132 - https://github.com/petercc/CVE-2019-1132
 CVE-2019-1132 - https://github.com/Vlad-tri/CVE-2019-1132
 CVE-2019-11358 - https://github.com/4329/CenterStage
-CVE-2019-11358 - https://github.com/Aditya-S-Tandon/PIDF_linking
 CVE-2019-11358 - https://github.com/admiralwaffle4/InvictaCode-21-22
 CVE-2019-11358 - https://github.com/agrima2024/Inferno1.1
 CVE-2019-11358 - https://github.com/AlphaByte20858/AlphaByte_20858
@@ -31154,7 +31153,6 @@ CVE-2025-46337 - https://github.com/mahdirakizadeh/CVE-2025-46337
 CVE-2025-5777 - https://github.com/maxprog-svg/CitrixBleedCVE-2026-8452-2025-5777
 CVE-2026-68820 - https://github.com/maxprog-svg/CVE-2026-68820
 CVE-2026-8452 - https://github.com/maxprog-svg/CitrixBleedCVE-2026-8452-2025-5777
-CVE-2026-117601 - https://github.com/adeljimign-star/poc-electrum
 CVE-2026-138046 - https://github.com/Xeyalm/CVE-2026-138046
 CVE-2026-43499 - https://github.com/67yttuyt/CVE-2026-43499-OCE-AN50-TempRoot
 CVE-2022-22965 - https://github.com/jonathan-k05/CVE-2022-22965
@@ -31176,3 +31174,9 @@ CVE-2026-34908 - https://github.com/ashrafzaryouh/CVE-2026-34908
 CVE-2026-97798 - https://github.com/rivetline-co-uk/CVE-2026-97798-faultrep-lpe-poc
 CVE-2026-123158 - https://github.com/Nexalyx/CVE-2026-123158_SSHole_PoC
 CVE-2026-149109 - https://github.com/googlesky/CVE-2026-149109
+CVE-2024-41488 - https://github.com/kele2016/CVE-2024-41488
+CVE-2026-132515 - https://github.com/Javitha080/skip-research
+CVE-2026-145377 - https://github.com/Javitha080/skip-research
+CVE-2026-145705 - https://github.com/godylockz/CVE-2026-145705
+CVE-2026-43499 - https://github.com/TheSayOL/GhostRoot
+CVE-2026-88235 - https://github.com/godylockz/CVE-2026-88235
