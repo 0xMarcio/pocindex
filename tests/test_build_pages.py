@@ -200,6 +200,74 @@ class ParsedPage(HTMLParser):
         self.text.append(data)
 
 
+class PageShellTests(unittest.TestCase):
+    def test_generated_pages_share_accessible_search_and_source_credits(self) -> None:
+        entries = [{"cve": cid, "poc": ["https://github.com/owner/poc"]}
+                   for cid in ("CVE-2024-1001", "CVE-2024-2001", "CVE-2025-1001")]
+        data = {"meta": {}, "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {},
+                "lastmod": {entry["cve"]: "2025-01-01" for entry in entries}, "today": "2026-12-22"}
+        sources = {
+            "https://nvd.nist.gov/", "https://www.cve.org/",
+            "https://github.com/search?q=cve+poc&type=repositories", "https://github.com/advisories",
+            "https://github.com/cisagov/vulnrichment",
+            "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "https://www.first.org/epss/",
+        }
+        for sponsor in ("false", "true"):
+            with patch.dict(build_pages.os.environ, {"POCINDEX_SPONSORS_ENABLED": sponsor}):
+                pages = {"cve": build_pages.page(entries[0], data), "404": build_pages.not_found(),
+                         **build_pages.hub_pages(entries, data)["pages"]}
+            for name, markup in pages.items():
+                with self.subTest(page=name, sponsor=sponsor):
+                    header = re.findall(r"<header\b[^>]*>(.*?)</header>", markup, re.S)
+                    footer = re.findall(r"<footer\b[^>]*>(.*?)</footer>", markup, re.S)
+                    self.assertEqual(len(header), 1)
+                    self.assertEqual(len(footer), 1)
+                    top, bottom = ParsedPage(header[0]), ParsedPage(footer[0])
+                    forms = [attrs for tag, attrs in top.tags if tag == "form"]
+                    self.assertEqual(len(forms), 1)
+                    self.assertEqual({key: forms[0].get(key) for key in ("role", "action", "method")},
+                                     {"role": "search", "action": "/", "method": "get"})
+                    fields = [attrs for tag, attrs in top.tags if tag == "input"]
+                    self.assertEqual(len(fields), 1)
+                    self.assertEqual(fields[0]["name"], "q")
+                    self.assertEqual(fields[0]["type"], "search")
+                    self.assertTrue(fields[0].get("aria-label"))
+                    buttons = [attrs for tag, attrs in top.tags if tag == "button"]
+                    self.assertEqual(len(buttons), 1)
+                    self.assertEqual(buttons[0]["type"], "submit")
+                    self.assertNotIn("sr-only", buttons[0].get("class", ""))
+                    self.assertRegex(header[0], r'<button[^>]*>Search</button>')
+                    links = {attrs.get("href") for tag, attrs in bottom.tags if tag == "a"}
+                    self.assertTrue(sources <= links)
+                    self.assertIn("/", links)
+                    self.assertIn("https://github.com/0xMarcio/pocindex", links)
+                    self.assertIn("PoC Index on GitHub", " ".join(bottom.text))
+                    self.assertTrue({"https://www.exploit-db.com/",
+                                     "https://github.com/rapid7/metasploit-framework",
+                                     "https://github.com/projectdiscovery/nuclei-templates",
+                                     "https://github.com/vulhub/vulhub"} <= links)
+                    self.assertEqual("https://github.com/sponsors/0xMarcio" in links, sponsor == "true")
+                    for section in (top, bottom):
+                        self.assertNotRegex(" ".join(section.text), r"\b3\b")
+                        self.assertNotIn("CVEs with PoCs", " ".join(section.text))
+
+    def test_shell_changes_preserve_existing_hub_fingerprints_and_dates(self) -> None:
+        entries = [{"cve": "CVE-2024-1001", "poc": ["https://github.com/owner/poc"]},
+                   {"cve": "CVE-2024-2001", "poc": ["https://github.com/owner/other"]}]
+        # Captured before the shell change; hashing two new renders would miss a date regression.
+        previous = {
+            "CVE-2024-1xxx": ["a43935c8952264a435cdde68247daa45e6f402b00f407e7237b6ea48a4c99a5f", "2024-01-01"],
+            "CVE-2024-2xxx": ["308d398775e7d8c82b0882741118d8957a6d0ee6a6b663f67e035e5211271fec", "2024-01-01"],
+            "2024": ["360bcb0b7f2dd20e6282431af8126674ed73ffdfc42fdaeada8b77aa41099eb1", "2024-01-01"],
+        }
+        result = build_pages.hub_pages(entries, {
+            "kev": {}, "lastmod": {entry["cve"]: "2024-01-01" for entry in entries},
+            "today": "2026-12-23", "previous": previous,
+        })
+        self.assertEqual(result["states"], previous)
+        self.assertEqual(set(result["lastmod"].values()), {"2024-01-01"})
+
+
 class HomepageTests(unittest.TestCase):
     def render(self, total: int = 123456) -> str:
         return build_pages.homepage(
@@ -266,6 +334,9 @@ class AssessmentRenderingTests(unittest.TestCase):
                 "repo_meta": {}, "related": {}, "lastmod": {entry["cve"]: "2026-10-21"}}
         markup = build_pages.page(entry, data)
         self.assertIn("CVE metadata pending</span>", markup)
+        self.assertFalse(any(tag == "dl" and attrs.get("class") == "cve-facts"
+                             for tag, attrs in ParsedPage(markup).tags))
+        self.assertIn("<h2>Official records</h2>", markup)
         self.assertIn('href="https://github.com/example/php2shell-poc"', markup)
         del entry["metadata_pending"]
         self.assertNotIn("CVE metadata pending", build_pages.page(entry, data))

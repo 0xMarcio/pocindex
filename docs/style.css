@@ -1,4 +1,4 @@
-/* PoC Index. GitHub Primer dark_default tokens, per the refit handoff. */
+/* PoC Index, using GitHub Primer dark colors. */
 :root {
   --canvas: #0d1117;
   --canvas-subtle: #161b22;
@@ -598,6 +598,8 @@ a.wayback:hover { color: var(--accent); }
 }
 
 @media (max-width: 620px) {
+  .panel-head { flex-wrap: wrap; }
+  .panel-head .switch { flex-shrink: 0; }
   .trending .col-head, .trend-row { grid-template-columns: 56px 96px minmax(0, 1fr); gap: 12px; }
   .trend-age { white-space: normal; line-height: 1.4; }
   .trend-name-cell { white-space: normal; overflow-wrap: anywhere; }
@@ -615,17 +617,45 @@ a.wayback:hover { color: var(--accent); }
 
 /* ---- per-CVE page ------------------------------------------------------- */
 
-/* The homepage bar itself, at its own size, under the wordmark. The page used
-   to carry a smaller box beside the name, which read as another site's search. */
-.cve-top {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 24px;
-  padding-top: 24px;
+.page-header, .page-footer { max-width: 900px; }
+.page-masthead {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px;
+  padding: 24px 0; border-bottom: 1px solid var(--border-muted);
 }
-.cve-home { font: 700 19px/1 var(--mono); color: var(--fg); letter-spacing: .04em; }
-.cve-home:hover { color: var(--accent); }
-.cve-count { font: 400 11.5px/1 var(--mono); color: var(--fg-muted); white-space: nowrap; }
-.cve-count:hover { color: var(--accent); }
-.cve-top + .search-bar { padding-top: 16px; }
+.page-brand { flex: none; font: 700 20px/1.2 var(--mono); color: var(--fg); letter-spacing: .02em; }
+.page-brand:hover { color: var(--accent); }
+.page-search {
+  display: flex; flex: 1; min-width: 0; max-width: 380px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--canvas-subtle);
+}
+.page-search:focus-within { border-color: var(--accent); }
+.page-search input {
+  min-width: 0; width: 100%; padding: 10px 12px; border: 0;
+  background: transparent; color: var(--fg); font: 400 12px/1.5 var(--mono);
+}
+.page-search input::placeholder { color: var(--fg-muted); }
+.page-search button {
+  padding: 10px 14px; border: 0; border-left: 1px solid var(--border); border-radius: 0 5px 5px 0;
+  background: transparent; color: var(--fg-subtle); font: 500 12px/1.5 var(--mono); cursor: pointer;
+}
+.page-search button:hover { color: var(--accent); background: var(--canvas); }
+.page-search :focus-visible { outline-offset: -3px; }
+.page-footer-inner { border-top: 1px solid var(--border-muted); padding: 20px 0 28px; }
+.page-footer-nav {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  font: 400 12px/1.5 var(--mono);
+}
+.page-footer a { color: var(--fg-muted); }
+.page-footer a:hover { color: var(--accent); }
+.page-sources { margin: 14px 0 0; font: 400 11px/1.9 var(--mono); color: var(--neutral); }
+.page-sources a {
+  white-space: nowrap; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px;
+}
+@media (max-width: 620px) {
+  .page-masthead { align-items: stretch; flex-direction: column; gap: 18px; padding: 20px 0; }
+  .page-search { max-width: none; }
+  .page-search input { font-size: 16px; line-height: 1.25; }
+}
 
 .cve-page { flex: 1; padding-top: 32px; padding-bottom: 56px; max-width: 900px; }
 .cve-page h1 { margin: 0 0 14px; font: 700 32px/1.1 var(--mono); color: var(--fg); }

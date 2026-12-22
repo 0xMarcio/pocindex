@@ -1,15 +1,7 @@
 #!/usr/bin/env python3
-"""Render one static page per CVE, at the site root.
+"""Render the homepage, CVE and browse pages, 404 page and content-date manifests.
 
-The index held 82,000 CVEs behind a single URL. Every one of them is a query
-somebody types ("CVE-2026-72898 poc"), and the pages that answered those queries
-belonged to other people. These are flat files at /CVE-2026-72898, no prefix and
-no extension: GitHub Pages resolves an extensionless request to the .html beside
-it, verified against the live site rather than assumed.
-
-Nothing here is committed. The payloads this reads are already gitignored and
-built in CI, so the pages go straight into the Pages artifact and git never sees
-them. Rendering all of them costs about fifteen seconds.
+GitHub Pages serves the generated .html files at extensionless URLs.
 """
 
 from __future__ import annotations
@@ -98,14 +90,7 @@ def esc(value) -> str:
 
 
 def json_ld(payload: dict) -> str:
-    """Serialise for a <script> block, which JSON escaping alone does not cover.
-
-    json.dumps leaves < > and & raw, so a description carrying "</script>" ends
-    the element and everything after it becomes live markup. 78 descriptions in
-    the corpus already contain that sequence; only the 155-character trim keeps
-    them out of the payload today. Escaping to \\u00XX keeps the JSON identical
-    to a parser and inert to the HTML tokeniser.
-    """
+    """Escape JSON for an HTML script element without changing its parsed value."""
     text = json.dumps(payload, separators=(",", ":"))
     for char in ("<", ">", "&"):
         text = text.replace(char, f"\\u{ord(char):04x}")
@@ -120,12 +105,7 @@ def short(text: str, limit: int) -> str:
 
 
 def canonical_cvss(rows: list) -> list | None:
-    """The first assessment, which is NVD's own where NVD scored the record.
-
-    The search results take rows[0] and these pages took the highest score, so
-    18,434 CVEs showed one severity in the list and another on the page. The
-    primary assessment is the authority, and matching it makes the two agree.
-    """
+    """Use the first scored assessment, matching the search results."""
     for row in rows or []:
         if isinstance(row[1], (int, float)):
             return row
@@ -133,12 +113,7 @@ def canonical_cvss(rows: list) -> list | None:
 
 
 def unique_cvss(rows: list) -> list:
-    """One row per distinct assessment.
-
-    NVD, a CNA and the GitHub Advisory Database frequently publish the same
-    vector, and the source column that told them apart was never rendered, so
-    13,340 pages printed the same line two or three times over.
-    """
+    """Keep one row per distinct version, score and vector."""
     seen: set = set()
     kept = []
     for row in rows or []:
@@ -603,24 +578,17 @@ def advisory_rows(advisories: dict) -> str:
     return "".join(rows)
 
 
-def header(count: int | None = None) -> str:
-    """The bar every generated page opens with, so none of them can drift.
-
-    It is the homepage's own search bar, same height, type and placeholder,
-    under the wordmark. The pages are static, so enter submits to /?q= and the
-    homepage picks the query up from the URL.
-    """
-    tally = f'<a class="cve-count" href="/">{count:,} CVEs with PoCs</a>' if count else ""
-    return f"""<header class="container cve-top"><a class="cve-home" href="/">{BRAND}</a>{tally}</header>
-<div class="container search-bar"><form class="search" role="search" action="/" method="get" autocomplete="off">
-<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-<circle cx="7.6" cy="7.6" r="5.1" stroke="#8b949e" stroke-width="1.7"/>
-<path d="M11.5 11.5 L15.6 15.6" stroke="#8b949e" stroke-width="1.7" stroke-linecap="round"/>
-</svg>
-<input type="text" name="q" spellcheck="false" placeholder="Search CVE, vendor, product or keyword &middot; exclude with -windows" aria-label="Search CVE, vendor, product or keyword"/>
-<span class="search-status">enter searches the index</span>
-<button type="submit" class="sr-only">Search</button>
-</form></div>"""
+def header() -> str:
+    """Shared masthead; the homepage script reads the submitted search query."""
+    return f"""<header class="container page-header">
+<div class="page-masthead">
+<a class="page-brand" href="/">{BRAND}</a>
+<form class="page-search" role="search" action="/" method="get" autocomplete="off">
+<input type="search" name="q" spellcheck="false" placeholder="Search the index" aria-label="Search CVE, vendor, product or keyword"/>
+<button type="submit">Search</button>
+</form>
+</div>
+</header>"""
 
 
 def project_links() -> str:
@@ -630,9 +598,11 @@ def project_links() -> str:
     return f"<span>{REPO_LINK}&nbsp;&middot; {SPONSOR_LINK}</span>"
 
 
-def footer(tail: str = '<a href="/">Back to the index</a>') -> str:
-    return (f'<footer class="site-footer"><div class="container">'
-            f"<span>{SOURCES_LINE}</span><span>{tail}</span>{project_links()}</div></footer>")
+def footer() -> str:
+    return (f'<footer class="container page-footer"><div class="page-footer-inner">'
+            f'<nav class="page-footer-nav" aria-label="Footer">'
+            f'<a href="/">Back to index</a><span>{project_links()}</span></nav>'
+            f'<p class="page-sources">{SOURCES_LINE}</p></div></footer>')
 
 
 def page(entry: dict, data: dict) -> str:
@@ -645,10 +615,7 @@ def page(entry: dict, data: dict) -> str:
     flagged = data["kev"].get(cid)
     tpl = data["nuclei"].get(cid)
 
-    # Every source the page goes on to list. Counting the repository column
-    # alone told 19,940 pages they held "0 public PoC exploits" directly above
-    # the ExploitDB or Metasploit entries they were listing, and put that same
-    # figure in the title and the meta description.
+    # Count all listed sources, including entries without a GitHub repository.
     total = len(pocs) + sum(len(entry.get(key) or []) for key, _, _ in SOURCES)
     count = f"{total:,} public PoC exploit" + ("" if total == 1 else "s")
     # The record's own title names the product and the flaw, which is what a
@@ -745,12 +712,7 @@ def page(entry: dict, data: dict) -> str:
     advisory_block = (f'<h2>CVE references</h2><ul class="cve-links">{advisory_rows(advisories)}</ul>'
                       if advisories else "")
 
-    # WebPage, not TechArticle. TechArticle is valid schema.org but is not one
-    # of the types Google draws an Article rich result from, and claiming it
-    # bought nothing. The dates were the real problem: datePublished carried the
-    # date the CVE record was published, which is not when this page was written
-    # or last changed. The page is a listing about a vulnerability, so it says
-    # that, and dateModified is the page's own lastmod.
+    # dateModified is the page's content date, also used by the sitemap.
     ld = json_ld(
         {
             "@context": "https://schema.org",
@@ -816,24 +778,24 @@ def page(entry: dict, data: dict) -> str:
 <script type="application/ld+json">{trail}</script>
 </head>
 <body>
-{header(len(data["cves"]))}
+{header()}
 <main class="container cve-page">
 {crumbs(cid)}
 <h1>{cid}</h1>
 {f'<p class="cve-title">{esc(headline)}</p>' if headline else ''}
 <div class="chips">{''.join(chips)}</div>
 <p class="cve-desc">{esc(desc)}</p>
-<dl class="cve-facts">{''.join(facts)}</dl>
+{f'<dl class="cve-facts">{"".join(facts)}</dl>' if facts else ''}
 {''.join(blocks)}
 {advisory_block}
-<h2>References</h2>
+<h2>Official records</h2>
 <ul class="cve-links">
 <li><a href="https://www.cve.org/CVERecord?id={cid}" rel="noopener" target="_blank">CVE Record</a></li>
 <li><a href="https://nvd.nist.gov/vuln/detail/{cid}" rel="noopener" target="_blank">NVD entry</a></li>
 </ul>
 {f'<h2>Related</h2><ul class="cve-related">{siblings}</ul>' if siblings else ''}
 </main>
-{footer(f'<a href="/">{len(data["cves"]):,} CVEs with PoCs</a>')}
+{footer()}
 </body>
 </html>
 """
@@ -851,7 +813,7 @@ def crumbs(cid: str) -> str:
             f'<span>/</span><a href="/CVE-{year}-{block}">CVE-{year}-{block}</a></nav>')
 
 
-def hub_shell(title: str, description: str, path: str, body: str, count: int) -> str:
+def hub_shell(title: str, description: str, path: str, body: str) -> str:
     url = f"{SITE}/{path}"
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -874,31 +836,24 @@ def hub_shell(title: str, description: str, path: str, body: str, count: int) ->
 <link rel="stylesheet" href="{asset_url('style.css')}"/>
 </head>
 <body>
-{header(count)}
+{header()}
 <main class="container cve-page hub">
 {body}
 </main>
-{footer(f'<a href="/">{count:,} CVEs with PoCs</a>')}
+{footer()}
 </body>
 </html>
 """
 
 
 def hub_pages(cves: list, data: dict) -> dict:
-    """One page per year and one per thousand-block of ids, linking every CVE page.
-
-    A sitemap gets a page discovered; a link from a page already indexed gets
-    it crawled and ranked. 62,000 of the CVE pages had no internal link at all,
-    only a sitemap entry, so the tree is now home, year, block, CVE, with at
-    most a thousand links on any one page.
-    """
+    """Link every CVE through its year and thousand-ID block."""
     blocks: dict = defaultdict(list)
     for entry in cves:
         blocks[block_of(entry["cve"])].append(entry)
     years: dict = defaultdict(list)
     for (year, block), entries in blocks.items():
         years[year].append((block, entries))
-    total = len(cves)
     pages = {}
     lastmod = {}
     states = {}
@@ -924,7 +879,7 @@ def hub_pages(cves: list, data: dict) -> dict:
                 f"<h1>CVE-{year}-{low:04d} to CVE-{year}-{low + 999:04d}</h1>"
                 f'<p class="cve-desc">{len(entries):,} CVEs with public proof-of-concept exploits.</p>'
                 f'<ul class="hub-list">{"".join(rows)}</ul>')
-        pages[f"{name}.html"] = hub_shell(title, description, name, body, total)
+        pages[f"{name}.html"] = hub_shell(title, description, name, body)
         fallback = max(data["lastmod"].get(e["cve"], "") for e in entries) or data["today"]
         states[name] = tracked_state(name, [title, description, body], data["today"], fallback, previous)
         lastmod[name] = states[name][1]
@@ -952,7 +907,7 @@ def hub_pages(cves: list, data: dict) -> dict:
                 f'<p class="cve-desc">{count:,} CVEs with public proof-of-concept exploits, in {len(year_blocks)} blocks of a thousand ids.</p>'
                 f'<ul class="hub-list hub-blocks">{rows}</ul>'
                 + (f'<p class="hub-neighbours">{" · ".join(neighbours)}</p>' if neighbours else ""))
-        pages[f"{year}.html"] = hub_shell(title, description, year, body, total)
+        pages[f"{year}.html"] = hub_shell(title, description, year, body)
         fallback = max(lastmod[f"CVE-{year}-{block}"] for block, _ in year_blocks)
         states[year] = tracked_state(year, [title, description, body], data["today"], fallback, previous)
         lastmod[year] = states[year][1]
@@ -1137,7 +1092,6 @@ def main() -> int:
     asset_url.cache_clear()
     cves = load("CVE_list.json")
     data = {
-        "cves": cves,
         "meta": load("cve_metadata.json"),
         "epss": load("epss.json"),
         "kev": load("kev.json"),
