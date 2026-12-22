@@ -295,6 +295,7 @@
     "d4rkp0w4r/musical-world-unrestricted-file-upload-rce-poc": "2026-10-22T11:21:15.778812+00:00",
     "d4rkp0w4r/sms-add_student-stored_xss-poc": "2026-10-22T11:21:15.778812+00:00",
     "d4rkp0w4r/sms-unrestricted-file-upload-rce-poc": "2026-10-22T11:21:15.778812+00:00",
+    "daemon-404/poc-cve-2025-24071": "2026-12-22T01:18:45.371155+00:00",
     "daffa001/php-cve-2026-109618-cve-2026-109619": "2026-12-09T04:11:42.285330+00:00",
     "damariion/cve-2015-1925.rce": "2026-10-29T00:10:16.149207+00:00",
     "damariion/cve-2015-8522-rce": "2026-11-05T00:10:18.769104+00:00",

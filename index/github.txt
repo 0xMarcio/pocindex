@@ -29363,7 +29363,6 @@ CVE-2024-3273 - https://github.com/K3ysTr0K3R/CVE-2024-3273-EXPLOIT
 CVE-2024-37606 - https://github.com/itwizardo/DCS932L-Emulation-CVE-2024-37606-Attack
 CVE-2024-4577 - https://github.com/K3ysTr0K3R/CVE-2024-4577-EXPLOIT
 CVE-2024-53677 - https://github.com/punitdarji/Apache-struts-cve-2024-53677
-CVE-2025-24071 - https://github.com/DAEMON-404/PoC-CVE-2025-24071
 CVE-2025-32463 - https://github.com/K3ysTr0K3R/CVE-2025-32463-EXPLOIT
 CVE-2025-49113 - https://github.com/punitdarji/roundcube-cve-2025-49113
 CVE-2025-57819 - https://github.com/K3ysTr0K3R/CVE-2025-57819
@@ -31130,3 +31129,9 @@ CVE-2015-6564 - https://github.com/hackingyseguridad/ssha
 CVE-2016-6210 - https://github.com/hackingyseguridad/ssha
 CVE-2024-4367 - https://github.com/testalways/CVE-2024-4367-POC
 CVE-2026-147463 - https://github.com/gabrielwonheld/CVE-2026-147463
+CVE-2026-105519 - https://github.com/thiagosmith/CVE-2026-105519
+CVE-2026-137827 - https://github.com/ashrafzaryouh/CVE-2026-137827
+CVE-2026-150222 - https://github.com/begzaad/CVE-2026-150222-poc
+CVE-2026-151977 - https://github.com/begzaad/CVE-2026-151977-poc
+CVE-2026-152920 - https://github.com/begzaad/CVE-2026-152920-poc
+CVE-2026-155420 - https://github.com/begzaad/CVE-2026-155420-poc
