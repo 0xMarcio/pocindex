@@ -51,7 +51,7 @@ def status(outcomes: dict[str, str], gap: bool, committed: bool, pushed: bool | 
     if pushed:
         if deployment_deferred:
             publication = ("Changes were pushed; deployment was skipped after cancellation." if cancelled else
-                           "Changes were pushed; deployment is pending in a separate job.")
+                           "Changes were pushed. See the deployment job for publication status.")
         else:
             publication = "Changes were pushed and deployed." if deployment == "success" else \
                 "Changes were pushed; deployment is unverified."
@@ -67,7 +67,7 @@ def status(outcomes: dict[str, str], gap: bool, committed: bool, pushed: bool | 
         title = ("Hourly collection complete; archive dispatch failed" if deployment_deferred and pushed else
                  "Full refresh complete; archive dispatch failed")
     elif full and deployment_deferred and pushed:
-        title = "Hourly collection complete; deployment pending"
+        title = "Hourly collection complete"
     elif full:
         title = "Complete hourly refresh"
     else:

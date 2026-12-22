@@ -1,8 +1,8 @@
 name: Deploy the committed site
-description: Wait for GitHub Pages to publish the checked-out revision
+description: Wait for GitHub Pages to publish a revision containing the checkout
 inputs:
   token:
-    description: Token with actions read and write permissions
+    description: Token with repository contents read and Actions write permissions
     required: true
 runs:
   using: composite
@@ -10,69 +10,4 @@ runs:
     - shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
-      run: |
-        set -euo pipefail
-        target=$(git rev-parse HEAD)
-        remaining() {
-          echo $(( JOB_STARTED + 90 * 60 - 120 - $(date +%s) ))
-        }
-        budgeted() {
-          if [ -z "${JOB_STARTED:-}" ]; then
-            "$@"
-            return
-          fi
-          local left
-          left=$(remaining)
-          if [ "$left" -le 0 ]; then
-            echo "::error title=Pages deployment unverified::Hourly job has no time left for the Pages watch" >&2
-            return 1
-          fi
-          timeout --signal=TERM --kill-after=10 "$left" "$@"
-        }
-        verify_head() {
-          current=$(budgeted git ls-remote origin refs/heads/main | cut -f1)
-          if [ "$current" != "$target" ]; then
-            echo "::error title=Pages deployment superseded::main is $current, expected $target"
-            exit 1
-          fi
-        }
-        if [ -n "${JOB_STARTED:-}" ] && [ "$(remaining)" -le 0 ]; then
-          echo "::error title=Pages deployment unverified::Hourly job has no time left for the Pages watch"
-          exit 1
-        fi
-        verify_head
-        if [ -n "${JOB_STARTED:-}" ] && [ "$(remaining)" -le 0 ]; then
-          echo "::error title=Pages deployment unverified::Hourly job has no time left before dispatch"
-          exit 1
-        fi
-        run_id=$(budgeted gh api --method POST \
-          "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/dispatches" \
-          -f ref=main -F return_run_details=true --jq '.workflow_run_id')
-        if ! [[ "$run_id" =~ ^[0-9]+$ ]]; then
-          echo "::error title=Pages deployment not identified::The dispatch returned no exact run ID"
-          exit 1
-        fi
-        # A new run or any of its fetches can fail transiently; retry the watch a limited number of times.
-        watch_error=$(mktemp)
-        trap 'rm -f "$watch_error"' EXIT
-        retries_left=6
-        while true; do
-          verify_head
-          if [ -n "${JOB_STARTED:-}" ] && [ "$(remaining)" -le 0 ]; then
-            echo "::error title=Pages deployment unverified::Hourly job ran out of time while waiting for Pages"
-            exit 1
-          fi
-          status=0
-          budgeted gh run watch "$run_id" -R "$GITHUB_REPOSITORY" --compact --exit-status --interval 10 2>"$watch_error" || status=$?
-          cat "$watch_error" >&2
-          if [ "$status" -eq 0 ]; then
-            break
-          fi
-          if [ "$retries_left" -eq 0 ] || ! grep -Eq '^(failed to get (run|jobs|annotations): |error connecting to )' "$watch_error"; then
-            verify_head
-            exit "$status"
-          fi
-          retries_left=$((retries_left - 1))
-          sleep 10
-        done
-        verify_head
+      run: python3 scripts/deploy_site.py

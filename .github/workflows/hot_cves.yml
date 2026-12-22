@@ -1,4 +1,4 @@
-name: Hot CVEs List
+name: Hourly index refresh
 
 on:
   workflow_dispatch:

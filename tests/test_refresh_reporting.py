@@ -350,7 +350,7 @@ exec "{real_git}" "$@"
                           "GITHUB_STEP_SUMMARY": str(summary)}
             with mock.patch.dict(os.environ, report_env):
                 self.assertEqual(report_refresh_status.main(), 1)
-            self.assertIn("Changes were pushed; deployment is pending", summary.read_text())
+            self.assertIn("Changes were pushed. See the deployment job for publication status", summary.read_text())
             self.assertIn("commit (failure)", summary.read_text())
 
             unknown_output = root / "unknown-output"
@@ -367,8 +367,8 @@ exec "{real_git}" "$@"
         clean, title, detail = report_refresh_status.status(
             outcomes, False, True, True, deployment_deferred=True)
         self.assertTrue(clean)
-        self.assertEqual(title, "Hourly collection complete; deployment pending")
-        self.assertIn("deployment is pending in a separate job", detail)
+        self.assertEqual(title, "Hourly collection complete")
+        self.assertIn("See the deployment job for publication status", detail)
         for changed, pushed, cancelled, expected in (
             ({"repository_metadata": "failure"}, True, False, "repository_metadata (failure)"),
             ({"archive_dispatch": "failure"}, True, False, "archive dispatch (failure)"),
@@ -439,154 +439,6 @@ exec "{real_git}" "$@"
             self.assertEqual(done.returncode, 1, done.stderr)
             self.assertIn("checkout=failure", summary.read_text())
             self.assertIn("archive_dispatch=failure", done.stdout)
-
-    def test_deploy_watch_refuses_dispatch_when_job_budget_is_exhausted(self):
-        source = (ROOT / ".github/actions/deploy-site/action.yml").read_text()
-        script = textwrap.dedent(source.split("      run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as directory:
-            git = Path(directory) / "git"
-            git.write_text("#!/bin/sh\necho aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
-            git.chmod(0o755)
-            calls = Path(directory) / "gh-calls"
-            gh = Path(directory) / "gh"
-            gh.write_text("#!/bin/sh\necho called >> \"$GH_CALLS\"\nexit 1\n")
-            gh.chmod(0o755)
-            env = {**os.environ, "PATH": f"{directory}:{os.environ['PATH']}",
-                   "JOB_STARTED": "1", "GITHUB_REPOSITORY": "0xMarcio/pocindex",
-                   "GH_CALLS": str(calls)}
-            done = subprocess.run(["bash", "-e", "-c", script], cwd=directory, env=env,
-                                  text=True, capture_output=True, timeout=10)
-            self.assertEqual(done.returncode, 1, done.stderr)
-            self.assertIn("no time left", done.stdout)
-            self.assertFalse(calls.exists())
-
-    def test_deploy_action_still_serves_callers_without_hourly_clock(self):
-        source = (ROOT / ".github/actions/deploy-site/action.yml").read_text()
-        script = textwrap.dedent(source.split("      run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            calls = root / "calls"
-            git = root / "git"
-            git.write_text("#!/bin/sh\n"
-                           "if [ \"$1\" = rev-parse ]; then echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; "
-                           "else printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\trefs/heads/main\\n'; fi\n")
-            git.chmod(0o755)
-            gh = root / "gh"
-            gh.write_text("#!/bin/sh\necho \"$*\" >> \"$CALLS\"\n"
-                          "if [ \"$1\" = api ]; then echo 42; fi\n")
-            gh.chmod(0o755)
-            timeout = root / "timeout"
-            timeout.write_text("#!/bin/sh\necho unexpected timeout >&2\nexit 99\n")
-            timeout.chmod(0o755)
-            env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "CALLS": str(calls),
-                   "GITHUB_REPOSITORY": "0xMarcio/pocindex"}
-            env.pop("JOB_STARTED", None)
-            done = subprocess.run(["bash", "-e", "-c", script], cwd=root, env=env,
-                                  text=True, capture_output=True, timeout=10)
-            self.assertEqual(done.returncode, 0, done.stderr)
-            self.assertIn("actions/workflows/site.yml/dispatches", calls.read_text())
-            self.assertIn("run watch 42", calls.read_text())
-
-    def test_failed_pages_watch_rechecks_superseded_head(self):
-        source = (ROOT / ".github/actions/deploy-site/action.yml").read_text()
-        script = textwrap.dedent(source.split("      run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            git = root / "git"
-            git.write_text('#!/bin/sh\n'
-                           'if [ "$1" = rev-parse ]; then printf "%040d\\n" 0 | tr 0 a; exit 0; fi\n'
-                           'count=0\n[ ! -f "$HEAD_READS" ] || count=$(cat "$HEAD_READS")\n'
-                           'count=$((count + 1))\necho "$count" > "$HEAD_READS"\n'
-                           'if [ "$count" -le 2 ]; then head=$(printf "%040d" 0 | tr 0 a); '
-                           'else head=$(printf "%040d" 0 | tr 0 b); fi\n'
-                           'printf "%s\\trefs/heads/main\\n" "$head"\n')
-            git.chmod(0o755)
-            gh = root / "gh"
-            gh.write_text('#!/bin/sh\n'
-                          'if [ "$1" = api ]; then echo 42; exit 0; fi\n'
-                          'echo watch >> "$WATCH_CALLS"\necho "Pages build failed" >&2\nexit 1\n')
-            gh.chmod(0o755)
-            env = {**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
-                   "HEAD_READS": str(root / "head-reads"), "WATCH_CALLS": str(root / "watch-calls"),
-                   "GITHUB_REPOSITORY": "0xMarcio/pocindex"}
-            env.pop("JOB_STARTED", None)
-            done = subprocess.run(["bash", "-e", "-c", script], cwd=root, env=env,
-                                  text=True, capture_output=True, timeout=10)
-            self.assertEqual(done.returncode, 1, done.stderr)
-            self.assertIn("Pages deployment superseded", done.stdout)
-            self.assertIn("main is " + "b" * 40, done.stdout)
-            self.assertEqual((root / "head-reads").read_text().strip(), "3")
-            self.assertEqual((root / "watch-calls").read_text().splitlines(), ["watch"])
-
-    def test_transient_watch_error_retries_before_rechecking_remote_head(self):
-        source = (ROOT / ".github/actions/deploy-site/action.yml").read_text()
-        script = textwrap.dedent(source.split("      run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            git = root / "git"
-            git.write_text('#!/bin/sh\n'
-                           'if [ "$1" = rev-parse ]; then echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; exit 0; fi\n'
-                           'if [ -f "$OUTAGE" ] && [ ! -f "$RECOVERED" ]; then exit 1; fi\n'
-                           'printf "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\trefs/heads/main\\n"\n')
-            git.chmod(0o755)
-            gh = root / "gh"
-            gh.write_text('#!/bin/sh\n'
-                          'if [ "$1" = api ]; then echo 42; exit 0; fi\n'
-                          'if [ ! -f "$OUTAGE" ]; then touch "$OUTAGE"; '
-                          'echo "error connecting to GitHub" >&2; exit 1; fi\n'
-                          'exit 0\n')
-            gh.chmod(0o755)
-            sleep = root / "sleep"
-            sleep.write_text('#!/bin/sh\ntouch "$RECOVERED"\n')
-            sleep.chmod(0o755)
-            env = {**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
-                   "OUTAGE": str(root / "outage"), "RECOVERED": str(root / "recovered"),
-                   "GITHUB_REPOSITORY": "0xMarcio/pocindex"}
-            env.pop("JOB_STARTED", None)
-            done = subprocess.run(["bash", "-e", "-c", script], cwd=root, env=env,
-                                  text=True, capture_output=True, timeout=10)
-            self.assertEqual(done.returncode, 0, done.stderr)
-            self.assertTrue((root / "recovered").exists())
-
-    def test_deploy_budget_exhaustion_after_watch_retry_is_visible(self):
-        source = (ROOT / ".github/actions/deploy-site/action.yml").read_text()
-        script = textwrap.dedent(source.split("      run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            git = root / "git"
-            git.write_text("#!/bin/sh\nif [ \"$1\" = rev-parse ]; then echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; "
-                           "else printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\trefs/heads/main\\n'; fi\n")
-            git.chmod(0o755)
-            gh = root / "gh"
-            gh.write_text("#!/bin/sh\nif [ \"$1\" = api ]; then echo 42; else "
-                          "echo 'failed to get run: temporary' >&2; exit 1; fi\n")
-            gh.chmod(0o755)
-            timeout = root / "timeout"
-            timeout.write_text("#!/bin/sh\necho \"$*\" >> \"$TIMEOUT_CALLS\"\n"
-                               "while [ \"${1#-}\" != \"$1\" ]; do shift; done\n"
-                               "shift\nexec \"$@\"\n")
-            timeout.chmod(0o755)
-            sleep = root / "sleep"
-            sleep.write_text("#!/bin/sh\nexit 0\n")
-            sleep.chmod(0o755)
-            clock = root / "date"
-            clock.write_text("#!/bin/sh\ncount=$(cat \"$CLOCK_CALLS\" 2>/dev/null || echo 0)\n"
-                             "count=$((count + 1))\necho \"$count\" > \"$CLOCK_CALLS\"\n"
-                             "if [ \"$count\" -le 7 ]; then echo 6000; else echo 7000; fi\n")
-            clock.chmod(0o755)
-            env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "CLOCK_CALLS": str(root / "clock-calls"),
-                   "TIMEOUT_CALLS": str(root / "timeout-calls"), "JOB_STARTED": "1000",
-                   "GITHUB_REPOSITORY": "0xMarcio/pocindex"}
-            done = subprocess.run(["bash", "-e", "-c", script], cwd=root, env=env,
-                                  text=True, capture_output=True, timeout=10)
-            self.assertEqual(done.returncode, 1, done.stderr)
-            self.assertIn("failed to get run: temporary", done.stderr)
-            self.assertIn("Hourly job has no time left", done.stderr)
-            watch = [line for line in (root / "timeout-calls").read_text().splitlines()
-                     if "gh run watch" in line]
-            self.assertEqual(len(watch), 1)
-            self.assertIn("--signal=TERM --kill-after=10 280 gh run watch 42 -R 0xMarcio/pocindex",
-                          watch[0])
 
     def test_reporter_writes_summary_and_fails_after_second_stage_failure(self):
         with tempfile.TemporaryDirectory() as directory:

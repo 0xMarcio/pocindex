@@ -5,7 +5,7 @@ on:
     - cron: '13 */3 * * *'
   workflow_dispatch:
   workflow_run:
-    workflows: ['Hot CVEs List']
+    workflows: ['Hot CVEs List', 'Hourly index refresh']
     types: [completed]
 
 permissions:
