@@ -4760,7 +4760,48 @@
       "status": "reviewed"
     },
     "ostorlab/agent_asteroid": {
-      "artifacts": [],
+      "artifacts": [
+        {
+          "bytes": 1375,
+          "path": "agent/Resources/FortimangerCerts/w00t_cert.bin",
+          "sha256": "49d6c0153e0f25811b961919eeefcaf4f806d8fa402b728fdf54380b08633e9e"
+        },
+        {
+          "bytes": 1675,
+          "path": "agent/Resources/FortimangerCerts/w00t_key.bin",
+          "sha256": "b112aef717b3acea85316d8742e574a0d9c1690dfd8c82ab2444567b4b844d28"
+        },
+        {
+          "bytes": 4694,
+          "path": "agent/exploits/aviatrix_flightpath_cmdinject.py",
+          "sha256": "83381ca9f18288a0eeb14bf60358f929b34ba1410748e7caf56fa57e4d7cf7eb"
+        },
+        {
+          "bytes": 5296,
+          "path": "agent/exploits/coldfusion_pms_file_read.py",
+          "sha256": "754503d71421f6b6349da2019840f421f3119bab0662680f33f54154c3895819"
+        },
+        {
+          "bytes": 2418,
+          "path": "agent/exploits/craftcms_configpath_rce.py",
+          "sha256": "e916c5053738c0a9714031e0daa86136fad5ad050910356b6ef3d3fe301726f2"
+        },
+        {
+          "bytes": 2794,
+          "path": "agent/exploits/csc_dropdown_sqli.py",
+          "sha256": "9cca9ee6bf60cf291c6b01537ecc7c15cb659b382852160379722322b123ee8e"
+        },
+        {
+          "bytes": 4368,
+          "path": "agent/exploits/cve_2024_0012.py",
+          "sha256": "af4df99d78d065ac9014c7feac7a3ddfc8b7b254dcb77220f3c29e4f8ad80f7b"
+        },
+        {
+          "bytes": 3762,
+          "path": "agent/exploits/cve_2024_12209.py",
+          "sha256": "a88a54b4627eb12035b75753bf8feea8663e9f0107cab9905be40c9544686b1a"
+        }
+      ],
       "cves": [
         "CVE-2024-0012",
         "CVE-2024-12209",
@@ -4801,16 +4842,25 @@
         "CVE-2026-142748"
       ],
       "first_observed_at": "2026-12-13T06:25:20.305740+00:00",
-      "known_checked": [],
-      "last_attempt_at": "2026-12-22T08:25:16.138699+00:00",
-      "last_checked_at": "2026-12-22T08:25:16.138699+00:00",
+      "known_checked": [
+        "agent/Resources/FortimangerCerts/w00t_cert.bin",
+        "agent/Resources/FortimangerCerts/w00t_key.bin",
+        "agent/exploits/aviatrix_flightpath_cmdinject.py",
+        "agent/exploits/coldfusion_pms_file_read.py",
+        "agent/exploits/craftcms_configpath_rce.py",
+        "agent/exploits/csc_dropdown_sqli.py",
+        "agent/exploits/cve_2024_0012.py",
+        "agent/exploits/cve_2024_12209.py"
+      ],
+      "last_attempt_at": "2026-12-22T09:12:11.190486+00:00",
+      "last_checked_at": "2026-12-22T09:12:11.190486+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
-      "revision": "1bbb9f4e10ef5607fc7d9656621eb8722dbec5d0",
-      "revision_observed_at": "2026-12-22T08:36:36.103508+00:00",
+      "revision": "40539bb96ce7e9d18c6460bf8ba1b8386854be5c",
+      "revision_observed_at": "2026-12-22T09:12:11.190486+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
-      "status": "budget_deferred"
+      "status": "file_limited"
     },
     "owais2003/iishell-cve-2026-142748": {
       "artifacts": [

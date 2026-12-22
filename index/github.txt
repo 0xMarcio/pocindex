@@ -31147,3 +31147,7 @@ CVE-2025-65015 - https://github.com/mahdirakizadeh/CVE-2025-65015
 CVE-2026-114015 - https://github.com/acheong08/CVE-2026-114015
 CVE-2026-157032 - https://github.com/googlesky/CVE-2026-157032
 CVE-2026-157075 - https://github.com/xiaobai718-ab/CVE-2026-157075
+CVE-2026-71203 - https://github.com/cipheryx/CVE-2026-71203-PoC
+CVE-2026-71204 - https://github.com/cipheryx/CVE-2026-71204-PoC
+CVE-2026-71205 - https://github.com/cipheryx/CVE-2026-71205-PoC
+CVE-2026-71206 - https://github.com/cipheryx/CVE-2026-71206-PoC
