@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179690-88449-1339" alt="PoC Index" width="100%"></a>
+<a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/hero.svg?v=179691-88450-1339" alt="PoC Index" width="100%"></a>
 
-[![last sync](https://img.shields.io/badge/last%20sync-22%20Dec%202026%2004%3A34%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612220434)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C449-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C339-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612220434)](https://github.com/0xMarcio/pocindex/stargazers)
+[![last sync](https://img.shields.io/badge/last%20sync-22%20Dec%202026%2005%3A41%20UTC-2f81f7?style=flat-square&labelColor=161b22)](https://github.com/0xMarcio/pocindex/commits/main)&nbsp;[![CI](https://img.shields.io/github/actions/workflow/status/0xMarcio/pocindex/hot_cves.yml?style=flat-square&label=CI&color=2f81f7&labelColor=161b22&_=202612220541)](https://github.com/0xMarcio/pocindex/actions/workflows/hot_cves.yml)&nbsp;[![CVEs with PoCs](https://img.shields.io/badge/CVEs%20with%20PoCs-88%2C450-2f81f7?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![known exploited](https://img.shields.io/badge/known%20exploited-1%2C339-f85149?style=flat-square&labelColor=161b22)](https://pocindex.io/)&nbsp;[![stars](https://img.shields.io/github/stars/0xMarcio/pocindex?style=flat-square&label=stars&color=e3b341&labelColor=161b22&_=202612220541)](https://github.com/0xMarcio/pocindex/stargazers)
 
 <a href="https://pocindex.io/"><img src="https://raw.githubusercontent.com/0xMarcio/pocindex/8dec6181e823d641132e0ee8a52a1612c2b5dd37/docs/search.svg" alt="Search PoC Index" width="100%"></a>
 
@@ -14,16 +14,16 @@
 
 | Repo stars | Released | PoC | Description |
 | --- | --- | --- | --- |
-| 0⭐ | 2h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/thiagosmith/CVE-2026-142748) | NemesIIS: CVE-2026-142748 |
-| 0⭐ | 2h ago | [CVE-2026-156964](https://github.com/googlesky/CVE-2026-156964) | Khoj insecure default VNC (CVE-2026-156964, CRITICAL): VNC on 0.0.0.0 with hard-coded password, root RCE.… |
-| 0⭐ | 2h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-145705](https://github.com/thiagosmith/CVE-2026-145705) | IIS2Bleed: CVE-2026-145705 |
-| 0⭐ | 3h ago | [CVE-2026-134352-poc](https://github.com/Saku0512/CVE-2026-134352-poc) | Rclone from 1.51.0 before 1.76.0 contains an authentication bypass vulnerability in serve sftp --auth-proxy… |
-| 0⭐ | 3h ago | [CVE-2026-152920-poc](https://github.com/begzaad/CVE-2026-152920-poc) | Proof of Concept for CVE-2026-152920 |
-| 0⭐ | 3h ago | [CVE-2026-150222-poc](https://github.com/begzaad/CVE-2026-150222-poc) | Proof of Concept for CVE-2026-150222 |
-| 0⭐ | 3h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-105519](https://github.com/thiagosmith/CVE-2026-105519) | IIS path equivalence: CVE-2026-105519 |
-| 0⭐ | 4h ago | [CVE-2026-137827](https://github.com/ashrafzaryouh/CVE-2026-137827) | Missing synchronization in mod_http2 in Apache HTTP Server 2.4.17 through 2.4.71 allows a remote attacker to… |
-| 0⭐ | 5h ago | [CVE-2024-4367-POC](https://github.com/testalways/CVE-2024-4367-POC) | PoC for CVE-2024-4367 (PDF.js arbitrary JS execution) - template-overlay variant |
-| 0⭐ | 5h ago | [CVE-2026-147463](https://github.com/gabrielwonheld/CVE-2026-147463) | Observable timing discrepancy in the login handling of the middleware (auth.login_ex) in TrueNAS 25.04.1… |
+| 0⭐ | 38m ago | [cve-2026-157031](https://github.com/googlesky/CVE-2026-157031) | Redis Commander missing auth (CVE-2026-157031, CRITICAL): SSO-only config disables all auth. Differential:… |
+| 0⭐ | 3h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/thiagosmith/CVE-2026-142748) | NemesIIS: CVE-2026-142748 |
+| 0⭐ | 3h ago | [CVE-2026-156964](https://github.com/googlesky/CVE-2026-156964) | Khoj insecure default VNC (CVE-2026-156964, CRITICAL): VNC on 0.0.0.0 with hard-coded password, root RCE.… |
+| 0⭐ | 4h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-145705](https://github.com/thiagosmith/CVE-2026-145705) | IIS2Bleed: CVE-2026-145705 |
+| 0⭐ | 4h ago | [CVE-2026-134352-poc](https://github.com/Saku0512/CVE-2026-134352-poc) | Rclone from 1.51.0 before 1.76.0 contains an authentication bypass vulnerability in serve sftp --auth-proxy… |
+| 0⭐ | 4h ago | [CVE-2026-152920-poc](https://github.com/begzaad/CVE-2026-152920-poc) | Proof of Concept for CVE-2026-152920 |
+| 0⭐ | 4h ago | [CVE-2026-150222-poc](https://github.com/begzaad/CVE-2026-150222-poc) | Proof of Concept for CVE-2026-150222 |
+| 0⭐ | 4h ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-105519](https://github.com/thiagosmith/CVE-2026-105519) | IIS path equivalence: CVE-2026-105519 |
+| 0⭐ | 5h ago | [CVE-2026-137827](https://github.com/ashrafzaryouh/CVE-2026-137827) | Missing synchronization in mod_http2 in Apache HTTP Server 2.4.17 through 2.4.71 allows a remote attacker to… |
+| 0⭐ | 6h ago | [CVE-2024-4367-POC](https://github.com/testalways/CVE-2024-4367-POC) | PoC for CVE-2024-4367 (PDF.js arbitrary JS execution) - template-overlay variant |
 
 ## Trending in 2026
 
@@ -33,7 +33,7 @@
 | 650⭐ | 11d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [Kittysploit-framework](https://github.com/SIA-IOTechnology/Kittysploit-framework/blob/b4eb88ed70b653505fbacdfb71e6f587ded751f7/modules/exploits/windows/http/cve_2026_142748_rce.py) | Python Exploitation Framework, V8 Engine Debugger, Proxy interceptor, marketplace, post-exploitation,… |
 | 201⭐ | 3d ago | [root-my-s24](https://github.com/NanoTurtle1145/root-my-s24) | Using CVE-2026-43499/CVE-2026-98260 to root your Galaxy S24 Series(SM-S92X0 ,(China / Hong Kong SAR / Taiwan)) |
 | 336⭐ | 4d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [NemesIIS-CVE-2026-142748](https://github.com/AabyssZG/NemesIIS-CVE-2026-142748) | NemesIIS-CVE-2026-142748-Exploit |
-| 50⭐ | 1h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
+| 50⭐ | 2h ago | [Time-My-Galaxy](https://github.com/MocLG/Time-My-Galaxy) | CVE-2026-98260 timerfd exploit with DirtyFrag support for the Samsung |
 | 251⭐ | 7d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [CVE-2026-142748](https://github.com/dinosn/CVE-2026-142748) | PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a… |
 | 102⭐ | 3d ago | [1Root-S26](https://github.com/jonrazta89/1Root-S26) | 1Root-S26 (CVE-2026-99491) - Samsung Galaxy S26 family universal root app |
 | 201⭐ | 11d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [IISniper](https://github.com/ynsmroztas/IISniper) | IISniper - NemesIIS (CVE-2026-142748) Pre-Auth RCE for IIS + ASP.NET Framework |
@@ -48,7 +48,7 @@
 | 45⭐ | 4d ago | [RebirthRoot](https://github.com/xplicit-dev/RebirthRoot) | RebirthRoot is an in-memory Android root front end using Shizuku and CVE-2026-143204 to gain temporary root… |
 | 49⭐ | 2d ago | [CVE-2026-127507](https://github.com/ProbiusOfficial/CVE-2026-127507) | oracle24shell - Oracle XML DB (XDB) 预认证远程代码执行（RCE）漏洞的 PoC 与本地复现环境。 |
 | 207⭐ | 56d ago | <img src="https://raw.githubusercontent.com/0xMarcio/pocindex/main/docs/kev.svg" alt="KEV" title="CISA known exploited" height="14"> [php2shell-exploit](https://github.com/JoasASantos/php2shell-exploit) | PHP2Shell exploit framework - CVE-2026-109618/619 PHP session.upload_progress UAF to RCE |
-| 158⭐ | 45d ago | [CVE-2026-88235](https://github.com/crisprss/CVE-2026-88235/blob/a5611d223cf533249e23c4bb60ccf14dd3c0f2b1/src/poc.c) | One of the most powerful primitives for Windows default configuration LPE |
+| 158⭐ | 46d ago | [CVE-2026-88235](https://github.com/crisprss/CVE-2026-88235/blob/a5611d223cf533249e23c4bb60ccf14dd3c0f2b1/src/poc.c) | One of the most powerful primitives for Windows default configuration LPE |
 
 ## Trending in 2025
 
@@ -77,7 +77,7 @@
 
 | Repo stars | Updated | Repository | Description |
 | --- | --- | --- | --- |
-| 10⭐ | 1d ago | [TomcatVulnToolkit](https://github.com/ZapcoMan/TomcatVulnToolkit) | Tomcat 弱密码检测 与漏洞利用 |
+| 10⭐ | 2d ago | [TomcatVulnToolkit](https://github.com/ZapcoMan/TomcatVulnToolkit) | Tomcat 弱密码检测 与漏洞利用 |
 | 21⭐ | 79d ago | [CVE-2024-56426](https://github.com/Creeeeger/CVE-2024-56426) | PoC of CVE-2024-56426 |
 | 3⭐ | 33d ago | [CVE-2024-36821](https://github.com/IvanGlinkin/CVE-2024-36821) | The public reference that contains the minimum require information for the vulnerability covered by… |
 | 3⭐ | 46d ago | [cve-2024-26229-bof](https://github.com/stillbigjosh/cve-2024-26229-bof) | Beacon Object File that exploits the Windows CSC (Client-Side Caching) driver for local privilege escalation. |

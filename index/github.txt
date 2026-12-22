@@ -31142,3 +31142,4 @@ CVE-2026-156964 - https://github.com/googlesky/CVE-2026-156964
 CVE-2025-21479 - https://github.com/lzg134679/IQOO11Pro-root-unlock_bl
 CVE-2026-143204 - https://github.com/lzg134679/IQOO11Pro-root-unlock_bl
 CVE-2026-43499 - https://github.com/lzg134679/IQOO11Pro-root-unlock_bl
+CVE-2026-157031 - https://github.com/googlesky/CVE-2026-157031
