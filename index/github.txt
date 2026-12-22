@@ -31142,3 +31142,4 @@ CVE-2026-143204 - https://github.com/lzg134679/IQOO11Pro-root-unlock_bl
 CVE-2026-43499 - https://github.com/lzg134679/IQOO11Pro-root-unlock_bl
 CVE-2026-157031 - https://github.com/googlesky/CVE-2026-157031
 CVE-2026-143466 - https://github.com/xplicit-dev/RebirthRoot
+CVE-2025-32463 - https://github.com/jonathan-k05/CVE-2025-32463
