@@ -31174,3 +31174,4 @@ CVE-2026-145930 - https://github.com/ashrafzaryouh/CVE-2026-145930
 CVE-2026-21509 - https://github.com/cyperdev/CTT-NFS-Vortex-RCE
 CVE-2026-34908 - https://github.com/ashrafzaryouh/CVE-2026-34908
 CVE-2026-97798 - https://github.com/rivetline-co-uk/CVE-2026-97798-faultrep-lpe-poc
+CVE-2026-123158 - https://github.com/Nexalyx/CVE-2026-123158_SSHole_PoC
