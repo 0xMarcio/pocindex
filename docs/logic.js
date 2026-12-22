@@ -893,7 +893,8 @@ const NAMED = {
 };
 
 function namedCve(query) {
-  return NAMED[query.toLowerCase().replace(/[^a-z0-9]+/g, '')] || null;
+  const name = query.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return Object.hasOwn(NAMED, name) ? NAMED[name] : null;
 }
 
 // A typo has no word in the index at all, which a real term nearly never has.
@@ -924,12 +925,18 @@ function closestWord(term) {
   return best;
 }
 
+/** The word of a term that may be a typo. No known name is, and no number: another one is another CVE. */
+function plainWord(term) {
+  const bare = term.replace(/"$/, '').toLowerCase();
+  return /^(?!cve\d+$)(?=\d*[a-z])[a-z0-9]{4,}$/.test(bare) &&
+    !Object.hasOwn(ALIASES, bare) && !Object.hasOwn(NAMED, bare) ? bare : '';
+}
+
 function correctTerms(terms) {
   const changes = [];
   const fixed = terms.map(term => {
-    const bare = term.replace(/^-?"|"$/g, '').toLowerCase();
-    if (term[0] === '-' || term[0] === '"' || !/^[a-z0-9]{4,}$/.test(bare) ||
-        Object.hasOwn(ALIASES, bare)) return term;
+    const bare = plainWord(term);
+    if (!bare) return term;
     const [start, end] = wordRange(bare);
     if (end > start) return term;
     const alt = closestWord(bare);
@@ -1045,8 +1052,11 @@ function runSearch(query, scan = false, corrected = false) {
   }
 
   const out = results;
+  // An excluded word is no part of a name, and the words of a name are no typos.
+  const named = namedCve(positive.join(' '));
+  const star = negatives.length ? null : named;
 
-  if (!out.length && !scan && !corrected && wordIndex.ready) {
+  if (!out.length && !scan && !corrected && !named && wordIndex.ready) {
     const fix = correctTerms(terms);
     if (fix) {
       const again = runSearch(fix.query, false, true);
@@ -1055,7 +1065,6 @@ function runSearch(query, scan = false, corrected = false) {
     }
   }
 
-  const star = namedCve(query);
   if (star) {
     let entry = out.find(e => e.cve === star);
     if (!entry) {
@@ -1068,6 +1077,8 @@ function runSearch(query, scan = false, corrected = false) {
     }
     if (entry) entry._score += 100000;
   }
+  // Without the word index, a search that found nothing may still turn out to be a typo.
+  out.open = !out.length && !scan && !corrected && !named && !wordIndex.ready && terms.some(plainWord);
 
   out.sort(state.sort === 'NEWEST' ? compareNewest : state.sort === 'POCS' ? comparePocs : compareRelevance);
   return out;
@@ -1441,16 +1452,21 @@ function cveCount(count) {
 }
 
 function renderResults(added = false) {
-  if (filterPending()) return;
   const results = state.results;
+  // Late data repaints a search, never the one still being typed.
+  if (filterPending() || results.query !== state.query) return;
   el.trending.hidden = true;
   el.results.hidden = false;
   // The live region is the only account of a search a screen reader gets.
-  el.status.textContent = cveCount(results.length) + (results.corrected ? ` for ${results.corrected}` : '');
+  el.status.textContent = results.open ? 'Loading'
+    : cveCount(results.length) + (results.corrected ? ` for ${results.corrected}` : '');
 
   if (!results.length) {
     const query = state.query.length >= MIN_QUERY ? ` for ${escapeHTML(results.corrected || state.query)}` : '';
-    el.results.innerHTML = `<p class="empty">No CVE${hasActiveFilters() ? `${query} matches these filters` : ` with a public exploit${query}`}.</p>`;
+    const filtered = hasActiveFilters();
+    const said = results.open ? `No exact match${query}${filtered ? ' with these filters' : ''}`
+      : `No CVE${filtered ? `${query} matches these filters` : ` with a public exploit${query}`}`;
+    el.results.innerHTML = `<p class="empty">${said}.</p>`;
     return;
   }
 
@@ -1567,6 +1583,7 @@ function syncURL() {
 
 function render() {
   syncURL();
+  state.results = [];
   const lacking = searching() ? Object.keys(OPTIONAL_FILES).filter(name => missingFiles.has(name)) : [];
   el.notices.textContent = lacking.length ? `Not loaded: ${lacking.map(name => OPTIONAL_FILES[name]).join(', ')}` : '';
   el.notices.hidden = !lacking.length;
@@ -1584,6 +1601,7 @@ function render() {
     return;
   }
   state.results = runSearch(state.query.length >= MIN_QUERY ? state.query : '');
+  state.results.query = state.query;
   renderResults();
 }
 
