@@ -51,7 +51,12 @@ let ratingsLoaded = false;
 let kevFailed = false;
 let cvssFailed = false;
 let ratingsFailed = false;
-const enrichmentNotices = new Set();
+// The files a search can do without, by what its results then lack, and those
+// that did not arrive.
+const OPTIONAL_FILES = {
+  kev: 'exploited status', cvss: 'CVSS', nuclei: 'Nuclei severities', epss: 'EPSS', repo_meta: 'stars', advisories: 'references'
+};
+const missingFiles = new Set();
 const loadedDigests = new Map();
 
 /* ---- formatting -------------------------------------------------------- */
@@ -631,14 +636,24 @@ function matchesMultiFilter(values, filter) {
   return false;
 }
 
+function severityPending() {
+  return (!cvssLoaded && !cvssFailed) || (!ratingsLoaded && !ratingsFailed);
+}
+
+/** Whether a filter in use still waits for its data. Results would list what it
+ *  drops, so until then the page says Loading. */
+function filterPending() {
+  return (state.kevOnly && !kevLoaded && !kevFailed) ||
+    (state.filters.severity.size !== FILTER_OPTIONS.severity.length && severityPending());
+}
+
 function matchesFilters(entry) {
-  if (state.kevOnly && kevLoaded && !enrichmentNotices.has('KEV filter unavailable') && !kev[entry.cve]) return false;
+  if (state.kevOnly && kevLoaded && !missingFiles.has('kev') && !kev[entry.cve]) return false;
   if (!matchesMultiFilter(entrySources(entry), state.filters.source)) return false;
   // ALL has to mean all. The options list only names the four scored bands, so
   // testing membership hid every CVE nobody has scored yet even with nothing
   // filtered: 41 of them were unreachable by search, including by exact ID.
-  const pending = (!cvssLoaded && !cvssFailed) || (!ratingsLoaded && !ratingsFailed);
-  if (state.filters.severity.size === FILTER_OPTIONS.severity.length || pending ||
+  if (state.filters.severity.size === FILTER_OPTIONS.severity.length || severityPending() ||
       (!cvssLoaded && !ratingsLoaded)) return true;
   const severity = entrySeverity(entry);
   if (!severity && (cvssFailed || ratingsFailed)) return true;
@@ -1426,6 +1441,7 @@ function cveCount(count) {
 }
 
 function renderResults(added = false) {
+  if (filterPending()) return;
   const results = state.results;
   el.trending.hidden = true;
   el.results.hidden = false;
@@ -1551,24 +1567,15 @@ function syncURL() {
 
 function render() {
   syncURL();
-  // The initial feed and index requests can land on opposite sides of a deployment.
-  if (state.ready && indexMeta && dataset.length !== indexMeta.with_pocs) {
-    enrichmentNotices.add('Index counts differ. Retrying on the next refresh.');
-  }
-  const notices = [...enrichmentNotices];
-  if (state.kevOnly && !kevLoaded && !enrichmentNotices.has('KEV filter unavailable')) notices.push('KEV filter loading');
-  if (state.filters.severity.size !== FILTER_OPTIONS.severity.length &&
-      ((!cvssLoaded && !cvssFailed) || (!ratingsLoaded && !ratingsFailed))) {
-    notices.push('severity filter loading');
-  }
-  el.notices.textContent = notices.join(', ');
-  el.notices.hidden = !notices.length;
+  const lacking = searching() ? Object.keys(OPTIONAL_FILES).filter(name => missingFiles.has(name)) : [];
+  el.notices.textContent = lacking.length ? `Not loaded: ${lacking.map(name => OPTIONAL_FILES[name]).join(', ')}` : '';
+  el.notices.hidden = !lacking.length;
   if (!searching()) {
     el.status.textContent = state.loadFailed && !state.ready ? 'Index unavailable' : '';
     renderTrending();
     return;
   }
-  if (!state.ready) {
+  if (!state.ready || filterPending()) {
     el.results.hidden = false;
     el.trending.hidden = true;
     el.status.textContent = state.loadFailed ? 'Index unavailable' : 'Loading';
@@ -1620,14 +1627,7 @@ function enableFilter(kind) {
 function syncSeverityAvailability() {
   const available = cvssLoaded || ratingsLoaded;
   for (const chip of el.filterChips.severity.querySelectorAll('[data-filter-value]')) chip.disabled = !available;
-  enrichmentNotices.delete('severity filter unavailable');
-  enrichmentNotices.delete('CVSS scores unavailable');
-  enrichmentNotices.delete('template ratings unavailable');
-  if (cvssFailed && ratingsFailed) enrichmentNotices.add('severity filter unavailable');
-  else {
-    if (cvssFailed) enrichmentNotices.add('CVSS scores unavailable');
-    if (ratingsFailed) enrichmentNotices.add('template ratings unavailable');
-  }
+  for (const [name, failed] of [['cvss', cvssFailed], ['nuclei', ratingsFailed]]) missingFiles[failed ? 'add' : 'delete'](name);
 }
 
 function toggleFilter(kind, value) {
@@ -1836,18 +1836,11 @@ async function loadMetadata(url, options = { cache: 'no-cache' }, expectedDigest
   return data;
 }
 
-function enrichmentUnavailable(kind, error) {
+function fileMissing(name, error) {
   console.warn(error.message);
   if (dataEpoch) return;
-  if (kind === 'kev') {
-    enrichmentNotices.add('KEV filter unavailable');
-  } else if (kind === 'severity') {
-    syncSeverityAvailability();
-  } else if (kind === 'template ratings') {
-    syncSeverityAvailability();
-  } else {
-    enrichmentNotices.add(`${kind} unavailable`);
-  }
+  missingFiles.add(name);
+  syncSeverityAvailability();
   syncFilterControls();
   render();
 }
@@ -2105,7 +2098,7 @@ function saveRefreshState() {
     severityEpoch, kevLoaded, cvssLoaded, ratingsLoaded, kevFailed, cvssFailed, ratingsFailed,
     loadedDigests: new Map(loadedDigests),
     results: state.results,
-    ready: state.ready, loadFailed: state.loadFailed, notices: [...enrichmentNotices],
+    ready: state.ready, loadFailed: state.loadFailed, missing: [...missingFiles],
     wordIndex: { ...wordIndex }, yieldNext, texts, html, flags, controls,
     footerTitle: el.refreshed.title, trendTitle: el.trendDate?.title };
   return () => {
@@ -2118,8 +2111,8 @@ function saveRefreshState() {
     state.results = previous.results;
     state.ready = previous.ready;
     state.loadFailed = previous.loadFailed;
-    enrichmentNotices.clear();
-    for (const notice of previous.notices) enrichmentNotices.add(notice);
+    missingFiles.clear();
+    for (const name of previous.missing) missingFiles.add(name);
     for (const [element, value] of previous.html) element.innerHTML = value;
     for (const [element, value] of previous.texts) element.textContent = value;
     for (const [element, value] of previous.flags) element.hidden = value;
@@ -2133,14 +2126,9 @@ function saveRefreshState() {
 }
 
 async function retryEnrichment(feed, controller) {
-  const notices = {
-    kev: 'KEV filter unavailable', cvss: 'CVSS scores unavailable',
-    nuclei: 'template ratings unavailable', advisories: 'advisories unavailable',
-    repo_meta: 'repository metadata unavailable', epss: 'EPSS unavailable'
-  };
-  const names = Object.keys(notices).filter(name =>
+  const names = Object.keys(OPTIONAL_FILES).filter(name =>
     (name === 'kev' && !kevLoaded) || (name === 'cvss' && !cvssLoaded) ||
-    (name === 'nuclei' && !ratingsLoaded) || enrichmentNotices.has(notices[name]));
+    (name === 'nuclei' && !ratingsLoaded) || missingFiles.has(name));
   const version = encodeURIComponent(feed.generated);
   const settled = await Promise.allSettled(names.map(name => loadMetadata(
     `/${name}.json?v=${version}`, { cache: 'no-store', signal: controller.signal },
@@ -2153,19 +2141,19 @@ async function retryEnrichment(feed, controller) {
     for (let index = 0; index < names.length; index++) {
       const name = names[index], result = settled[index];
       if (result.status !== 'fulfilled') {
-        enrichmentNotices.add(notices[name]);
+        missingFiles.add(name);
         if (name === 'kev') kevFailed = true;
         if (name === 'cvss') cvssFailed = true;
         if (name === 'nuclei') ratingsFailed = true;
         continue;
       }
-      enrichmentNotices.delete(notices[name]);
+      missingFiles.delete(name);
       const value = result.value;
       if (name === 'kev') {
         try {
           verifyHomepageRows(feed, dataset, value);
         } catch (err) {
-          enrichmentNotices.add(notices[name]);
+          missingFiles.add(name);
           kevFailed = true;
           continue;
         }
@@ -2187,7 +2175,6 @@ async function retryEnrichment(feed, controller) {
       }
       if (name === 'epss') epss = value;
     }
-    enrichmentNotices.delete('live homepage feed unavailable');
     syncSeverityAvailability();
     el.kevOnly.disabled = !kevLoaded;
     syncFilterControls();
@@ -2225,7 +2212,7 @@ async function refreshData(force = false) {
     const feedTime = trustedBuildTime(feed);
     if (feedTime === null || feedTime < baseline) throw new Error('Stale or future site build');
     if (indexMeta && feedIdentity(feed) === feedIdentity(indexMeta) && state.ready) {
-      if (kevLoaded && cvssLoaded && ratingsLoaded && !enrichmentNotices.size) {
+      if (kevLoaded && cvssLoaded && ratingsLoaded && !missingFiles.size) {
         paintRefreshTime(indexMeta);
         if (archiveLoadedEpoch !== dataEpoch && archivePendingEpoch !== dataEpoch) {
           landArchives(loadJSON(`/archives.json?v=${encodeURIComponent(feed.generated)}`, { cache: 'no-store' },
@@ -2250,7 +2237,21 @@ async function refreshData(force = false) {
       throw new Error('Incomplete index refresh');
     }
     const prepared = cold ? prepareDataset(entries) : null;
-    const settled = cold ? await optional : null;
+    const settled = cold ? await optional
+      : (await Promise.all(requests)).slice(1).map(value => ({ status: 'fulfilled', value }));
+    const loadedEntries = await requests[0];
+    if (!Array.isArray(loadedEntries) || loadedEntries.length !== feed.with_pocs) {
+      throw new Error('Incomplete index refresh');
+    }
+    const current = await loadHomepageFeed(`?refresh=${Date.now()}`, null, controller.signal);
+    if (feedIdentity(current) !== feedIdentity(feed)) throw new Error('Publication changed during refresh');
+    const nextDataset = prepared || prepareDataset(loadedEntries);
+    const final = await loadHomepageFeed(`?refresh=${Date.now()}`, null, controller.signal);
+    if (feedIdentity(final) !== feedIdentity(feed)) throw new Error('Publication changed during refresh');
+    const latestBaseline = [trustedBuildTime(staticBuild), trustedBuildTime(indexMeta)]
+      .filter(time => time !== null).reduce((a, b) => a > b ? a : b, 0n);
+    if (trustedBuildTime(feed) === null || feedTime < latestBaseline) throw new Error('Stale or future site build');
+    // Nothing is awaited from here on, so a first request that has landed by now counts.
     if (cold) {
       for (let index = 0; index < names.length; index++) {
         if (settled[index].status === 'fulfilled') continue;
@@ -2271,25 +2272,13 @@ async function refreshData(force = false) {
         settled[index] = { status: 'fulfilled', value };
       }
     }
-    const failed = new Set(settled ? names.filter((_, index) => settled[index].status !== 'fulfilled') : []);
-    const [loadedEntries, repositories, scores, advisories, templates, exploited, probabilities] =
-      settled ? [entries, ...settled.map(result => result.status === 'fulfilled' ? result.value : {})]
-        : await Promise.all(requests);
-    if (!Array.isArray(loadedEntries) || loadedEntries.length !== feed.with_pocs) {
-      throw new Error('Incomplete index refresh');
-    }
-    const current = await loadHomepageFeed(`?refresh=${Date.now()}`, null, controller.signal);
-    if (feedIdentity(current) !== feedIdentity(feed)) throw new Error('Publication changed during refresh');
+    const failed = new Set(names.filter((_, index) => settled[index].status !== 'fulfilled'));
+    const [repositories, scores, advisories, templates, exploited, probabilities] =
+      settled.map(result => result.status === 'fulfilled' ? result.value : {});
     const nextMetadata = {};
     for (const [id, rows] of Object.entries(scores)) (nextMetadata[id] || (nextMetadata[id] = {})).cvss = rows;
     for (const [id, rows] of Object.entries(advisories)) (nextMetadata[id] || (nextMetadata[id] = {})).advisories = rows;
-    const nextDataset = prepared || prepareDataset(loadedEntries);
     verifyHomepageRows(feed, nextDataset, failed.has('kev') ? null : exploited);
-    const final = await loadHomepageFeed(`?refresh=${Date.now()}`, null, controller.signal);
-    if (feedIdentity(final) !== feedIdentity(feed)) throw new Error('Publication changed during refresh');
-    const latestBaseline = [trustedBuildTime(staticBuild), trustedBuildTime(indexMeta)]
-      .filter(time => time !== null).reduce((a, b) => a > b ? a : b, 0n);
-    if (trustedBuildTime(feed) === null || feedTime < latestBaseline) throw new Error('Stale or future site build');
     restore = saveRefreshState();
     dataset = nextDataset;
     dataEpoch += 1;
@@ -2313,12 +2302,8 @@ async function refreshData(force = false) {
     for (const name of names) {
       if (!failed.has(name) && feed.files?.[`${name}.json`]) loadedDigests.set(name, feed.files[`${name}.json`]);
     }
-    enrichmentNotices.clear();
-    for (const [name, notice] of [['kev', 'KEV filter unavailable'],
-      ['advisories', 'advisories unavailable'], ['repo_meta', 'repository metadata unavailable'],
-      ['epss', 'EPSS unavailable']]) {
-      if (failed.has(name)) enrichmentNotices.add(notice);
-    }
+    missingFiles.clear();
+    for (const name of failed) missingFiles.add(name);
     syncSeverityAvailability();
     wordIndex.ready = false;
     wordIndex.words = null;
@@ -2389,7 +2374,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     } catch (err) {
       if (restore) restore();
       startupFeedFailed = true;
-      enrichmentUnavailable('live homepage feed', err);
+      console.warn(err.message);
       refreshData(true);
     }
   };
@@ -2402,11 +2387,11 @@ window.addEventListener?.('focus', () => { refreshData(); });
   }).catch(err => {
     if (dataEpoch) return;
     startupFeedFailed = true;
-    enrichmentUnavailable('live homepage feed', err);
+    console.warn(err.message);
     if (state.ready || state.loadFailed) refreshData(true);
   });
 
-  // Optional enrichment must not block discovery; unavailable values are explicit.
+  // Only a filter waits for its own file. A search says which of these it lacks.
   loadMetadata('/kev.json', { cache: 'no-cache' }, staticBuild.files?.['kev.json']).then(data => {
     if (dataEpoch) return;
     if (staticBuild.files?.['kev.json']) loadedDigests.set('kev', staticBuild.files['kev.json']);
@@ -2419,7 +2404,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
   }).catch(err => {
     if (dataEpoch) return;
     kevFailed = true;
-    enrichmentUnavailable('kev', err);
+    fileMissing('kev', err);
     paintCounts();
     completeStartupFeed();
   });
@@ -2440,7 +2425,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
   }).catch(err => {
     if (dataEpoch) return;
     cvssFailed = true;
-    enrichmentUnavailable('severity', err);
+    fileMissing('cvss', err);
   });
   const loadAdvisories = () => loadMetadata('/advisories.json', { cache: 'no-cache' },
     staticBuild.files?.['advisories.json']).then(data => {
@@ -2448,7 +2433,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     if (staticBuild.files?.['advisories.json']) loadedDigests.set('advisories', staticBuild.files['advisories.json']);
     for (const [id, rows] of Object.entries(data)) (metadata[id] || (metadata[id] = {})).advisories = rows;
     if (state.ready && searching()) renderResults();
-  }).catch(err => enrichmentUnavailable('advisories', err));
+  }).catch(err => fileMissing('advisories', err));
 
   loadMetadata('/nuclei.json', { cache: 'no-cache' }, staticBuild.files?.['nuclei.json']).then(data => {
     if (dataEpoch) return;
@@ -2462,7 +2447,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
   }).catch(err => {
     if (dataEpoch) return;
     ratingsFailed = true;
-    enrichmentUnavailable('template ratings', err);
+    fileMissing('nuclei', err);
   });
 
   loadMetadata('/epss.json', { cache: 'no-cache' }, staticBuild.files?.['epss.json']).then(data => {
@@ -2470,7 +2455,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     if (staticBuild.files?.['epss.json']) loadedDigests.set('epss', staticBuild.files['epss.json']);
     epss = data;
     if (state.ready && searching()) render();
-  }).catch(err => enrichmentUnavailable('EPSS', err));
+  }).catch(err => fileMissing('epss', err));
 
   loadMetadata('/repo_meta.json', { cache: 'no-cache' }, staticBuild.files?.['repo_meta.json']).then(data => {
     if (dataEpoch) return;
@@ -2478,7 +2463,7 @@ window.addEventListener?.('focus', () => { refreshData(); });
     repoMeta = data;
     for (const entry of dataset) entry._ranked = null;
     if (state.ready && searching()) renderResults();
-  }).catch(err => enrichmentUnavailable('repository metadata', err));
+  }).catch(err => fileMissing('repo_meta', err));
 
   try {
     const entries = await loadJSON('/CVE_list.json', { cache: 'no-cache' },

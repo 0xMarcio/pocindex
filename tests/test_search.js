@@ -10,6 +10,12 @@ const { createHash, webcrypto } = require('node:crypto');
 
 const script = fs.readFileSync(path.join(__dirname, '../docs/logic.js'), 'utf8');
 
+/** What the line under the filters says to a reader: nothing unless it is shown. */
+function notice(elements) {
+  const line = elements.get('[data-notices]');
+  return line.hidden === false ? line.textContent : '';
+}
+
 function startPage(t, { search = '', trending, kev = {}, repositories = {}, archives = {},
                         indexError = false, cvssError = false, archivesError = false, entries,
                         staticBuild = {}, fileBodies = null, clock = null, fetchImpl = null }) {
@@ -452,14 +458,14 @@ test('invalid KEV responses do not turn a bookmarked filter into a false zero', 
     const { elements } = startPage(t, { search: '?q=widget&kev=1', kev, trending });
     await new Promise(setImmediate);
     if (lateFeed) {
-      assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
+      assert.equal(notice(elements), 'Not loaded: exploited status');
       finishFeed(feed);
       await new Promise(setImmediate);
     }
     assert.equal(elements.get('[data-stat-pocs]').textContent, '1');
     assert.equal(elements.get('[data-stat-kev]').textContent, '');
     assert.equal(elements.get('[data-filter-kev]').disabled, true);
-    assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
+    assert.equal(notice(elements), 'Not loaded: exploited status');
     assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
   }
 });
@@ -501,9 +507,71 @@ test('failed enrichment cannot silently apply bookmarked filters against empty d
   assert.equal(vm.runInContext('state.kevOnly', context), true);
   assert.equal(vm.runInContext('state.filters.severity.size', context), 1);
   assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
-  assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
-  assert.match(elements.get('[data-notices]').textContent, /CVSS scores unavailable/);
-  assert.equal(elements.get('[data-notices]').hidden, false);
+  assert.equal(notice(elements), 'Not loaded: exploited status, CVSS');
+});
+
+test('only a search says which of its facts did not load', async t => {
+  for (const [search, said] of [['', ''], ['?q=widget', 'Not loaded: exploited status, CVSS, Nuclei severities, EPSS, stars, references']]) {
+    const { elements } = startPage(t, { search, fetchImpl: async url => url.startsWith('/CVE_list.json')
+      ? { ok: true, json: async () => [{ cve: 'CVE-2026-1234', desc: 'widget', poc: ['https://example.org/report'] }] }
+      : { ok: false, status: 503 } });
+    await new Promise(setImmediate);
+    assert.equal(elements.get('[data-notices]').textContent, said);
+    assert.equal(elements.get('[data-notices]').hidden, !said);
+    if (said) assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
+  }
+});
+
+test('a bookmarked filter waits for its data instead of listing what it would drop', async t => {
+  const entries = ['CVE-2026-1234', 'CVE-2026-1235'].map(cve => ({ cve, desc: 'widget', poc: ['https://example.org/' + cve] }));
+  for (const [search, file, late] of [['?q=widget&kev=1', '/kev.json', { 'CVE-2026-1234': ['2026-10-21', 0] }],
+    ['?q=widget&sev=critical', '/cvss.json', { 'CVE-2026-1234': [['3.1', 9.8, 'CRITICAL']], 'CVE-2026-1235': [['3.1', 3.1, 'LOW']] }]]) {
+    for (const outcome of ['arrives', 'fails']) {
+      let settle;
+      const { context, elements } = startPage(t, { search, entries, fetchImpl: url => new Promise((resolve, reject) => {
+        const answer = data => resolve({ ok: true, json: async () => data });
+        if (url === file) settle = () => outcome === 'fails' ? reject(new Error('timed out')) : answer(late);
+        else if (url !== '/trending_poc.json') answer(url === '/CVE_list.json' ? entries : {});
+      }) });
+      await until(context, 'state.ready');
+      assert.equal(elements.get('[data-status]').textContent, 'Loading', search);
+      assert.equal(elements.get('[data-results]').innerHTML, '');
+      assert.equal(elements.get('[data-notices]').hidden, true);
+      settle();
+      await new Promise(setImmediate);
+      const html = elements.get('[data-results]').innerHTML;
+      assert.match(html, /href="\/CVE-2026-1234"/);
+      assert.equal(html.includes('href="/CVE-2026-1235"'), outcome === 'fails');
+      assert.equal(elements.get('[data-notices]').hidden, outcome === 'arrives');
+    }
+  }
+});
+
+test('a filter switched on before all its data has come takes the list away until it can be applied', async t => {
+  const entries = ['CVE-2026-1234', 'CVE-2026-1235'].map(cve => ({ cve, desc: 'widget', poc: ['https://example.org/' + cve] }));
+  for (const search of ['?q=widget', '']) {
+    let finish;
+    const { context, elements } = startPage(t, { search, entries, fetchImpl: url => new Promise(resolve => {
+      const answer = data => resolve({ ok: true, json: async () => data });
+      if (url === '/nuclei.json') finish = () => answer({});
+      else if (url !== '/trending_poc.json') answer(url === '/CVE_list.json' ? entries : url === '/cvss.json'
+        ? { 'CVE-2026-1234': [['3.1', 9.8, 'CRITICAL']], 'CVE-2026-1235': [['3.1', 3.1, 'LOW']] } : {});
+    }) });
+    const chips = elements.get('[data-filter-chips="severity"]');
+    const critical = { disabled: true, dataset: { filterValue: 'CRITICAL' }, setAttribute() {},
+      closest: selector => selector === '[data-filter-value]' ? critical : null };
+    chips.querySelectorAll = selector => [critical].filter(chip => chip.closest(selector));
+    await until(context, 'state.ready && cvssLoaded');
+    assert.equal(elements.get('[data-trending]').hidden, Boolean(search));
+    chips.events.click({ target: critical });
+    assert.equal(elements.get('[data-status]').textContent, 'Loading');
+    assert.equal(elements.get('[data-results]').innerHTML, '');
+    assert.equal(elements.get('[data-trending]').hidden, true);
+    finish();
+    await new Promise(setImmediate);
+    assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
+    assert.doesNotMatch(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1235"/);
+  }
 });
 
 test('requested filters recover after an outage without losing the bookmark or ignoring a clear', async t => {
@@ -547,7 +615,7 @@ test('missing repository metadata is noted and retried even without a newer publ
   const { context, elements } = startPage(t, { search: '?q=widget', entries, trending: feed,
     repositories: Promise.reject(new Error('Metadata temporarily unavailable')) });
   await new Promise(setImmediate);
-  assert.match(elements.get('[data-notices]').textContent, /repository metadata unavailable/);
+  assert.equal(notice(elements), 'Not loaded: stars');
   assert.doesNotMatch(elements.get('[data-results]').innerHTML, /poc-stars|poc-age/);
   context.fetch = async url => ({ ok: true, json: async () => {
     const file = url.split('?')[0];
@@ -559,7 +627,7 @@ test('missing repository metadata is noted and retried even without a newer publ
   // A measured zero prints no stars, and its last push says it was measured.
   assert.match(elements.get('[data-results]').innerHTML,
     /title="Repository stars: owner\/unstarred"><\/span><span class="poc-age" title="Repository last push: 2026-10-21 UTC">/);
-  assert.doesNotMatch(elements.get('[data-notices]').textContent, /repository metadata unavailable/);
+  assert.equal(elements.get('[data-notices]').hidden, true);
 });
 
 test('curated artifact paths survive search rendering', async t => {
@@ -1664,8 +1732,8 @@ test('unavailable homepage feeds keep the published view until a complete feed a
     await new Promise(setImmediate);
     assert.match(elements.get('[data-trend-rows]').innerHTML, /Prerendered PoC/);
     assert.equal(elements.get('[data-refreshed]').textContent, 'index built 2026-10-05 10:00 UTC');
-    assert.equal(elements.get('[data-notices]').textContent, 'live homepage feed unavailable');
-    assert.equal(elements.get('[data-notices]').hidden, false);
+    // The page as published is whole without it, so there is nothing to tell a reader.
+    assert.equal(elements.get('[data-notices]').hidden, true);
 
     context.fetch = async url => {
       const file = url.split('?')[0];
@@ -2021,7 +2089,7 @@ test('cold recovery restores verified search when advisory enrichment is unavail
   await until(context, 'indexMeta?.generated === "2026-10-21T11:00:00Z"');
   assert.equal(vm.runInContext('dataset[0].desc', context), 'new widget');
   assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1234"/);
-  assert.match(elements.get('[data-notices]').textContent, /advisories unavailable/);
+  assert.equal(notice(elements), 'Not loaded: references');
 });
 
 test('failed template ratings still apply valid canonical severity scores', async t => {
@@ -2040,8 +2108,7 @@ test('failed template ratings still apply valid canonical severity scores', asyn
   const html = elements.get('[data-results]').innerHTML;
   assert.match(html, /href="\/CVE-2026-1232"/);
   assert.doesNotMatch(html, /href="\/CVE-2026-1230"|href="\/CVE-2026-1231"/);
-  assert.match(elements.get('[data-notices]').textContent, /template ratings unavailable/);
-  assert.doesNotMatch(elements.get('[data-notices]').textContent, /severity filter loading/);
+  assert.equal(notice(elements), 'Not loaded: Nuclei severities');
 });
 
 test('a hidden startup mismatch is retried when the tab becomes visible', async t => {
@@ -2156,7 +2223,7 @@ test('late startup failures cannot mark a newer verified snapshot unavailable', 
   await new Promise(setImmediate);
   assert.equal(vm.runInContext('dataEpoch', context), 1);
   assert.equal(vm.runInContext('kevFailed || cvssFailed || ratingsFailed', context), false);
-  assert.doesNotMatch(elements.get('[data-notices]').textContent, /unavailable/);
+  assert.equal(vm.runInContext('missingFiles.size', context), 0);
 });
 
 test('same-build enrichment recovers KEV while advisory retry still fails', async t => {
@@ -2169,7 +2236,7 @@ test('same-build enrichment recovers KEV while advisory retry still fails', asyn
       '/advisories.json': { [cve]: [['https://example.org/advisory', []]] } });
   let failKev = true;
   let advisoryReads = 0;
-  const { context, elements } = startPage(t, { staticBuild: a.staticBuild,
+  const { context, elements } = startPage(t, { search: '?kev=1', staticBuild: a.staticBuild,
     clock: fakeClock(Date.parse('2026-10-21T12:00:00Z')),
     fetchImpl: url => {
       const file = url.split('?')[0];
@@ -2182,13 +2249,13 @@ test('same-build enrichment recovers KEV while advisory retry still fails', asyn
   vm.runInContext('indexMeta = null', context);
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), true);
   assert.equal(vm.runInContext('kevLoaded', context), false);
+  assert.equal(notice(elements), 'Not loaded: exploited status, references');
   failKev = false;
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), false);
   assert.equal(vm.runInContext('kevLoaded', context), true);
   assert.ok(advisoryReads >= 2);
   assert.equal(elements.get('[data-stat-kev]').textContent, '1');
-  assert.match(elements.get('[data-notices]').textContent, /advisories unavailable/);
-  assert.doesNotMatch(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
+  assert.equal(notice(elements), 'Not loaded: references');
 });
 
 test('cold core failure aborts stalled optional downloads promptly', async t => {
@@ -2222,10 +2289,10 @@ test('severity controls and notices reflect partial and total score outages', as
   elements.get('[data-filter-chips="severity"]').querySelectorAll = () => chips;
   vm.runInContext('cvssLoaded = true; ratingsFailed = true; syncSeverityAvailability()', context);
   assert.ok(chips.every(chip => !chip.disabled));
-  assert.match(vm.runInContext('[...enrichmentNotices].join(" ")', context), /template ratings unavailable/);
+  assert.equal(vm.runInContext('[...missingFiles].join()', context), 'nuclei');
   vm.runInContext('cvssLoaded = false; cvssFailed = true; syncSeverityAvailability()', context);
   assert.ok(chips.every(chip => chip.disabled));
-  assert.equal(vm.runInContext('[...enrichmentNotices].join(" ")', context), 'severity filter unavailable');
+  assert.equal(vm.runInContext('[...missingFiles].sort().join()', context), 'cvss,nuclei');
 });
 
 test('failed startup KEV repaints the published count before feed recovery', async t => {
@@ -2266,7 +2333,7 @@ test('a recovered KEV file must agree with the accepted homepage badges', async 
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), false);
   assert.equal(vm.runInContext('kevLoaded', context), false);
   assert.equal(elements.get('[data-stat-kev]').textContent, '');
-  assert.match(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
+  assert.equal(vm.runInContext('[...missingFiles].join()', context), 'kev');
 });
 
 test('working legacy search survives an undigested partial replacement', async t => {
@@ -2303,7 +2370,31 @@ test('cold recovery retains a verified KEV file with the same digest', async t =
   assert.equal(await within(vm.runInContext('refreshData(true)', context)), true);
   assert.equal(vm.runInContext('kevLoaded', context), true);
   assert.equal(elements.get('[data-stat-kev]').textContent, '1');
-  assert.doesNotMatch(elements.get('[data-notices]').textContent, /KEV filter unavailable/);
+  assert.equal(vm.runInContext('missingFiles.size', context), 0);
+});
+
+test('a first request that lands while the feed is read again still counts', async t => {
+  const entries = ['CVE-2026-1234', 'CVE-2026-1235'].map(cve => ({ cve, desc: 'widget', poc: ['https://example.org/' + cve] }));
+  const a = publication('2026-10-21T10:00:00Z', entries, { '/kev.json': { 'CVE-2026-1234': ['2026-10-21', 0] } });
+  for (const lands of [2, 3]) {
+    let land, reads = 0;
+    const { context, elements } = startPage(t, { search: '?kev=1', staticBuild: a.staticBuild,
+      clock: fakeClock(Date.parse('2026-10-21T12:00:00Z')),
+      fetchImpl: async url => {
+        const [file, query] = url.split('?');
+        if (file === '/kev.json' && !query) await new Promise(resolve => { land = resolve; });
+        else if (file === '/kev.json' || (file === '/trending_poc.json' && !query)) return { ok: false, status: 503 };
+        else if (file === '/trending_poc.json' && ++reads === lands) {
+          land();
+          await until(context, 'kevLoaded');
+        }
+        return byteResponse(a.bodies[file]);
+      } });
+    await until(context, 'dataEpoch');
+    assert.deepEqual(resultIds(elements.get('[data-results]').innerHTML), ['CVE-2026-1234'], `feed read ${lands}`);
+    assert.equal(elements.get('[data-notices]').hidden, true);
+    assert.equal(elements.get('[data-stat-kev]').textContent, '1');
+  }
 });
 
 test('legacy prerendered feed hash does not require a missing file manifest', async t => {
@@ -2357,7 +2448,7 @@ test('template ratings keep severity filtering usable when CVSS fails to load', 
   await until(context, 'state.ready && ratingsLoaded && cvssFailed');
   assert.equal(vm.runInContext('dataEpoch', context), 0);
   assert.ok(chips.every(chip => !chip.disabled));
-  assert.match(elements.get('[data-notices]').textContent, /CVSS scores unavailable/);
+  assert.equal(notice(elements), 'Not loaded: CVSS');
   assert.match(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1231"/);
   assert.doesNotMatch(elements.get('[data-results]').innerHTML, /href="\/CVE-2026-1230"/);
 });
@@ -2371,7 +2462,7 @@ test('same-build advisory recovery accepts a download longer than fifteen second
   const { context, elements } = startPage(t, { search: '?q=widget', staticBuild: a.staticBuild,
     clock, fetchImpl: url => url === '/advisories.json' ? { ok: false, status: 503 }
       : byteResponse(a.bodies[url.split('?')[0]]) });
-  await until(context, 'indexMeta && enrichmentNotices.has("advisories unavailable")');
+  await until(context, 'indexMeta && missingFiles.has("advisories")');
   context.fetch = async url => url.startsWith('/advisories.json')
     ? new Promise(resolve => clock.setTimeout(() => resolve(byteResponse(a.bodies['/advisories.json'])), 20000))
     : byteResponse(a.bodies[url.split('?')[0]]);
@@ -2379,7 +2470,7 @@ test('same-build advisory recovery accepts a download longer than fifteen second
   await new Promise(setImmediate);
   clock.advance(20001);
   assert.equal(await within(pending), false);
-  assert.doesNotMatch(elements.get('[data-notices]').textContent, /advisories unavailable/);
+  assert.equal(elements.get('[data-notices]').hidden, true);
   assert.match(elements.get('[data-results]').innerHTML, />1 reference<\/button>/);
   vm.runInContext("state.advisoryOpen.add('CVE-2026-1234'); renderResults()", context);
   assert.match(elements.get('[data-results]').innerHTML, /https:\/\/example.org\/advisory/);

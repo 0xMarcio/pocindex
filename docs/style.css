@@ -114,7 +114,7 @@ input::-webkit-search-cancel-button { display: none; }
 .filter-group { display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .filter:disabled { color: var(--faint); }
 .filter:not(:disabled):hover { color: var(--ink); }
-.filter[aria-pressed="true"], .filter[aria-pressed="true"]:hover, .years [aria-current] {
+.filter[aria-pressed="true"]:enabled, .years [aria-current] {
   background: var(--mark); color: var(--on-mark); box-shadow: 0 0 0 4px var(--mark);
 }
 .filter span { margin-left: .15em; color: var(--faint); }
