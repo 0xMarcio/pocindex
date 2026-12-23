@@ -18,6 +18,9 @@ SEARCH_GUIDE = (
 
 SITE = "https://pocindex.io"
 SLUG = "0xMarcio/pocindex"
+# Proves to Bing and the others that index_now.py speaks for the site. It is
+# public by design: they look for it at /{key}.txt.
+INDEXNOW_KEY = "c1336ef1d6af423ba0ef1c30054819b0"
 
 
 def host() -> str:

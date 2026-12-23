@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-"""Write docs/robots.txt and docs/sitemap.xml.
-
-Both files were 404 before this, so nothing told a crawler where the site ends
-or how often it changes. Everything here is derived from scripts/brand.py, so a
-domain move is one edit rather than a hunt through the tree.
-"""
+"""Write robots.txt, the sitemaps and the IndexNow key for search engines, and
+the search description for browsers."""
 
 from __future__ import annotations
 
@@ -17,7 +13,7 @@ from xml.sax.saxutils import escape, quoteattr
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
-from brand import BRAND, DESCRIPTION, SITE
+from brand import BRAND, DESCRIPTION, INDEXNOW_KEY, SITE
 
 DOCS = os.path.join(ROOT, "docs")
 ROBOTS = os.path.join(DOCS, "robots.txt")
@@ -93,6 +89,8 @@ def main() -> int:
         handle.write(robots())
     with open(os.path.join(DOCS, "opensearch.xml"), "w", encoding="utf-8") as handle:
         handle.write(opensearch())
+    with open(os.path.join(DOCS, f"{INDEXNOW_KEY}.txt"), "w", encoding="utf-8") as handle:
+        handle.write(INDEXNOW_KEY)
 
     # One sitemap per CVE year. The 50,000 URL cap makes some split necessary and
     # the year is the split the data already has, which also means a crawler only

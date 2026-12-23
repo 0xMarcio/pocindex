@@ -24,6 +24,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from brand import BRAND, CREDITS, DESCRIPTION, FONT, REPO, SITE, SPONSOR, TITLE, host
+from update_cves import PENDING_DESCRIPTION
 
 DOCS = os.path.join(ROOT, "docs")
 RELATED = 6
@@ -31,6 +32,9 @@ SEVERITIES = {"NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"}
 ADVISORY_TAGS = {"Third Party Advisory", "GitHub Advisory", "Mitigation", "Advisory"}
 LASTMOD = "page_lastmod.json"
 PAGE_STATE = "page_state.json"
+# What this build changed on the site, one page a line, for index_now.py.
+CHANGED = os.path.join(ROOT, "changed_pages.txt")
+CHANGED_LIMIT = 10_000
 TREND_ROWS = 20
 # Rows of one source a CVE page shows before the rest folds away.
 OPEN_ROWS = 25
@@ -60,6 +64,10 @@ RAW_FILE = re.compile(r"https://raw\.githubusercontent\.com/([^/?#]+)/([^/?#]+)/
 REPORT_PAGE = re.compile(r"https?://[^/?#]*/reports/([0-9]+)/?(?:[?#]|\Z)")
 REPORT_JSON = re.compile(r"https://(?:www\.)?hackerone\.com/reports/([0-9]+)\.json")
 DOT_SEGMENT = re.compile(r"(?:\.|%2e){1,2}", re.I)
+# What a CVE record puts before its description, as ** DISPUTED **.
+MARKERS = re.compile(r"(?:\*\*[^*]+\*\*\s*)+")
+# What records put where the name of a vendor or a product belongs.
+NO_NAME = {"unspecified", "[unknown]", "na", "multiple", "security-advisories"}
 
 
 @lru_cache(maxsize=None)
@@ -496,18 +504,31 @@ def digest(payload: object) -> str:
 
 
 def tracked_state(key: str, payload: object, today: str, fallback: str, previous: dict,
-                  legacy=None) -> list[str]:
+                  legacy=None, changed: set | None = None) -> list[str]:
     fingerprint = digest(payload)
     old = previous.get(key)
     if old is not None:
         if not isinstance(old, list) or len(old) != 2:
             raise ValueError(f"Invalid published content date for {key}")
         date.fromisoformat(old[1])
-        unchanged = old[0] == fingerprint or (legacy is not None and old[0] == digest(legacy()))
-        lastmod = old[1] if unchanged else today
-    else:
-        lastmod = today if previous else fallback
-    return [fingerprint, lastmod]
+        if old[0] == fingerprint or (legacy is not None and old[0] == digest(legacy())):
+            return [fingerprint, old[1]]
+    if changed is not None:
+        changed.add(key)
+    return [fingerprint, today if previous else fallback]
+
+
+def changed_pages(changed: set, states: dict, previous: dict) -> list[str]:
+    """What search engines should hear of: pages that are new or gone, then pages
+    that say something new, the newest CVEs first. Nothing on a first build."""
+    if not previous:
+        return []
+    gone = previous.keys() - states.keys()
+
+    def order(name: str) -> tuple:
+        return name in previous and name in states, *(-int(number) for number in re.findall(r"\d+", name))
+
+    return sorted(changed | gone, key=order)[:CHANGED_LIMIT]
 
 
 def content_state(entry: dict, data: dict, previous: dict) -> list[str]:
@@ -544,46 +565,55 @@ def content_state(entry: dict, data: dict, previous: dict) -> list[str]:
                   if (repo := repo_of(url)) and (stored := repos.get(repo)) and len(stored) > 1}
         return {**payload, "pushed": pushed}
 
-    return tracked_state(cid, payload, data["today"], page_lastmod(entry, data), previous, legacy)
+    return tracked_state(cid, payload, data["today"], page_lastmod(entry, data), previous, legacy, data.get("changed"))
 
 
-def build_related(cves: list) -> dict:
-    """CVEs that share a proof-of-concept author.
+def by_number(cid: str) -> tuple[int, int]:
+    _, year, number = cid.split("-")
+    return int(year), int(number)
 
-    A sitemap gets pages discovered; links get them crawled sooner and pass
-    context. That only holds when the link means something. The year-adjacent
-    fallback that used to fill this section had no relation behind it at all:
-    CVE-2024-1235 is not related to CVE-2024-1234, it was merely numbered next,
-    and 61,936 pages carried six such links apiece. A shared author is a real
-    relation, so it is the only one kept; pages without one show no section.
-    """
-    by_owner = defaultdict(list)
-    for entry in cves:
-        for url in entry.get("poc") or []:
-            owner = owner_of(url)
-            if owner:
-                by_owner[owner].append(entry["cve"])
+
+def ring(members: set) -> dict[str, list[str]]:
+    """For each member the ones that follow it, from the first again after the
+    last, so that every page of a ring is linked equally often."""
+    listed = sorted(members, key=by_number)
+    return {cid: (listed[at + 1:] + listed[:at])[:RELATED] for at, cid in enumerate(listed)}
+
+
+def build_related(cves: list) -> dict[str, list[str]]:
+    """CVEs that share the author of an exploit."""
+    owners = {entry["cve"]: list(dict.fromkeys(filter(None, map(owner_of, entry.get("poc") or [])))) for entry in cves}
+    works = defaultdict(set)
+    for cid, names in owners.items():
+        for name in names:
+            works[name].add(cid)
     # An author with hundreds of PoCs relates nothing in particular.
-    by_owner = {o: v for o, v in by_owner.items() if 1 < len(v) <= 40}
+    rings = {name: ring(cids) for name, cids in works.items() if 1 < len(cids) <= 40}
+    related = {cid: list(dict.fromkeys(other for name in names if name in rings for other in rings[name][cid]
+                                       if other != cid))[:RELATED] for cid, names in owners.items()}
+    return {cid: others for cid, others in related.items() if others}
 
-    related = {}
+
+def build_same_product(cves: list, related: dict) -> dict[str, tuple[str, list[str]]]:
+    """The product a CVE is in, and other CVEs in it that related does not name.
+
+    A record lists vendors and products apart, so with two vendors nobody can say
+    whose product is whose. The first product stands for all of them, spelled as
+    most records spell it."""
+    keys, spelled = {}, defaultdict(Counter)
     for entry in cves:
-        cid = entry["cve"]
-        seen = {cid}
-        picks = []
-        for url in entry.get("poc") or []:
-            owner = owner_of(url)
-            for other in by_owner.get(owner, ()):
-                if other not in seen:
-                    seen.add(other)
-                    picks.append(other)
-                if len(picks) >= RELATED:
-                    break
-            if len(picks) >= RELATED:
-                break
-        if picks:
-            related[cid] = picks[:RELATED]
-    return related
+        vendors = [name.lower() for name in entry.get("vendor") or [] if name.lower() not in NO_NAME]
+        product = next(iter(entry.get("product") or []), "")
+        if len(vendors) == 1 and product and product.lower() not in NO_NAME:
+            key = keys[entry["cve"]] = vendors[0], product.lower()
+            spelled[key][product] += 1
+    members = defaultdict(set)
+    for cid, key in keys.items():
+        members[key].add(cid)
+    rings = {key: ring(cids) for key, cids in members.items() if len(cids) > 1}
+    found = {cid: (spelled[key].most_common(1)[0][0], [other for other in rings[key][cid] if other not in related.get(cid, ())])
+             for cid, key in keys.items() if key in rings}
+    return {cid: (product, others) for cid, (product, others) in found.items() if others}
 
 
 def link_rows(urls: list, repo_meta: dict, *, trusted: bool = False, collection: bool = False,
@@ -695,6 +725,10 @@ def head(title: str, description: str, path: str, *, kind: str = "website", extr
 """
 
 
+def schema(*blocks: str) -> str:
+    return "".join(f'\n<script type="application/ld+json">{block}</script>' for block in blocks)
+
+
 # The reader's choice of light or dark, set before the page is drawn. page.js does the rest.
 THEME = ('<script>try{let t=localStorage.theme;if(t=="light"||t=="dark")'
          'document.documentElement.dataset.theme=t}catch{}</script>')
@@ -736,6 +770,11 @@ def tenths(value: float) -> str:
     return str(Decimal(value).quantize(Decimal("0.1"), ROUND_HALF_UP))
 
 
+def listing(names: list[str]) -> str:
+    """GitHub, Metasploit and Nuclei."""
+    return " and ".join(filter(None, (", ".join(names[:-1]), names[-1])))
+
+
 def score_cell(score: object, kev: object, word: str = "") -> str:
     """A CVSS score as the lists show it, with what CISA knows about the CVE."""
     known = isinstance(score, (int, float))
@@ -758,10 +797,11 @@ def page(entry: dict, data: dict) -> str:
     total = sum(map(len, links.values()))
     count = f"{total:,} public PoC exploit" + ("" if total == 1 else "s")
     # The record's own title names the product and the flaw, which is what a
-    # query says and what the description often leaves for the second line.
+    # query says and what the description often leaves for the second line. Half
+    # of the records have none; their description begins with it instead.
     headline = " ".join((entry.get("title") or "").split())
-    title = f"{cid}: {count}. {short(headline, 70)} | {BRAND}" if headline else f"{cid}: {count} | {BRAND}"
-    meta_desc = short(f"{cid}. {headline + '. ' if headline else ''}{count}. {desc}", 155)
+    about = headline or ("" if PENDING_DESCRIPTION in desc else MARKERS.sub("", desc, 1) if MARKERS.match(desc) else desc)
+    title = f"{cid}: {count}. {short(about, 110)} | {BRAND}" if about else f"{cid}: {count} | {BRAND}"
     url = f"{SITE}/{cid}"
     products = (entry.get("product") or [])[:6]
     # A vendor whose name a product starts with is named there already.
@@ -812,6 +852,15 @@ def page(entry: dict, data: dict) -> str:
     groups += [(name, link_rows([link for link in links["poc"] if poc_source(link) == name], data["repo_meta"], **shared))
                for name in ("GitHub", "GHSA", "Other sites")]
     groups = [(name, listed) for name, listed in groups if listed]
+    # A search result shows it below the title, so it says what the title does
+    # not: where the exploits are, and how bad the flaw is.
+    sources = sorted((name for name, _ in groups), key=lambda name: (name == "Other sites", name != "GitHub"))
+    sources = [name if name not in ("Collections", "Other sites") else name.lower() for name in sources]
+    known = ", ".join(filter(None, (f"CVSS {tenths(score)}" if score is not None else "",
+                                    "exploited in the wild" if flagged else "")))
+    meta_desc = short(". ".join(filter(None, (
+        count + (f" from {listing([*sources[:3], *(['more'] if sources[3:] else [])])}" if sources not in ([], ["other sites"]) else ""),
+        known[:1].upper() + known[1:], headline, desc))), 155)
     exploits = "".join(
         f'<section class="group"><h3>{name}{f" <span>{len(listed):,}</span>" if len(groups) > 1 else ""}</h3>'
         f"{row_list(listed)}</section>" for name, listed in groups)
@@ -825,49 +874,28 @@ def page(entry: dict, data: dict) -> str:
     references = (f'<section id="references"><h2>{len(advisories):,} CVE reference{"" if len(advisories) == 1 else "s"}</h2>'
                   f"{row_list(advisory_rows(dict(advisories.values())))}</section>" if advisories else "")
     titles = data.get("titles") or {}
-    related = "".join(f'<li><a href="/{other}"><b>{other}</b> {esc(short(titles.get(other, ""), 90))}</a></li>'
-                      for other in data["related"].get(cid, ()))
+    product, same = (data.get("same_product") or {}).get(cid) or ("", ())
+    more = "".join(
+        f'<h2>{esc(heading)}</h2><ul class="cve-related">'
+        + "".join(f'<li><a href="/{other}"><b>{other}</b> {esc(short(titles.get(other, ""), 90))}</a></li>' for other in others)
+        + "</ul>" for heading, others in ((f"More in {short(product, 60)}", same), ("More by these authors", data["related"].get(cid))) if others)
 
-    # dateModified is the page's content date, also used by the sitemap.
-    ld = json_ld(
-        {
-            "@context": "https://schema.org",
-            "@type": "WebPage",
-            "name": f"{cid} proof-of-concept exploits",
-            "url": url,
-            "description": meta_desc,
-            "dateModified": data["lastmod"][cid],
-            "isPartOf": {"@type": "WebSite", "name": BRAND, "url": f"{SITE}/"},
-            "mainEntity": {
-                "@type": "Thing",
-                "name": cid,
-                **({"alternateName": headline} if headline else {}),
-                "identifier": cid,
-                "description": short(desc, 600) or cid,
-                "sameAs": [
-                    f"https://www.cve.org/CVERecord?id={cid}",
-                    f"https://nvd.nist.gov/vuln/detail/{cid}",
-                ],
-            },
-        }
-    )
+    # dateModified is the page's content date, also used by the sitemap. The
+    # texts are on the page already, and 88,000 copies of them take 60 MB.
+    ld = json_ld({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": f"{cid} proof-of-concept exploits",
+        "url": url,
+        "dateModified": data["lastmod"][cid],
+        "about": {"@type": "Thing", "name": cid, "sameAs": [
+            f"https://www.cve.org/CVERecord?id={cid}", f"https://nvd.nist.gov/vuln/detail/{cid}"]},
+    })
 
     year, block = block_of(cid)
-    trail = json_ld(
-        {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": BRAND, "item": f"{SITE}/"},
-                {"@type": "ListItem", "position": 2, "name": f"CVE-{year}", "item": f"{SITE}/{year}"},
-                {"@type": "ListItem", "position": 3, "name": f"CVE-{year}-{block}", "item": f"{SITE}/CVE-{year}-{block}"},
-                {"@type": "ListItem", "position": 4, "name": cid, "item": url},
-            ],
-        }
-    )
+    trail = breadcrumbs((f"CVE-{year}", year), (f"CVE-{year}-{block}", f"CVE-{year}-{block}"), (cid, cid))
 
-    schema = "".join(f'\n<script type="application/ld+json">{block}</script>' for block in (ld, trail))
-    return f"""{head(title, meta_desc, cid, kind="article", extra=schema)}
+    return f"""{head(title, meta_desc, cid, kind="article", extra=schema(ld, trail))}
 <main class="wrap cve-page">
 <div class="cve-head">
 {crumbs(year, f"CVE-{year}-{block}")}
@@ -883,7 +911,7 @@ def page(entry: dict, data: dict) -> str:
 <h2>{total:,} public exploit{"" if total == 1 else "s"}</h2>
 {exploits}
 {references}
-{f'<h2>More by these authors</h2><ul class="cve-related">{related}</ul>' if related else ""}
+{more}
 </div>
 </main>
 {footer()}
@@ -896,6 +924,16 @@ def block_of(cid: str) -> tuple[str, str]:
     """The year and the thousand-block a CVE id falls in: CVE-2024-3400 is 2024, 3xxx."""
     _, year, number = cid.split("-", 2)
     return year, f"{int(number) // 1000}xxx"
+
+
+def breadcrumbs(*pages: tuple[str, str]) -> str:
+    """The way from the homepage to a page, for search engines: name and address of each."""
+    return json_ld({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [{"@type": "ListItem", "position": at, "name": name, "item": f"{SITE}/{path}"}
+                            for at, (name, path) in enumerate(((BRAND, ""), *pages), 1)],
+    })
 
 
 def crumbs(*pages: str) -> str:
@@ -912,8 +950,8 @@ def year_links(counts: dict[str, int], current: str = "") -> str:
         for year, count in sorted(counts.items(), reverse=True))
 
 
-def hub_page(title: str, description: str, path: str, body: str) -> str:
-    return f"""{head(title, description, path)}
+def hub_page(title: str, description: str, path: str, trail: str, body: str) -> str:
+    return f"""{head(title, description, path, extra=schema(trail))}
 <main class="wrap">
 {body}
 </main>
@@ -985,14 +1023,15 @@ def hub_pages(cves: list, data: dict) -> dict:
         at = order.index(block)
         around = "".join(f'<a href="/CVE-{year}-{other}" rel="{rel}">CVE-{year}-{other}</a>'
                          for rel, near in (("prev", order[at - 1:at]), ("next", order[at + 1:at + 2])) for other in near)
-        pages[f"{name}.html"] = hub_page(title, description, name, f"""{crumbs(year)}
+        pages[f"{name}.html"] = hub_page(title, description, name, breadcrumbs((f"CVE-{year}", year), (name, name)), f"""{crumbs(year)}
 <h1 class="line">{name}</h1>
 <p class="lead">{exploit_count(len(entries))}</p>
 <div class="list-head"><span>CVE</span><span></span><span>CVSS</span><span>Exploits</span></div>
 <ol class="block-list">{rows}</ol>
 <nav class="pager" aria-label="Neighbouring blocks">{around}</nav>""")
         fallback = max(data["lastmod"].get(e["cve"], "") for e in entries) or data["today"]
-        states[name] = tracked_state(name, [title, description, listed], data["today"], fallback, previous)
+        states[name] = tracked_state(name, [title, description, listed], data["today"], fallback, previous,
+                                     changed=data.get("changed"))
         lastmod[name] = states[name][1]
 
     for year, listed in years.items():
@@ -1001,7 +1040,7 @@ def hub_pages(cves: list, data: dict) -> dict:
         description = f"Every {year} CVE with a public proof-of-concept exploit, {count:,} in all, grouped by id."
         rows = "".join(f'<li><a href="/CVE-{year}-{block}"><span class="wide">CVE-{year}-</span>{block}</a><span>{size:,}</span></li>'
                        for block, size in listed)
-        pages[f"{year}.html"] = hub_page(title, description, year, f"""<h1 class="line">{year}</h1>
+        pages[f"{year}.html"] = hub_page(title, description, year, breadcrumbs((f"CVE-{year}", year)), f"""<h1 class="line">{year}</h1>
 <p class="lead">{exploit_count(count)}</p>
 <nav class="years" aria-label="Years">{year_links(totals, year)}</nav>
 <ol class="blocks">{rows}</ol>""")
@@ -1009,7 +1048,8 @@ def hub_pages(cves: list, data: dict) -> dict:
         states[year] = tracked_state(
             year, [title, description, listed], data["today"], fallback, previous,
             lambda: [title, f"{description[:-1]} with PoC counts and known-exploited status.",
-                     earlier_year(year, listed, sorted(key for key in previous if key.isdigit()))])
+                     earlier_year(year, listed, sorted(key for key in previous if key.isdigit()))],
+            data.get("changed"))
         lastmod[year] = states[year][1]
 
     return {"pages": pages, "lastmod": lastmod, "states": states}
@@ -1189,6 +1229,8 @@ def main() -> int:
         "today": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     }
     data["related"] = build_related(cves)
+    data["same_product"] = build_same_product(cves, data["related"])
+    data["changed"] = set()
     data["titles"] = {entry["cve"]: entry.get("title") or entry.get("desc") or "" for entry in cves}
     previous = previous_page_state()
     data["previous"] = previous
@@ -1217,6 +1259,8 @@ def main() -> int:
         json.dump(lastmod, handle, separators=(",", ":"))
     with open(os.path.join(DOCS, PAGE_STATE), "w", encoding="utf-8") as handle:
         json.dump({"version": 1, "pages": states}, handle, separators=(",", ":"))
+    with open(CHANGED, "w", encoding="utf-8") as handle:
+        handle.writelines(f"{name}\n" for name in changed_pages(data["changed"], states, previous))
 
     with open(os.path.join(DOCS, "404.html"), "w", encoding="utf-8") as handle:
         handle.write(not_found())
@@ -1224,9 +1268,8 @@ def main() -> int:
     with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as handle:
         handle.write(homepage(cves, data["kev"], load("trending_poc.json")))
 
-    related = sum(1 for cid in lastmod if data["related"].get(cid))
-    print(f"Wrote {written:,} CVE pages and {len(hubs['pages']):,} hub pages into {DOCS} "
-          f"({related:,} with a shared-author Related block)")
+    print(f"Wrote {written:,} CVE pages and {len(hubs['pages']):,} hub pages into {DOCS}; "
+          f"{len(data['related']):,} name CVEs with the same author, {len(data['same_product']):,} with the same product")
     return 0
 
 

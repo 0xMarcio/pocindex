@@ -1163,6 +1163,7 @@ class MainTests(unittest.TestCase):
         publication = patch.object(trending, "final_publication_pairs", return_value=[])
         self.final_publication_pairs = publication.start()
         self.addCleanup(publication.stop)
+        self.enterContext(patch("build_pages.previous_page_state", return_value={CVE: ["", ""]}))
         reconcile = patch.object(trending.releases, "reconcile", side_effect=lambda ledger, pairs: ledger)
         self.reconcile = reconcile.start()
         self.addCleanup(reconcile.stop)
@@ -1190,7 +1191,9 @@ class MainTests(unittest.TestCase):
         self.assertEqual(text.count(f"]({payload})"), 2)
         self.assertNotIn(f"]({row['html_url']})", text)
         self.assertIn("500\u2b50", text)
-        self.assertIn("| Repo stars |", text)
+        self.assertIn("## Just landed\n\n| CVE | PoC | Description | Stars | Released |\n| --- |", text)
+        # Only a page that is on the site gets a link.
+        self.assertEqual(text.count(f"| [{CVE}](https://pocindex.io/{CVE}) |"), 2)
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["url"], payload)
         self.assertEqual(items[0]["stars"], 500)
@@ -1464,8 +1467,20 @@ class ArtifactDateTests(unittest.TestCase):
     def test_readme_ages_use_the_header_timestamp(self):
         at = datetime(2026, 12, 13, 20, 15, tzinfo=timezone.utc)
         item = {'stars': 0, 'name': 'poc', 'url': 'https://github.com/owner/poc', 'desc': ''}
-        self.assertIn('| 39m ago |', trending.table_row(item, '2026-12-13T19:35:32Z', at=at))
-        self.assertIn('| 1h ago |', trending.table_row(item, '2026-12-13T19:08:57Z', at=at))
+        self.assertIn('| 39m ago |', trending.table_row(item, '2026-12-13T19:35:32Z', set(), at=at))
+        self.assertIn('| 1h ago |', trending.table_row(item, '2026-12-13T19:08:57Z', set(), at=at))
+
+    def test_readme_links_a_cve_once_its_page_is_on_the_site(self):
+        item = {'cve': CVE, 'kev': True, 'stars': 3, 'name': 'poc', 'url': 'https://github.com/owner/poc', 'desc': 'A | flaw'}
+        for live, cell in (({CVE: []}, f'[{CVE}](https://pocindex.io/{CVE})'), ({}, CVE)):
+            with patch("build_pages.previous_page_state", return_value=live):
+                self.assertEqual(trending.table_row(item, NOW.isoformat(), trending.live_pages(), at=NOW),
+                                 f'| {cell} {trending.KEV_MARK} | [poc](https://github.com/owner/poc) | A / flaw | 3\u2b50 | just now |')
+        for problem in (OSError("site down"), http.client.IncompleteRead(b"")):
+            with patch("build_pages.previous_page_state", side_effect=problem), \
+                    patch.object(trending, "SUMMARY", []) as summary, redirect_stdout(io.StringIO()):
+                self.assertEqual(trending.live_pages(), set())
+                self.assertIn(str(problem), summary[0])
 
     def test_publisher_dates_do_not_claim_hour_precision_or_crash(self):
         self.assertEqual(trending.time_ago(stamp(3)[:10], at=NOW), "3d ago")
