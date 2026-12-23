@@ -305,9 +305,10 @@ class DiscoveryStateTests(unittest.TestCase):
                 update_cves.GitHubClient("token").search_page("query")
 
     def test_mid_pagination_rest_fallback_checks_rest_rows_independently(self):
-        for search in (lambda client: update_cves.search_range_pages(client, "CVE- in:description", "pushed",
-                                                                     date(2026, 12, 12), date(2026, 12, 13)),
-                       lambda client: update_cves.search_without_range(client, "CVE- in:description")):
+        for reader, search in (
+                ("search_range_pages", lambda client: update_cves.search_range_pages(
+                    client, "CVE- in:description", "pushed", date(2026, 12, 12), date(2026, 12, 13))),
+                ("search_without_range", lambda client: update_cves.search_without_range(client, "CVE- in:description"))):
             client = update_cves.GitHubClient("token")
             calls = []
 
@@ -321,9 +322,10 @@ class DiscoveryStateTests(unittest.TestCase):
                         "pageInfo": {"hasNextPage": False, "endCursor": None}}
 
             client.search_page = page
-            with self.subTest(search=search), self.assertRaises(update_cves.IncompleteSearch):
-                list(search(client))
-            self.assertEqual(calls, [None, "graph-next", None])
+            with self.subTest(reader=reader):
+                with self.assertRaises(update_cves.IncompleteSearch):
+                    list(search(client))
+                self.assertEqual(calls, [None, "graph-next", None])
 
     def test_graphql_count_change_restarts_and_emits_only_complete_rest_rows(self):
         client = update_cves.GitHubClient("token")
