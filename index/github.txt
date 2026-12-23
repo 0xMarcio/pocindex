@@ -31198,3 +31198,4 @@ CVE-2026-89010 - https://github.com/camdsmith/wavlink-sync_server-rce
 CVE-2026-98276 - https://github.com/WhopperMcBigMac12/mochi
 CVE-2026-158336 - https://github.com/googlesky/CVE-2026-158336
 CVE-2026-156569 - https://github.com/YuzuSa1t/CVE-2026-156569-webmin
+CVE-2026-80770 - https://github.com/AwesomeHyper/CVE-2026-80770
