@@ -31223,3 +31223,6 @@ CVE-2026-31431 - https://github.com/phamlongwc71-a11y/CVE-CheetSheet
 CVE-2026-33704 - https://github.com/phamlongwc71-a11y/CVE-CheetSheet
 CVE-2026-71965 - https://github.com/phamlongwc71-a11y/CVE-CheetSheet
 CVE-2026-99235 - https://github.com/xiaohainb666/railgun-app
+CVE-2026-143210 - https://github.com/FuckYourAndroid/CVE-2026-143210
+CVE-2026-145459 - https://github.com/acheong08/CVE-2026-145459
+CVE-2026-99284 - https://github.com/Foresight5247/CVE-2026-99284-alpine-poc
