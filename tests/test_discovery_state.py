@@ -54,8 +54,7 @@ class DiscoveryStateTests(unittest.TestCase):
 
     def test_backfill_does_not_advance_global_delta(self):
         update_cves.STATE_FILE.write_text('{"cvelist_fetch_time":"2026-09-01"}')
-        with patch.object(update_cves, "load_backfill_records", return_value=({}, {}, {})), \
-                patch.object(update_cves, "newest_delta_time", return_value="2026-10-06"):
+        with patch.object(update_cves, "load_backfill_records", return_value=({}, {}, {})):
             self.main(backfill_dir=self.root, year=2010, skip_cvelist=False, skip_github=True)
         self.assertEqual(json.loads(update_cves.STATE_FILE.read_text())["cvelist_fetch_time"], "2026-09-01")
 
@@ -3323,13 +3322,6 @@ class DiscoveryStateTests(unittest.TestCase):
         self.assertFalse(update_cves.readme_coverage_is_contiguous(state))
         state["readme"] = cutoff.isoformat()
         self.assertTrue(update_cves.readme_coverage_is_contiguous(state))
-        from record_full_refresh import record
-        with patch.object(update_cves, "load_discovery_state", return_value=state), \
-                patch('record_full_refresh.sync_repo_metadata.outstanding_repository_metadata',
-                      return_value=set()), \
-                patch.object(update_cves, "write_discovery_state") as save:
-            self.assertTrue(record(datetime(2026, 12, 13, 21, 0, tzinfo=timezone.utc)))
-            save.assert_called_once()
 
     def test_unavailable_head_for_scoped_exclusion_does_not_complete_year(self):
         cve = "CVE-2026-31431"

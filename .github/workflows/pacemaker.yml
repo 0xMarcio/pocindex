@@ -1,13 +1,10 @@
-name: Pacemaker
+name: Start the hourly search
 
-# GitHub's cron scheduler creates this repository's scheduled runs four to
-# five hours late and drops the slots in between, so the hourly refresh cannot
-# come from a cron. A workflow_dispatch call creates a run within seconds, so
-# each pacemaker run sleeps until the next :05, starts its own successor and
-# ensures an hourly refresh is queued. The cron restarts the chain if a link fails.
-# While the chain is alive, concurrency queues a cron run behind the active
-# link. A link that finds a newer one waiting steps aside. Each tick starts an
-# hourly refresh only when none is already waiting to catch up from main.
+# GitHub starts scheduled runs of this repository four to five hours late and
+# skips the hours in between, but a run started through the API begins within
+# seconds. So each run of this workflow waits until five past the hour, then
+# starts its own successor and the hour's runs. The schedule only starts the
+# chain again when a link is missing.
 on:
   workflow_dispatch:
   schedule:
@@ -21,71 +18,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  tick:
+  start:
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
-      - name: Sleep until the next :05, then ensure an hourly refresh is queued
+      - name: Wait until five past the hour and start the next runs
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          if ! waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow pacemaker.yml --status pending --json databaseId --jq "map(select(.databaseId > $GITHUB_RUN_ID)) | length"); then
-            echo "::warning::Could not inspect pending pacemaker runs; continuing this link"
-            waiting=0
-          fi
-          if [ "${waiting:-0}" -gt 0 ]; then
-            echo "Another link is already waiting its turn; stepping aside"
+          # How many runs of a workflow are waiting to start, or nothing if GitHub does not say.
+          waiting() {
+            timeout 20s gh run list --workflow "$1" --branch main --limit 20 --json databaseId,status \
+              --jq "map(select(.databaseId != $GITHUB_RUN_ID and .status != \"completed\" and .status != \"in_progress\")) | length" ||
+              echo "::warning::Could not list the runs of $1" >&2
+          }
+          if [ "$(waiting pacemaker.yml)" -gt 0 ] 2>/dev/null; then
+            echo "A newer link is waiting; it takes over"
             exit 0
           fi
           now=$(date -u +%s)
           next=$(( now / 3600 * 3600 + 300 ))
           [ "$next" -gt "$now" ] || next=$(( next + 3600 ))
-          echo "Sleeping $(( (next - now) / 60 )) minutes until $(date -u -d @"$next" +%H:%M) UTC"
           sleep $(( next - now ))
-          chain=broken
-          for attempt in 1 2 3; do
-            if gh workflow run pacemaker.yml -R "$GITHUB_REPOSITORY" --ref main; then
-              chain=ok
-              break
-            fi
-            echo "::warning::Pacemaker successor dispatch failed (attempt $attempt)"
-            [ "$attempt" -eq 3 ] || sleep 5
+          failed=0
+          tries=0
+          until gh workflow run pacemaker.yml --ref main; do
+            tries=$(( tries + 1 ))
+            if [ "$tries" = 3 ]; then failed=1; break; fi
+            sleep 5
           done
-          hourly=failed
-          queued=unknown
-          if queued=$(timeout 20s bash -c '
-            failed=0
-            for status in requested waiting queued pending queued; do
-              if ! count=$(timeout 3s gh run list -R "$GITHUB_REPOSITORY" --workflow hot_cves.yml \
-                --branch main --status "$status" --limit 1 --json databaseId --jq length); then
-                failed=1
-                continue
-              fi
-              case "$count" in
-                0) ;;
-                1) echo queued; exit 0 ;;
-                *) failed=1 ;;
-              esac
-            done
-            [ "$failed" -eq 0 ] || exit 1
-            echo none
-          '); then
-            :
+          if [ "$(waiting hot_cves.yml)" -gt 0 ] 2>/dev/null; then
+            echo "The last hourly search has not started yet"
           else
-            echo "::warning::Could not inspect queued hourly runs; dispatching a new one"
-            queued=unknown
+            gh workflow run hot_cves.yml --ref main || failed=1
           fi
-          if [ "$queued" = queued ]; then
-            echo 'An hourly refresh is already queued on main'
-            hourly=ok
-          elif gh workflow run hot_cves.yml -R "$GITHUB_REPOSITORY" --ref main; then
-            hourly=ok
-          fi
-          monitor=failed
-          if gh workflow run monitor_freshness.yml -R "$GITHUB_REPOSITORY" --ref main; then
-            monitor=ok
-          fi
-          if [ "$chain" != ok ] || [ "$hourly" != ok ] || [ "$monitor" != ok ]; then
-            echo "::error title=Pacemaker dispatch incomplete::successor=$chain hourly=$hourly monitor=$monitor"
-            exit 1
-          fi
+          gh workflow run monitor_freshness.yml --ref main || failed=1
+          exit "$failed"

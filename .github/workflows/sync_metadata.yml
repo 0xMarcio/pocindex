@@ -1,4 +1,4 @@
-name: Sync CVE Metadata
+name: Update CVSS, advisories and KEV
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: Rebuild NVD and the reviewed GitHub advisory cache
+        description: Read everything again instead of only what changed
         required: false
         default: false
         type: boolean
@@ -17,10 +17,10 @@ permissions:
   actions: write
 
 jobs:
-  sync:
+  update:
     outputs:
-      pushed: ${{ steps.commit.outputs.pushed }}
-      target_sha: ${{ steps.commit.outputs.target_sha }}
+      pushed: ${{ steps.push.outputs.pushed }}
+      target_sha: ${{ steps.push.outputs.target_sha }}
     concurrency:
       group: repository-updates
       queue: max
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: main
@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Pull CVSS, advisory and advisory PoC metadata
+      - name: Update CVSS scores and advisories
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -48,95 +48,50 @@ jobs:
             python3 -u scripts/sync_cve_metadata.py --feed-cache-dir "$RUNNER_TEMP/nvd-feeds"
           fi
 
-      - name: Refresh CISA known-exploited status
+      - name: Update which CVEs CISA lists as exploited
         id: kev
         continue-on-error: true
         run: python3 scripts/audit_poc_links.py --kev-only
 
-      - name: Refresh reviewed reference PoCs
+      - name: Look for PoCs among the references
         id: references
         continue-on-error: true
         timeout-minutes: 5
         run: exec python3 scripts/sync_reference_pocs.py --feed-dir "$RUNNER_TEMP/nvd-feeds" --limit 40
 
-      - name: Verify the generated index
+      - name: Check the index
         run: |
           python3 -m unittest discover -s tests --buffer
           python3 scripts/build_site.py --offline
 
-      - name: Record published artifact releases
+      - name: Record when each PoC was released
         run: python3 scripts/releases.py --record
 
-      - name: Refresh published counts
+      - name: Redraw the README's banner and counts
         run: |
           python3 .github/hero.py
           python3 .github/getTrending.py --counts-only
 
-      - name: Check for changes and commit
-        id: commit
-        run: |
-          git config user.name 'CVE-BOT'
-          git config user.email 'bot@pocindex.io'
-          git add -- \
-            README.md \
-            index/releases/ \
-            cves/ \
-            docs/hero.svg \
-            docs/social-card.svg \
-            docs/stats.json \
-            docs/kev.svg \
-            index/cve_dates.json \
-            index/cve_record_state.json \
-            index/github_advisories.json \
-            index/kev.json \
-            index/metadata/ \
-            index/references.txt \
-            index/reference_poc_queue.json \
-            index/reference_poc_verified.json
+      - name: Commit and push
+        id: push
+        uses: ./.github/actions/push
+        with:
+          message: CVSS, advisories and KEV
+          paths: >-
+            README.md docs/hero.svg docs/social-card.svg docs/stats.json docs/kev.svg
+            index/releases/ cves/ index/cve_dates.json index/cve_record_state.json index/metadata/
+            index/github_advisories.json index/kev.json index/references.txt
+            index/reference_poc_queue.json index/reference_poc_verified.json
 
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-            exit 0
-          fi
-
-          git commit -m "Sync CVE metadata $(date -u +'%Y-%m-%d')"
-
-          for attempt in 1 2 3; do
-            target_sha=$(git rev-parse HEAD)
-            if ! [[ "$target_sha" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error title=Invalid pushed revision::Expected a full commit SHA"
-              exit 1
-            fi
-            if git push origin HEAD:main; then
-              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            git fetch --unshallow origin main 2>/dev/null || git fetch origin main
-            if [ "$(git rev-parse FETCH_HEAD)" = "$target_sha" ]; then
-              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "Push not confirmed; replaying onto the current main (attempt $attempt)"
-            git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
-          done
-          exit 1
-
-      - name: Report incomplete metadata refresh
+      - name: Fail if KEV or the references were incomplete
         if: ${{ !cancelled() && (steps.kev.outcome == 'failure' || steps.references.outcome == 'failure') }}
         run: |
-          if [ "${{ steps.kev.outcome }}" = failure ]; then
-            echo "::error::CISA KEV refresh failed. Check the catalog download and validation log."
-          fi
-          if [ "${{ steps.references.outcome }}" = failure ]; then
-            echo "::error::Reviewed reference refresh failed."
-          fi
+          echo "::error::KEV: ${{ steps.kev.outcome }}, references: ${{ steps.references.outcome }}"
           exit 1
 
   deploy:
-    needs: sync
-    if: ${{ !cancelled() && needs.sync.outputs.pushed == 'true' }}
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.pushed == 'true' }}
     uses: ./.github/workflows/deploy_committed_site.yml
     with:
-      target_sha: ${{ needs.sync.outputs.target_sha }}
+      target_sha: ${{ needs.update.outputs.target_sha }}

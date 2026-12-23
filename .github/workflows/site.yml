@@ -1,4 +1,4 @@
-name: Build & Deploy PoC Index
+name: Test and publish the site
 
 on:
   schedule:
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify:
+  test:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -25,12 +25,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - name: Verify the deployment coordinator with the runner's Python
+      - name: Test the deployment script with the runner's own Python
         run: /usr/bin/python3 -m unittest discover -s tests -p test_deploy_site.py --buffer
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - run: |
+      - name: Test everything
+        run: |
           python3 -m unittest discover -s tests --buffer
           node --test tests/test_*.js
 
@@ -49,7 +50,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify the deployment revision
+      - name: Make sure this is the commit that started the run
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Set up Python
@@ -57,15 +58,15 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Verify code
+      - name: Test everything
         run: |
           python3 -m unittest discover -s tests --buffer
           node --test tests/test_*.js
 
-      - name: Build site data
+      - name: Build the data files
         run: python3 scripts/build_site.py
 
-      - name: Check sponsorship availability
+      - name: See whether the Sponsors page is public
         timeout-minutes: 1
         continue-on-error: true
         env:
@@ -81,7 +82,7 @@ jobs:
           fi
           echo "POCINDEX_SPONSORS_ENABLED=$sponsor_enabled" >> "$GITHUB_ENV"
 
-      - name: Build homepage and CVE pages
+      - name: Build the pages
         run: python3 scripts/build_pages.py
 
       - name: Build the search index
@@ -90,7 +91,7 @@ jobs:
       - name: Build robots.txt and sitemaps
         run: python3 scripts/build_seo.py
 
-      - name: Rasterise the social card
+      - name: Draw the social card as PNG
         run: |
           # og:image has to be a raster: Twitter, Slack and Discord all ignore SVG.
           # Drawn here so the PNG lives in the deployed artifact, not in git.
@@ -98,7 +99,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends librsvg2-bin >/dev/null
           rsvg-convert -w 1280 -h 640 docs/social-card.svg -o docs/social-card.png
 
-      - name: Verify published counts
+      - name: Make sure the README's banner and counts are current
         run: |
           python3 .github/hero.py
           python3 .github/getTrending.py --counts-only
@@ -113,7 +114,7 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
-      - name: Upload artifact
+      - name: Upload the site
         uses: actions/upload-pages-artifact@v5
         with:
           path: docs

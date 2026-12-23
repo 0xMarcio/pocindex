@@ -4225,13 +4225,6 @@ def write_discovery_state(state: dict[str, Any]) -> None:
     temporary.replace(DISCOVERY_STATE_FILE)
 
 
-def newest_delta_time() -> str:
-    log = http_json(CVELIST_DELTA_LOG_URL)
-    if not isinstance(log, list) or not log:
-        raise RuntimeError("CVE List V5 delta log is empty")
-    return str(log[0].get("fetchTime") or "")
-
-
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Discover and ingest CVE PoC links")
     parser.add_argument("--bootstrap-delta", action="store_true", help="Explicitly initialize a missing checkpoint from all retained CVE delta batches; earlier history needs a separate backfill")

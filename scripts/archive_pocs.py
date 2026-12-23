@@ -1600,6 +1600,31 @@ def select_targets(targets: dict, rows: dict, *, capture=False) -> list[str]:
     return result
 
 
+def paused_until() -> str:
+    """The end of the last pause that was set for the archive, or nothing."""
+    pause = os.environ.get('POCINDEX_CAPTURE_PAUSED_UNTIL', '').strip()
+    if not pause:
+        return ''
+    until = datetime.fromisoformat(pause.replace('Z', '+00:00'))
+    if until.tzinfo is None:
+        raise ValueError('missing timezone')
+    return until.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def batch_result(targets: dict, rows: dict, outage: bool) -> int:
+    """The exit code of a batch. An outage at web.archive.org is only a warning,
+    because the next batch goes on from here. It is an error when targets have
+    waited for three days, not counting a pause, without one getting a snapshot."""
+    if outage:
+        print('::warning::web.archive.org did not answer; the next run goes on from here', flush=True)
+    newest = max((snap['verified_at'] for row in rows.values() for snap in verified_snapshots(row)), default='')
+    if (newest and max(newest, paused_until()) < after(-3 * 86400)
+            and any(not best_snapshot(rows.get(key, {})) for key in targets)):
+        print(f'::error::Nothing has reached the Wayback Machine since {newest}', flush=True)
+        return 1
+    return 0
+
+
 def lookup_pages(targets: dict, rows: dict, client: Client, directory: Path, limit: int, seconds: int) -> int:
     """Look up page captures with bounded concurrency and request pacing."""
     deadline = time.monotonic() + seconds
@@ -1689,10 +1714,8 @@ def lookup_pages(targets: dict, rows: dict, client: Client, directory: Path, lim
             if time.monotonic() >= deadline:
                 stopped = True
     print(json.dumps({'looked_up': completed, 'snapshots': sum(valid_snapshot(r) for r in rows.values())}), flush=True)
-    if any(client.successes[operation] == successes for operation, successes in service_pauses.items()):
-        print('Archive lookup incomplete: service failures persisted through this batch', flush=True)
-        return 1
-    return int(fatal)
+    outage = any(client.successes[operation] == successes for operation, successes in service_pauses.items())
+    return int(fatal) or batch_result(targets, rows, outage)
 
 
 def main() -> int:
@@ -1712,14 +1735,12 @@ def main() -> int:
         parser.error('Run limits must be positive')
     if args.capture and args.lookup_pages:
         parser.error('Choose capture or page lookup')
-    if not (args.stats or args.merge_from) and (pause := os.environ.get('POCINDEX_CAPTURE_PAUSED_UNTIL', '').strip()):
+    if not (args.stats or args.merge_from):
         try:
-            until = datetime.fromisoformat(pause.replace('Z', '+00:00'))
-            if until.tzinfo is None:
-                raise ValueError('missing timezone')
+            pause = paused_until()
         except ValueError:
             parser.error('POCINDEX_CAPTURE_PAUSED_UNTIL must be a timestamp with a timezone')
-        if until > datetime.now(timezone.utc):
+        if pause > now():
             print(f'Archive requests paused until {pause}', flush=True)
             return 0
     rows = load_records(args.directory)
@@ -2051,11 +2072,9 @@ def main() -> int:
             save_records(rows, {key}, args.directory)
         print(f'{completed}: {rows[key]["status"]} {targets[key]["original"]}', flush=True)
     print(json.dumps({'processed': completed, 'snapshots': sum(valid_snapshot(r) for r in rows.values())}))
-    if args.capture and capacity_transport_paused or any(
-            client.successes[operation] == successes for operation, successes in service_pauses.items()):
-        print('Archive capture incomplete: service failures persisted through this batch', flush=True)
-        return 1
-    return 0
+    outage = args.capture and capacity_transport_paused or any(
+        client.successes[operation] == successes for operation, successes in service_pauses.items())
+    return batch_result(targets, rows, outage)
 
 
 if __name__ == '__main__':

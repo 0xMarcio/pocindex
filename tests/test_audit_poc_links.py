@@ -152,7 +152,7 @@ class ReferenceAuditTests(unittest.TestCase):
         response = MagicMock()
         response.__enter__.return_value.status = 206
         with patch.object(link_health.request, "urlopen", return_value=response) as fetch:
-            self.assertEqual(audit_poc_links.dead_references([url], workers=1, timeout=1), set())
+            self.assertEqual(link_health.survey_urls([url], workers=1, timeout=1)[0], set())
             self.assertEqual(fetch.call_args.args[0].get_method(), "GET")
             self.assertNotIn("Authorization", fetch.call_args.args[0].headers)
             response.__enter__.return_value.read.assert_called_once_with(1)
@@ -165,7 +165,7 @@ class ReferenceAuditTests(unittest.TestCase):
                 "urlopen",
                 side_effect=HTTPError(url, code, "Missing", {}, None),
             ) as fetch:
-                self.assertEqual(audit_poc_links.dead_references([url], workers=1, timeout=1), {url})
+                self.assertEqual(link_health.survey_urls([url], workers=1, timeout=1), ({url}, set()))
                 self.assertEqual([call.args[0].get_method() for call in fetch.call_args_list], ["GET"])
 
 

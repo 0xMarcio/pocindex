@@ -1,5 +1,8 @@
-name: Deploy committed site
+name: Wait until the site is live
 
+# A push by a workflow starts no other workflow, so each job that changed the
+# index calls this one. It starts a build and stays until a site is published
+# that contains the commit.
 on:
   workflow_call:
     inputs:
@@ -20,23 +23,13 @@ jobs:
       queue: max
       cancel-in-progress: false
     steps:
-      - name: Require the pushed revision
-        env:
-          TARGET_SHA: ${{ inputs.target_sha }}
-        run: |
-          if ! [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error title=Missing deployment revision::Writer pushed without a valid target SHA"
-            exit 1
-          fi
-      - name: Checkout the pushed revision
+      - name: Checkout the commit
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.target_sha }}
-      - name: Verify the deployment checkout
+          sparse-checkout: scripts
+
+      - name: Publish it and wait
         env:
-          TARGET_SHA: ${{ inputs.target_sha }}
-        run: test "$(git rev-parse HEAD)" = "$TARGET_SHA"
-      - name: Publish the committed site
-        uses: ./.github/actions/deploy-site
-        with:
-          token: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/deploy_site.py

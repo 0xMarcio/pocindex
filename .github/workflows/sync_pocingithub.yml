@@ -1,4 +1,4 @@
-name: Sync PoC-in-GitHub
+name: Import PoC-in-GitHub
 
 on:
   schedule:
@@ -10,10 +10,10 @@ permissions:
   actions: write
 
 jobs:
-  sync:
+  import:
     outputs:
-      pushed: ${{ steps.commit.outputs.pushed }}
-      target_sha: ${{ steps.commit.outputs.target_sha }}
+      pushed: ${{ steps.push.outputs.pushed }}
+      target_sha: ${{ steps.push.outputs.target_sha }}
     concurrency:
       group: repository-updates
       queue: max
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: main
@@ -33,85 +33,45 @@ jobs:
 
       # Every candidate is judged again each day rather than remembered as
       # rejected: a repository that was an empty shell in March is often a
-      # working exploit by June, and re-reading 6,800 of them costs five
-      # minutes. Daily because the collection keeps finding repositories our
-      # own search missed.
-      - name: Judge upstream PoC candidates
+      # working exploit by June, and reading 6,800 of them takes five minutes.
+      - name: Import the repositories that hold up
         id: candidates
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/sync_pocingithub.py
 
-      - name: Verify the generated index
+      - name: Check the index
         run: |
           python3 -m unittest discover -s tests --buffer
           python3 scripts/build_site.py --offline
 
-      - name: Record published artifact releases
+      - name: Record when each PoC was released
         run: python3 scripts/releases.py --record
 
-      - name: Refresh published counts
+      - name: Redraw the README's banner and counts
         run: |
           python3 .github/hero.py
           python3 .github/getTrending.py --counts-only
 
-      - name: Check for changes and commit
-        id: commit
-        run: |
-          git config user.name 'CVE-BOT'
-          git config user.email 'bot@pocindex.io'
-          git add --all -- \
-            README.md \
-            docs/hero.svg \
-            docs/social-card.svg \
-            docs/stats.json \
-            docs/kev.svg \
-            index/github.txt \
-            index/cve_dates.json \
-            index/cve_record_state.json \
-            index/metadata/ \
-            index/source_artifact_reviews.json \
-            index/source_artifact_candidates.json \
-            index/releases/ \
+      - name: Commit and push
+        id: push
+        uses: ./.github/actions/push
+        with:
+          message: PoC-in-GitHub
+          paths: >-
+            README.md docs/hero.svg docs/social-card.svg docs/stats.json docs/kev.svg
+            index/github.txt index/cve_dates.json index/cve_record_state.json index/metadata/
+            index/source_artifact_reviews.json index/source_artifact_candidates.json index/releases/
             cves/
 
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-            exit 0
-          fi
-
-          git commit -m "Add PoC repositories from upstream collection $(date -u +'%Y-%m-%d')"
-
-          for attempt in 1 2 3; do
-            target_sha=$(git rev-parse HEAD)
-            if ! [[ "$target_sha" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error title=Invalid pushed revision::Expected a full commit SHA"
-              exit 1
-            fi
-            if git push origin HEAD:main; then
-              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            git fetch --unshallow origin main 2>/dev/null || git fetch origin main
-            if [ "$(git rev-parse FETCH_HEAD)" = "$target_sha" ]; then
-              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "Push not confirmed; replaying onto the current main (attempt $attempt)"
-            git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
-          done
-          exit 1
-
-      - name: Report incomplete candidate refresh
+      - name: Fail if repositories could not be judged
         if: steps.candidates.outcome == 'failure'
         run: exit 1
 
   deploy:
-    needs: sync
-    if: ${{ !cancelled() && needs.sync.outputs.pushed == 'true' }}
+    needs: import
+    if: ${{ !cancelled() && needs.import.outputs.pushed == 'true' }}
     uses: ./.github/workflows/deploy_committed_site.yml
     with:
-      target_sha: ${{ needs.sync.outputs.target_sha }}
+      target_sha: ${{ needs.import.outputs.target_sha }}

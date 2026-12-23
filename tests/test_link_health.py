@@ -3,6 +3,7 @@ from __future__ import annotations
 from contextlib import ExitStack, redirect_stdout
 import json
 from io import StringIO
+import io
 import sys
 import tempfile
 import unittest
@@ -45,8 +46,7 @@ class LinkHealthTests(unittest.TestCase):
 
     def test_daily_audit_commits_verified_retry_state(self):
         workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/audit_poc_links.yml').read_text()
-        staged = workflow.split('git add --all --', 1)[1].split('if git diff --cached', 1)[0]
-        self.assertIn('.github/repo_metadata_state.json', staged)
+        self.assertIn('.github/repo_metadata_state.json', workflow.split('paths:', 1)[1].split('\n\n', 1)[0])
 
     def test_audit_keeps_archive_only_repository_metadata_without_pruning_snapshot(self):
         archive = ('https://web.archive.org/web/20261220000000/'
@@ -155,7 +155,7 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(audit, 'sync_kev_badges', return_value=(0, 0)), \
                 patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                 patch.object(sys, 'argv', ['audit_poc_links', '--limit', '1']):
-            self.assertEqual(audit.main(), 1)
+            self.assertEqual(audit.main(), 0)
         self.assertEqual(json.loads(cache.read_text()), {})
         self.assertTrue(json.loads((self.index / 'repo_metadata_state.json').read_text())['retries'][name]['unverified'])
 
@@ -339,7 +339,7 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(health.request, 'urlopen', side_effect=gone) as get, \
                 patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
                 patch.object(sys, 'argv', ['audit_poc_links', '--limit', '1', '--references', '-1']):
-            self.assertEqual(audit.main(), 1)
+            self.assertEqual(audit.main(), 0)
             get.assert_called_once()
             self.assertEqual(build(None)[0][0]['poc'], [archive_url])
         self.assertEqual(json.loads(cache.read_text()), {checked: [2, '2026-12-20']})
@@ -485,7 +485,7 @@ class LinkHealthTests(unittest.TestCase):
                             with self.assertRaisesRegex(OSError, 'final cache write failed'):
                                 audit.main()
                     else:
-                        self.assertEqual(audit.main(), 1)
+                        self.assertEqual(audit.main(), 0)
                     get.assert_called_once()
                     self.assertFalse(health.unavailable(archive_b))
                     self.assertEqual(json.loads(cache.read_text()), {
@@ -794,6 +794,24 @@ class LinkHealthTests(unittest.TestCase):
                              suppressed=set(health.load()['repositories'])),
                              ({'owner/private'}, {}, {'owner/private'}))
         check.assert_not_called()
+
+    def test_an_audit_is_red_only_when_no_repository_answered(self):
+        names = {'owner/one', 'owner/two'}
+        for answered, code in (({'owner/one': [1, '2026-12-20']}, 0), ({}, 1)):
+            with self.subTest(answered=answered), ExitStack() as stack:
+                for target, name, value in (
+                        (audit, 'collect_repositories', ({name: [] for name in names}, names)),
+                        (build_site, 'build_cve_list', ([], 0)), (audit, 'load_state', {}), (audit, 'save_state', None),
+                        (audit, 'survey', (set(), dict(answered), set())), (audit, 'prune_entries', (0, 0, set())),
+                        (audit, 'prune_inventory', 0), (audit, 'save_metadata', 0), (audit, 'restore_recovered', 0),
+                        (audit, 'prune_unavailable', (0, 0)), (audit, 'refresh_kev', 1), (audit, 'sync_kev_badges', (0, 0))):
+                    stack.enter_context(patch.object(target, name, return_value=value))
+                stack.enter_context(patch('releases.load_ledger', return_value={}))
+                stack.enter_context(patch.dict('os.environ', {'GITHUB_TOKEN': 'test'}))
+                stack.enter_context(patch.object(sys, 'argv', ['audit_poc_links.py', '--dry-run']))
+                output = stack.enter_context(patch('sys.stdout', new_callable=io.StringIO))
+                self.assertEqual(audit.main(), code)
+                self.assertIn(f'::warning::{2 - len(answered)} of 2 repositories gave no answer', output.getvalue())
 
     def test_audit_main_wires_suppression_without_hiding_new_failures(self):
         payload = {'data': {'r0': None}, 'errors': [{'type': 'NOT_FOUND', 'path': ['r0']}]}

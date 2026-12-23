@@ -1,4 +1,4 @@
-name: Audit PoC Links
+name: Remove dead links
 
 on:
   schedule:
@@ -10,10 +10,10 @@ permissions:
   actions: write
 
 jobs:
-  audit:
+  check:
     outputs:
-      pushed: ${{ steps.commit.outputs.pushed }}
-      target_sha: ${{ steps.commit.outputs.target_sha }}
+      pushed: ${{ steps.push.outputs.pushed }}
+      target_sha: ${{ steps.push.outputs.target_sha }}
     concurrency:
       group: repository-updates
       queue: max
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: main
@@ -31,87 +31,44 @@ jobs:
         with:
           python-version: '3.13'
 
-      # The hourly sweep checks front-page repositories plus 2,000 older repos
-      # and 500 artifact URLs. This deeper scan also includes reference links,
-      # curated file paths and recovery checks for previously unavailable URLs.
-      - name: Drop dead links and refresh repository metadata
-        id: link_audit
+      # The hourly run checks the front page, 2,000 repositories and 500 files.
+      # This one goes deeper, and looks whether what was gone has come back.
+      - name: Check the links and drop the dead ones
+        id: links
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/audit_poc_links.py --limit 4000 --references 10000 --workers 32 --timeout 5
 
-      - name: Verify the generated index
+      - name: Check the index
         run: python3 scripts/build_site.py --offline
 
-      - name: Record published artifact releases
+      - name: Record when each PoC was released
         run: python3 scripts/releases.py --record
 
-      - name: Refresh published counts
+      - name: Redraw the README's banner and counts
         run: |
           python3 .github/hero.py
           python3 .github/getTrending.py --counts-only
 
-      - name: Check for changes and commit
-        id: commit
-        run: |
-          git config user.name 'CVE-BOT'
-          git config user.email 'bot@pocindex.io'
+      - name: Commit and push
+        id: push
+        uses: ./.github/actions/push
+        with:
+          message: Dead links removed
+          paths: >-
+            README.md docs/hero.svg docs/social-card.svg docs/stats.json docs/kev.svg
+            .github/link_audit_state.json .github/repo_metadata_state.json index/link_health.json
+            index/github.txt index/repo_meta.json index/kev.json index/references.txt
+            index/reference_pocs.txt index/trending.json index/releases/ cves/
 
-          git add --all -- \
-            .github/link_audit_state.json \
-            .github/repo_metadata_state.json \
-            index/link_health.json \
-            index/github.txt \
-            index/repo_meta.json \
-            index/kev.json \
-            index/references.txt \
-            index/reference_pocs.txt \
-            index/trending.json \
-            README.md \
-            docs/hero.svg \
-            docs/social-card.svg \
-            docs/stats.json \
-            docs/kev.svg \
-            index/releases/ \
-            cves/
-
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-            exit 0
-          fi
-
-          git commit -m "Drop PoC links to deleted repositories $(date -u +'%Y-%m-%d')"
-
-          for attempt in 1 2 3; do
-            target_sha=$(git rev-parse HEAD)
-            if ! [[ "$target_sha" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error title=Invalid pushed revision::Expected a full commit SHA"
-              exit 1
-            fi
-            if git push origin HEAD:main; then
-              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            git fetch --unshallow origin main 2>/dev/null || git fetch origin main
-            if [ "$(git rev-parse FETCH_HEAD)" = "$target_sha" ]; then
-              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "Push not confirmed; replaying onto the current main (attempt $attempt)"
-            git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
-          done
-          exit 1
-
-      - name: Report incomplete link audit or KEV refresh
-        if: always() && steps.link_audit.outcome == 'failure'
+      - name: Fail if the check broke off
+        if: always() && steps.links.outcome == 'failure'
         run: exit 1
 
   deploy:
-    needs: audit
-    if: ${{ !cancelled() && needs.audit.outputs.pushed == 'true' }}
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.pushed == 'true' }}
     uses: ./.github/workflows/deploy_committed_site.yml
     with:
-      target_sha: ${{ needs.audit.outputs.target_sha }}
+      target_sha: ${{ needs.check.outputs.target_sha }}
