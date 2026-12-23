@@ -4243,7 +4243,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--refresh-headers",
         action="store_true",
-        help="Rewrite the title and badges of every record from --cvelist-dir, and do nothing else",
+        help="Rewrite the heading, badges and description of every record that --cvelist-dir has, and do nothing else",
     )
     args = parser.parse_args()
     if args.pending_only:
