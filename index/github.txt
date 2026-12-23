@@ -31190,3 +31190,7 @@ CVE-2026-93603 - https://github.com/googlesky/CVE-2026-93603
 CVE-2026-157272 - https://github.com/YonLiud/CVE-2026-157272
 CVE-2026-125632 - https://github.com/its-mr-monday/cve-2026-125632
 CVE-2026-77229 - https://github.com/googlesky/CVE-2026-77229
+CVE-2026-152603 - https://github.com/3028184062/dlink-dir868l-pigwidgeon-cmdinj
+CVE-2026-156799 - https://github.com/t3rm1nal666/CVE-2026-156799
+CVE-2026-158251 - https://github.com/googlesky/CVE-2026-158251
+CVE-2026-89009 - https://github.com/camdsmith/wavlink-sync_server-rce
