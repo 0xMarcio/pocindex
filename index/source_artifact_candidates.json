@@ -5255,6 +5255,46 @@
           "bytes": 7288,
           "path": "agent/exploits/cve_2020_2551.py",
           "sha256": "2d870a61b2b24e5969014fe3243d240f8a694663b51e4c6acf322646c4a7b929"
+        },
+        {
+          "bytes": 2977,
+          "path": "agent/exploits/cve_2020_2555.py",
+          "sha256": "06f0c03a2e854ace65a95ecdea62772cd6ee04ae84162fd10f7025422abf292b"
+        },
+        {
+          "bytes": 3112,
+          "path": "agent/exploits/cve_2021_21311.py",
+          "sha256": "b959ca71f6bdbe4b5b829f8ef4c213e3178f764c6b45f7d14d21b0ad909850a0"
+        },
+        {
+          "bytes": 2949,
+          "path": "agent/exploits/cve_2021_22941.py",
+          "sha256": "9108752ac251a77b08a7dcf6e3e2558e75c9f9d0767f6ad01df373985d9cc5c7"
+        },
+        {
+          "bytes": 2323,
+          "path": "agent/exploits/cve_2021_26086.py",
+          "sha256": "f083249e1562507ac0619d33f102c95e9cc7f5dc2de623f27cc1ac2c7d62aab0"
+        },
+        {
+          "bytes": 2658,
+          "path": "agent/exploits/cve_2021_29442.py",
+          "sha256": "5250e704bca88c5231698968c1df02b5ade7f08c9c5831458430c7db73f67057"
+        },
+        {
+          "bytes": 5981,
+          "path": "agent/exploits/cve_2021_31316.py",
+          "sha256": "70a5fd39557c468bed672ec089aa198a031716c06bd4759144d07f0b113eec54"
+        },
+        {
+          "bytes": 5199,
+          "path": "agent/exploits/cve_2021_31914.py",
+          "sha256": "5af08b45ba45ac75f7c76a0599bab1b684eb68888a7f82fc72671b96191a460c"
+        },
+        {
+          "bytes": 6309,
+          "path": "agent/exploits/cve_2021_32648.py",
+          "sha256": "f76d116d94e7b2c4b0024df2301635b5f2e435594cfd039fccf6a342232977b0"
         }
       ],
       "cves": [
@@ -5358,11 +5398,11 @@
         "agent/exploits/wp_umbrella_traversal.py",
         "agent/utils/defensive_metadata.py"
       ],
-      "last_attempt_at": "2026-12-23T18:28:40.681031+00:00",
-      "last_checked_at": "2026-12-23T18:28:40.681031+00:00",
+      "last_attempt_at": "2026-12-23T19:11:35.674332+00:00",
+      "last_checked_at": "2026-12-23T19:11:35.674332+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
       "revision": "5c6d63eacf5fc918f4edc182f619a50bd2218496",
-      "revision_observed_at": "2026-12-23T18:40:37.557573+00:00",
+      "revision_observed_at": "2026-12-23T19:43:38.064237+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
