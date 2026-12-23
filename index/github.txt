@@ -31230,3 +31230,5 @@ CVE-2026-143204 - https://github.com/aeroheaven/uar-elevate
 CVE-2026-44403 - https://github.com/thiagosmith/CVE-2026-44403
 CVE-2026-98260 - https://github.com/sofa7320/CVE-2026-98260-for-nova6
 CVE-2026-136858 - https://github.com/Fl0sec/CVE-2026-136858
+CVE-2023-31059 - https://github.com/thiagosmith/CVE-2023-31059
+CVE-2026-14284 - https://github.com/googlesky/CVE-2026-14284
