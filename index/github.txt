@@ -31203,3 +31203,8 @@ CVE-2021-41773 - https://github.com/Sadia-tahir2309/nuclei-cve-2021-41773
 CVE-2026-157914 - https://github.com/dinosn/CVE-2026-157914
 CVE-2026-120704 - https://github.com/rimuruA1/CVE-2026-120704
 CVE-2019-18935 - https://github.com/Jammysk8/CVE-2019-18935
+CVE-2026-98260 - https://github.com/aoxzh/cve-2026-98260-CVE-2026-99490-vivo-temproot
+CVE-2026-99490 - https://github.com/aoxzh/cve-2026-98260-CVE-2026-99490-vivo-temproot
+CVE-2016-2434 - https://github.com/CrackerCat/exploitPlayground
+CVE-2016-5342 - https://github.com/CrackerCat/exploitPlayground
+CVE-2016-8655 - https://github.com/CrackerCat/exploitPlayground
