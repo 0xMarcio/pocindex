@@ -23,7 +23,7 @@ class NameTests(unittest.TestCase):
             with self.subTest(workflow=name):
                 for quoted in re.findall(r"workflows: \[(.+)\]", text):
                     self.assertLessEqual(set(re.findall(r"'([^']+)'", quoted)), titles)
-                called = re.findall(r"gh workflow run (\S+)|waiting (\S+\.yml)|workflows/(\S+\.yml)", text)
+                called = re.findall(r"gh workflow run (\S+)|--workflow (\S+)|workflows/(\S+\.yml)", text)
                 self.assertLessEqual({file for group in called for file in group if file}, set(WORKFLOWS))
 
     def test_everything_that_writes_to_main_waits_its_turn_and_hands_on_its_commit(self):
@@ -128,15 +128,16 @@ class PushTests(unittest.TestCase):
 class TimerTests(unittest.TestCase):
     """pacemaker.yml: each run starts the hour's runs and its own successor."""
 
-    def run_timer(self, waiting="", failing=""):
+    def run_timer(self, *, next_link="", search="completed", failing=""):
         script = textwrap.dedent(WORKFLOWS["pacemaker.yml"].split("        run: |\n", 1)[1])
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         tools = {
             "gh": 'echo "$@" >> "$CALLS"\n'
-                  'case "$1" in\n'
-                  '  run) case " $FAILING " in *" list:$4 "*) exit 1;; esac\n'
-                  '       case " $WAITING " in *" $4 "*) echo 1;; *) echo 0;; esac;;\n'
-                  '  workflow) case " $FAILING " in *" $3 "*) exit 1;; esac;;\n'
+                  'case " $FAILING " in *" $2 $3 "*|*" $2 $4 "*) exit 1;; esac\n'
+                  'case "$*" in\n'
+                  '  "run list --workflow pacemaker.yml "*) echo "$NEXT_LINK";;\n'
+                  '  "run list --workflow hot_cves.yml "*) echo 7;;\n'
+                  '  "run view 7 "*) echo "$SEARCH";;\n'
                   'esac',
             "sleep": "exit 0",
             "timeout": 'shift; exec "$@"',
@@ -147,26 +148,32 @@ class TimerTests(unittest.TestCase):
         (root / "calls").touch()
         done = subprocess.run(["bash", "-e", "-c", script], capture_output=True, text=True, timeout=10,
                               env={**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}", "CALLS": str(root / "calls"),
-                                   "WAITING": waiting, "FAILING": failing, "GITHUB_RUN_ID": "100"})
+                                   "NEXT_LINK": next_link, "SEARCH": search, "FAILING": failing, "GITHUB_RUN_ID": "100"})
         started = re.findall(r"workflow run (\S+)", (root / "calls").read_text())
-        return done.returncode, started, done.stderr
+        return done.returncode, started, done.stdout
 
     def test_starts_its_successor_the_search_and_the_check(self):
-        self.assertEqual(self.run_timer()[:2], (0, ["pacemaker.yml", "hot_cves.yml", "monitor_freshness.yml"]))
+        for search in ("completed", "in_progress", ""):
+            with self.subTest(search=search):
+                self.assertEqual(self.run_timer(search=search)[:2], (0, ["pacemaker.yml", "hot_cves.yml", "monitor_freshness.yml"]))
 
     def test_a_search_that_still_waits_is_enough(self):
-        self.assertEqual(self.run_timer(waiting="hot_cves.yml")[:2], (0, ["pacemaker.yml", "monitor_freshness.yml"]))
+        for search in ("queued", "pending", "waiting"):
+            with self.subTest(search=search):
+                self.assertEqual(self.run_timer(search=search)[:2], (0, ["pacemaker.yml", "monitor_freshness.yml"]))
 
     def test_steps_aside_for_a_newer_link(self):
-        self.assertEqual(self.run_timer(waiting="pacemaker.yml")[:2], (0, []))
+        self.assertEqual(self.run_timer(next_link="101")[:2], (0, []))
 
     def test_starts_the_search_when_github_does_not_answer(self):
-        code, started, errors = self.run_timer(failing="list:hot_cves.yml list:pacemaker.yml")
-        self.assertEqual((code, started), (0, ["pacemaker.yml", "hot_cves.yml", "monitor_freshness.yml"]))
-        self.assertIn("Could not list the runs of hot_cves.yml", errors)
+        for failing in ("list pacemaker.yml", "list hot_cves.yml", "view 7"):
+            with self.subTest(failing=failing):
+                code, started, output = self.run_timer(failing=failing, search="queued" if "pacemaker" not in failing else "completed")
+                self.assertEqual((code, started), (0, ["pacemaker.yml", "hot_cves.yml", "monitor_freshness.yml"]))
+                self.assertIn("::warning::Could not", output)
 
     def test_goes_on_after_a_failed_start_and_ends_red(self):
-        for failing, started in (("hot_cves.yml", 3), ("monitor_freshness.yml", 3), ("pacemaker.yml", 5)):
+        for failing, started in (("run hot_cves.yml", 3), ("run monitor_freshness.yml", 3), ("run pacemaker.yml", 5)):
             with self.subTest(failing=failing):
                 code, calls, _ = self.run_timer(failing=failing)
                 self.assertEqual((code, len(calls)), (1, started))

@@ -1,8 +1,8 @@
 name: Wait until the site is live
 
 # A push by a workflow starts no other workflow, so each job that changed the
-# index calls this one. It starts a build and stays until a site is published
-# that contains the commit.
+# index calls this one. It follows a run that will build main as it is now, or
+# starts one, and waits until that has published the site.
 on:
   workflow_call:
     inputs:

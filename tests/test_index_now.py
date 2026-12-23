@@ -55,7 +55,7 @@ class IndexNowTests(unittest.TestCase):
     def test_the_job_cannot_fail_a_deployment(self):
         workflow = (ROOT / ".github/workflows/site.yml").read_text()
         job = workflow.split("\n  announce:\n", 1)[1]
-        self.assertIn("    needs: [build, deploy]\n", job)
+        self.assertIn("    needs: [commit, deploy]\n", job)
         self.assertIn("    continue-on-error: true\n", job)
         self.assertIn("python3 scripts/index_now.py changed_pages.txt", job)
         upload = workflow.split("      - name: Upload the list of changed pages\n")[1].split("\n\n")[0]

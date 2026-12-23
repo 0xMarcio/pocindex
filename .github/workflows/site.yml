@@ -17,41 +17,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Runs on main wait for each other. Each takes main as it is when its turn
+  # comes, not the commit that started it, and each is published.
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Pick the commit to test and build
+        id: commit
+        run: |
+          sha=$GITHUB_SHA
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            read -r sha _ < <(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main)
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Commit $sha" >> "$GITHUB_STEP_SUMMARY"
+
   test:
-    if: github.event_name == 'pull_request'
+    needs: commit
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - name: Test the deployment script with the runner's own Python
-        run: /usr/bin/python3 -m unittest discover -s tests -p test_deploy_site.py --buffer
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-      - name: Test everything
-        run: |
-          python3 -m unittest discover -s tests --buffer
-          node --test tests/test_*.js
-
-  build:
-    outputs:
-      superseded: ${{ steps.publication.outputs.superseded }}
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-      pages: read
-    steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.commit.outputs.sha }}
 
-      - name: Make sure this is the commit that started the run
-        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Test the deployment script with the runner's own Python
+        run: /usr/bin/python3 -m unittest discover -s tests -p test_deploy_site.py --buffer
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -62,6 +61,37 @@ jobs:
         run: |
           python3 -m unittest discover -s tests --buffer
           node --test tests/test_*.js
+
+      - name: Make sure the README's banner and counts are current
+        run: |
+          python3 .github/hero.py
+          python3 .github/getTrending.py --counts-only
+          git diff --exit-code -- \
+            README.md \
+            docs/hero.svg \
+            docs/kev.svg \
+            docs/search.svg \
+            docs/social-card.svg \
+            docs/stats.json
+
+  build:
+    needs: commit
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
 
       - name: Build the data files
         run: python3 scripts/build_site.py
@@ -99,18 +129,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends librsvg2-bin >/dev/null
           rsvg-convert -w 1280 -h 640 docs/social-card.svg -o docs/social-card.png
 
-      - name: Make sure the README's banner and counts are current
-        run: |
-          python3 .github/hero.py
-          python3 .github/getTrending.py --counts-only
-          git diff --exit-code -- \
-            README.md \
-            docs/hero.svg \
-            docs/kev.svg \
-            docs/search.svg \
-            docs/social-card.svg \
-            docs/stats.json
-
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
@@ -127,15 +145,8 @@ jobs:
           path: changed_pages.txt
           retention-days: 1
 
-      - name: Check publication revision
-        id: publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/deploy_site.py --check-current
-
   deploy:
-    if: github.event_name != 'pull_request' && needs.build.outputs.superseded != 'true'
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -146,29 +157,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          sparse-checkout: scripts/deploy_site.py
-          sparse-checkout-cone-mode: false
-      - name: Check publication revision
-        id: publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/deploy_site.py --check-current
-      - name: Reject superseded build
-        if: steps.publication.outputs.superseded == 'true'
-        run: |
-          echo "::error title=Stale Pages build::main advanced after the build; this artifact will not be published"
-          exit 1
-
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v5
 
   # The site is live by now, so a failure here must not look like a failed deployment.
   announce:
-    needs: [build, deploy]
+    needs: [commit, deploy]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     continue-on-error: true
@@ -178,7 +173,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.commit.outputs.sha }}
           sparse-checkout: scripts
       - name: Download the list of changed pages
         uses: actions/download-artifact@v7

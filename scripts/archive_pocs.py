@@ -52,7 +52,7 @@ def public_url(url: str) -> bool:
     try:
         p = parse.urlsplit(url)
         if (p.scheme not in {'http', 'https'} or not p.hostname or p.username or p.password
-                or p.port not in {None, 80, 443} or any(c.isspace() for c in url)):
+                or p.port not in {None, 80, 443} or re.search(r'\s', url)):
             return False
         host = p.hostname.lower()
         if '.' not in host or host.endswith(('.localhost', '.local', '.internal')):
