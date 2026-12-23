@@ -31215,3 +31215,6 @@ CVE-2026-133730 - https://github.com/buakyi/CVE-2026-133730
 CVE-2026-142748 - https://github.com/wongalus7/IIS-Exploit-Pack
 CVE-2026-80521 - https://github.com/AwesomeHyper/CVE-2026-80521
 CVE-2026-93528 - https://github.com/VulnX0/CVE-2026-93528
+CVE-2026-138431 - https://github.com/QiLiLab/kodbox-unauthenticated-ssrf
+CVE-2026-143665 - https://github.com/devansh0703/CVE-2026-143665-poc
+CVE-2026-157061 - https://github.com/QiLiLab/domoticz-2026.3-auth-bypass-rce
