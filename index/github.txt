@@ -14148,7 +14148,6 @@ CVE-2023-46604 - https://github.com/justdoit-cai/CVE-2023-46604-Apache-ActiveMQ-
 CVE-2023-46604 - https://github.com/LiritoShawshark/CVE-2023-46604_ActiveMQ_RCE_Recurrence
 CVE-2023-46604 - https://github.com/minhangxiaohui/ActiveMQ_CVE-2023-46604
 CVE-2023-46604 - https://github.com/mrpentst/CVE-2023-46604
-CVE-2023-46604 - https://github.com/myonggyu/whs
 CVE-2023-46604 - https://github.com/nitzanoligo/CVE-2023-46604-demo
 CVE-2023-46604 - https://github.com/NKeshawarz/CVE-2023-46604-RCE
 CVE-2023-46604 - https://github.com/pulentoski/CVE-2023-46604
@@ -31226,3 +31225,7 @@ CVE-2026-99284 - https://github.com/Foresight5247/CVE-2026-99284-alpine-poc
 CVE-2026-114015 - https://github.com/sionnx/CVE-2026-114015-openwrt-mitmcap
 CVE-2026-71965 - https://github.com/duypt02/CVE-2026-71965-PoC
 CVE-2026-158813 - https://github.com/googlesky/CVE-2026-158813
+CVE-2015-4133 - https://github.com/Akshit0203/CVE-2015-4133-wordpress-Reflex-Gallery-plugin-RCE-PoC
+CVE-2026-143204 - https://github.com/aeroheaven/uar-elevate
+CVE-2026-44403 - https://github.com/thiagosmith/CVE-2026-44403
+CVE-2026-98260 - https://github.com/sofa7320/CVE-2026-98260-for-nova6
