@@ -117904,3 +117904,17 @@ CVE-2026-96529 - https://wpscan.com/vulnerability/7a62ebd4-04b8-408e-979d-49c6d2
 CVE-2026-97217 - https://wpscan.com/vulnerability/a81b8285-fb9e-47b9-8416-4c5ab10d6b1c/
 CVE-2026-97218 - https://wpscan.com/vulnerability/d1e71f8d-f078-4d9a-9887-7b2388a90d5c/
 CVE-2026-97220 - https://wpscan.com/vulnerability/f555e290-daee-4923-94a7-65c2845b006f/
+CVE-2026-102343 - https://github.com/advisories/GHSA-x439-jhfh-v9x2
+CVE-2026-112307 - https://github.com/advisories/GHSA-xmww-55xg-h3vc
+CVE-2026-137952 - https://github.com/advisories/GHSA-cmj4-5g24-pp37
+CVE-2026-139876 - https://github.com/advisories/GHSA-6746-99mh-37fc
+CVE-2026-141598 - https://github.com/advisories/GHSA-5fhc-4v76-7q52
+CVE-2026-144684 - https://github.com/advisories/GHSA-67xj-gfww-g738
+CVE-2026-144776 - https://github.com/advisories/GHSA-mc5p-3gj7-h877
+CVE-2026-145156 - https://github.com/advisories/GHSA-8g6g-w2rq-xcmc
+CVE-2026-145650 - https://github.com/advisories/GHSA-jg5c-8mvg-5wph
+CVE-2026-147643 - https://github.com/advisories/GHSA-2g6w-c7gx-fxj8
+CVE-2026-63479 - https://github.com/advisories/GHSA-rc2h-3q45-5h55
+CVE-2026-85735 - https://github.com/advisories/GHSA-56qh-7rgp-wfgr
+CVE-2026-93603 - https://github.com/advisories/GHSA-j89j-5m6r-cr2q
+CVE-2026-93606 - https://github.com/advisories/GHSA-6454-5x88-m6jw
