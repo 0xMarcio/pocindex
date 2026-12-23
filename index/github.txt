@@ -22724,7 +22724,6 @@ CVE-2025-53770 - https://github.com/gmh5225/ZeroPoint
 CVE-2025-53770 - https://github.com/peiqiF4ck/WebFrameworkTools-5.5-enhance
 CVE-2025-53770 - https://github.com/victormbogu1/LetsDefend-SOC342-CVE-2025-53770-SharePoint-ToolShell-Auth-Bypass-andRCE-EventID-320
 CVE-2025-53772 - https://github.com/sailay1996/CVE-2025-53772
-CVE-2025-53773 - https://github.com/heatonb1/AI-Red-Teaming-Guide-Fork
 CVE-2025-53779 - https://github.com/razureink/cve-2025-53779-kerberos_bypass_reproduction
 CVE-2025-53786 - https://github.com/vincentdthe/CVE-2025-53786
 CVE-2025-54068 - https://github.com/flame-11/CVE-2025-54068-livewire
@@ -31218,3 +31217,4 @@ CVE-2026-93528 - https://github.com/VulnX0/CVE-2026-93528
 CVE-2026-138431 - https://github.com/QiLiLab/kodbox-unauthenticated-ssrf
 CVE-2026-143665 - https://github.com/devansh0703/CVE-2026-143665-poc
 CVE-2026-157061 - https://github.com/QiLiLab/domoticz-2026.3-auth-bypass-rce
+CVE-2026-114015 - https://github.com/Mr-xn/mitmcap-CVE-2026-114015
