@@ -9,6 +9,7 @@ docs/nuclei.json
 docs/cve_metadata.json
 docs/cvss.json
 docs/advisories.json
+docs/search/
 docs/epss.json
 docs/robots.txt
 docs/opensearch.xml

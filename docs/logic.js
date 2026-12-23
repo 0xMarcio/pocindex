@@ -1,2515 +1,930 @@
 'use strict';
 
-const REPLACE_STRINGS = ['HackTheBox - ', 'VulnHub - ', 'UHC - '];
-const PAGE_SIZE = 50;
-const POC_PREVIEW = 5;
-const TREND_ROWS = 20;
+// The homepage: its search, its two lists, and the ages on them. Rows and lists
+// are written by the scripts. This file finds what a search asks for and shows it.
+
 const MIN_QUERY = 2;
-// Where the index finds links: the sources it collects itself, then the crowd-sourced ones.
-const POC_FIELDS = ['msf', 'nuclei', 'edb', 'vulhub', 'collections', 'poc'];
-const ADVISORY_TAGS = new Set(['Third Party Advisory', 'GitHub Advisory', 'Mitigation', 'Advisory']);
-const FILTER_OPTIONS = {
-  severity: [['CRITICAL', 'Critical'], ['HIGH', 'High'], ['MEDIUM', 'Medium'], ['LOW', 'Low']],
-  source: [
-    ['MSF', 'Metasploit'], ['NUCLEI', 'Nuclei'], ['EDB', 'Exploit-DB'], ['VULHUB', 'Vulhub'],
-    ['COLLECTIONS', 'Collections'], ['GITHUB', 'GitHub'], ['GHSA', 'GHSA'], ['REFERENCE', 'Other sites']
-  ]
-};
+// Rows drawn at once, and rows shown before a reader asks for more.
+const STEP = 10;
+const PAGE = 50;
+const PATIENCE = 20000;
+const RECHECK = 5 * 60 * 1000;
+// Pieces of the index to keep, and terms of a query to look at.
+const KEEP = 400;
+const TERMS = 24;
 
-const state = {
-  query: '',
-  mode: 'LANDED',
-  sort: 'RELEVANCE',
-  shown: PAGE_SIZE,
-  descOpen: new Set(),
-  pocOpen: new Set(),
-  advisoryOpen: new Set(),
-  sourcesOpen: new Set(),
-  kevOnly: false,
-  filters: {
-    severity: new Set(FILTER_OPTIONS.severity.map(([value]) => value)),
-    source: new Set(FILTER_OPTIONS.source.map(([value]) => value))
-  },
-  ready: false,
-  loadFailed: false,
-  results: []
-};
+const SORTS = ['RELEVANCE', 'NEWEST', 'POCS'];
+// As scripts/build_search.py numbers them.
+const LEVELS = ['', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+const SOURCES = ['MSF', 'NUCLEI', 'EDB', 'VULHUB', 'COLLECTIONS', 'GITHUB', 'GHSA', 'REFERENCE'];
 
-let dataset = [];
-let repoMeta = {};
-let kev = {};
-let ratings = {};
-let metadata = {};
-let epss = {};
-// Original PoC URL to its confirmed Wayback Machine capture, from archives.json.
-let archives = {};
-let indexMeta = null;
-let dataEpoch = 0;
-let kevLoaded = false;
-let cvssLoaded = false;
-let ratingsLoaded = false;
-let kevFailed = false;
-let cvssFailed = false;
-let ratingsFailed = false;
-// The files a search can do without, by what its results then lack, and those
-// that did not arrive.
-const OPTIONAL_FILES = {
-  kev: 'exploited status', cvss: 'CVSS', nuclei: 'Nuclei severities', epss: 'EPSS', repo_meta: 'stars', advisories: 'references'
-};
-const missingFiles = new Set();
-const loadedDigests = new Map();
-
-/* ---- formatting -------------------------------------------------------- */
-
-function escapeHTML(value) {
-  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[ch]));
-}
-
-function formatCount(n) {
-  return n.toLocaleString('en-US');
-}
-
-/** 1st, 2nd, 3rd, 4th. A hard-coded "th" printed 51th on 21,100 CVEs. */
-function ordinal(n) {
-  const tens = n % 100;
-  if (tens >= 11 && tens <= 13) return `${n}th`;
-  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
-}
-
-function formatStars(n) {
-  return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
-}
-
-function hoursSince(iso) {
-  if (!iso) return null;
-  const then = Date.parse(iso.length === 10 ? iso + 'T00:00:00Z' : iso);
-  if (Number.isNaN(then)) return null;
-  return Math.max(0, (Date.now() - then) / 36e5);
-}
-
-/** UTC date of an ISO date or timestamp, read as build_pages.py reads it: a
- *  time without a zone is UTC. Empty when there is no readable date. */
-function utcDay(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(value)) return '';
-  const calendar = Date.parse(value.slice(0, 10) + 'T00:00:00Z');
-  if (Number.isNaN(calendar) || new Date(calendar).toISOString().slice(0, 10) !== value.slice(0, 10)) return '';
-  const time = Date.parse(/[T ][\d:.]+$/.test(value) ? value.replace(' ', 'T') + 'Z' : value);
-  return Number.isNaN(time) ? '' : new Date(time).toISOString().slice(0, 10);
-}
-
-/** Keep day-only sources honest: they cannot tell us how many hours ago. */
-function trendAge(value, now = Date.now()) {
-  if (!utcDay(value)) return '<span class="trend-age"></span>';
-  const dayOnly = value.length === 10;
-  const time = Date.parse(/[T ][\d:.]+$/.test(value) ? value.replace(' ', 'T') + 'Z' : value);
-  const age = Math.max(0, now - time);
-  let count, unit, label;
-  if (dayOnly) {
-    count = Math.max(0, Math.floor(now / 864e5) - Math.floor(time / 864e5));
-    unit = 'day';
-    if (!count) label = 'today';
-  } else if (age < 6e4) label = 'just now';
-  else if (age < 36e5) { count = Math.floor(age / 6e4); unit = 'minute'; }
-  else if (age < 864e5) { count = Math.floor(age / 36e5); unit = 'hour'; }
-  else { count = Math.floor(age / 864e5); unit = 'day'; }
-  if (!label) label = `${formatCount(count)} ${unit}${count === 1 ? '' : 's'} ago`;
-  const iso = dayOnly ? value : new Date(time).toISOString();
-  const title = dayOnly ? `${value} UTC (time unavailable)` : iso.replace('T', ' ').replace('Z', ' UTC');
-  return `<time class="trend-age" datetime="${iso}" title="${title}">${label}</time>`;
-}
-
-function refreshTrendAges() {
-  if (document.hidden) return;
-  if (indexMeta) paintRefreshTime(indexMeta);
-  for (const cell of document.querySelectorAll('time.trend-age')) {
-    const next = trendAge(cell.getAttribute('datetime'));
-    if (next !== cell.outerHTML) cell.outerHTML = next;
+// A page kept from before this script belongs to another one. It is read again past the caches, once.
+if (!document.querySelector('[data-rows]')) {
+  const address = new URL(location.href);
+  if (address.searchParams.has('fresh')) document.querySelector('[data-status]').textContent = 'Not available';
+  else {
+    address.searchParams.set('fresh', Date.now());
+    location.replace(address);
   }
+  throw new Error('This script belongs to a newer page');
 }
 
-function tickTrendAges() {
-  refreshTrendAges();
-  setTimeout(tickTrendAges, 60000);
-}
-setTimeout(tickTrendAges, 0);
-document.addEventListener('visibilitychange', refreshTrendAges);
+const root = document.documentElement;
+const el = Object.fromEntries(['search', 'status', 'results', 'rows', 'sort', 'more', 'home', 'clear', 'refreshed']
+  .map(name => [name, document.querySelector(`[data-${name}]`)]));
 
-/** Compact age for the PoC columns: 3h, 3d, 2w, 5mo, 2y. */
-function shortAge(hours) {
-  if (hours == null) return '';
-  if (hours < 24) return Math.max(1, Math.round(hours)) + 'h';
-  const days = hours / 24;
-  if (days < 14) return Math.round(days) + 'd';
-  if (days < 60) return Math.round(days / 7) + 'w';
-  if (days < 730) return Math.round(days / 30) + 'mo';
-  return Math.round(days / 365) + 'y';
-}
+const state = { query: '', sort: 'RELEVANCE', kev: false, severity: new Set(), source: new Set() };
 
-// github.com serves more than repositories; an attachment or an advisory has
-// no owner and no stars, and reads as nonsense in an owner / repo row.
-const NOT_A_REPO = new Set(['user-attachments', 'advisories', 'security', 'orgs',
-  'apps', 'marketplace', 'sponsors', 'topics', 'collections', 'settings', 'notifications']);
+/* ---- the index, read in pieces ----------------------------------------- */
 
-function repoFromUrl(url) {
-  const match = /^https?:\/\/(?:www\.)?github\.com\/([^/#?]+)\/([^/#?]+)/i.exec(url || '');
-  if (!match || NOT_A_REPO.has(match[1].toLowerCase()) ||
-      /^\/security\/advisories(?:\/|$)/i.test(url.slice(match[0].length))) return null;
-  return { owner: match[1], repo: match[2].replace(/\.git$/i, '') };
+// scripts/build_search.py writes docs/search/: packed pieces in one address
+// space, cut into files. A piece is read when a search needs it, and kept.
+let index = null;
+
+/** The directory, with room for what is read by it. Two builds never share it. */
+async function directory(fresh = '') {
+  // Asked for the way the page's preload does, or else Safari reads it twice.
+  const response = await fetch(`/search/index.json${fresh}`, { mode: 'no-cors', credentials: 'include', cache: fresh ? 'no-store' : 'default', signal: AbortSignal.timeout(PATIENCE) });
+  if (!response.ok) throw new Error(`Search index (${response.status})`);
+  const read = await response.json();
+  return { ...read, long: new Set(read.long), kept: new Map() };
 }
 
-function publicLink(url) {
-  if (typeof url !== 'string' || url !== url.trim() || /[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(url)) return false;
-  try {
-    const parsed = new URL(url);
-    return ['http:', 'https:'].includes(parsed.protocol) && !!parsed.hostname &&
-      !parsed.username && !parsed.password;
-  } catch (_) {
-    return false;
+/** What make() gives, made once. A failure is made again when it is next asked for. */
+function kept(from, key, make) {
+  if (!from.kept.has(key)) {
+    const making = make();
+    from.kept.set(key, making);
+    if (from.kept.size > KEEP) from.kept.delete(from.kept.keys().next().value);
+    making.catch(() => from.kept.delete(key));
   }
+  return from.kept.get(key);
 }
 
-/** A link as a reader names it: without scheme, www., GitHub's own address or a closing slash. */
-function bareLink(url) {
-  return url.replace(/^https?:\/\/(?:www\.)?(?:github\.com\/(?:advisories\/(?=GHSA-))?)?|\/$/g, '');
-}
-
-/* ---- wayback machine --------------------------------------------------- */
-
-const WAYBACK = 'https://web.archive.org/web/';
-// A page snapshot: https on web.archive.org, a 14-digit UTC capture time and
-// the http(s) page captured. A save request or a history search is not one.
-const CAPTURE = /^https:\/\/web\.archive\.org\/web\/([0-9]{14})\/(https?:\/\/[^\x00-\x20\x7f"<>\\]+)$/;
-
-/** The capture a snapshot URL names, or null. Its time has to be a real one
- *  from 1996 on, when the Wayback Machine began. build_pages.py reads it alike. */
-function waybackCapture(url) {
-  const match = typeof url === 'string' ? CAPTURE.exec(url) : null;
-  if (!match) return null;
-  const stamp = match[1];
-  const iso = stamp.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6.000Z');
-  const time = Date.parse(iso);
-  if (stamp < '1996' || Number.isNaN(time) || new Date(time).toISOString() !== iso) return null;
-  return { url, stamp, original: match[2] };
-}
-
-/** Lower-cased host of an http(s) link, without www. or a port. Empty for
- *  anything else, a link carrying credentials included. */
-function linkHost(url) {
-  const match = /^https?:\/\/([^/?#@\x00-\x20\x7f\\]*)(?=[/?#]|$)/.exec(String(url || ''));
-  return match ? match[1].toLowerCase().replace(/:[0-9]*$/, '').replace(/^www\./, '') : '';
-}
-
-/** The page a link stands for. A snapshot published in place of a lost
- *  original stands for that original. */
-function linkTarget(url) {
-  const capture = waybackCapture(url);
-  return capture ? capture.original : url;
-}
-
-/** The capture archives.json confirms for this exact link: a valid snapshot,
- *  stamped as recorded, of a page on the link's own host. */
-function confirmedSnapshot(url, cve) {
-  const record = archives[url];
-  if (cve && Array.isArray(record?.cves) && !record.cves.includes(cve)) return null;
-  const capture = record && typeof record === 'object' ? waybackCapture(record.url) : null;
-  if (!capture || capture.stamp !== record.timestamp) return null;
-  const identity = snapshotPageIdentity(url);
-  return identity && snapshotPageIdentity(capture.original) === identity ? capture : null;
-}
-
-function captureDate(stamp) {
-  return `${stamp.slice(0, 4)}-${stamp.slice(4, 6)}-${stamp.slice(6, 8)} ${stamp.slice(8, 10)}:${stamp.slice(10, 12)} UTC`;
-}
-
-/** The accessible name of a link that opens a snapshot in place of its original. */
-function archivedName(label, capture) {
-  return capture
-    ? ` aria-label="${escapeHTML(`${label}, archived page snapshot captured ${captureDate(capture.stamp)}`)}"`
-    : '';
-}
-
-/** The Wayback Machine beside a PoC link: its confirmed snapshot, or a lookup
- *  that claims nothing. A snapshot is one captured page, not a copy of the
- *  whole source. A link that is itself a snapshot is stamped instead, and any
- *  other link into the archive gets nothing. */
-function archiveLink(url, label, cve) {
-  const capture = waybackCapture(url);
-  if (capture) {
-    return `<span class="wayback is-archived" title="Wayback Machine page snapshot captured ${captureDate(capture.stamp)}, ` +
-      'linked in place of the original" aria-hidden="true">archived</span>';
+/** Where the pieces of one kind lie: behind each other, none across the end of a file. */
+function places(from, kind) {
+  if (!from.kept.has(kind)) {
+    let [at, sizes] = from[kind];
+    from.kept.set(kind, sizes.map(size => {
+      if (at % from.file + size > from.file) at += from.file - at % from.file;
+      at += size;
+      return [at - size, size];
+    }));
   }
-  const host = linkHost(url);
-  if (!host || /(?:^|\.)archive\.org$/.test(host)) return '';
-  const snapshot = confirmedSnapshot(url, cve);
-  if (snapshot) {
-    const date = captureDate(snapshot.stamp);
-    return `<a class="wayback is-snapshot" href="${escapeHTML(snapshot.url)}" target="_blank" rel="nofollow noopener" ` +
-      `title="Wayback Machine page snapshot, captured ${date}" ` +
-      `aria-label="${escapeHTML(`snapshot of ${label} on the Wayback Machine, captured ${date}`)}">snapshot</a>`;
+  return from.kept.get(kind);
+}
+
+async function bytes(from, [at, size]) {
+  const url = `/search/${from.version}/${Math.floor(at / from.file)}.bin`;
+  const start = at % from.file;
+  const cut = async whole => (await whole).subarray(start, start + size);
+  if (from.kept.has(url)) return cut(from.kept.get(url));
+  // Chrome makes the ranges of one file wait for each other in its cache.
+  const response = await fetch(url, { cache: 'no-store', headers: { Range: `bytes=${start}-${start + size - 1}` }, signal: AbortSignal.timeout(PATIENCE) });
+  if (response.status === 200) {
+    // A server without ranges sends the whole file. The first copy serves every piece in it.
+    if (from.kept.has(url)) response.body?.cancel();
+    return cut(kept(from, url, async () => new Uint8Array(await response.arrayBuffer())));
   }
-  return `<a class="wayback is-lookup" href="${escapeHTML(WAYBACK + '*/' + url)}" target="_blank" rel="nofollow noopener" ` +
-    'title="Search the Wayback Machine for captures; none confirmed" ' +
-    `aria-label="${escapeHTML(`find archive of ${label} on the Wayback Machine`)}">find archive</a>`;
-}
-
-/* ---- saved source files ------------------------------------------------ */
-
-// archives.json may list, under a page, captures of files that page holds:
-// the raw bytes of one file at a pinned commit of the page's own GitHub
-// repository, or the JSON of the page's own HackerOne report. Nothing else is
-// that page's file. build_pages.py reads them alike.
-const RAW_FILE = /^https:\/\/raw\.githubusercontent\.com\/([^/?#]+)\/([^/?#]+)\/([0-9a-f]{40}(?:[0-9a-f]{24})?)\/([^?#]+)$/;
-const REPORT_PAGE = /^https?:\/\/[^/?#]*\/reports\/([0-9]+)\/?(?:[?#]|$)/;
-const REPORT_JSON = /^https:\/\/(?:www\.)?hackerone\.com\/reports\/([0-9]+)\.json$/;
-
-/** What follows a link's host: its path, query and fragment. */
-function linkPath(url) {
-  return url.replace(/^https?:\/\/[^/?#]*/, '');
-}
-
-/** The page a link stands for, whatever scheme, www. or port it carries. */
-function linkIdentity(url) {
-  const target = linkTarget(url);
-  const host = linkHost(target);
-  return host ? host + linkPath(target) : target;
-}
-
-/** The page a link opens: its address without http, www or a closing slash,
- *  with a repository in lower case and a raw file as its page. page_key in
- *  build_pages.py. */
-function pageKey(url) {
-  let [, host, path] = /^(?:https?:\/\/)?(?:www\.)?([^/?#]*)(.*)$/is.exec(url.replaceAll('%40', '@'));
-  host = host.toLowerCase();
-  if (host === 'raw.githubusercontent.com') {
-    host = 'github.com';
-    path = path.replace(/^(\/[^/]+\/[^/]+)\//, '$1/blob/');
+  const part = new Uint8Array(await response.arrayBuffer());
+  if (response.status !== 206 || part.length !== size || !response.headers.get('Content-Range')?.startsWith(`bytes ${start}-`)) {
+    throw Object.assign(new Error(`${url} (${response.status})`), { gone: response.status === 404 });
   }
-  // Every anchor on a repository's front page is that one page.
-  if (host === 'github.com') {
-    path = path.replace(/^(\/[^/?#]+\/[^/?#]+?)(?:\.git)?(?:\/?#.*)?(?=[/?]|$)/is, (_, repo) => repo.toLowerCase());
-  }
-  return host + path.replace(/\/$/, '');
+  return part;
 }
 
-/** A captured page's identity. Only a GitHub repository root may vary its
- *  trailing slash; other paths and explicit ports identify different pages. */
-function snapshotPageIdentity(url) {
-  const target = linkTarget(url);
-  const authority = /^https?:\/\/([^/?#@\x00-\x20\x7f\\]*)(?=[/?#]|$)/.exec(String(target || ''));
-  if (!authority || !authority[1]) return '';
-  const rawHost = authority[1].toLowerCase();
-  const host = rawHost.replace(/^www\./, '');
-  const tail = linkPath(target).split('#', 1)[0];
-  const queryAt = tail.indexOf('?');
-  let path = queryAt < 0 ? tail : tail.slice(0, queryAt);
-  const query = queryAt < 0 ? '' : tail.slice(queryAt);
-  if (rawHost === 'github.com' || rawHost === 'www.github.com' || rawHost === 'raw.githubusercontent.com') {
-    const parts = path.split('/');
-    for (const index of [1, 2]) if (parts[index]) parts[index] = parts[index].toLowerCase();
-    path = parts.join('/');
-  }
-  if (/^github\.com(?::(?:80|443))?$/.test(host) && /^\/[^/]+\/[^/]+\/$/.test(path)) path = path.slice(0, -1);
-  return host + path + query;
-}
-
-/** A path as a reader writes it. A malformed escape is shown as written. */
-function decoded(path) {
-  try {
-    return decodeURIComponent(path);
-  } catch (_) {
-    return path;
-  }
-}
-
-/** The file a saved original is, when it belongs to the page at parent. */
-function sourceFile(parent, original) {
-  const pinned = RAW_FILE.exec(parent);
-  const repo = repoFromUrl(parent) || (pinned && { owner: pinned[1], repo: pinned[2] });
-  const raw = repo && RAW_FILE.exec(original);
-  if (raw) {
-    const checked = pinned ? `${pinned[1]}/${pinned[2]}/${pinned[4]}/${raw[4]}` : raw[4];
-    // A dot segment would resolve into another repository's files.
-    if (`${raw[1]}/${raw[2]}`.toLowerCase() !== `${repo.owner}/${repo.repo}`.toLowerCase() ||
-        checked.split('/').some(part => !part || /^(?:\.|%2e){1,2}$/i.test(part))) return null;
-    return { key: `${raw[3]}/${raw[4]}`, name: decoded(raw[4]), commit: raw[3] };
-  }
-  const report = linkHost(parent) === 'hackerone.com' ? REPORT_PAGE.exec(parent) : null;
-  const json = report && REPORT_JSON.exec(original);
-  return json && json[1] === report[1] ? { key: json[1], name: `${json[1]}.json`, commit: '' } : null;
-}
-
-/** The saved files archives.json confirms for this exact link: valid
- *  captures, stamped as recorded, of files that belong to it. One capture per
- *  file, the latest, in a stable order. */
-function savedFiles(url, cve) {
-  const record = archives[url];
-  const files = record && typeof record === 'object' && Array.isArray(record.files) ? record.files : [];
-  const found = new Map();
-  for (const file of files) {
-    if (cve && Array.isArray(file?.cves) && !file.cves.includes(cve)) continue;
-    const capture = file && typeof file === 'object' ? waybackCapture(file.url) : null;
-    const original = capture && typeof file.original === 'string' ? file.original : '';
-    if (!original || capture.stamp !== file.timestamp || linkHost(original) !== linkHost(capture.original) ||
-        linkPath(original) !== linkPath(capture.original)) continue;
-    const source = sourceFile(url, original);
-    const kept = source && found.get(source.key);
-    if (source && (!kept || kept.capture.stamp < capture.stamp)) found.set(source.key, { ...source, original, capture });
-  }
-  return [...found.values()].sort((a, b) => (a.original < b.original ? -1 : a.original > b.original ? 1 : 0));
-}
-
-/** A link's saved files, disclosed beside its Wayback control. Each opens the
- *  capture of one file's bytes, so none stands for the whole source and none
- *  gets an archive control of its own. A snapshot in place of a lost original
- *  discloses that original's files; a file listed in a row of its own is not
- *  repeated. */
-function sourceFiles(url, label, listed = new Set(), cve) {
-  const files = savedFiles(linkTarget(url), cve).filter(file => !listed.has(linkIdentity(file.original)));
-  if (!files.length) return '';
-  const count = `${files.length} file${files.length === 1 ? '' : 's'}`;
-  const title = files[0].commit
-    ? 'Wayback Machine captures of individual files at pinned commits, not a copy of the whole repository'
-    : 'Wayback Machine capture of the report JSON';
-  // One file saved at several commits: the commit is what tells them apart.
-  const repeats = new Set(files.map(file => file.name)).size < files.length;
-  const links = files.map(file => {
-    const date = captureDate(file.capture.stamp);
-    const commit = file.commit && file.commit.slice(0, 7);
-    const what = !commit ? `${file.name}, the report JSON` : repeats ? `${commit} ${file.name}` : `${file.name} at commit ${commit}`;
-    return `<a href="${escapeHTML(file.capture.url)}" target="_blank" rel="nofollow noopener" ` +
-      `title="${escapeHTML(`Wayback Machine capture of ${what}, ${date}`)}" ` +
-      `aria-label="${escapeHTML(`${what} of ${label}, Wayback Machine capture ${date}`)}">${repeats && commit ? `<span>${escapeHTML(commit)}</span> ` : ''}${escapeHTML(file.name)}</a>`;
-  }).join('');
-  // The count sizes the room the open list takes, so nothing beside it moves.
-  return `<details class="sources" style="--files:${files.length}" data-sources="${escapeHTML(url)}"` +
-    `${state.sourcesOpen.has(url) ? ' open' : ''}><summary title="${title}" ` +
-    `aria-label="${escapeHTML(`${count} saved from ${label}`)}">${count}</summary>` +
-    `<div class="sources-list">${links}</div></details>`;
-}
-
-/* ---- matching ---------------------------------------------------------- */
-
-function normalizeToSpaces(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
-
-function buildLooseRegex(value) {
-  const compact = value.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  if (compact.length < 4) return null;
-  const escaped = compact.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // Identifier separators may vary; unrelated prose must not join up into a
-  // name. In particular, "php, (2) show" is not a match for "php2sh".
-  return new RegExp('(?:^|[^a-z0-9])' + escaped.split('').join('[-_.]*'));
-}
-
-function buildMatcher(term) {
-  const raw = term.toLowerCase().trim();
-  if (!raw) return null;
-  const isPhrase = /\s/.test(raw);
-  const normalized = raw.replace(/[^a-z0-9]+/g, '');
-  return {
-    raw,
-    compact: normalized,
-    isPhrase,
-    phrase: isPhrase ? normalizeToSpaces(raw) : '',
-    loose: !isPhrase && normalized.length >= 4 ? buildLooseRegex(raw) : null
-  };
-}
-
-/** What a search's terms match, as one pattern over text as it is written, so
- *  a match never relies on its place in a lower-cased or respaced copy. */
-function matchPattern(matchers) {
-  // The longest first: the one that takes more letters and digits, then the one spelled out in full.
-  const parts = matchers.flatMap(({ raw, compact, isPhrase, phrase, loose }) => isPhrase
-    ? (phrase ? [[compact.length, 0, phrase.split(' ').join('[^a-z0-9]+')]] : [])
-    : [[compact.length, raw.length, raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')], ...(loose ? [[compact.length, 0, compact.split('').join('[-_.]*')]] : [])]);
-  if (!parts.length) return null;
-  return new RegExp(`(^|[^a-z0-9])(${parts.sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(part => part[2]).join('|')})`, 'g');
-}
-
-// Plain substring matching made "rce" hit "open source" and "sudo" hit
-// "pseudo". Require the term to start a word; matching into the end of one is
-// still allowed so that "word" finds "wordpress".
-function wordStart(text, term) {
-  let at = text.indexOf(term);
-  while (at > 0) {
-    const code = text.charCodeAt(at - 1);
-    if (!((code > 96 && code < 123) || (code > 47 && code < 58))) return at;
-    at = text.indexOf(term, at + 1);
-  }
-  return at;
-}
-
-// A term in the opening of an advisory is what it is about; one buried deep in
-// the prose is usually incidental. Coarse buckets so that a few characters of
-// difference never outweighs the newest-first tie-break.
-function leadBonus(index) {
-  if (index < 0) return 0;
-  if (index < 80) return 80;
-  if (index < 300) return 40;
-  return 0;
-}
-
-function pocText(entry) {
-  if (entry._pocText === undefined) {
-    // An archived source matches as its original would, not as web.archive.org.
-    entry._pocText = entryLinks(entry).map(linkTarget).join(' ').toLowerCase();
-  }
-  return entry._pocText;
-}
-
-/** A CVE's links, each page once and rather under its source than among the
- *  crowd-sourced links, as listed_links in build_pages.py. A snapshot stands
- *  for its original too, but not the original for a snapshot, which may be all
- *  that is left of it. */
-function entryLinks(entry) {
-  if (entry._allLinks === undefined) {
-    const seen = new Set();
-    entry._allLinks = POC_FIELDS.flatMap(field => entry[field] || []).filter(url => {
-      const page = pageKey(url);
-      if (seen.has(page)) return false;
-      seen.add(page).add(pageKey(linkTarget(url)));
-      return true;
-    });
-  }
-  return entry._allLinks;
-}
-
-function pocSpace(entry) {
-  if (entry._pocSpace === undefined) {
-    entry._pocSpace = normalizeToSpaces(pocText(entry));
-  }
-  return entry._pocSpace;
-}
-
-function descSpace(entry) {
-  if (entry._descSpace === undefined) {
-    entry._descSpace = normalizeToSpaces(entry._descText);
-  }
-  return entry._descSpace;
-}
-
-function identityText(entry) {
-  if (entry._identityText === undefined) {
-    const artifacts = new Set(POC_FIELDS.slice(0, -1).flatMap(field => entry[field] || []));
-    entry._identityText = entryLinks(entry).map(url => {
-      const source = linkTarget(url);
-      const repo = repoFromUrl(source);
-      if (!repo) return '';
-      // Repository and artifact names identify the PoC; its owner and host
-      // and GitHub's routing/ref segments stay in the lower URL tier.
-      const path = source.replace(/^https?:\/\/(?:www\.)?github\.com\/[^/]+\/[^/?#]+/i, '').split(/[?#]/)[0];
-      const artifact = /^\/(?:blob|tree)\/[^/]+\/(.+)/i.exec(path);
-      const leaf = artifact ? artifact[1].replace(/\/$/, '').split('/').pop() : '';
-      // A collection's repository and category folders describe the catalogue,
-      // not this exploit. They are still searchable through the full URL.
-      return artifacts.has(url) ? leaf : [repo.repo, leaf].filter(Boolean).join('\n');
-    }).join('\n').toLowerCase();
-  }
-  return entry._identityText;
-}
-
-function identitySpace(entry) {
-  if (entry._identitySpace === undefined) {
-    // A quoted phrase cannot run from the end of one repository name into the next.
-    entry._identitySpace = identityText(entry).split('\n').map(normalizeToSpaces).join('\n');
-  }
-  return entry._identitySpace;
-}
-
-function matchAt(text, matcher) {
-  const at = wordStart(matcher.isPhrase ? normalizeToSpaces(text) : text,
-    matcher.isPhrase ? matcher.phrase : matcher.raw);
-  if (at >= 0 || !matcher.loose) return at;
-  const loose = matcher.loose.exec(text);
-  return loose ? loose.index : -1;
-}
-
-function scoreEntry(entry, matcher) {
-  if (!matcher || !matcher.raw) return 0;
-
-  if (matcher.isPhrase) {
-    const phrase = matcher.phrase;
-    if (!phrase) return 0;
-    if (entry._titleSpace && wordStart(entry._titleSpace, phrase) >= 0) return 400;
-    const inLinks = wordStart(pocSpace(entry), phrase) >= 0;
-    if (inLinks && wordStart(identitySpace(entry), phrase) >= 0) return 350;
-    const at = wordStart(descSpace(entry), phrase);
-    if (at >= 0) return 240 + leadBonus(at);
-    return inLinks ? 80 : 0;
-  }
-
-  const raw = matcher.raw;
-  if (entry._cveCompact === matcher.compact) return 1000;
-  if (wordStart(entry._cveText, raw) >= 0 ||
-      (matcher.loose && entry._cveCompact.startsWith(matcher.compact))) return 600;
-  // The record's own title, vendor and product name what it is about; a hit
-  // there outranks any position in the prose.
-  if (entry._titleText && matchAt(entry._titleText, matcher) >= 0) return 400;
-  const inLinks = matchAt(pocText(entry), matcher) >= 0;
-  if (inLinks && matchAt(identityText(entry), matcher) >= 0) return 350;
-  const at = matchAt(entry._descText, matcher);
-  if (at >= 0) return 240 + leadBonus(at);
-  return inLinks ? 80 : 0;
-}
-
-/** How many of an entry's links carry every search term. */
-function countLinkHits(entry, matchers) {
-  let hits = 0;
-  for (const url of entryLinks(entry)) {
-    const text = linkTarget(url).toLowerCase();
-    if (matchers.every(m => matchAt(text, m) >= 0)) {
-      hits += 1;
-      if (hits >= 999) break;
-    }
-  }
-  return hits;
-}
-
-function canonicalCvss(id) {
-  const rows = ((metadata[id] || {}).cvss || []);
-  if (!Array.isArray(rows) || !Array.isArray(rows[0])) return null;
-  const row = rows[0];
-  return {
-    score: Number(row[1]),
-    severity: String(row[2] || '').toUpperCase()
-  };
-}
-
-// Cached per entry. A filter pass asked the metadata for every one of 82,000
-// entries on every keystroke; the answer only changes when a data file lands,
-// which bumps the epoch.
-let severityEpoch = 0;
-function entrySeverity(entry) {
-  if (entry._sevEpoch === severityEpoch) return entry._sev;
-  const score = canonicalCvss(entry.cve);
-  let severity = '';
-  if (score && ['NONE', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].includes(score.severity)) {
-    severity = score.severity;
-  } else {
-    const fallback = String((ratings[entry.cve] || {}).severity || '').toUpperCase();
-    severity = ['NONE', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].includes(fallback) ? fallback : '';
-  }
-  entry._sev = severity;
-  entry._sevEpoch = severityEpoch;
-  return severity;
-}
-
-/** A query long enough to run, or a filter that runs without one. */
-function searching() {
-  return state.query.length >= MIN_QUERY || hasActiveFilters();
-}
-
-function hasActiveFilters() {
-  return state.kevOnly || Object.entries(state.filters).some(
-    ([kind, filter]) => filter.size !== FILTER_OPTIONS[kind].length
-  );
-}
-
-/** Where a crowd-sourced link leads, by the groups of a CVE page: poc_source
- *  in build_pages.py. */
-function pocSource(url) {
-  const target = linkTarget(url);
-  if (/^https?:\/\/(?:www\.)?github\.com\/(?:advisories|[^/?#]+\/[^/?#]+\/security\/advisories)\/GHSA-/i.test(target)) return 'GHSA';
-  return /^https?:\/\/(?:[^/?#@]+\.)?github(?:usercontent)?\.com(?::\d+)?(?:[/?#]|$)/i.test(target) ? 'GITHUB' : 'REFERENCE';
-}
-
-function entrySources(entry) {
-  if (entry._sources) return entry._sources;
-  const sources = new Set();
-  const listed = new Set(entryLinks(entry));
-  for (const field of POC_FIELDS) {
-    for (const url of entry[field] || []) {
-      if (listed.delete(url)) sources.add(field === 'poc' ? pocSource(url) : field.toUpperCase());
-    }
-  }
-  entry._sources = sources;
-  return sources;
-}
-
-function matchesMultiFilter(values, filter) {
-  for (const value of filter) {
-    if (values.has(value)) return true;
-  }
-  return false;
-}
-
-function severityPending() {
-  return (!cvssLoaded && !cvssFailed) || (!ratingsLoaded && !ratingsFailed);
-}
-
-/** Whether a filter in use still waits for its data. Results would list what it
- *  drops, so until then the page says Loading. */
-function filterPending() {
-  return (state.kevOnly && !kevLoaded && !kevFailed) ||
-    (state.filters.severity.size !== FILTER_OPTIONS.severity.length && severityPending());
-}
-
-function matchesFilters(entry) {
-  if (state.kevOnly && kevLoaded && !missingFiles.has('kev') && !kev[entry.cve]) return false;
-  if (!matchesMultiFilter(entrySources(entry), state.filters.source)) return false;
-  // ALL has to mean all. The options list only names the four scored bands, so
-  // testing membership hid every CVE nobody has scored yet even with nothing
-  // filtered: 41 of them were unreachable by search, including by exact ID.
-  if (state.filters.severity.size === FILTER_OPTIONS.severity.length || severityPending() ||
-      (!cvssLoaded && !ratingsLoaded)) return true;
-  const severity = entrySeverity(entry);
-  if (!severity && (cvssFailed || ratingsFailed)) return true;
-  return severity ? matchesMultiFilter(new Set([severity]), state.filters.severity) : false;
-}
-
-/* ---- word index -------------------------------------------------------- */
-
-// Every keystroke used to scan 28 MB of description text, and for terms of
-// four characters or more the loose regex then ran against every entry that
-// did not match, about 80,000 regex tests a keystroke. The index maps each
-// word to the entries carrying it, so a term is a prefix lookup in a sorted
-// word list and the scan only touches the candidates. It is built in slices
-// after the index loads so typing never waits on it; until then the scan does
-// the work exactly as before.
-const wordIndex = { words: null, postings: new Map(), buckets: new Map(), ready: false, built: 0 };
-
-function tokensOf(text) {
-  return text ? text.match(/[a-z0-9]+/g) || [] : [];
-}
-
-function indexWords(text) {
-  const words = tokensOf(text);
-  // Every suffix is needed: "php-2-shell" inside "lab-php-2-shell-poc"
-  // must be a candidate for "php2sh", just as it is in the scoring pass.
-  for (const compound of text.match(/[a-z0-9]+(?:[-_.]+[a-z0-9]+)+/g) || []) {
-    const parts = tokensOf(compound);
-    for (let i = 0; i < parts.length - 1; i++) words.push(parts.slice(i).join(''));
-  }
-  return words;
-}
-
-function indexSlice(budget) {
-  const started = performance.now();
-  const postings = wordIndex.postings;
-  while (wordIndex.built < dataset.length) {
-    const at = wordIndex.built;
-    const entry = dataset[at];
-    const words = indexWords(entry._cveText + ' ' + entry._descText + ' ' + entry._titleText + ' ' + pocText(entry));
-    if (words) {
-      // Entries arrive in order, so a repeat within one entry is always the
-      // last id on the list and needs no set to catch it.
-      for (const word of words) {
-        const list = postings.get(word);
-        if (!list) {
-          postings.set(word, [at]);
-          const prefix = word.slice(0, 2);
-          const bucket = wordIndex.buckets.get(prefix);
-          if (bucket) bucket.push(word);
-          else wordIndex.buckets.set(prefix, [word]);
-        } else if (list[list.length - 1] !== at) list.push(at);
-      }
-    }
-    wordIndex.built += 1;
-    if ((at & 127) === 0 && performance.now() - started > budget) break;
-  }
-  if (wordIndex.built < dataset.length) {
-    yieldThen(() => indexSlice(budget));
-    return;
-  }
-  sortWordIndex(budget);
-}
-
-function sortWordIndex(budget) {
-  // Sorting the expanded vocabulary in one pass paused typing for ~130 ms.
-  // Prefix buckets retain lexicographic order and let us yield between sorts.
-  const buckets = wordIndex.buckets;
-  const prefixes = [...buckets.keys()].sort();
-  const words = [];
-  let next = 0;
-  function slice() {
-    const started = performance.now();
-    while (next < prefixes.length) {
-      const prefix = prefixes[next++];
-      for (const word of buckets.get(prefix).sort()) words.push(word);
-      buckets.delete(prefix);
-      if (performance.now() - started > budget) {
-        yieldThen(slice);
-        return;
-      }
-    }
-    wordIndex.words = words;
-    wordIndex.ready = true;
-    wordIndex.elapsed = Math.round(performance.now() - wordIndex.startedAt);
-    if (state.ready && state.query.length >= MIN_QUERY && !state.results.length) render();
-  }
-  slice();
-}
-
-// Hands the thread back between slices. A timer would do, except that a
-// background tab clamps timers to once a second and the build took a minute
-// there; a message port yields to the event loop without that throttle.
-const yieldPort = new MessageChannel();
-let yieldNext = null;
-yieldPort.port1.onmessage = () => {
-  const next = yieldNext;
-  yieldNext = null;
-  if (next) next();
-};
-function yieldThen(fn) {
-  yieldNext = fn;
-  yieldPort.port2.postMessage(null);
-}
-
-function buildWordIndex() {
-  wordIndex.postings = new Map();
-  wordIndex.buckets = new Map();
-  wordIndex.words = null;
-  wordIndex.built = 0;
-  wordIndex.ready = false;
-  wordIndex.startedAt = performance.now();
-  indexSlice(32);
-}
-
-// The slice of the sorted word list that starts with the prefix.
-function wordRange(prefix) {
-  const words = wordIndex.words;
-  if (!words) return [0, 0];
-  let low = 0;
-  let high = words.length;
-  while (low < high) {
-    const mid = (low + high) >> 1;
-    if (words[mid] < prefix) low = mid + 1;
-    else high = mid;
-  }
-  const start = low;
-  high = words.length;
-  while (low < high) {
-    const mid = (low + high) >> 1;
-    if (words[mid].startsWith(prefix)) low = mid + 1;
-    else high = mid;
-  }
-  return [start, low];
-}
-
-// How many of the terms each entry can satisfy, by word. A term has to start a
-// word, and may run on into the end of one, so its last part is a prefix and
-// any earlier parts are whole words: "pan-os" is the word "pan" followed by a
-// word starting "os". The scoring pass still checks the literal text; this
-// only decides which entries are worth its time.
-function candidateCounts(groups) {
-  const size = dataset.length;
-  const total = new Uint8Array(size);
-  const stampOf = new Int32Array(size);
-  const hit = new Uint8Array(size);
-  let stamp = 0;
-  for (const group of groups) {
-    hit.fill(0);
-    for (const matcher of group) {
-      const parts = tokensOf(matcher.isPhrase ? matcher.phrase : matcher.raw);
-      if (!parts.length) return null;
-      const partCount = new Uint8Array(size);
-      parts.forEach((part, index) => {
-        stamp += 1;
-        const bump = at => {
-          if (stampOf[at] !== stamp) {
-            stampOf[at] = stamp;
-            partCount[at] += 1;
-          }
-        };
-        if (index === parts.length - 1) {
-          const [start, end] = wordRange(part);
-          for (let i = start; i < end; i++) {
-            for (const at of wordIndex.postings.get(wordIndex.words[i])) bump(at);
-          }
-        } else {
-          for (const at of wordIndex.postings.get(part) || []) bump(at);
-        }
-      });
-      if (matcher.loose && matcher.compact !== matcher.raw) {
-        const [start, end] = wordRange(matcher.compact);
-        for (let i = start; i < end; i++) {
-          for (const at of wordIndex.postings.get(wordIndex.words[i])) hit[at] = 1;
-        }
-      }
-      for (let at = 0; at < size; at++) {
-        if (partCount[at] === parts.length) hit[at] = 1;
-      }
-    }
-    for (let at = 0; at < size; at++) if (hit[at]) total[at] += 1;
-  }
-  return total;
-}
-
-function scoreGroup(entry, group) {
-  let best = 0;
-  for (const matcher of group) {
-    const score = scoreEntry(entry, matcher);
-    if (score > best) best = score;
-  }
-  return best;
-}
-
-/* ---- what people type versus what the records say ----------------------- */
-
-// Security slang against NVD prose. "sqli" found 843 CVEs and "sql injection"
-// 12,719; a term expands to its phrases and an entry matches on any of them.
-const ALIASES = {
-  sqli: ['sql injection'],
-  xss: ['cross-site scripting', 'cross site scripting'],
-  rce: ['remote code execution'],
-  lpe: ['privilege escalation'],
-  privesc: ['privilege escalation'],
-  eop: ['elevation of privilege', 'privilege escalation'],
-  lfi: ['local file inclusion'],
-  rfi: ['remote file inclusion'],
-  xxe: ['xml external entity'],
-  csrf: ['cross-site request forgery'],
-  ssrf: ['server-side request forgery'],
-  ssti: ['server-side template injection'],
-  idor: ['insecure direct object reference'],
-  dos: ['denial of service'],
-  cmdi: ['command injection'],
-  traversal: ['path traversal', 'directory traversal'],
-  deserialization: ['deserialization of untrusted data', 'insecure deserialization'],
-  bypass: ['authentication bypass', 'authorization bypass'],
-  overflow: ['buffer overflow', 'heap overflow', 'stack overflow', 'integer overflow']
-};
-
-// The names a vulnerability is known by, when the query is exactly that name.
-// The record it belongs to leads whatever the prose and repositories say.
-const NAMED = {
-  log4shell: 'CVE-2021-44228', heartbleed: 'CVE-2014-0160', eternalblue: 'CVE-2017-0144',
-  eternalromance: 'CVE-2017-0145', wannacry: 'CVE-2017-0144', printnightmare: 'CVE-2021-34527',
-  zerologon: 'CVE-2020-1472', spring4shell: 'CVE-2022-22965', proxyshell: 'CVE-2021-34473',
-  proxylogon: 'CVE-2021-26855', proxynotshell: 'CVE-2022-41040', citrixbleed: 'CVE-2023-4966',
-  citrixbleed2: 'CVE-2025-5777', regresshion: 'CVE-2024-6387', bluekeep: 'CVE-2019-0708',
-  shellshock: 'CVE-2014-6271', dirtypipe: 'CVE-2022-0847', dirtycow: 'CVE-2016-5195',
-  follina: 'CVE-2022-30190', ghostcat: 'CVE-2020-1938', looneytunables: 'CVE-2023-4911',
-  text4shell: 'CVE-2022-42889', pwnkit: 'CVE-2021-4034', baronsamedit: 'CVE-2021-3156',
-  moveit: 'CVE-2023-34362', smbghost: 'CVE-2020-0796', petitpotam: 'CVE-2021-36942',
-  hivenightmare: 'CVE-2021-36934', serioussam: 'CVE-2021-36934', sambacry: 'CVE-2017-7494',
-  drupalgeddon: 'CVE-2014-3704', drupalgeddon2: 'CVE-2018-7600', curveball: 'CVE-2020-0601',
-  sigred: 'CVE-2020-1350', poodle: 'CVE-2014-3566', meltdown: 'CVE-2017-5754', spectre: 'CVE-2017-5753',
-  krack: 'CVE-2017-13077', zenbleed: 'CVE-2023-20593', downfall: 'CVE-2022-40982',
-  terrapin: 'CVE-2023-48795', xzbackdoor: 'CVE-2024-3094'
-};
-
-function namedCve(query) {
-  const name = query.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  return Object.hasOwn(NAMED, name) ? NAMED[name] : null;
-}
-
-// A typo has no word in the index at all, which a real term nearly never has.
-// The closest word one edit away, weighed by how many records use it, stands
-// in and the status line says so.
-function withinOneEdit(a, b) {
-  if (a === b) return true;
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && i < b.length && a[i] === b[i]) i++;
-  if (a.length === b.length) {
-    if (a.slice(i + 1) === b.slice(i + 1)) return true;
-    return i + 1 < a.length && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
-  }
-  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
-}
-
-function closestWord(term) {
-  const [start, end] = wordRange(term[0]);
-  let best = null;
-  let bestSize = 0;
-  for (let i = start; i < end; i++) {
-    const word = wordIndex.words[i];
-    if (Math.abs(word.length - term.length) > 1 || !withinOneEdit(term, word)) continue;
-    const size = wordIndex.postings.get(word).length;
-    if (size > bestSize) { best = word; bestSize = size; }
-  }
-  return best;
-}
-
-/** The word of a term that may be a typo. No known name is, and no number: another one is another CVE. */
-function plainWord(term) {
-  const bare = term.replace(/"$/, '').toLowerCase();
-  return /^(?!cve\d+$)(?=\d*[a-z])[a-z0-9]{4,}$/.test(bare) &&
-    !Object.hasOwn(ALIASES, bare) && !Object.hasOwn(NAMED, bare) ? bare : '';
-}
-
-function correctTerms(terms) {
-  const changes = [];
-  const fixed = terms.map(term => {
-    const bare = plainWord(term);
-    if (!bare) return term;
-    const [start, end] = wordRange(bare);
-    if (end > start) return term;
-    const alt = closestWord(bare);
-    if (!alt) return term;
-    changes.push([bare, alt]);
-    return alt;
+async function piece(from, address, read) {
+  return kept(from, address[0], async () => {
+    const packed = new Blob([await bytes(from, address)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return read(new Uint8Array(await new Response(packed).arrayBuffer()));
   });
-  return changes.length ? { query: fixed.join(' '), changes } : null;
 }
 
-/* ---- search ------------------------------------------------------------ */
-
-const SORTS = [['RELEVANCE', 'Relevance'], ['NEWEST', 'Newest'], ['POCS', 'Most exploits']];
-
-// Coarse steps so that one extra repository never decides the order on its own.
-function linkBucket(count) {
-  return count >= 100 ? 4 : count >= 20 ? 3 : count >= 5 ? 2 : count >= 2 ? 1 : 0;
-}
-
-// Within a score tier the evidence decides, newest last: whether CISA lists
-// it, how many PoCs exist, how likely exploitation is. Falling straight
-// through to the year put five 2026 records above regreSSHion for "openssh"
-// and hid Log4Shell from the first page of "log4j".
-function compareRelevance(a, b) {
-  if (b._score !== a._score) return b._score - a._score;
-  if (b._hits !== a._hits) return b._hits - a._hits;
-  const ka = kev[a.cve] ? 1 : 0;
-  const kb = kev[b.cve] ? 1 : 0;
-  if (kb !== ka) return kb - ka;
-  const la = linkBucket(entryLinks(a).length);
-  const lb = linkBucket(entryLinks(b).length);
-  if (lb !== la) return lb - la;
-  const ea = Math.round(((epss[a.cve] || [0])[0] || 0) * 100);
-  const eb = Math.round(((epss[b.cve] || [0])[0] || 0) * 100);
-  if (eb !== ea) return eb - ea;
-  if (b._year !== a._year) return b._year - a._year;
-  return b._num - a._num;
-}
-
-function compareNewest(a, b) {
-  return (b._published - a._published) || (b._year - a._year) || (b._num - a._num) || (b._score - a._score);
-}
-
-function comparePocs(a, b) {
-  return (entryLinks(b).length - entryLinks(a).length) || (b._score - a._score)
-    || (b._year - a._year) || (b._num - a._num);
-}
-
-function runSearch(query, scan = false, corrected = false) {
-  // Pasted CVE identifiers also commonly arrive without hyphens or with spaces.
-  query = query.trim().replace(/^cve[\s_-]*(\d{4})[\s_-]*(\d{4,})$/i, 'CVE-$1-$2');
-  const terms = query.match(/-?"[^"]+"|-?\S+/g) || [];
-  const cleaned = terms.map(t => t.replace(/^(-?)"/, '$1').replace(/"$/, ''));
-  const positive = cleaned.filter(t => t && t[0] !== '-');
-  const matchers = positive.map(buildMatcher).filter(Boolean);
-  const groups = matchers.map(m => [m, ...(Object.hasOwn(ALIASES, m.raw) ? ALIASES[m.raw] : [])
-    .map(buildMatcher).filter(Boolean)]);
-  // Unquoted words are matched independently, so "active directory" also hits a
-  // description holding "active session" and "working directory". Reward the
-  // words appearing together to keep those below real matches.
-  const adjacent = positive.length > 1 ? positive.join(' ').toLowerCase() : '';
-  const adjacentSpace = normalizeToSpaces(adjacent);
-  const compound = positive.length > 1 && positive.length <= 4 &&
-    positive.every(term => /^[a-z0-9]+$/i.test(term)) && !terms.some(term => term[0] !== '-' && term.includes('"'))
-    ? buildMatcher(positive.join('')) : null;
-  const negatives = cleaned
-    .filter(t => t && t[0] === '-')
-    .map(t => t.slice(1))
-    .filter(Boolean)
-    .map(buildMatcher)
-    .filter(Boolean);
-
-  const counts = !scan && wordIndex.ready && groups.length ? candidateCounts(groups) : null;
-  const compoundCounts = counts && compound ? candidateCounts([[compound]]) : null;
-  const results = [];
-  results.pattern = matchPattern([...groups.flat(), compound].filter(Boolean));
-  for (let at = 0; at < dataset.length; at++) {
-    if (counts && counts[at] !== groups.length && !compoundCounts?.[at]) continue;
-    const entry = dataset[at];
-    if (!matchesFilters(entry)) continue;
-    let score = 0;
-    let matched = true;
-    let linked = false;
-    for (const group of groups) {
-      const termScore = scoreGroup(entry, group);
-      if (termScore === 0) { matched = false; break; }
-      if (termScore === 350 || termScore === 80) linked = true;
-      score += termScore;
-    }
-    const compoundScore = compound && (!compoundCounts || compoundCounts[at]) ? scoreEntry(entry, compound) : 0;
-    if (compoundScore >= 350 && (!matched || compoundScore * groups.length > score)) {
-      score = compoundScore * groups.length;
-      matched = true;
-      linked = compoundScore === 350;
-    }
-    if (!matched) continue;
-    if (negatives.some(m => scoreEntry(entry, m) > 0)) continue;
-
-    if (adjacent) {
-      if (wordStart(identitySpace(entry), adjacentSpace) >= 0) score += 400;
-      else {
-        const at = wordStart(descSpace(entry), adjacentSpace);
-        if (at >= 0) score += 300 + leadBonus(at);
-        else if (wordStart(pocSpace(entry), adjacentSpace) >= 0) score += 100;
-      }
-      if (compoundScore >= 350) score += 400;
-    }
-    entry._score = score;
-    // Within the same match tier, several PoCs using a name are stronger
-    // evidence than a single link mentioning it on an unrelated, newer CVE.
-    entry._hits = linked ? countLinkHits(entry, compoundScore >= 350 ? [compound] : matchers) : 0;
-    results.push(entry);
-  }
-
-  const out = results;
-  // An excluded word is no part of a name, and the words of a name are no typos.
-  const named = namedCve(positive.join(' '));
-  const star = negatives.length ? null : named;
-
-  if (!out.length && !scan && !corrected && !named && wordIndex.ready) {
-    const fix = correctTerms(terms);
-    if (fix) {
-      const again = runSearch(fix.query, false, true);
-      again.corrected = fix.query;
-      return again;
-    }
-  }
-
-  if (star) {
-    let entry = out.find(e => e.cve === star);
-    if (!entry) {
-      entry = dataset.find(e => e.cve === star);
-      if (entry && matchesFilters(entry)) {
-        entry._score = 0;
-        entry._hits = 0;
-        out.push(entry);
-      }
-    }
-    if (entry) entry._score += 100000;
-  }
-  // Without the word index, a search that found nothing may still turn out to be a typo.
-  out.open = !out.length && !scan && !corrected && !named && !wordIndex.ready && terms.some(plainWord);
-
-  out.sort(state.sort === 'NEWEST' ? compareNewest : state.sort === 'POCS' ? comparePocs : compareRelevance);
-  return out;
-}
-
-function prepareDataset(raw) {
-  if (!Array.isArray(raw)) throw new Error('Invalid CVE index');
-  const out = [];
-  const seen = new Set();
-  for (const source of raw) {
-    if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error('Invalid CVE entry');
-    const entry = { ...source };
-    const cve = entry.cve;
-    if (typeof cve !== 'string' || !/^CVE-\d{4}-\d{4,}$/.test(cve) || seen.has(cve) ||
-        (entry.desc != null && typeof entry.desc !== 'string') ||
-        (entry.title != null && typeof entry.title !== 'string') ||
-        ['vendor', 'product'].some(field => entry[field] != null &&
-          (!Array.isArray(entry[field]) || entry[field].some(value => typeof value !== 'string')))) {
-      throw new Error('Invalid CVE entry');
-    }
-    seen.add(cve);
-    for (const field of POC_FIELDS) {
-      if (entry[field] == null) entry[field] = [];
-      else if (!Array.isArray(entry[field]) || entry[field].some(url => !publicLink(url))) {
-        throw new Error('Invalid PoC links');
-      }
-    }
-    if (!entryLinks(entry).length) throw new Error('CVE entry has no public links');
-    const parts = cve.split('-');
-    entry._cveText = cve.toLowerCase();
-    entry._cveCompact = entry._cveText.replace(/-/g, '');
-    entry._descText = REPLACE_STRINGS
-      .reduce((desc, str) => desc.replace(str, ''), entry.desc || '')
-      .toLowerCase();
-    entry._year = parseInt(parts[1], 10) || 0;
-    entry._num = parseInt(parts[2], 10) || 0;
-    entry._published = Date.parse(entry.published || entry.poc_observed || '') || 0;
-    // Title, vendor and product, once the records carry them.
-    const named = [entry.title || '', ...(entry.vendor || []), ...(entry.product || [])].join(' ');
-    entry._titleText = named.toLowerCase();
-    entry._titleSpace = normalizeToSpaces(entry._titleText);
-    out.push(entry);
-  }
-  return out;
-}
-
-/* ---- rendering --------------------------------------------------------- */
-
-const el = {
-  input: document.querySelector('[data-search]'),
-  status: document.querySelector('[data-status]'),
-  notices: document.querySelector('[data-notices]'),
-  results: document.querySelector('[data-results]'),
-  trending: document.querySelector('[data-trending]'),
-  trendDate: document.querySelector('[data-trend-date]'),
-  trendRows: document.querySelector('[data-trend-rows]'),
-  statPocs: document.querySelector('[data-stat-pocs]'),
-  statKev: document.querySelector('[data-stat-kev]'),
-  refreshed: document.querySelector('[data-refreshed]'),
-  years: document.querySelector('[data-years]'),
-  filterChips: {
-    severity: document.querySelector('[data-filter-chips="severity"]'),
-    source: document.querySelector('[data-filter-chips="source"]')
-  },
-  kevOnly: document.querySelector('[data-filter-kev]'),
-  clearFilters: document.querySelector('[data-clear-filters]')
-};
-const staticBuild = {
-  generated: el.refreshed.getAttribute?.('data-generated') || null,
-  refreshed: el.refreshed.getAttribute?.('data-full-refresh') || null,
-  feedDigest: el.refreshed.getAttribute?.('data-feed-digest') || null,
-  files: null
-};
-let requireDigests = false;
-try {
-  staticBuild.files = JSON.parse(el.refreshed.getAttribute?.('data-files') || 'null');
-} catch (_) {
-  staticBuild.files = null;
-}
-requireDigests = Boolean(staticBuild.files && Object.keys(staticBuild.files).length);
-
-/** The last part of a link's path. */
-function leafName(url) {
-  return decoded(linkPath(url).split(/[?#]/)[0].split('/').filter(Boolean).pop() || '');
-}
-
-// Told by the exact site, or the exact repository and a file in it, which is
-// all a tag says: an address does not tell what the file is good for.
-const fileIn = (repo, tag, label = leafName) =>
-  ({ match: new RegExp(`^https?://(?:www\\.)?github\\.com/${repo}/(?:blob|tree)/`, 'i'), tag, hint: repo, label });
-const CURATED = [
-  { match: /^https?:\/\/(?:www\.)?github\.com\/advisories\/GHSA-/i, tag: 'GHSA', hint: 'GitHub Advisory Database', label: leafName },
-  fileIn('zan8in/afrog', 'afrog'),
-  fileIn('chaitin/xray', 'xray'),
-  fileIn('helloexp/0day', '0day'),
-  fileIn('tzwlhack/Vulnerability', 'tzwlhack'),
-  fileIn('projectdiscovery/nuclei-templates', 'Nuclei'),
-  { match: /^https?:\/\/(?:(?:www\.)?github\.com\/rapid7\/metasploit-framework\/blob|raw\.githubusercontent\.com\/rapid7\/metasploit-framework)\/[^?#]+\/modules\//i,
-    tag: 'Metasploit', hint: 'rapid7/metasploit-framework', label: url => url.split('/modules/').pop().replace(/(?:\.rb)?\/?$/, '') },
-  { match: /^https?:\/\/(?:www\.)?exploit-db\.com\/exploits\/\d/i, tag: 'Exploit-DB', hint: 'exploit-db.com', label: url => `EDB-${leafName(url)}` },
-  fileIn('vulhub/vulhub', 'Vulhub', artifactPath)
-];
-
-// Multi-CVE research collections. A path into one is labelled below the
-// collection's exploit directory, without the collection's stars.
-const COLLECTION_SOURCES = {
-  'google/security-research': { tag: 'Google', root: 'pocs/' },
-  'github/securitylab': { tag: 'GitHub Security Lab', root: 'SecurityExploits/' },
-  'tenable/poc': { tag: 'Tenable', root: '' },
-  'pedrib/poc': { tag: 'pedrib', root: '' }
-};
-
-/** A curated link's path below its collection's exploit directory, such as
- *  linux/kernelctf/CVE-2024-26642_cos. Empty for a repository root. */
-function artifactPath(url) {
-  const parsed = repoFromUrl(url);
-  if (!parsed) return '';
-  let parts = new URL(url).pathname.split('/').filter(Boolean).slice(2);
-  if (parts[0] === 'tree' || parts[0] === 'blob') parts = parts.slice(2);
-  const path = decoded(parts.join('/'));
-  const root = (COLLECTION_SOURCES[`${parsed.owner}/${parsed.repo}`.toLowerCase()] || {}).root;
-  return root && path.startsWith(root) && path.length > root.length ? path.slice(root.length) : path;
-}
-
-/** Text as written, with what the current search matched in it marked. */
-function marked(value) {
-  const text = String(value || '');
-  const { pattern } = state.results;
-  if (!pattern) return escapeHTML(text);
-  // The search reads lower case, in which \u0130 takes two places: note where each came from.
-  const lower = text.toLowerCase();
-  const origin = lower.length === text.length ? null
-    : [...text].flatMap((letter, place) => Array(letter.toLowerCase().length).fill(place));
-  const letters = origin ? [...text] : text;
-  const part = (from, to) => escapeHTML(origin ? letters.slice(from, to).join('') : text.slice(from, to));
-  let html = '';
+/** The next number each time: seven bits to a byte, the low ones first. */
+function numbers(bytes) {
   let at = 0;
-  pattern.lastIndex = 0;
-  for (let match; (match = pattern.exec(lower));) {
-    let start = match.index + match[1].length;
-    let end = start + match[2].length;
-    // The end of one match can be the boundary the next one needs.
-    pattern.lastIndex = Math.max(end - 1, match.index + 1);
-    if (origin) [start, end] = [origin[start], origin[end - 1] + 1];
-    html += `${part(at, start)}<mark>${part(start, end)}</mark>`;
-    at = end;
-  }
-  return html + part(at);
-}
-
-function capitalized(word) {
-  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-}
-
-/** Nothing for a repository without stars, or one nobody has measured. */
-function starCell(stars) {
-  return stars ? `${formatStars(stars)} <span class="star">★</span>` : '';
-}
-
-/** A CVSS score as the lists show it, with what CISA knows about the CVE. */
-function scoreCell(score, exploited) {
-  return `<span class="score${score >= 9 ? ' is-high' : ''}">${score == null ? '' : score.toFixed(1)}` +
-    `${exploited ? '<span class="kev">Exploited</span>' : ''}</span>`;
-}
-
-function repositoryCells(url) {
-  const parsed = repoFromUrl(url);
-  const name = parsed && (parsed.owner + '/' + parsed.repo).toLowerCase();
-  if (!name || !repoMeta[name]) return '';
-  const [stars, pushed] = repoMeta[name];
-  const hours = pushed ? hoursSince(pushed) : null;
-  // The repository cache stores UTC dates, not exact push times.
-  const age = hours == null ? '' : /^\d{4}-\d{2}-\d{2}$/.test(pushed)
-    ? hours < 24 ? 'today' : shortAge(Math.floor(hours / 24) * 24)
-    : shortAge(hours);
-  const title = `Repository stars: ${name}${stars == null ? ' (unavailable)' : ''}`;
-  return `<span class="poc-stars" title="${escapeHTML(title)}">${starCell(stars)}</span>` +
-    `<span class="poc-age" title="Repository last push${pushed ? `: ${escapeHTML(pushed)} UTC` : ' unavailable'}">${escapeHTML(age)}</span>`;
-}
-
-/** A file's repository and name, which two files of one CVE can share. */
-function fileName(url) {
-  const target = linkTarget(url);
-  return `${pageKey(target).split('/').slice(1, 3).join('/')} ${leafName(target)}`;
-}
-
-function pocRow(url, artifact = false, listed = new Set(), cve, twin = false) {
-  // A snapshot published in place of a lost original is named, tagged and
-  // measured as that original, and its link opens the snapshot.
-  const capture = waybackCapture(url);
-  const target = capture ? capture.original : url;
-  // Only the sources the index collects itself are vouched for, as on the CVE's page.
-  const rel = artifact ? 'noopener' : 'nofollow noopener';
-  const row = (name, source = null) => {
-    const label = name || bareLink(target);
-    // Where space is short, a tagged file goes by its name without its folder,
-    // unless that is the product, as in Vulhub, or tells two files apart.
-    const folder = source && source.tag !== 'Vulhub' && !twin ? label.lastIndexOf('/') + 1 : 0;
-    return `<div class="poc-row"><span class="poc-name"><a href="${escapeHTML(url)}"${archivedName(label, capture)} target="_blank" rel="${rel}">` +
-    `${folder ? `<span class="poc-folder">${marked(label.slice(0, folder))}</span>` : ''}${marked(label.slice(folder))}</a>${source ? `<span class="poc-tag" title="${escapeHTML(source.hint)}">${escapeHTML(source.tag)}</span>` : ''}</span>` +
-    `<div class="poc-archive">${archiveLink(url, label, cve)}${sourceFiles(url, label, listed, cve)}</div>${repositoryCells(target)}</div>`;
+  const next = () => {
+    let value = 0;
+    let shift = 0;
+    let byte;
+    do {
+      byte = bytes[at++];
+      value |= (byte & 127) << shift;
+      shift += 7;
+    } while (byte > 127);
+    return value;
   };
-  const curated = CURATED.find(source => source.match.test(target));
-  if (curated) return row(twin && curated.label === leafName ? artifactPath(target) : curated.label(target), curated);
-  const parsed = repoFromUrl(target);
-  const name = parsed && `${parsed.owner}/${parsed.repo}`;
-  const path = parsed ? artifactPath(target) : '';
-  if (artifact && path) return row(path, { tag: (COLLECTION_SOURCES[name.toLowerCase()] || {}).tag || parsed.owner, hint: name });
-  // A linked file is the PoC, not just its repository. An issue, a gist or an
-  // advisory goes by its address.
-  if (parsed && (!path || /^(?:blob|tree)$/.test(target.split('/')[5]))) return row(path ? `${name}/${path}` : name);
-  return row(bareLink(target));
+  next.skip = count => bytes.subarray(at, at += count);
+  return next;
 }
 
-/** Published links are already scoped to the CVE. Rank their repositories by
- *  stars regardless of naming, with unknown readings after measured zeroes.
- *  An archived source ranks where its original would. */
-function rankedLinks(entry) {
-  if (entry._ranked) return entry._ranked;
-  const scored = entryLinks(entry).map((url, index) => {
-    const target = linkTarget(url);
-    const parsed = repoFromUrl(target);
-    const meta = parsed && repoMeta[(parsed.owner + '/' + parsed.repo).toLowerCase()];
-    return {
-      url,
-      key: target.toLowerCase(),
-      index,
-      stars: meta ? meta[0] : -1
-    };
+const text = bytes => new TextDecoder().decode(bytes);
+
+/* ---- words -------------------------------------------------------------- */
+
+// Where a word stands in a CVE's record. LEAD and EARLY: in the first 80 and 300
+// characters of the description. SEVERAL: which of its links have it is known.
+const [LINK, LATE, EARLY, LEAD, NAME, TITLE, ID, SEVERAL] = [1, 2, 4, 8, 16, 32, 64, 128];
+const TEXT = LATE | EARLY | LEAD;
+const early = mark => mark & LEAD ? 80 : mark & EARLY ? 40 : 0;
+// What a match is worth. The record's title, vendor and product say what it is
+// about, the name of an exploit comes next, then the description, where a word
+// in the opening counts more, and last an address.
+const WORTH = Uint16Array.from({ length: 128 }, (_, mark) => mark & ID ? 600 : mark & TITLE ? 400 : mark & NAME ? 350
+  : mark & TEXT ? 240 + early(mark) : mark & LINK ? 80 : 0);
+
+/** A block of the word list: for each word the CVEs that have it, where, and in which links. */
+function readBlock(bytes) {
+  const next = numbers(bytes);
+  const keys = text(next.skip(next())).split('\n');
+  let total = 0;
+  const ends = keys.map(() => total += next());
+  const cves = new Uint32Array(total);
+  let row = 0;
+  for (const end of ends) for (let last = -1; row < end; row++) cves[row] = last += next() + 1;
+  const marks = next.skip(total);
+  const links = new Map();
+  for (row = 0; row < total; row++) {
+    if (!(marks[row] & SEVERAL)) continue;
+    const some = next();
+    // All of so many links, or these.
+    links.set(row, some % 2 ? Array.from({ length: some >> 1 }, () => next()) : some / 2);
+  }
+  return { keys, ends, cves, marks, links };
+}
+
+/** The place of the first value that is not below this one. */
+function position(sorted, value) {
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (sorted[middle] < value) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+/** Each row between two keys of a list, block by block. */
+async function rowsBetween(from, list, first, last, each) {
+  const start = Math.max(0, position(from.first[list], first + '\0') - 1);
+  const where = places(from, list).slice(start, position(from.first[list], last));
+  const blocks = await Promise.all(where.map(address => piece(from, address, readBlock)));
+  blocks.forEach((block, at) => {
+    const end = position(block.keys, last);
+    for (let key = position(block.keys, first); key < end; key++) {
+      for (let row = block.ends[key - 1] || 0; row < block.ends[key]; row++) each(block, row, block.keys[key], start + at);
+    }
   });
-  scored.sort((a, b) =>
-    (b.stars - a.stars) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0) || (a.index - b.index));
-  entry._ranked = scored.map(item => item.url);
-  return entry._ranked;
 }
 
-function cvssTooltip(id) {
-  const rows = ((metadata[id] || {}).cvss || []);
-  if (!Array.isArray(rows)) return '';
-  return rows.filter(Array.isArray).map(row => {
-    const source = row[4] ? ` by ${row[4]}` : '';
-    const assessment = row[5] ? ` (${row[5]})` : '';
-    return `CVSS ${row[0]} ${row[1]} ${row[2]}${source}${assessment}\n${row[3] || ''}`.trim();
-  }).join('\n\n');
+const joinLinks = (a, b) => typeof a === 'number' ? a : typeof b === 'number' ? b : [...new Set([...a, ...b])];
+const sharedLinks = (a, b) => typeof a === 'number' ? b : typeof b === 'number' ? a : a.filter(link => b.includes(link));
+
+/** Every CVE with a key between these two, and where it stands. */
+async function standing(from, list, first, last, accept = () => true) {
+  const found = { marks: new Uint8Array(from.count), links: new Map(), exact: -1 };
+  await rowsBetween(from, list, first, last, (block, row, key) => {
+    if (!accept(key)) return;
+    const cve = block.cves[row];
+    const mark = block.marks[row];
+    if (mark & SEVERAL) found.links.set(cve, found.links.has(cve) ? joinLinks(found.links.get(cve), block.links.get(row)) : block.links.get(row));
+    found.marks[cve] |= mark & ~SEVERAL;
+    if (mark & ID && key === `${first}~`) found.exact = cve;
+  });
+  return found;
 }
 
-function advisoryRow([url, tagged]) {
-  const tags = [...tagged];
-  const advisory = tags.some(tag => ADVISORY_TAGS.has(tag));
-  const tag = tags.includes('Vendor Advisory') ? 'Vendor' : tags.includes('Patch') ? 'Patch'
-    : advisory ? 'Advisory' : '';
-  return `<div class="poc-row"><span class="poc-name"><a href="${escapeHTML(url)}" target="_blank" ` +
-    `rel="${tag ? 'noopener' : 'nofollow noopener'}">${escapeHTML(bareLink(url))}</a></span>` +
-    `${tag ? `<span class="poc-tag" title="${escapeHTML(tags.join(', '))}">${tag}</span>` : ''}</div>`;
+/** CVEs with a word that begins like this. A name written with dots and dashes
+ *  is also in the list without them, with a mark at its end: only counts the
+ *  "plain" words, or the "joined" names. */
+function begins(from, beginning, only) {
+  // What very many words begin with has one list of its own.
+  if (from.long.has(beginning) && only !== 'joined') return standing(from, 'words', `${beginning}*`, `${beginning}*\0`);
+  return standing(from, 'words', beginning, `${beginning}\x7f`, key => !only || key.endsWith('~') === (only === 'joined'));
 }
 
-function resultRow(entry) {
-  const id = entry.cve;
-  const key = escapeHTML(id);
-  const open = state.descOpen.has(id);
-  const all = state.pocOpen.has(id);
-  const links = rankedLinks(entry);
-  const visible = all ? links : links.slice(0, POC_PREVIEW);
-  const artifacts = new Set(POC_FIELDS.slice(0, -1).flatMap(field => entry[field] || []));
-  const listed = new Set(links.map(linkIdentity));
-  const names = links.map(fileName);
-  const twin = url => names.indexOf(fileName(url)) !== names.lastIndexOf(fileName(url));
-  // Nothing to expand means no control: a line reading "all repositories
-  // shown" under a list of three is chrome that answers a question nobody has.
-  const morePocs = links.length > POC_PREVIEW
-    ? `<button type="button" class="more" data-toggle-poc="${key}">${all ? 'Show fewer' : `Show all ${formatCount(links.length)}`}</button>`
-    : '';
-
-  const pocLinks = new Set(links.flatMap(url => [url, linkTarget(url)]).map(pageKey));
-  const pages = new Map();
-  for (const [url, tags] of (metadata[id] || {}).advisories || []) {
-    const page = pageKey(url);
-    if (pocLinks.has(page)) continue;
-    if (!pages.has(page)) pages.set(page, [url, new Set()]);
-    for (const tag of tags) pages.get(page)[1].add(tag);
+/** CVEs with these words in a row, the last one as a beginning. Neighbouring
+ *  pairs say so, except that "a b c" also needs them to be the same place. */
+async function phrase(from, words, exact) {
+  const key = words.join(' ');
+  if (words.length === 1) return begins(from, key);
+  if (words.length === 2 || from.phrases.includes(key)) return standing(from, 'pairs', key, `${key}\x7f`);
+  const ends = words.slice(1).map((word, at) => [`${words[at]} ${word}`, at === words.length - 2 ? '\x7f' : '\0']);
+  const pairs = await Promise.all(ends.map(([pair, end]) => standing(from, 'pairs', pair, pair + end)));
+  const found = pairs.reduce((a, b) => {
+    for (let cve = 0; cve < from.count; cve++) {
+      a.marks[cve] &= b.marks[cve] & ~TEXT | (b.marks[cve] & TEXT ? TEXT : 0);
+    }
+    return a;
+  });
+  if (!exact) return found;
+  const spots = await Promise.all(ends.map(([pair, end]) => standsAt(from, pair, pair + end, found.marks)));
+  for (let cve = 0; cve < from.count; cve++) {
+    if (found.marks[cve] && ![...spots[0].get(cve)].some(spot => spots.every((each, at) => each.get(cve).has(spot + 4 * at)))) found.marks[cve] = 0;
   }
-  const advisories = [...pages.values()];
-  const advisoryOpen = state.advisoryOpen.has(id);
-  const references = advisories.length
-    ? `<button type="button" data-toggle-advisory="${key}" aria-expanded="${advisoryOpen}">` +
-      `${formatCount(advisories.length)} reference${advisories.length === 1 ? '' : 's'}</button>`
-    : '';
-
-  // NVD is canonical and carries every CVSS generation. Nuclei remains a
-  // fallback for a template scored before NVD or its CNA publishes a vector.
-  const canonical = canonicalCvss(id);
-  const fallback = ratings[id] || {};
-  const severity = canonical ? canonical.severity : entrySeverity(entry);
-  const cvss = canonical ? canonical.score : fallback.cvss;
-  const tooltip = canonical ? cvssTooltip(id) : String(fallback.cvss_vector || '');
-  const score = severity
-    ? `<span class="score${cvss >= 9 ? ' is-high' : ''}" title="${escapeHTML(tooltip)}">` +
-      `${cvss != null ? `${cvss.toFixed(1)} ` : ''}${escapeHTML(capitalized(severity))}</span>`
-    : '';
-  const flagged = kev[id];
-  const exploited = flagged
-    ? `<span class="kev" title="Added to CISA's Known Exploited Vulnerabilities catalogue on ${escapeHTML(flagged[0])}">` +
-      `Exploited${flagged[1] ? ', ransomware' : ''}</span>`
-    : '';
-
-  // FIRST's feed covers nearly the whole index; a template's own score is the
-  // fallback for the handful it misses.
-  const scored = epss[id];
-  const facts = [
-    entry.published ? `<span>Published ${escapeHTML(entry.published)}</span>`
-      : entry.poc_observed ? `<span>PoC observed ${escapeHTML(entry.poc_observed)}</span>` : '',
-    // Rounding must not turn a likelihood into a certainty.
-    scored ? `<span title="Estimated chance of exploitation in the next 30 days, ${ordinal(Math.min(99, Math.round(scored[1] * 100)))} percentile">` +
-      `EPSS ${scored[0] >= 0.1 ? Math.min(99, Math.round(scored[0] * 100)) : (scored[0] * 100).toFixed(1)}%</span>` : '',
-    `<a href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}" target="_blank" rel="noopener">NVD</a>`,
-    `<a href="https://www.cve.org/CVERecord?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">CVE.org</a>`,
-    references
-  ];
-
-  // Some records repeat their title as the description.
-  const words = text => String(text || '').split(/\s+/).join(' ').trim().replace(/\.$/, '');
-  const description = words(entry.desc) === words(entry.title) ? ''
-    : `<p class="result-desc${open ? ' is-open' : ''}">${marked(entry.desc)}</p>
-    <button type="button" class="more expander" data-toggle-desc="${key}">${open ? 'Show less' : 'Full description'}</button>`;
-
-  return `<article class="result-row">
-  <div>
-    <div class="result-head"><h2 class="result-id"><a href="/${encodeURIComponent(id)}">${marked(id)}</a></h2>${score}${exploited}</div>
-    ${entry.title ? `<p class="result-title">${marked(entry.title)}</p>` : ''}
-    ${description}
-    <div class="result-meta">${facts.join('')}</div>
-    ${advisoryOpen ? `<div class="result-refs">${advisories.map(advisoryRow).join('')}</div>` : ''}
-  </div>
-  <div>${visible.map(url => pocRow(url, artifacts.has(url), listed, id, twin(url))).join('')}${morePocs}</div>
-</article>`;
+  return found;
 }
 
-/** Show the expander only on descriptions that do not fit; a button that does
- *  nothing when clicked is worse than no button. */
-function pruneExpanders() {
-  for (const row of el.results.querySelectorAll('.result-row')) {
-    const desc = row.querySelector('.result-desc');
-    const button = row.querySelector('.expander');
-    if (!desc || !button) continue;
-    button.hidden = !desc.classList.contains('is-open') && desc.scrollHeight <= desc.clientHeight + 1;
+/** Where a pair stands in the records asked for: its place among a record's words * 4 + the field. */
+async function standsAt(from, first, last, wanted) {
+  const found = new Map();
+  const rows = new Map();
+  await rowsBetween(from, 'pairs', first, last, (block, row, key, at) => {
+    if (!wanted[block.cves[row]]) return;
+    if (!rows.has(at)) rows.set(at, new Map());
+    rows.get(at).set(row, block.cves[row]);
+  });
+  await Promise.all([...rows].map(async ([at, some]) => {
+    const next = numbers(await piece(from, places(from, 'standing')[at], bytes => bytes));
+    for (let row = 0, left = some.size; left; row++) {
+      const cve = some.get(row);
+      if (cve !== undefined) left--;
+      let place = 0;
+      for (let count = next(); count; count--) {
+        place += next();
+        if (cve === undefined) continue;
+        if (!found.has(cve)) found.set(cve, new Set());
+        found.get(cve).add(place);
+      }
+    }
+  }));
+  return found;
+}
+
+const wordsOf = term => term.toLowerCase().match(/[a-z0-9]+/g) || [];
+// c++, c# and .net are nothing without their signs. A short word with another
+// sign beside it is that word and not the beginning of one, as in c: or v8/
+const signed = term => /^(?:[a-z0-9]{1,3}(?:\+\+|#)|\.[a-z][a-z0-9]{0,2})$/i.test(term);
+const alone = (term, whole) => whole.length < 4 && term.length > whole.length && wordsOf(term).length === 1 && !signed(term);
+
+/** What a term as typed finds. */
+async function lookup(from, term) {
+  const raw = term.toLowerCase();
+  const words = wordsOf(raw);
+  if (/\s/.test(raw)) return phrase(from, words, true);
+  const whole = words.join('');
+  if (signed(raw)) return standing(from, 'words', raw, `${raw}\x7f`);
+  if (alone(raw, whole)) return standing(from, 'words', whole, `${whole}\0`);
+  if (words.length === 1) return begins(from, whole, whole.length < 4 ? 'plain' : '');
+  // Dots, dashes and underscores join a name. Anything else parts words.
+  if (whole.length < 4 || !/^[a-z0-9]+(?:[-_.]+[a-z0-9]+)*[-_.]*$/.test(raw)) return phrase(from, words, true);
+  if (!/^\d+$/.test(whole)) return begins(from, whole);
+  // A version is not the number its digits make: 1.1.29 is neither 11.2.9 nor CVE-2019-1129.
+  const [found, row] = await Promise.all([begins(from, whole, 'joined'), phrase(from, words, false)]);
+  const id = /^\d{4}-\d+$/.test(raw);
+  for (let cve = 0; cve < from.count; cve++) {
+    if (!id) found.marks[cve] &= ~ID;
+    if (!row.marks[cve] && !(found.marks[cve] & ID)) found.marks[cve] = 0;
+  }
+  return found;
+}
+
+/* ---- a search ----------------------------------------------------------- */
+
+/** Two words one letter apart: one too many, one missing, one other, or two swapped. */
+function withinOneEdit(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let at = 0;
+  while (at < a.length && a[at] === b[at]) at++;
+  if (a.length !== b.length) return a.length > b.length ? a.slice(at + 1) === b.slice(at) : b.slice(at + 1) === a.slice(at);
+  return a.slice(at + 1) === b.slice(at + 1) || (a[at] === b[at + 1] && a[at + 1] === b[at] && a.slice(at + 2) === b.slice(at + 2));
+}
+
+/** What a query asks for: terms, each as typed, and which of them it excludes or quotes. */
+function parse(query) {
+  // A pasted CVE id also arrives without dashes or with spaces.
+  const parts = query.replace(/^cve[\s_-]*(\d{4})[\s_-]*(\d{4,})$/i, 'CVE-$1-$2').match(/-?"[^"]+"|-?\S+/g) || [];
+  return parts.slice(0, TERMS).map(part => {
+    // Nearly every exploit is on GitHub, so its address says nothing.
+    const [, minus, term] = /^(-?)"?(?:https?:\/\/(?:www\.)?(?:github\.com\/)?(?=\w))?(.*?)"?$/is.exec(part);
+    return { part, term, excluded: !!minus, quoted: part.includes('"'), words: wordsOf(term) };
+  }).filter(each => each.words.length);
+}
+
+/** Words one letter away from this one, the most used first. A known name is no
+ *  typo, and neither is a number: another one is another CVE. A word that is in
+ *  use gives way only to those that are far more common. */
+async function alike(from, term) {
+  const word = term.toLowerCase();
+  if (!/^(?!cve\d+$)(?=\d*[a-z])[a-z0-9]{4,}$/.test(word) || Object.hasOwn(from.aliases, word) ||
+      Object.hasOwn(from.named, word) || !from.typos[word[0]]) return [];
+  const known = await piece(from, from.typos[word[0]], bytes => text(bytes).split('\n'));
+  const at = known.indexOf(word);
+  return known.slice(0, at < 0 ? known.length : at / 10).filter(other => withinOneEdit(word, other));
+}
+
+/** A query that finds nothing, with its typos put right: term after term gives way
+ *  to the word like it that most CVEs have together with the other terms. Empty
+ *  where none does. */
+async function respelled(from, asked, groups) {
+  const terms = asked.filter(each => !each.excluded);
+  const parts = new Map(asked.map(each => [each, each.part]));
+  const having = groups.map(each => each.worth);
+  const options = await Promise.all(terms.map(async ({ term, quoted }) => {
+    const words = quoted ? [] : (await alike(from, term)).slice(0, terms.length > 1 ? 4 : 1);
+    return Promise.all(words.map(async word => ({ word, ...await standing(from, 'words', word, `${word}\0`) })));
+  }));
+  options.forEach((words, at) => {
+    const others = having.filter((some, other) => other !== at && some.some(Boolean));
+    let most = 0;
+    for (const { word, marks } of words) {
+      const count = marks.filter((mark, cve) => mark && others.every(some => some[cve])).length;
+      if (count <= most) continue;
+      most = count;
+      having[at] = marks;
+      parts.set(terms[at], word);
+    }
+  });
+  const better = [...parts.values()].join(' ');
+  return better === asked.map(each => each.part).join(' ') ? '' : better;
+}
+
+/** What the filters let through, as a test. */
+async function filter(from, { kev, severity, source }) {
+  const read = kind => piece(from, from.columns[kind], bytes => bytes);
+  const [levels, origins] = await Promise.all([severity.size ? read('severity') : null, source.size ? read('source') : null]);
+  const wanted = SOURCES.reduce((bits, value, at) => source.has(value) ? bits | 1 << at : bits, 0);
+  // The known exploited lead the index, so their number says which they are.
+  return cve => (!kev || cve < from.exploited) && (!levels || severity.has(LEVELS[levels[cve]])) && (!origins || (origins[cve] & wanted) > 0);
+}
+
+/** One number for each CVE, by which an order goes before it asks for the match: all low bytes, then all high ones. */
+function column(from, kind) {
+  return piece(from, from.columns[kind], bytes => Uint16Array.from({ length: from.count }, (_, cve) => bytes[cve] | bytes[from.count + cve] << 8));
+}
+
+/** A term with all it stands for: "rce" is also "remote code execution". */
+async function group(from, { term }) {
+  const word = term.toLowerCase();
+  const [own, ...also] = await Promise.all([lookup(from, term),
+    ...(Object.hasOwn(from.aliases, word) ? from.aliases[word].map(each => phrase(from, wordsOf(each), true)) : [])]);
+  const worth = new Uint16Array(from.count);
+  for (const { marks } of [own, ...also]) {
+    for (let cve = 0; cve < worth.length; cve++) if (WORTH[marks[cve]] > worth[cve]) worth[cve] = WORTH[marks[cve]];
+  }
+  if (own.exact >= 0) worth[own.exact] = 1000;
+  return { ...own, worth };
+}
+
+// A CVE and what an order says about it, as one number, the best the highest.
+const RANKS = 1 << 20;
+const ranked = (value, cve) => value * RANKS + RANKS - 1 - cve;
+const cveAt = (found, place) => RANKS - 1 - found.order[found.order.length - 1 - place] % RANKS;
+
+/** The CVEs that a query and the filters leave, in the order asked for. */
+async function search(from, wanted, corrected = '') {
+  const asked = parse(corrected || wanted.query);
+  const terms = asked.filter(each => !each.excluded);
+  const words = terms.flatMap(each => each.words);
+  // "proxy shell" also finds proxyshell.
+  const name = terms.length > 1 && terms.length < 5 && terms.every(each => !each.quoted && /^[a-z0-9]+$/i.test(each.term)) ? words.join('') : '';
+  const nothing = !asked.length && wanted.query !== '';
+  const [groups, near, whole, excluded, passes, first] = await Promise.all([
+    Promise.all(terms.map(each => group(from, each))),
+    terms.length > 1 ? phrase(from, words, false) : null,
+    name ? lookup(from, name) : null,
+    Promise.all(asked.filter(each => each.excluded).map(each => lookup(from, each.term))),
+    filter(from, wanted),
+    wanted.sort === 'RELEVANCE' ? null : column(from, wanted.sort === 'NEWEST' ? 'day' : 'count')
+  ]);
+  const order = [];
+  const place = (cve, score, links) => order.push(ranked(first ? first[cve] * 2 ** 18 + score : score * 1000 + links, cve));
+  // A search for the name of a vulnerability starts with that CVE, whatever the records say.
+  const known = !excluded.length && Object.hasOwn(from.named, words.join('')) ? from.named[words.join('')] : undefined;
+  let matched = !words.length;
+  for (let cve = 0; cve < from.count && !nothing; cve++) {
+    let score = 0;
+    let inLinks = false;
+    for (let at = 0; at < groups.length; at++) {
+      const value = groups[at].worth[cve];
+      if (!value) {
+        score = 0;
+        inLinks = false;
+        break;
+      }
+      score += value;
+      if (value === 350 || value === 80) inLinks = true;
+    }
+    const asName = !whole ? 0 : whole.exact === cve ? 1000 : WORTH[whole.marks[cve]];
+    if (asName >= 350 && asName * terms.length > score) {
+      score = asName * terms.length;
+      inLinks = asName === 350;
+    }
+    if (terms.length && !score && cve !== known) continue;
+    matched = true;
+    if (!passes(cve) || excluded.some(each => each.marks[cve])) continue;
+    if (near && score) {
+      const mark = near.marks[cve];
+      score += (mark & NAME ? 400 : mark & TEXT ? 300 + early(mark) : mark & LINK ? 100 : 0) + (asName >= 350 ? 400 : 0);
+    }
+    // Among equal matches, several exploits that carry the name say more than one.
+    let links = 0;
+    if (inLinks) {
+      const having = (asName >= 350 ? [whole] : groups).map(each => each.links.get(cve) ?? (each.marks[cve] & LINK ? 1 : [])).reduce(sharedLinks);
+      links = Math.min(999, typeof having === 'number' ? having : having.length);
+    }
+    place(cve, score + (cve === known ? 100000 : 0), links);
+  }
+  if (!matched && !corrected) {
+    const better = await respelled(from, asked, groups);
+    const again = better ? await search(from, wanted, better) : null;
+    if (again?.matched) return again;
+  }
+  return { from, matched, corrected, order: Float64Array.from(order).sort(), pattern: pattern(from, terms, name) };
+}
+
+/** What a search's terms match in a text as it is written. */
+function pattern(from, terms, name) {
+  // Each with its letters and digits, by which the one that takes the most goes first, and then the one that is spelled out.
+  const spaced = words => [words.join('').length, 0, words.join('[^a-z0-9]+')];
+  const loose = whole => [whole.length, 0, [...whole].join('[-_.]*')];
+  const parts = terms.flatMap(({ term, quoted, words }) => {
+    const whole = words.join('');
+    const also = Object.hasOwn(from.aliases, term.toLowerCase()) ? from.aliases[term.toLowerCase()].map(each => spaced(wordsOf(each))) : [];
+    if (quoted || words.length > 1 && whole.length < 4) return [spaced(words), ...also];
+    if (alone(term, whole)) return [[whole.length, 0, `${whole}(?![a-z0-9])`], ...also];
+    return [[whole.length, term.length, term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')], ...(whole.length > 3 ? [loose(whole)] : []), ...also];
+  }).concat(name ? [loose(name)] : []).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  // The index reads \u0130 as an i, the flag does not.
+  const source = parts.map(part => part[2]).join('|').replace(/i/gi, '[i\u0130]');
+  return source ? new RegExp(`(^|[^a-z0-9])(?:${source})`, 'gi') : null;
+}
+
+/* ---- the rows ----------------------------------------------------------- */
+
+const parsed = html => Object.assign(document.createElement('template'), { innerHTML: html }).content;
+
+/** The rows of some of what was found, in its order. Several lie in one piece. */
+async function rowsOf(found, start, end) {
+  const { from } = found;
+  const cves = Array.from({ length: Math.max(0, Math.min(end, found.order.length) - start) }, (_, at) => cveAt(found, start + at));
+  const rows = await Promise.all(cves.map(async cve =>
+    (await piece(from, places(from, 'rows')[Math.floor(cve / from.each)], bytes => text(bytes).split(/(?=<article )/)))[cve % from.each]));
+  return [...parsed(rows.join('')).children];
+}
+
+const marks = globalThis.CSS?.highlights ? new Highlight() : null;
+if (marks) CSS.highlights.set('match', marks);
+
+/** Mark what the search matched. The marks lie over the text and change nothing in it. */
+function mark(rows, pattern) {
+  if (!marks || !pattern) return;
+  for (const part of rows.flatMap(row => [...row.querySelectorAll('.result-id a, .result-title, .result-desc, .poc-name a')])) {
+    const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walk.nextNode());) {
+      pattern.lastIndex = 0;
+      for (let match; (match = pattern.exec(node.data));) {
+        const end = match.index + match[0].length;
+        marks.add(new StaticRange({ startContainer: node, startOffset: match.index + match[1].length, endContainer: node, endOffset: end }));
+        // The end of one match can be the boundary the next one needs.
+        pattern.lastIndex = Math.max(end - 1, match.index + 1);
+      }
+    }
   }
 }
-window.addEventListener?.('resize', pruneExpanders);
-document.fonts?.ready.then(pruneExpanders);
 
-/** Replace a list's markup and leave the focus on the control that had it. A
- *  button that just added something hands it to the first thing it added. */
-function paint(element, html, added = false) {
-  const controls = () => [...element.querySelectorAll('a, button, summary')];
-  // Two CVEs can list the same exploit, and one CVE can land with two, so a
-  // control is known by the first links of its row too.
-  const name = control => [...control.closest('.result-row, .trend-row')?.querySelectorAll('a') || []].slice(0, 2).concat(control)
-    .map(part => part.getAttribute('href') || JSON.stringify((part.closest('details') || part).dataset)).join(' ');
-  const before = controls();
-  const at = before.indexOf(document.activeElement);
-  const held = at < 0 ? '' : name(before[at]);
-  element.innerHTML = html;
-  if (!held) return;
-  const after = controls();
-  const inPlace = after[at] && (added || name(after[at]) === held);
-  (inPlace ? after[at] : after.find(control => name(control) === held))?.focus({ preventScroll: true });
+/** Offer the full description only where it is cut. */
+function prune(rows) {
+  const cut = rows.map(row => row.querySelector('[data-full]')).filter(Boolean)
+    .map(button => [button, button.previousElementSibling])
+    .map(([button, text]) => [button, text.classList.contains('is-open') || text.scrollHeight > text.clientHeight + 1]);
+  for (const [button, needed] of cut) button.hidden = !needed;
 }
 
-function cveCount(count) {
-  return `${formatCount(count)} CVE${count === 1 ? '' : 's'}`;
+// toLocaleString() reads its tables on first use, for a tenth of a second on a phone.
+const amount = (count, unit) => `${String(count).replace(/\B(?=(?:\d{3})+$)/g, ',')} ${unit}${count === 1 ? '' : 's'}`;
+
+// What is on the page: what was found by which search, how many rows are drawn,
+// how many may be, and whether the next one gets the focus.
+let view = null;
+let following = null;
+
+function dress(rows) {
+  mark(rows, view.found.pattern);
+  prune(rows);
+  // The rest follows once the page has painted, unless another search comes first.
+  clearTimeout(following);
+  following = setTimeout(grow, 150);
 }
 
-function renderResults(added = false) {
-  const results = state.results;
-  // Late data repaints a search, never the one still being typed.
-  if (filterPending() || results.query !== state.query) return;
-  el.trending.hidden = true;
+function draw(found, rows, { limit = PAGE, focus = false } = {}) {
+  const count = found.order.length;
+  view = { found, turn, drawn: rows.length, limit, focus, growing: false };
+  marks?.clear();
+  delete root.dataset.waiting;
+  el.home.hidden = true;
   el.results.hidden = false;
-  // The live region is the only account of a search a screen reader gets.
-  el.status.textContent = results.open ? 'Loading'
-    : cveCount(results.length) + (results.corrected ? ` for ${results.corrected}` : '');
+  el.sort.hidden = !count;
+  report();
+  if (count) el.rows.replaceChildren(...rows);
+  else say(filtering() ? `No CVE${asked(' for ')} matches these filters.` : `No CVE with a public exploit${asked(' for ')}.`);
+  offer();
+  dress(rows);
 
-  if (!results.length) {
-    const query = state.query.length >= MIN_QUERY ? ` for ${escapeHTML(results.corrected || state.query)}` : '';
-    const filtered = hasActiveFilters();
-    const said = results.open ? `No exact match${query}${filtered ? ' with these filters' : ''}`
-      : `No CVE${filtered ? `${query} matches these filters` : ` with a public exploit${query}`}`;
-    el.results.innerHTML = `<p class="empty">${said}.</p>`;
+  function asked(before) {
+    return state.query.length >= MIN_QUERY ? before + (found.corrected || state.query) : '';
+  }
+}
+
+/** The only account of a search that a screen reader gets, so it is written only when it changes. */
+function report() {
+  const { order, corrected } = view.found;
+  const found = amount(order.length, 'CVE') + (corrected ? ` for ${corrected}` : '');
+  if (el.status.textContent !== found) el.status.textContent = found;
+}
+
+function say(sentence) {
+  el.rows.replaceChildren(Object.assign(document.createElement('p'), { className: 'empty', textContent: sentence }));
+}
+
+function offer() {
+  const left = view.found.order.length - view.limit;
+  el.more.hidden = left <= 0;
+  el.more.textContent = `${amount(left, 'CVE')} more`;
+}
+
+/** Leave the rows that are not drawn to the button. */
+function hold() {
+  if (!view || view.drawn >= view.limit) return;
+  view.limit = view.drawn;
+  offer();
+}
+
+/** More rows did not come: those on the page stay, and whoever asked for more is told. */
+function keep(place) {
+  place.turn = turn;
+  if (place.focus) el.status.textContent = 'Not available';
+  else report();
+  place.focus = false;
+  hold();
+}
+
+/** Draw the next rows, and so on to the last that is to be shown. */
+async function grow() {
+  const mine = view;
+  // Not once another search has begun, and not past what is to be shown.
+  const wanted = () => mine === view && mine?.turn === turn && mine.drawn < Math.min(mine.limit, mine.found.order.length);
+  if (!wanted() || mine.growing) return;
+  mine.growing = true;
+  try {
+    const rows = await rowsOf(mine.found, mine.drawn, Math.min(mine.limit, mine.drawn + STEP));
+    if (!wanted()) return;
+    mine.drawn += rows.length;
+    el.rows.append(...rows);
+    dress(rows);
+    report();
+    if (mine.focus) rows[0].querySelector('a').focus({ preventScroll: true });
+    mine.focus = false;
+  } catch (error) {
+    const again = error.gone && await renewed(mine.found.from).catch(() => false);
+    if (!wanted()) return;
+    // The files of an older build are gone: as many rows of the newer one take their place.
+    if (again) run(false, mine);
+    else keep(mine);
+  } finally {
+    mine.growing = false;
+  }
+}
+
+/* ---- the search as it goes ---------------------------------------------- */
+
+const filtering = () => state.kev || state.severity.size > 0 || state.source.size > 0;
+/** A query long enough to run, or a filter that runs without one. */
+const searching = () => state.query.length >= MIN_QUERY || filtering();
+
+let opening = null;
+/** The index, asked for once and again after a failure. */
+function opened() {
+  if (index) return Promise.resolve(index);
+  opening ||= directory().then(read => index = read).finally(() => { opening = null; });
+  return opening;
+}
+
+let renewing = null;
+/** Whether there is a newer index than the one a search used: after a deployment
+ *  the files of the old one are gone. The lists and counts of the page follow. */
+async function renewed(from) {
+  if (index !== from) return true;
+  renewing ||= directory(`?fresh=${Date.now()}`).finally(() => { renewing = null; });
+  const next = await renewing;
+  if (index !== from) return true;
+  if (next.version === from.version) return false;
+  index = next;
+  checked = 0;
+  recheck();
+  return true;
+}
+
+let turn = 0;
+let waiting = null;
+let failed = false;
+
+/** Search for what is asked now, and draw as much of it as the place a reader
+ *  has reached. An answer that a newer question overtook is dropped. */
+async function run(unsure = false, place = undefined) {
+  const mine = ++turn;
+  clearTimeout(waiting);
+  failed = false;
+  syncURL();
+  if (!searching()) {
+    view = null;
+    delete root.dataset.waiting;
+    el.results.hidden = true;
+    el.home.hidden = false;
+    el.status.textContent = '';
     return;
   }
-
-  const shown = results.slice(0, state.shown);
-  const remaining = results.length - shown.length;
-  const sorts = SORTS.map(([key, label]) =>
-    `<button type="button" data-sort="${key}" aria-pressed="${state.sort === key}">${label}</button>`).join('');
-  paint(el.results, `<div class="sort" role="group" aria-label="Order">${sorts}</div>` +
-    shown.map(resultRow).join('') +
-    (remaining > 0 ? `<button type="button" class="more" data-more-results>${cveCount(remaining)} more</button>` : ''), added);
-  pruneExpanders();
-}
-
-// Switch value to the trending_poc.json list it shows. RECENT is the old
-// newest-first value, still sent by cached pages.
-const TREND_LISTS = { LANDED: 'landed', TRENDING: 'items', RECENT: 'landed' };
-
-function trendRow(item, landed) {
-  const url = String(item.url || '');
-  const target = linkTarget(url);
-  const parsed = repoFromUrl(target);
-  const name = parsed ? `${parsed.owner}/${parsed.repo}` : bareLink(target);
-  // Several files of one repository can be listed; each needs its own name.
-  const words = item.about || (parsed && item.artifact ? item.name : '');
-  const about = words === name.slice(name.lastIndexOf('/') + 1) ? '' : words;
-  const entry = `<b>${escapeHTML(item.cve)}</b><span>${escapeHTML(item.title)}</span>`;
-  // The list flags the same catalogue the results do, so a row worth reading
-  // first is visible without opening it.
-  const exploited = item.kev === undefined ? Boolean(kev[item.cve]) : item.kev;
-  return `<div class="trend-row">${item.page ? `<a class="entry" href="${escapeHTML(item.page)}">${entry}</a>`
-    : `<span class="entry">${entry}</span>`}${scoreCell(item.cvss, exploited)}<span class="trend-poc">` +
-    `<a class="trend-name" href="${escapeHTML(url)}" target="_blank" rel="nofollow noopener"` +
-    `${archivedName(name, waybackCapture(url))}>${escapeHTML(name)}</a>` +
-    `${about ? `<span class="trend-about">${escapeHTML(about)}</span>` : ''}</span>` +
-    `<span class="trend-stars">${parsed ? starCell(item.stars) : ''}</span>` +
-    `${trendAge(landed ? item.released : item.pushed)}</div>`;
-}
-
-function renderTrending() {
-  el.results.hidden = true;
-  el.trending.hidden = false;
-  // Keep the build's rows if the optional feed is still loading or unavailable.
-  if (!indexMeta) return;
-
-  // Each list arrives ranked and is shown as published, as build_pages.py
-  // pre-renders it.
-  const list = TREND_LISTS[state.mode];
-  const landed = list === 'landed';
-  const rows = indexMeta[list].slice(0, TREND_ROWS);
-  const empty = landed ? 'No recent releases.' : 'No trending entries.';
-  paint(el.trendRows, rows.length
-    ? rows.map(item => trendRow(item, landed)).join('')
-    : `<div class="empty">${empty}</div>`);
-  if (el.trendDate) {
-    el.trendDate.textContent = landed ? 'Released' : 'Updated';
-    el.trendDate.title = landed ? 'First release (UTC)' : 'Latest artifact commit (UTC)';
-  }
-
-  document.querySelectorAll('.trend-controls .switch button').forEach(button => {
-    button.setAttribute('aria-pressed', String(TREND_LISTS[button.dataset.mode] === list));
-  });
-}
-
-function paintCounts() {
-  if (indexMeta) el.statPocs.textContent = formatCount(indexMeta.with_pocs);
-  if (kevFailed) el.statKev.textContent = '';
-  else if (!el.kevOnly.disabled) el.statKev.textContent = formatCount(Object.keys(kev).length);
-}
-
-/* ---- url state --------------------------------------------------------- */
-
-// A result was unlinkable: every search lived in memory, so nobody could cite
-// one and no crawler ever saw a second page. The query rides in ?q= now, which
-// is also the route the OpenSearch descriptor declares.
-function readURLState() {
-  const params = new URLSearchParams(location.search);
-  const query = (params.get('q') || '').trim();
-  if (query) {
-    state.query = query;
-    el.input.value = query;
-  }
-  if (params.get('kev') === '1') state.kevOnly = true;
-  const sort = (params.get('sort') || '').toUpperCase();
-  if (SORTS.some(([key]) => key === sort)) state.sort = sort;
-  const short = { severity: 'sev', source: 'src' };
-  for (const [kind, options] of Object.entries(FILTER_OPTIONS)) {
-    const wanted = (params.get(short[kind]) || '').toUpperCase().split(',')
-      .filter(value => options.some(([each]) => each === value));
-    if (wanted.length) state.filters[kind] = new Set(wanted);
+  // What is on the page stays while someone types. A filter would drop some of
+  // the rows, so they are out of sight at once, and keep their room.
+  if (unsure) root.dataset.waiting = '';
+  waiting = setTimeout(() => { if (mine === turn) el.status.textContent = 'Loading'; }, unsure ? 0 : 200);
+  const query = state.query.length < MIN_QUERY ? '' : state.query;
+  const wanted = { ...state, query, severity: new Set(state.severity), source: new Set(state.source) };
+  let from = null;
+  try {
+    from = await opened();
+    const found = await search(from, wanted);
+    const rows = await rowsOf(found, 0, place?.drawn || STEP);
+    if (mine === turn) draw(found, rows, place);
+  } catch (error) {
+    const again = mine === turn && error.gone && await renewed(from).catch(() => false);
+    if (mine !== turn) return;
+    if (again) return run(unsure, place);
+    console.warn(error.message);
+    if (place) return keep(place);
+    failed = true;
+    view = null;
+    delete root.dataset.waiting;
+    el.home.hidden = true;
+    el.results.hidden = false;
+    el.sort.hidden = el.more.hidden = true;
+    el.status.textContent = 'Not available';
+    say('The search could not be loaded. Every CVE is listed by year below.');
+  } finally {
+    if (mine === turn) clearTimeout(waiting);
   }
 }
 
-// replaceState, not pushState: typing a query should not bury the back button
-// under one history entry per keystroke.
+/** Try again what failed, once there is reason to hope. */
+function recover() {
+  if (failed && !document.hidden) run();
+}
+
+/* ---- the address -------------------------------------------------------- */
+
+// A search can be linked and kept. ?q= is also what the OpenSearch description names.
+const SHORT = { severity: 'sev', source: 'src' };
+
+function readURL() {
+  const asked = new URLSearchParams(location.search);
+  // The page has put the query into its field. What was typed since then counts.
+  state.query = el.search.value.trim();
+  state.kev = asked.get('kev') === '1';
+  const sort = (asked.get('sort') || '').toUpperCase();
+  if (SORTS.includes(sort)) state.sort = sort;
+  for (const [kind, short] of Object.entries(SHORT)) {
+    const values = new Set((asked.get(short) || '').toUpperCase().split(','));
+    for (const chip of chips(kind)) if (values.has(chip.value)) state[kind].add(chip.value);
+    if (state[kind].size === chips(kind).length) state[kind].clear();
+  }
+}
+
+// Typing should not bury the way back under one entry for each letter.
 let urlTimer = null;
 function syncURL() {
   clearTimeout(urlTimer);
   urlTimer = setTimeout(() => {
-    const params = new URLSearchParams();
-    if (state.query.length >= MIN_QUERY) params.set('q', state.query);
-    if (state.kevOnly) params.set('kev', '1');
-    if (state.sort !== 'RELEVANCE') params.set('sort', state.sort.toLowerCase());
-    const short = { severity: 'sev', source: 'src' };
-    for (const [kind, filter] of Object.entries(state.filters)) {
-      if (filter.size !== FILTER_OPTIONS[kind].length) {
-        params.set(short[kind], FILTER_OPTIONS[kind].map(([value]) => value).filter(value => filter.has(value)).join(','));
-      }
+    const asked = new URLSearchParams();
+    if (state.query.length >= MIN_QUERY) asked.set('q', state.query);
+    if (state.kev) asked.set('kev', '1');
+    if (state.sort !== 'RELEVANCE') asked.set('sort', state.sort.toLowerCase());
+    for (const [kind, short] of Object.entries(SHORT)) {
+      if (state[kind].size) asked.set(short, chips(kind).map(chip => chip.value).filter(value => state[kind].has(value)).join(','));
     }
-    const search = params.toString();
-    const next = search ? `${location.pathname}?${search}` : location.pathname;
+    const next = location.pathname + (asked.size ? `?${asked}` : '');
     if (next !== location.pathname + location.search) history.replaceState(null, '', next);
   }, 300);
 }
 
-function render() {
-  syncURL();
-  state.results = [];
-  const lacking = searching() ? Object.keys(OPTIONAL_FILES).filter(name => missingFiles.has(name)) : [];
-  el.notices.textContent = lacking.length ? `Not loaded: ${lacking.map(name => OPTIONAL_FILES[name]).join(', ')}` : '';
-  el.notices.hidden = !lacking.length;
-  if (!searching()) {
-    el.status.textContent = state.loadFailed && !state.ready ? 'Index unavailable' : '';
-    renderTrending();
-    return;
+/* ---- wiring ------------------------------------------------------------- */
+
+const chips = kind => [...document.querySelectorAll(`[data-filter="${kind}"]`)];
+
+function syncControls() {
+  for (const chip of document.querySelectorAll('[data-filter]')) {
+    const { filter } = chip.dataset;
+    chip.disabled = false;
+    chip.setAttribute('aria-pressed', String(filter === 'kev' ? state.kev : state[filter].has(chip.value)));
   }
-  if (!state.ready || filterPending()) {
-    el.results.hidden = false;
-    el.trending.hidden = true;
-    el.status.textContent = state.loadFailed ? 'Index unavailable' : 'Loading';
-    el.results.innerHTML = state.loadFailed
-      ? '<p class="empty">The index could not be loaded. Every CVE is listed by year below.</p>' : '';
-    return;
-  }
-  state.results = runSearch(state.query.length >= MIN_QUERY ? state.query : '');
-  state.results.query = state.query;
-  renderResults();
+  for (const button of el.sort.children) button.setAttribute('aria-pressed', String(button.value === state.sort));
+  el.clear.hidden = !filtering();
 }
 
-/* ---- wiring ------------------------------------------------------------ */
+function changed() {
+  syncControls();
+  run(true);
+}
 
-// A full pass over the index costs ~200ms, so one per keystroke makes typing
-// stutter. 160ms covers an ordinary typing cadence without the wait being felt;
-// clearing the field stays instant.
-let searchTimer = null;
-el.input.addEventListener('input', () => {
-  const next = el.input.value.trim();
+let typing = null;
+el.search.addEventListener('input', () => {
+  const next = el.search.value.trim();
   if (next === state.query) return;
   state.query = next;
-  state.shown = PAGE_SIZE;
-  clearTimeout(searchTimer);
-  if (next.length < MIN_QUERY) {
-    render();
-    return;
+  clearTimeout(typing);
+  // Clearing the field is instant, a letter waits for the next one.
+  if (next.length < MIN_QUERY) run();
+  else typing = setTimeout(run, 100);
+});
+el.search.form.addEventListener('submit', event => event.preventDefault());
+
+document.querySelector('.filters').addEventListener('click', event => {
+  const chip = event.target.closest('button');
+  if (!chip) return;
+  const { filter } = chip.dataset;
+  if (chip === el.clear) {
+    state.kev = false;
+    state.severity.clear();
+    state.source.clear();
+    el.search.focus({ preventScroll: true });
+  } else if (filter === 'kev') state.kev = !state.kev;
+  else {
+    if (!state[filter].delete(chip.value)) state[filter].add(chip.value);
+    // All of them is no filter.
+    if (state[filter].size === chips(filter).length) state[filter].clear();
   }
-  searchTimer = setTimeout(render, 160);
+  changed();
 });
 
-document.querySelector('.search').addEventListener('submit', event => event.preventDefault());
+el.sort.addEventListener('click', event => {
+  if (!event.target.value) return;
+  state.sort = event.target.value;
+  syncControls();
+  run();
+});
 
-// One chip per value, every one of them on the page. A full set is the idle
-// state and draws nothing lit, so the first click narrows to that value; later
-// clicks widen the set, and switching the last lit chip off is a clear.
-function renderFilterOptions() {
-  for (const [kind, options] of Object.entries(FILTER_OPTIONS)) {
-    el.filterChips[kind].innerHTML = options.map(([value, label]) =>
-      `<button type="button" class="filter" data-filter-kind="${kind}" data-filter-value="${value}" aria-pressed="false" disabled>` +
-      `${escapeHTML(label)}</button>`
-    ).join('');
-  }
-}
+el.more.addEventListener('click', () => {
+  view.limit += PAGE;
+  view.focus = true;
+  offer();
+  grow();
+});
 
-function enableFilter(kind) {
-  for (const chip of el.filterChips[kind].querySelectorAll('[data-filter-value]')) chip.disabled = false;
-}
+el.rows.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if ('full' in button.dataset) {
+    const open = button.previousElementSibling.classList.toggle('is-open');
+    button.textContent = open ? 'Show less' : 'Full description';
+  } else if ('rest' in button.dataset) toggle(button, restOf);
+  else if ('references' in button.dataset) toggle(button, referencesOf);
+});
 
-function syncSeverityAvailability() {
-  const available = cvssLoaded || ratingsLoaded;
-  for (const chip of el.filterChips.severity.querySelectorAll('[data-filter-value]')) chip.disabled = !available;
-  for (const [name, failed] of [['cvss', cvssFailed], ['nuclei', ratingsFailed]]) missingFiles[failed ? 'add' : 'delete'](name);
-}
-
-function toggleFilter(kind, value) {
-  const filter = state.filters[kind];
-  if (filter.size === FILTER_OPTIONS[kind].length) {
-    filter.clear();
-    filter.add(value);
-  } else if (!filter.has(value)) {
-    filter.add(value);
-  } else {
-    filter.delete(value);
-    if (!filter.size) for (const [each] of FILTER_OPTIONS[kind]) filter.add(each);
-  }
-}
-
-function syncFilterControls() {
-  for (const kind of Object.keys(FILTER_OPTIONS)) {
-    const filter = state.filters[kind];
-    const narrowed = filter.size !== FILTER_OPTIONS[kind].length;
-    for (const chip of el.filterChips[kind].querySelectorAll('[data-filter-value]')) {
-      chip.setAttribute('aria-pressed', String(narrowed && filter.has(chip.dataset.filterValue)));
+/** Show or hide what a button stands for. It is read the first time. */
+async function toggle(button, read) {
+  const row = button.closest('.result-row');
+  const asked = turn;
+  let part = row.querySelector(`#${button.getAttribute('aria-controls')}`);
+  if (!part) {
+    if (button.ariaBusy === 'true') return;
+    button.ariaBusy = 'true';
+    try {
+      part = await read(button, row);
+    } catch (error) {
+      // The CVE's own page has all of it, also when the files of this build are gone.
+      if (turn === asked) location.href = row.querySelector('.result-id a').href;
+      return;
+    } finally {
+      button.ariaBusy = null;
     }
+    part.id = `${row.querySelector('.result-id').textContent}-${read.name}`;
+    part.hidden = true;
+    button.setAttribute('aria-controls', part.id);
+    // Whoever has gone on to another search is left alone.
+    if (turn !== asked) return;
+    if (part.matches('[data-exploits]')) mark([part], view.found.pattern);
   }
-  el.kevOnly.setAttribute('aria-pressed', String(state.kevOnly));
-  el.clearFilters.hidden = !hasActiveFilters();
+  part.hidden = !part.hidden;
+  button.setAttribute('aria-expanded', String(!part.hidden));
+  // More exploits appear above their button.
+  if (!part.hidden && part.matches('[data-exploits]')) part.querySelector('a').focus({ preventScroll: true });
+  if (button.dataset.less) [button.dataset.less, button.textContent] = [button.textContent, button.dataset.less];
 }
 
-for (const kind of Object.keys(FILTER_OPTIONS)) {
-  el.filterChips[kind].addEventListener('click', event => {
-    const chip = event.target.closest('[data-filter-value]');
-    if (!chip || chip.disabled) return;
-    toggleFilter(kind, chip.dataset.filterValue);
-    state.shown = PAGE_SIZE;
-    syncFilterControls();
-    render();
-  });
+async function restOf(button) {
+  const part = document.createElement('div');
+  part.dataset.exploits = '';
+  part.append(parsed(await piece(view.found.from, button.dataset.rest.split('-').map(Number), text)));
+  button.before(part);
+  button.dataset.less = 'Show fewer';
+  return part;
 }
 
-el.kevOnly.addEventListener('click', () => {
-  state.kevOnly = !state.kevOnly;
-  state.shown = PAGE_SIZE;
-  syncFilterControls();
-  render();
-});
+/** The references as the CVE's page lists them. */
+async function referencesOf(button, row) {
+  const response = await fetch(row.querySelector('.result-id a').href, { signal: AbortSignal.timeout(PATIENCE) });
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const part = document.createElement('div');
+  part.append(...page.querySelector('#references').children);
+  part.querySelector('h2').remove();
+  button.closest('.result-meta').after(part);
+  return part;
+}
 
-el.clearFilters.addEventListener('click', () => {
-  state.kevOnly = false;
-  for (const [kind, filter] of Object.entries(state.filters)) {
-    filter.clear();
-    for (const [value] of FILTER_OPTIONS[kind]) filter.add(value);
-  }
-  state.shown = PAGE_SIZE;
-  syncFilterControls();
-  render();
+document.querySelector('.switch').addEventListener('click', event => {
+  const { list } = event.target.dataset;
+  if (!list) return;
+  for (const button of event.currentTarget.children) button.setAttribute('aria-pressed', String(button === event.target));
+  for (const each of el.home.querySelectorAll('[data-rows-of]')) each.hidden = each.dataset.rowsOf !== list;
 });
-
-renderFilterOptions();
-syncFilterControls();
 
 // Typing anywhere on the page means typing into the search field. The keystroke
 // is not swallowed: focusing during keydown lets the character land in the
 // field it just moved to, so the first letter is never lost.
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
-  if (document.activeElement === el.input) {
-    if (event.key === 'Escape') {
-      el.input.value = '';
-      el.input.dispatchEvent(new Event('input', { bubbles: true }));
-      el.input.blur();
-    }
-    return;
-  }
   const active = document.activeElement;
-  // Space on a saved-files disclosure toggles it, as on a button.
-  const editing = active && (active.isContentEditable
-    || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SUMMARY'].includes(active.tagName));
-  if (editing) return;
+  if (active === el.search) {
+    if (event.key === 'Escape') {
+      el.search.value = '';
+      el.search.dispatchEvent(new Event('input', { bubbles: true }));
+      el.search.blur();
+    }
+    return;
+  }
+  if (active?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SUMMARY'].includes(active?.tagName)) return;
   // A lone slash is the shortcut, so it focuses without typing itself.
-  if (event.key === '/') {
-    event.preventDefault();
-    el.input.focus();
-    return;
-  }
-  if (event.key.length !== 1 && event.key !== 'Backspace') return;
-  el.input.focus();
+  if (event.key === '/') event.preventDefault();
+  else if (event.key.length !== 1 && event.key !== 'Backspace') return;
+  el.search.focus();
 });
 
-// A pointer landing on the page is not a request to type, so the field is only
-// focused up front where a keyboard is the likely input, and never taken from
-// something the reader has reached already.
-if (document.activeElement === document.body && window.matchMedia('(min-width: 900px)').matches) el.input.focus({ preventScroll: true });
+// Who goes on to the years or the sources is not to see them pushed away by rows
+// that are still on their way. The button has those.
+document.addEventListener('click', event => { if (event.target.closest('a[href^="#"]')) hold(); });
 
-document.querySelector('.switch').addEventListener('click', event => {
-  const button = event.target.closest('button[data-mode]');
-  if (!button || !TREND_LISTS[button.dataset.mode]) return;
-  state.mode = button.dataset.mode;
-  renderTrending();
-});
+const pruneAll = () => prune([...el.rows.querySelectorAll('.result-row')]);
+window.addEventListener('resize', pruneAll);
+document.fonts.ready.then(pruneAll);
+window.addEventListener('online', recover);
 
-el.results.addEventListener('click', event => {
-  const sort = event.target.closest('[data-sort]');
-  if (sort) {
-    state.sort = sort.dataset.sort;
-    state.shown = PAGE_SIZE;
-    render();
-    return;
-  }
-  const desc = event.target.closest('[data-toggle-desc]');
-  const poc = event.target.closest('[data-toggle-poc]');
-  const advisory = event.target.closest('[data-toggle-advisory]');
-  const more = event.target.closest('[data-more-results]');
-  let added = false;
-  if (desc) {
-    const id = desc.dataset.toggleDesc;
-    state.descOpen.has(id) ? state.descOpen.delete(id) : state.descOpen.add(id);
-  } else if (poc) {
-    const id = poc.dataset.togglePoc;
-    added = !state.pocOpen.delete(id);
-    if (added) state.pocOpen.add(id);
-  } else if (advisory) {
-    const id = advisory.dataset.toggleAdvisory;
-    state.advisoryOpen.has(id) ? state.advisoryOpen.delete(id) : state.advisoryOpen.add(id);
-  } else if (more) {
-    state.shown += PAGE_SIZE;
-    added = true;
-  } else {
-    return;
-  }
-  renderResults(added);
-});
+/* ---- ages and new builds ------------------------------------------------- */
 
-// An open saved-files list stays open through the re-renders that late data
-// and other toggles cause. Toggle events do not bubble, so this listens early.
-function rememberSources(event) {
-  const box = event.target;
-  if (!box || typeof box.matches !== 'function' || !box.matches('details.sources')) return;
-  if (box.open) state.sourcesOpen.add(box.dataset.sources);
-  else state.sourcesOpen.delete(box.dataset.sources);
-}
-el.results.addEventListener('toggle', rememberSources, true);
-
-function beforeDeadline(promise, deadline, label, onTimeout = () => {}) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      onTimeout();
-      reject(new Error(`${label} timed out`));
-    }, Math.max(1, deadline - Date.now()));
-    Promise.resolve(promise).then(value => { clearTimeout(timer); resolve(value); },
-      error => { clearTimeout(timer); reject(error); });
-  });
+/** "3 hours ago". A source that gives days alone cannot tell the hours. */
+function ago(stamp, now = Date.now()) {
+  const days = stamp.length === 10;
+  const age = Math.max(0, now - Date.parse(stamp));
+  const [count, unit] = days ? [Math.floor(now / 864e5) - Math.floor(Date.parse(stamp) / 864e5), 'day']
+    : age < 36e5 ? [Math.floor(age / 6e4), 'minute'] : age < 864e5 ? [Math.floor(age / 36e5), 'hour'] : [Math.floor(age / 864e5), 'day'];
+  if (count < 1) return days ? 'today' : 'just now';
+  return `${amount(count, unit)} ago`;
 }
 
-async function loadJSON(url, options, expectedDigest = null, timeout = 120000) {
-  const deadline = Date.now() + timeout;
-  const controller = new AbortController();
-  const parent = options?.signal;
-  const abort = () => controller.abort();
-  if (parent?.aborted) abort();
-  else parent?.addEventListener('abort', abort, { once: true });
+function age() {
+  if (document.hidden) return;
+  for (const time of document.querySelectorAll('time')) {
+    const words = ago(time.dateTime);
+    if (time.textContent !== words) time.textContent = words;
+  }
+}
+
+let checked = Date.now();
+/** A page left open takes over a newer build: its lists and counts, and the index
+ *  for the next search. Both have to come from the same build. What a search has
+ *  found stays as it is under the eyes of its reader. */
+async function recheck() {
+  if (document.hidden || Date.now() - checked < RECHECK) return;
+  checked = Date.now();
   try {
-    const response = await beforeDeadline(fetch(url, { ...options, signal: controller.signal }),
-      deadline, url, abort);
-    if (!response.ok) throw new Error(`${url} (${response.status})`);
-    if (!expectedDigest) return await beforeDeadline(response.json(), deadline, url, abort);
-    if (!response.arrayBuffer || !globalThis.crypto?.subtle) throw new Error(`Cannot verify ${url}`);
-    const bytes = await beforeDeadline(response.arrayBuffer(), deadline, url, abort);
-    const hash = await beforeDeadline(crypto.subtle.digest('SHA-256', bytes), deadline, url, abort);
-    const actual = [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-    if (actual !== expectedDigest) throw new Error(`Publication mismatch: ${url}`);
-    return JSON.parse(new TextDecoder().decode(bytes));
-  } finally {
-    parent?.removeEventListener('abort', abort);
-  }
-}
-
-function validMetadata(name, data) {
-  for (const value of Object.values(data)) {
-    if (name === 'repo_meta.json' && (!Array.isArray(value) || value.length !== 2 ||
-        (value[0] != null && (!Number.isInteger(value[0]) || value[0] < 0)) ||
-        (value[1] != null && typeof value[1] !== 'string'))) return false;
-    if (name === 'cvss.json' && (!Array.isArray(value) || value.some(row =>
-        !Array.isArray(row) || row.length < 3 || typeof row[0] !== 'string' ||
-        !Number.isFinite(row[1]) || row[1] < 0 || row[1] > 10 ||
-        typeof row[2] !== 'string' ||
-        row.slice(3, 6).some(part => part != null && typeof part !== 'string')))) return false;
-    if (name === 'advisories.json' && (!Array.isArray(value) || value.some(row =>
-        !Array.isArray(row) || !publicLink(row[0]) || !Array.isArray(row[1]) ||
-        row[1].some(tag => typeof tag !== 'string')))) return false;
-    if (name === 'nuclei.json' && (!value || typeof value !== 'object' || Array.isArray(value) ||
-        (value.severity != null && typeof value.severity !== 'string') ||
-        (value.cvss != null && (!Number.isFinite(value.cvss) || value.cvss < 0 || value.cvss > 10)) ||
-        (value.cvss_vector != null && typeof value.cvss_vector !== 'string'))) return false;
-    if (name === 'kev.json' && (!Array.isArray(value) || value.length !== 2 ||
-        typeof value[0] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value[0]) ||
-        utcDay(value[0]) !== value[0] ||
-        ![0, 1, false, true].includes(value[1]))) return false;
-    if (name === 'epss.json' && (!Array.isArray(value) || value.length !== 2 ||
-        value.some(number => !Number.isFinite(number) || number < 0 || number > 1))) return false;
-  }
-  return true;
-}
-
-async function loadMetadata(url, options = { cache: 'no-cache' }, expectedDigest = null, timeout = 120000) {
-  const data = await loadJSON(url, options, expectedDigest, timeout);
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`Invalid metadata: ${url}`);
-  if (!validMetadata(url.split('?')[0].slice(1), data)) throw new Error(`Invalid metadata: ${url}`);
-  return data;
-}
-
-function fileMissing(name, error) {
-  console.warn(error.message);
-  if (dataEpoch) return;
-  missingFiles.add(name);
-  syncSeverityAvailability();
-  syncFilterControls();
-  render();
-}
-
-// Snapshot links are display-only enrichment. They land whenever they arrive,
-// never hold up the index or reorder a result, and a failed or malformed
-// download keeps the snapshots already shown.
-let archiveLoadedEpoch = -1;
-let archivePendingEpoch = -1;
-function checkedArchiveRow(url, row) {
-  if (!linkHost(url) || !row || typeof row !== 'object' || Array.isArray(row)) return null;
-  const hasPage = 'url' in row || 'timestamp' in row;
-  const cvesValid = !('cves' in row) ||
-    (Array.isArray(row.cves) && row.cves.every(cve => typeof cve === 'string'));
-  let pageValid = false;
-  if (hasPage) {
-    const capture = waybackCapture(row.url);
-    const identity = snapshotPageIdentity(url);
-    pageValid = !!capture && capture.stamp === row.timestamp && !!identity &&
-      snapshotPageIdentity(capture.original) === identity && cvesValid;
-  }
-  const filesPresent = 'files' in row;
-  const files = Array.isArray(row.files)
-    ? row.files.filter(file => {
-      const capture = waybackCapture(file?.url);
-      const original = typeof file?.original === 'string' ? file.original : '';
-      return !!capture && capture.stamp === file.timestamp &&
-        linkHost(original) === linkHost(capture.original) &&
-        linkPath(original) === linkPath(capture.original) && !!sourceFile(linkTarget(url), original) &&
-        (!('cves' in file) || (Array.isArray(file.cves) && file.cves.every(cve => typeof cve === 'string')));
-    }) : [];
-  if (!pageValid && !files.length) return null;
-  const complete = (!hasPage || pageValid) && cvesValid &&
-    (!filesPresent || (Array.isArray(row.files) && files.length === row.files.length));
-  if (complete) return { row, complete };
-  const kept = { ...row };
-  if (!pageValid) {
-    delete kept.url;
-    delete kept.timestamp;
-    delete kept.cves;
-  }
-  if (filesPresent) {
-    if (Array.isArray(row.files)) kept.files = files;
-    else delete kept.files;
-  }
-  return { row: kept, complete };
-}
-
-function sameArchiveCves(left, right) {
-  const leftHas = Object.prototype.hasOwnProperty.call(left, 'cves');
-  const rightHas = Object.prototype.hasOwnProperty.call(right, 'cves');
-  if (leftHas !== rightHas) return false;
-  if (!leftHas) return true;
-  if (!Array.isArray(left.cves) || !Array.isArray(right.cves) ||
-      !left.cves.every(cve => typeof cve === 'string') ||
-      !right.cves.every(cve => typeof cve === 'string')) return false;
-  const leftCves = new Set(left.cves);
-  const rightCves = new Set(right.cves);
-  return leftCves.size === rightCves.size && [...leftCves].every(cve => rightCves.has(cve));
-}
-
-function archiveFileScope(file) {
-  return JSON.stringify([file.original, 'cves' in file ? [...new Set(file.cves)].sort() : null]);
-}
-
-function checkedArchivePayload(data, previous) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-  const rows = {};
-  let complete = true;
-  for (const [url, row] of Object.entries(data)) {
-    if (!linkHost(url)) return null;
-    const checked = checkedArchiveRow(url, row);
-    if (checked?.complete) rows[url] = checked.row;
-    else {
-      const prior = checkedArchiveRow(url, previous[url])?.row;
-      if (prior) {
-        const replacement = row && typeof row === 'object' && !Array.isArray(row) ? row : {};
-        const kept = { ...(checked?.row || {}) };
-        const filesOnlyReplacement = 'files' in replacement &&
-          !('url' in replacement) && !('timestamp' in replacement);
-        const pageScopeUnchanged = !filesOnlyReplacement &&
-          (!('cves' in replacement) || sameArchiveCves(replacement, prior));
-        if (!kept.url && prior.url && pageScopeUnchanged) {
-          kept.url = prior.url;
-          kept.timestamp = prior.timestamp;
-          if ('cves' in prior) kept.cves = prior.cves;
-        }
-        const validFiles = kept.files || [];
-        const validScopes = new Set(validFiles.map(archiveFileScope));
-        const priorFiles = !('files' in replacement) ? (pageScopeUnchanged ? prior.files || [] : [])
-          : Array.isArray(replacement.files) ? (prior.files || []).filter(file => replacement.files.some(next =>
-            next && next.original === file.original && sameArchiveCves(next, file)) &&
-            !validScopes.has(archiveFileScope(file))) : [];
-        if (validFiles.length || priorFiles.length) {
-          const files = new Map();
-          for (const file of [...validFiles, ...priorFiles]) {
-            const scope = archiveFileScope(file);
-            const existing = files.get(scope);
-            if (!existing || file.timestamp > existing.timestamp) files.set(scope, file);
-          }
-          kept.files = [...files.values()];
-        }
-        if (checkedArchiveRow(url, kept)?.row) rows[url] = kept;
-        complete = false;  // Retry a rejected replacement without reviving removed CVE scope.
-      } else if (checked?.row) {
-        rows[url] = checked.row;
-        complete = false;
-      }
+    const next = await directory(`?fresh=${checked}`);
+    if (next.built === el.refreshed.dataset.built) return;
+    const response = await fetch(`/?fresh=${checked}`, { cache: 'no-store', signal: AbortSignal.timeout(PATIENCE) });
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    if (page.querySelector('[data-refreshed]')?.dataset.built !== next.built) return;
+    for (const part of document.querySelectorAll('[data-fresh]')) {
+      const held = part.contains(document.activeElement) && document.activeElement.getAttribute('href');
+      part.replaceChildren(...page.querySelector(`[data-fresh="${part.dataset.fresh}"]`).childNodes);
+      if (held) [...part.querySelectorAll('a')].find(link => link.getAttribute('href') === held)?.focus({ preventScroll: true });
     }
-  }
-  return { rows, complete };
-}
-function landArchives(request, epoch) {
-  archivePendingEpoch = epoch;
-  return request.then(data => {
-    if (dataEpoch !== epoch) return;
-    const checked = checkedArchivePayload(data, archives);
-    if (!checked) throw new Error('Malformed archive index');
-    archives = checked.rows;
-    archiveLoadedEpoch = checked.complete ? epoch : -1;
-    if (state.ready && searching()) renderResults();
-  }).catch(err => console.warn(`Archive snapshots unavailable: ${err.message}`))
-    .finally(() => { if (archivePendingEpoch === epoch) archivePendingEpoch = -1; });
-}
-
-const BUILD_FILES = ['CVE_list.json', 'repo_meta.json', 'cvss.json', 'advisories.json',
-  'nuclei.json', 'kev.json', 'epss.json', 'archives.json'];
-
-function timestampMicros(value) {
-  const match = typeof value === 'string' &&
-    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:\d{2})$/.exec(value);
-  if (!match) return null;
-  const [, yearText, monthText, dayText, hourText, minuteText, secondText, fraction = '', zone] = match;
-  const [year, month, day, hour, minute, second] =
-    [yearText, monthText, dayText, hourText, minuteText, secondText].map(Number);
-  const date = new Date(0);
-  date.setUTCFullYear(year, month - 1, day);
-  date.setUTCHours(hour, minute, second, 0);
-  if (!year || Number.isNaN(date.getTime()) || date.getUTCFullYear() !== year ||
-      date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day ||
-      date.getUTCHours() !== hour || date.getUTCMinutes() !== minute || date.getUTCSeconds() !== second) return null;
-  let offset = 0;
-  if (zone !== 'Z') {
-    const hours = Number(zone.slice(1, 3));
-    const minutes = Number(zone.slice(4, 6));
-    if (hours > 23 || minutes > 59) return null;
-    offset = (zone[0] === '+' ? 1 : -1) * (hours * 60 + minutes);
-  }
-  return BigInt(date.getTime()) * 1000n + BigInt(fraction.padEnd(6, '0') || 0) -
-    BigInt(offset) * 60000000n;
-}
-
-function validBuildFeed(feed) {
-  const generated = timestampMicros(feed?.generated);
-  const refreshed = feed?.refreshed == null ? null : timestampMicros(feed.refreshed);
-  if (generated === null || (feed?.refreshed != null && refreshed === null) ||
-      (refreshed !== null && refreshed > generated)) return false;
-  if (feed.files !== undefined && (!feed.files || typeof feed.files !== 'object' ||
-      Array.isArray(feed.files) || Object.keys(feed.files).length !== BUILD_FILES.length ||
-      BUILD_FILES.some(file => !/^[0-9a-f]{64}$/.test(feed.files[file] || '')))) return false;
-  for (const list of [feed.items, feed.landed]) {
-    if (!Array.isArray(list) || list.some(row => !row || typeof row !== 'object' || Array.isArray(row) ||
-        typeof row.cve !== 'string' || !/^CVE-\d{4}-\d{4,}$/.test(row.cve) ||
-        !publicLink(row.url) ||
-        (row.page != null && row.page !== `/${row.cve}`) ||
-        (row.kev !== undefined && typeof row.kev !== 'boolean') ||
-        ['name', 'desc', 'title', 'about', 'source', 'released', 'pushed'].some(field =>
-          row[field] != null && typeof row[field] !== 'string') ||
-        (row.stars != null && (!Number.isInteger(row.stars) || row.stars < 0)) ||
-        (row.cvss != null && (!Number.isFinite(row.cvss) || row.cvss < 0 || row.cvss > 10)) ||
-        (row.artifact !== undefined && typeof row.artifact !== 'boolean') ||
-        (row.score !== undefined && (!Number.isFinite(row.score) || row.score < 0)))) return false;
-  }
-  return true;
-}
-
-function feedIdentity(feed) {
-  return JSON.stringify([feed.generated, feed.refreshed || null, feed.total_cves, feed.with_pocs,
-    feed.items, feed.landed, feed.files || null]);
-}
-
-function trustedBuildTime(feed) {
-  const time = timestampMicros(feed?.generated);
-  return time !== null && time <= BigInt(Date.now()) * 1000n ? time : null;
-}
-
-async function loadHomepageFeed(query = '', expectedDigest = null, signal = null) {
-  const feed = await loadJSON(`/trending_poc.json${query}`, { cache: 'no-store', signal }, expectedDigest, 30000);
-  if (!Array.isArray(feed?.landed) || !Array.isArray(feed.items) ||
-      !Number.isInteger(feed.with_pocs) || !Number.isInteger(feed.total_cves) ||
-      feed.with_pocs < 0 || feed.total_cves < feed.with_pocs ||
-      !validBuildFeed(feed)) {
-    throw new Error('Incomplete homepage feed');
-  }
-  if (requireDigests && !feed.files) throw new Error('Homepage feed lost verified file digests');
-  if (feed.files) requireDigests = true;
-  return feed;
-}
-
-function paintRefreshTime(meta) {
-  const now = Date.now();
-  const builtStamp = timestampMicros(meta.generated);
-  const fullStamp = meta.refreshed ? timestampMicros(meta.refreshed) : null;
-  const built = builtStamp === null ? null : new Date(Number(builtStamp / 1000n));
-  const full = fullStamp === null ? null : new Date(Number(fullStamp / 1000n));
-  const age = (time, stamp) => {
-    if (!time || stamp > BigInt(now) * 1000n) return 'unknown';
-    const minutes = Math.round((now - time.getTime()) / 60000);
-    const count = minutes < 60 ? minutes : Math.round(minutes / 60);
-    const unit = minutes < 60 ? 'minute' : 'hour';
-    return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
-  };
-  const utc = time => time ? `${time.toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'unknown';
-  el.refreshed.textContent = full ? `index refreshed ${age(full, fullStamp)}`
-    : `index built ${age(built, builtStamp)}`;
-  el.refreshed.title = full ? `Index refreshed ${utc(full)}\nIndex built ${utc(built)}`
-    : `Index built ${utc(built)}`;
-}
-
-const DATA_REFRESH_MS = 5 * 60 * 1000;
-let lastDataCheck = Date.now();
-let refreshingData = false;
-
-function verifyHomepageRows(feed, entries, nextKev) {
-  const ids = new Set(entries.map(entry => entry.cve));
-  if (ids.size !== feed.with_pocs || entries.length !== feed.with_pocs) throw new Error('Incomplete CVE index');
-  for (const row of [...feed.items, ...feed.landed]) {
-    if (!ids.has(row.cve)) throw new Error('Homepage row missing from CVE index');
-    if (nextKev && row.kev !== undefined && Boolean(nextKev[row.cve]) !== row.kev) {
-      throw new Error('Homepage KEV badge disagrees with index');
-    }
+    el.refreshed.dataset.built = next.built;
+    age();
+    if (next.version !== index?.version) index = next;
+  } catch (error) {
+    console.warn(error.message);
   }
 }
 
-function renderYears() {
-  if (!el.years) return;
-  const counts = {};
-  for (const { cve } of dataset) counts[cve.slice(4, 8)] = (counts[cve.slice(4, 8)] || 0) + 1;
-  paint(el.years, Object.keys(counts).sort().reverse().map(year =>
-    `<a href="/${year}">${year} <span>${formatCount(counts[year])}</span></a>`).join(''));
+for (const [target, name] of [[document, 'visibilitychange'], [window, 'focus']]) {
+  target.addEventListener(name, () => { age(); recover(); recheck(); });
 }
+setInterval(() => { age(); recheck(); }, 60000);
 
-function saveRefreshState() {
-  const texts = [el.status, el.notices, el.statPocs, el.statKev, el.refreshed, el.trendDate]
-    .filter(Boolean).map(element => [element, element.textContent]);
-  const html = [el.results, el.trendRows, el.years].filter(Boolean)
-    .map(element => [element, element.innerHTML]);
-  const flags = [el.results, el.trending, el.notices, el.clearFilters]
-    .filter(Boolean).map(element => [element, element.hidden]);
-  const controls = [el.kevOnly, ...document.querySelectorAll('.trend-controls .switch button'),
-    ...el.filterChips.severity.querySelectorAll('[data-filter-value]'),
-    ...el.filterChips.source.querySelectorAll('[data-filter-value]')]
-    .map(element => [element, element.disabled, element.getAttribute?.('aria-pressed')]);
-  const previous = { dataset, repoMeta, metadata, ratings, kev, epss, indexMeta, dataEpoch,
-    severityEpoch, kevLoaded, cvssLoaded, ratingsLoaded, kevFailed, cvssFailed, ratingsFailed,
-    loadedDigests: new Map(loadedDigests),
-    results: state.results,
-    ready: state.ready, loadFailed: state.loadFailed, missing: [...missingFiles],
-    wordIndex: { ...wordIndex }, yieldNext, texts, html, flags, controls,
-    footerTitle: el.refreshed.title, trendTitle: el.trendDate?.title };
-  return () => {
-    ({ dataset, repoMeta, metadata, ratings, kev, epss, indexMeta, dataEpoch,
-      severityEpoch, kevLoaded, cvssLoaded, ratingsLoaded, kevFailed, cvssFailed,
-      ratingsFailed, yieldNext } = previous);
-    loadedDigests.clear();
-    for (const [name, digest] of previous.loadedDigests) loadedDigests.set(name, digest);
-    Object.assign(wordIndex, previous.wordIndex);
-    state.results = previous.results;
-    state.ready = previous.ready;
-    state.loadFailed = previous.loadFailed;
-    missingFiles.clear();
-    for (const name of previous.missing) missingFiles.add(name);
-    for (const [element, value] of previous.html) element.innerHTML = value;
-    for (const [element, value] of previous.texts) element.textContent = value;
-    for (const [element, value] of previous.flags) element.hidden = value;
-    for (const [element, disabled, pressed] of previous.controls) {
-      element.disabled = disabled;
-      if (pressed != null) element.setAttribute('aria-pressed', pressed);
-    }
-    el.refreshed.title = previous.footerTitle;
-    if (el.trendDate) el.trendDate.title = previous.trendTitle;
-  };
-}
-
-async function retryEnrichment(feed, controller) {
-  const names = Object.keys(OPTIONAL_FILES).filter(name =>
-    (name === 'kev' && !kevLoaded) || (name === 'cvss' && !cvssLoaded) ||
-    (name === 'nuclei' && !ratingsLoaded) || missingFiles.has(name));
-  const version = encodeURIComponent(feed.generated);
-  const settled = await Promise.allSettled(names.map(name => loadMetadata(
-    `/${name}.json?v=${version}`, { cache: 'no-store', signal: controller.signal },
-    feed.files?.[`${name}.json`], 120000)));
-  const current = await loadHomepageFeed(`?refresh=${Date.now()}`, null, controller.signal);
-  if (feedIdentity(current) !== feedIdentity(feed)) throw new Error('Publication changed during enrichment retry');
-  const restore = saveRefreshState();
-  const ranked = dataset.map(entry => entry._ranked);
-  try {
-    for (let index = 0; index < names.length; index++) {
-      const name = names[index], result = settled[index];
-      if (result.status !== 'fulfilled') {
-        missingFiles.add(name);
-        if (name === 'kev') kevFailed = true;
-        if (name === 'cvss') cvssFailed = true;
-        if (name === 'nuclei') ratingsFailed = true;
-        continue;
-      }
-      missingFiles.delete(name);
-      const value = result.value;
-      if (name === 'kev') {
-        try {
-          verifyHomepageRows(feed, dataset, value);
-        } catch (err) {
-          missingFiles.add(name);
-          kevFailed = true;
-          continue;
-        }
-      }
-      if (feed.files?.[`${name}.json`]) loadedDigests.set(name, feed.files[`${name}.json`]);
-      if (name === 'kev') { kev = value; kevLoaded = true; kevFailed = false; }
-      if (name === 'cvss' || name === 'advisories') {
-        const next = {};
-        for (const [id, row] of Object.entries(metadata)) next[id] = { ...row };
-        for (const row of Object.values(next)) delete row[name];
-        for (const [id, rows] of Object.entries(value)) (next[id] || (next[id] = {}))[name] = rows;
-        metadata = next;
-        if (name === 'cvss') { cvssLoaded = true; cvssFailed = false; severityEpoch += 1; }
-      }
-      if (name === 'nuclei') { ratings = value; ratingsLoaded = true; ratingsFailed = false; severityEpoch += 1; }
-      if (name === 'repo_meta') {
-        repoMeta = value;
-        for (const entry of dataset) entry._ranked = null;
-      }
-      if (name === 'epss') epss = value;
-    }
-    syncSeverityAvailability();
-    el.kevOnly.disabled = !kevLoaded;
-    syncFilterControls();
-    paintCounts();
-    paintRefreshTime(feed);
-    render();
-  } catch (err) {
-    restore();
-    severityEpoch += 1;
-    dataset.forEach((entry, index) => { entry._ranked = ranked[index]; });
-    throw err;
-  }
-  if (archiveLoadedEpoch !== dataEpoch && archivePendingEpoch !== dataEpoch) {
-    landArchives(loadJSON(`/archives.json?v=${version}`, { cache: 'no-store' },
-      feed.files?.['archives.json'], 45000), dataEpoch);
-  }
-  return false;
-}
-
-async function refreshData(force = false) {
-  if (refreshingData || (!state.ready && !state.loadFailed)) return false;
-  if (document.hidden) {
-    if (force) lastDataCheck = 0;
-    return false;
-  }
-  if (!force && Date.now() - lastDataCheck < DATA_REFRESH_MS) return false;
-  refreshingData = true;
-  lastDataCheck = Date.now();
-  let restore = null;
-  const controller = new AbortController();
-  try {
-    const feed = await loadHomepageFeed(`?refresh=${lastDataCheck}`, null, controller.signal);
-    const baseline = [trustedBuildTime(staticBuild), trustedBuildTime(indexMeta)]
-      .filter(time => time !== null).reduce((a, b) => a > b ? a : b, 0n);
-    const feedTime = trustedBuildTime(feed);
-    if (feedTime === null || feedTime < baseline) throw new Error('Stale or future site build');
-    if (indexMeta && feedIdentity(feed) === feedIdentity(indexMeta) && state.ready) {
-      if (kevLoaded && cvssLoaded && ratingsLoaded && !missingFiles.size) {
-        paintRefreshTime(indexMeta);
-        if (archiveLoadedEpoch !== dataEpoch && archivePendingEpoch !== dataEpoch) {
-          landArchives(loadJSON(`/archives.json?v=${encodeURIComponent(feed.generated)}`, { cache: 'no-store' },
-            feed.files?.['archives.json'], 45000), dataEpoch);
-        }
-        return false;
-      }
-      return await retryEnrichment(feed, controller);
-    }
-    const version = encodeURIComponent(feed.generated);
-    const cold = !indexMeta && (!state.ready || Boolean(feed.files));
-    const names = ['repo_meta', 'cvss', 'advisories', 'nuclei', 'kev', 'epss'];
-    const requests = [
-      loadJSON(`/CVE_list.json?v=${version}`, { cache: 'no-store', signal: controller.signal },
-        feed.files?.['CVE_list.json']),
-      ...names.map(name => loadMetadata(`/${name}.json?v=${version}`,
-        { cache: 'no-store', signal: controller.signal }, feed.files?.[`${name}.json`], cold ? 15000 : 120000))
-    ];
-    const optional = cold ? Promise.allSettled(requests.slice(1)) : null;
-    const entries = cold ? await requests[0] : null;
-    if (cold && (!Array.isArray(entries) || entries.length !== feed.with_pocs)) {
-      throw new Error('Incomplete index refresh');
-    }
-    const prepared = cold ? prepareDataset(entries) : null;
-    const settled = cold ? await optional
-      : (await Promise.all(requests)).slice(1).map(value => ({ status: 'fulfilled', value }));
-    const loadedEntries = await requests[0];
-    if (!Array.isArray(loadedEntries) || loadedEntries.length !== feed.with_pocs) {
-      throw new Error('Incomplete index refresh');
-    }
-    const current = await loadHomepageFeed(`?refresh=${Date.now()}`, null, controller.signal);
-    if (feedIdentity(current) !== feedIdentity(feed)) throw new Error('Publication changed during refresh');
-    const nextDataset = prepared || prepareDataset(loadedEntries);
-    const final = await loadHomepageFeed(`?refresh=${Date.now()}`, null, controller.signal);
-    if (feedIdentity(final) !== feedIdentity(feed)) throw new Error('Publication changed during refresh');
-    const latestBaseline = [trustedBuildTime(staticBuild), trustedBuildTime(indexMeta)]
-      .filter(time => time !== null).reduce((a, b) => a > b ? a : b, 0n);
-    if (trustedBuildTime(feed) === null || feedTime < latestBaseline) throw new Error('Stale or future site build');
-    // Nothing is awaited from here on, so a first request that has landed by now counts.
-    if (cold) {
-      for (let index = 0; index < names.length; index++) {
-        if (settled[index].status === 'fulfilled') continue;
-        const name = names[index];
-        const digest = feed.files?.[`${name}.json`];
-        if (!digest || loadedDigests.get(name) !== digest) continue;
-        let value;
-        if (name === 'cvss' || name === 'advisories') {
-          value = Object.fromEntries(Object.entries(metadata).filter(([, row]) => name in row)
-            .map(([id, row]) => [id, row[name]]));
-        } else {
-          value = { kev, nuclei: ratings, repo_meta: repoMeta, epss }[name];
-        }
-        if (name === 'kev') {
-          try { verifyHomepageRows(feed, entries, value); }
-          catch (_) { continue; }
-        }
-        settled[index] = { status: 'fulfilled', value };
-      }
-    }
-    const failed = new Set(names.filter((_, index) => settled[index].status !== 'fulfilled'));
-    const [repositories, scores, advisories, templates, exploited, probabilities] =
-      settled.map(result => result.status === 'fulfilled' ? result.value : {});
-    const nextMetadata = {};
-    for (const [id, rows] of Object.entries(scores)) (nextMetadata[id] || (nextMetadata[id] = {})).cvss = rows;
-    for (const [id, rows] of Object.entries(advisories)) (nextMetadata[id] || (nextMetadata[id] = {})).advisories = rows;
-    verifyHomepageRows(feed, nextDataset, failed.has('kev') ? null : exploited);
-    restore = saveRefreshState();
-    dataset = nextDataset;
-    dataEpoch += 1;
-    repoMeta = repositories;
-    metadata = nextMetadata;
-    ratings = templates;
-    kev = exploited;
-    epss = probabilities;
-    indexMeta = feed;
-    severityEpoch += 1;
-    state.results = [];
-    state.ready = true;
-    state.loadFailed = false;
-    kevLoaded = !failed.has('kev');
-    cvssLoaded = !failed.has('cvss');
-    ratingsLoaded = !failed.has('nuclei');
-    kevFailed = failed.has('kev');
-    cvssFailed = failed.has('cvss');
-    ratingsFailed = failed.has('nuclei');
-    loadedDigests.clear();
-    for (const name of names) {
-      if (!failed.has(name) && feed.files?.[`${name}.json`]) loadedDigests.set(name, feed.files[`${name}.json`]);
-    }
-    missingFiles.clear();
-    for (const name of failed) missingFiles.add(name);
-    syncSeverityAvailability();
-    wordIndex.ready = false;
-    wordIndex.words = null;
-    enableFilter('source');
-    el.kevOnly.disabled = !kevLoaded;
-    syncFilterControls();
-    document.querySelectorAll('.trend-controls .switch button').forEach(button => { button.disabled = false; });
-    paintCounts();
-    paintRefreshTime(feed);
-    renderYears();
-    render();
-    yieldNext = null;
-    buildWordIndex();
-    restore = null;
-    landArchives(loadJSON(`/archives.json?v=${encodeURIComponent(feed.generated)}`, { cache: 'no-store' },
-      feed.files?.['archives.json'], 45000), dataEpoch);
-    return true;
-  } catch (err) {
-    controller.abort();
-    if (restore) restore();
-    console.warn(`Index refresh deferred: ${err.message}`);
-    if (indexMeta) paintRefreshTime(indexMeta);
-    lastDataCheck = 0;
-    return false;
-  } finally {
-    refreshingData = false;
-  }
-}
-
-async function checkForUpdates() {
-  await refreshData();
-  setTimeout(checkForUpdates, DATA_REFRESH_MS);
-}
-setTimeout(checkForUpdates, DATA_REFRESH_MS);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshData(); });
-window.addEventListener?.('focus', () => { refreshData(); });
-
-(async () => {
-  readURLState();
-  syncFilterControls();
-  render();
-
-  let startupFeed = null;
-  let startupFeedFailed = false;
-  const completeStartupFeed = () => {
-    if (dataEpoch || !startupFeed || !state.ready || (!kevLoaded && !kevFailed)) return;
-    const meta = startupFeed;
-    startupFeed = null;
-    let restore = null;
-    try {
-      if (trustedBuildTime(meta) === null) throw new Error('Future site build');
-      if (meta.files && !staticBuild.feedDigest) throw new Error('Prerendered homepage cannot verify this feed');
-      if (staticBuild.feedDigest &&
-          (timestampMicros(meta.generated) !== timestampMicros(staticBuild.generated) ||
-           (meta.refreshed == null ? null : timestampMicros(meta.refreshed)) !==
-             (staticBuild.refreshed == null ? null : timestampMicros(staticBuild.refreshed)) ||
-           BUILD_FILES.some(file => meta.files?.[file] !== staticBuild.files?.[file]))) {
-        throw new Error('Prerendered homepage disagrees with feed');
-      }
-      verifyHomepageRows(meta, dataset, kevLoaded ? kev : null);
-      restore = saveRefreshState();
-      indexMeta = meta;
-      paintRefreshTime(meta);
-      document.querySelectorAll('.trend-controls .switch button').forEach(button => { button.disabled = false; });
-      paintCounts();
-      render();
-      restore = null;
-    } catch (err) {
-      if (restore) restore();
-      startupFeedFailed = true;
-      console.warn(err.message);
-      refreshData(true);
-    }
-  };
-
-  // Trending is optional. A slow feed must not hold up a bookmarked search.
-  loadHomepageFeed('', staticBuild.feedDigest).then(meta => {
-    if (dataEpoch) return;
-    startupFeed = meta;
-    completeStartupFeed();
-  }).catch(err => {
-    if (dataEpoch) return;
-    startupFeedFailed = true;
-    console.warn(err.message);
-    if (state.ready || state.loadFailed) refreshData(true);
-  });
-
-  // Only a filter waits for its own file. A search says which of these it lacks.
-  loadMetadata('/kev.json', { cache: 'no-cache' }, staticBuild.files?.['kev.json']).then(data => {
-    if (dataEpoch) return;
-    if (staticBuild.files?.['kev.json']) loadedDigests.set('kev', staticBuild.files['kev.json']);
-    kev = data;
-    kevLoaded = true;
-    el.kevOnly.disabled = false;
-    paintCounts();
-    render();
-    completeStartupFeed();
-  }).catch(err => {
-    if (dataEpoch) return;
-    kevFailed = true;
-    fileMissing('kev', err);
-    paintCounts();
-    completeStartupFeed();
-  });
-
-  // The metadata comes in two halves. The CVSS rows are small and gate the
-  // severity filter, so they load with everything else; the advisories are
-  // 2.4 MB on the wire and only show inside a rendered row, so they follow
-  // the index rather than compete with it.
-  loadMetadata('/cvss.json', { cache: 'no-cache' }, staticBuild.files?.['cvss.json']).then(data => {
-    if (dataEpoch) return;
-    if (staticBuild.files?.['cvss.json']) loadedDigests.set('cvss', staticBuild.files['cvss.json']);
-    for (const [id, rows] of Object.entries(data)) (metadata[id] || (metadata[id] = {})).cvss = rows;
-    cvssLoaded = true;
-    cvssFailed = false;
-    severityEpoch += 1;
-    syncSeverityAvailability();
-    if (state.ready && searching()) render();
-  }).catch(err => {
-    if (dataEpoch) return;
-    cvssFailed = true;
-    fileMissing('cvss', err);
-  });
-  const loadAdvisories = () => loadMetadata('/advisories.json', { cache: 'no-cache' },
-    staticBuild.files?.['advisories.json']).then(data => {
-    if (dataEpoch) return;
-    if (staticBuild.files?.['advisories.json']) loadedDigests.set('advisories', staticBuild.files['advisories.json']);
-    for (const [id, rows] of Object.entries(data)) (metadata[id] || (metadata[id] = {})).advisories = rows;
-    if (state.ready && searching()) renderResults();
-  }).catch(err => fileMissing('advisories', err));
-
-  loadMetadata('/nuclei.json', { cache: 'no-cache' }, staticBuild.files?.['nuclei.json']).then(data => {
-    if (dataEpoch) return;
-    if (staticBuild.files?.['nuclei.json']) loadedDigests.set('nuclei', staticBuild.files['nuclei.json']);
-    ratings = data;
-    ratingsLoaded = true;
-    ratingsFailed = false;
-    severityEpoch += 1;
-    syncSeverityAvailability();
-    if (state.ready && searching()) render();
-  }).catch(err => {
-    if (dataEpoch) return;
-    ratingsFailed = true;
-    fileMissing('nuclei', err);
-  });
-
-  loadMetadata('/epss.json', { cache: 'no-cache' }, staticBuild.files?.['epss.json']).then(data => {
-    if (dataEpoch) return;
-    if (staticBuild.files?.['epss.json']) loadedDigests.set('epss', staticBuild.files['epss.json']);
-    epss = data;
-    if (state.ready && searching()) render();
-  }).catch(err => fileMissing('epss', err));
-
-  loadMetadata('/repo_meta.json', { cache: 'no-cache' }, staticBuild.files?.['repo_meta.json']).then(data => {
-    if (dataEpoch) return;
-    if (staticBuild.files?.['repo_meta.json']) loadedDigests.set('repo_meta', staticBuild.files['repo_meta.json']);
-    repoMeta = data;
-    for (const entry of dataset) entry._ranked = null;
-    if (state.ready && searching()) renderResults();
-  }).catch(err => fileMissing('repo_meta', err));
-
-  try {
-    const entries = await loadJSON('/CVE_list.json', { cache: 'no-cache' },
-      staticBuild.files?.['CVE_list.json']);
-    if (dataEpoch) return;
-    const prepared = prepareDataset(entries);
-    const publishedCount = Number(el.statPocs.textContent.replace(/,/g, ''));
-    if (Number.isInteger(publishedCount) && publishedCount >= 0 &&
-        prepared.length !== publishedCount) throw new Error('Index counts differ from published homepage');
-    dataset = prepared;
-    state.ready = true;
-    enableFilter('source');
-    renderYears();
-    render();
-    buildWordIndex();
-    completeStartupFeed();
-    if (startupFeedFailed) refreshData(true);
-  } catch (err) {
-    if (dataEpoch) return;
-    console.warn(err.message);
-    state.ready = false;
-    state.loadFailed = true;
-    render();
-    refreshData(true);
-  }
-  loadAdvisories();
-  // One snapshot per linked PoC adds up, so it follows the index as well.
-  landArchives(loadJSON('/archives.json', { cache: 'no-cache' },
-    staticBuild.files?.['archives.json'], 45000), 0);
-})();
+readURL();
+syncControls();
+age();
+run();
+// The directory is on its way with the page, for the first letter.
+if (!searching()) opened().catch(error => console.warn(error.message));
+// Where a keyboard is the likely input the field is ready to type, unless the
+// reader has reached something else already.
+if (document.activeElement === document.body && matchMedia('(min-width: 900px)').matches) el.search.focus({ preventScroll: true });

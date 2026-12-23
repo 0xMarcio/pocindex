@@ -367,11 +367,11 @@ class HomepageTests(unittest.TestCase):
         schemas = [json.loads(text) for text in page.text if text.startswith('{"@context"')]
         self.assertEqual(schemas[0]["description"], build_pages.DESCRIPTION)
         self.assertIn("pocindex", schemas[0]["alternateName"])
-        self.assertTrue(any(tag == "section" and "data-trending" in attrs and
+        self.assertTrue(any(tag == "section" and "data-home" in attrs and
                             "data-nosnippet" in attrs for tag, attrs in page.tags))
         # No snippet of the page quotes a number that the next build changes.
-        self.assertTrue(all("data-nosnippet" in attrs for _, attrs in page.tags
-                            if {"data-stat-pocs", "data-stat-kev", "data-refreshed"} & set(attrs) or attrs.get("id") == "years"))
+        numbers = [attrs for _, attrs in page.tags if attrs.get("data-fresh") in {"count", "exploited", "refreshed"} or attrs.get("id") == "years"]
+        self.assertEqual([("data-nosnippet" in attrs) for attrs in numbers], [True] * 4)
 
     def test_untrusted_text_cannot_add_markup_or_end_structured_data(self) -> None:
         unsafe = '</script><script>alert("injected")</script>'
@@ -379,7 +379,7 @@ class HomepageTests(unittest.TestCase):
             page = ParsedPage(self.render())
         scripts = [attrs for tag, attrs in page.tags if tag == "script"]
         self.assertEqual([attrs.get("type") or attrs.get("src", "inline").split("?")[0] for attrs in scripts],
-                         ["application/ld+json", "inline", "/page.js", "/logic.js"])
+                         ["application/ld+json", "inline", "/logic.js", "/page.js", "inline"])
         schemas = [json.loads(text) for text in page.text if text.startswith('{"@context"')]
         self.assertEqual(schemas[0]["description"], unsafe)
 
@@ -488,6 +488,23 @@ class AssessmentRenderingTests(unittest.TestCase):
             with self.subTest(vendor=vendor, product=product):
                 found = re.search(r"<dt>Affected</dt>((?:<dd>[^<]*</dd>)+)", build_pages.page(entry, data))
                 self.assertEqual(re.findall(r"<dd>([^<]*)</dd>", found[1]) if found else [], shown)
+
+    def test_sentences_that_stick_together_get_their_space_back(self) -> None:
+        for text, shown in (
+                ("to trigger this vulnerability.This issue affects it", "to trigger this vulnerability. This issue affects it"),
+                ("run code (as root).An attacker\n\n can. However, no", "run code (as root). An attacker can. However, no"),
+                ("Is it safe?It is not!Users should", "Is it safe? It is not! Users should"),
+                ("the victim\u2019s rights.Please see", "the victim\u2019s rights. Please see")):
+            with self.subTest(text=text):
+                self.assertEqual(build_pages.prose(text), shown)
+        # A name with a dot in it is not the end of a sentence.
+        for text in ("calls subprocess.Popen to start", "a google.protobuf.Any value", "e.Parameter.In without a check", "System.Text.Json is safe",
+                     "exploited by the Santy.A worm", "found in Zend.To up to 6.10", "in index.html.The end", "version 2.4.The end", "ASP.NET, or .NET", ""):
+            with self.subTest(text=text):
+                self.assertEqual(build_pages.prose(text), text)
+        self.assertEqual(build_pages.prose(None), "")
+        entry = {"cve": "CVE-2026-1234", "desc": "A flaw in a widget.This allows more", "poc": ["https://example.org/poc"]}
+        self.assertIn("<p class=\"cve-desc\">A flaw in a widget. This allows more</p>", build_pages.page(entry, {"meta": {}, "epss": {}, "kev": {}, "nuclei": {}, "repo_meta": {}, "related": {}, "lastmod": {entry["cve"]: "2026-10-07"}}))
 
     def test_a_description_that_is_the_title_is_printed_once(self) -> None:
         entry = {"cve": "CVE-2021-26855", "title": "Exchange Server Flaw", "poc": ["https://github.com/owner/poc"]}

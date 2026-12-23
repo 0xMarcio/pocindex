@@ -43,20 +43,19 @@ SOURCES = (
     ("collections", "Collections"),
 )
 
-# As logic.js labels curated paths: by leaf for these (CURATED there), and
-# below these collection roots for the rest (COLLECTION_SOURCES there).
+# A curated path goes by its file name in these repositories, and by what
+# follows these folders in others.
 NAMED_BY_LEAF = {"zan8in/afrog", "chaitin/xray", "helloexp/0day", "tzwlhack/vulnerability"}
 COLLECTION_ROOTS = {"google/security-research": "pocs/", "github/securitylab": "SecurityExploits/",
                     "rapid7/metasploit-framework": "modules/"}
 
-# As logic.js reads them. A page snapshot is https on web.archive.org, a 14-digit
-# UTC capture time and the http(s) page captured; a save request is not one.
+# A page snapshot is https on web.archive.org, a 14-digit UTC capture time and
+# the http(s) page captured; a save request is not one.
 WAYBACK = "https://web.archive.org/web/"
 CAPTURE = re.compile(r'https://web\.archive\.org/web/([0-9]{14})/(https?://[^\x00-\x20\x7f"<>\\]+)')
 AUTHORITY = re.compile(r"https?://([^/?#@\x00-\x20\x7f\\]*)(?=[/?#]|\Z)")
-# A saved source file, as logic.js reads it: the raw bytes of one file at a
-# pinned commit of the page's own GitHub repository, or the JSON of the page's
-# own HackerOne report.
+# A saved source file: the raw bytes of one file at a pinned commit of the
+# page's own GitHub repository, or the JSON of the page's own HackerOne report.
 RAW_FILE = re.compile(r"https://raw\.githubusercontent\.com/([^/?#]+)/([^/?#]+)/([0-9a-f]{40}(?:[0-9a-f]{24})?)/([^?#]+)")
 REPORT_PAGE = re.compile(r"https?://[^/?#]*/reports/([0-9]+)/?(?:[?#]|\Z)")
 REPORT_JSON = re.compile(r"https://(?:www\.)?hackerone\.com/reports/([0-9]+)\.json")
@@ -98,8 +97,20 @@ def json_ld(payload: dict) -> str:
     return text
 
 
+# Words that open a sentence and end no name, as Any does in google.protobuf.Any.
+OPENINGS = ("This|The|These|There|It|An|In|On|At|For|By|As|If|When|Since|After|Due|With|Using|However|Specifically|"
+            "Note|Please|All|One|You|Your|We|Users|Attackers|Exploitation|Successful|Affected")
+STUCK = re.compile(rf"(?<!\S)([\"'(\[]*[A-Za-z'\u2019-]*[a-z)\]]{{2}}[\"'\u2019]?[.!?])(?=(?:{OPENINGS})[ ,])")
+
+
+def prose(text: str | None) -> str:
+    """A text on one line, with the space that some CVE records lost between two
+    sentences: "to trigger this vulnerability.This issue affects"."""
+    return STUCK.sub(r"\1 ", " ".join((text or "").split()))
+
+
 def short(text: str, limit: int) -> str:
-    text = " ".join((text or "").split())
+    text = prose(text)
     if len(text) <= limit:
         return text
     return text[: limit - 1].rsplit(" ", 1)[0].rstrip(".,;: ") + "…"
@@ -115,7 +126,7 @@ def canonical_cvss(rows: list) -> list | None:
 
 def rating(rows: list, template: dict | None) -> tuple[float | None, str]:
     """A CVE's score and severity: its first scored assessment, or else what a
-    Nuclei template says, as entrySeverity reads them in the browser."""
+    Nuclei template says."""
     if cvss := canonical_cvss(rows):
         return cvss[1], str(cvss[2] or "").upper()
     score, word = (template or {}).get("cvss"), str((template or {}).get("severity") or "").upper()
@@ -206,8 +217,8 @@ def repo_of(url: str) -> str | None:
 
 
 def artifact_label(url: str, folder: bool = False) -> str:
-    """A curated link's path inside its repository, as logic.js labels it, which
-    is its name alone in some collections unless folder asks for the rest.
+    """A curated link's path inside its repository, which is its name alone in
+    some collections unless folder asks for the rest.
     Empty for a repository root or a link that is not into a repository."""
     repo = repo_of(url)
     if not repo:
@@ -223,8 +234,7 @@ def artifact_label(url: str, folder: bool = False) -> str:
 
 
 def wayback_capture(url: object) -> dict | None:
-    """The capture a snapshot URL names, as waybackCapture in logic.js reads it.
-    Its time has to be a real one from 1996 on, when the Wayback Machine began."""
+    """The capture a snapshot URL names. Its time has to be a real one from 1996 on, when the Wayback Machine began."""
     match = CAPTURE.fullmatch(url) if isinstance(url, str) else None
     if not match:
         return None
@@ -270,9 +280,9 @@ def archived_name(label: str, capture: dict | None) -> str:
 
 
 def archive_link(url: str, label: str, archives: dict, cve: str | None = None) -> str:
-    """The Wayback Machine beside a PoC link, drawn as archiveLink in logic.js
-    draws it: the confirmed snapshot, or a lookup that claims nothing. A link
-    that is itself a snapshot is stamped, and any other archive link gets nothing."""
+    """The Wayback Machine beside a PoC link: the confirmed snapshot, or a
+    lookup that claims nothing. A link that is itself a snapshot is stamped, and
+    any other archive link gets nothing."""
     capture = wayback_capture(url)
     if capture:
         return ('<span class="wayback is-archived" title="Wayback Machine page snapshot captured '
@@ -309,7 +319,7 @@ def link_target(url: str) -> str:
 
 
 def poc_source(url: str) -> str:
-    """Where a crowd-sourced link leads, as pocSource in logic.js filters it."""
+    """Where a crowd-sourced link leads: its group on the page, and its source filter."""
     target = link_target(url)
     if re.match(r"https?://(?:www\.)?github\.com/(?:advisories|[^/?#]+/[^/?#]+/security/advisories)/GHSA-", target, re.I):
         return "GHSA"
@@ -325,8 +335,7 @@ def link_identity(url: str) -> str:
 
 def page_key(url: str) -> str:
     """The page a link opens: its address without http, www or a closing slash,
-    with a repository in lower case and a raw file as its page. pageKey in
-    logic.js."""
+    with a repository in lower case and a raw file as its page."""
     host, path = re.match(r"(?:https?://)?(?:www\.)?([^/?#]*)(.*)\Z", url.replace("%40", "@"), re.I | re.S).groups()
     host = host.lower()
     if host == "raw.githubusercontent.com":
@@ -345,8 +354,7 @@ def stands_for(url: str) -> set[str]:
 
 def listed_links(entry: dict) -> dict[str, list[str]]:
     """A CVE's links by where the index found them, each page once and rather
-    under its source than among the crowd-sourced links, as entryLinks in
-    logic.js."""
+    under its source than among the crowd-sourced links."""
     seen: set[str] = set()
     return {field: [url for url in entry.get(field) or [] if page_key(url) not in seen and not seen.update(stands_for(url))]
             for field in (*(key for key, _ in SOURCES), "poc")}
@@ -400,9 +408,9 @@ def source_file(parent: str, original: str) -> dict | None:
 
 
 def saved_files(url: str, archives: dict, cve: str | None = None) -> list[dict]:
-    """The saved files archives.json confirms for this exact link, as savedFiles
-    in logic.js reads them: valid captures, stamped as recorded, of files that
-    belong to it. One capture per file, the latest, in a stable order."""
+    """The saved files archives.json confirms for this exact link: valid
+    captures, stamped as recorded, of files that belong to it. One capture per
+    file, the latest, in a stable order."""
     record = archives.get(url)
     files = record.get("files") if isinstance(record, dict) else None
     found: dict = {}
@@ -431,9 +439,9 @@ def shown_files(url: str, archives: dict, listed: frozenset | set = frozenset(),
 
 
 def source_files(url: str, label: str, archives: dict, listed: frozenset | set = frozenset(), *, cve: str | None = None) -> str:
-    """A link's saved files, disclosed beside its Wayback control as sourceFiles
-    in logic.js discloses them. Each opens the capture of one file's bytes, so
-    none stands for the whole source and none gets an archive control of its own."""
+    """A link's saved files, disclosed beside its Wayback control. Each opens
+    the capture of one file's bytes, so none stands for the whole source and
+    none gets an archive control of its own."""
     files = shown_files(url, archives, listed, cve=cve)
     if not files:
         return ""
@@ -723,8 +731,8 @@ def footer(home: bool = False) -> str:
 
 
 def tenths(value: float) -> str:
-    """One decimal as toFixed writes it in logic.js: the exact binary value,
-    rounded half up. Python's own format prints 8.25 as 8.2."""
+    """One decimal, rounded half up from the exact binary value. Python's own
+    format prints 8.25 as 8.2."""
     return str(Decimal(value).quantize(Decimal("0.1"), ROUND_HALF_UP))
 
 
@@ -738,7 +746,7 @@ def score_cell(score: object, kev: object, word: str = "") -> str:
 
 def page(entry: dict, data: dict) -> str:
     cid = entry["cve"]
-    desc = " ".join((entry.get("desc") or "").split())
+    desc = prose(entry.get("desc"))
     links = listed_links(entry)
     rows = (data["meta"].get(cid) or {}).get("cvss") or []
     cvss = canonical_cvss(rows)
@@ -768,7 +776,7 @@ def page(entry: dict, data: dict) -> str:
 
     facts = []
     if ep:
-        # Rounding must not turn a likelihood into a certainty. A rank rounds as Math.round does in logic.js.
+        # Rounding must not turn a likelihood into a certainty.
         facts.append(("EPSS", f"{min(ep[0], .9999) * 100:.2f}%, {ordinal(min(int(ep[1] * 100 + .5), 99))} percentile"))
     if affected:
         facts.append(("Affected", (", " if len(affected) < 3 else "</dd><dd>").join(affected)))
@@ -813,8 +821,9 @@ def page(entry: dict, data: dict) -> str:
     for row in (data["meta"].get(cid) or {}).get("advisories") or []:
         if row and (key := page_key(row[0])) not in named:
             advisories.setdefault(key, (row[0], []))[1].extend(row[1] if len(row) > 1 and isinstance(row[1], list) else [])
-    references = (f'<h2>{len(advisories):,} CVE reference{"" if len(advisories) == 1 else "s"}</h2>'
-                  f"{row_list(advisory_rows(dict(advisories.values())))}" if advisories else "")
+    # A search result opens this section in place.
+    references = (f'<section id="references"><h2>{len(advisories):,} CVE reference{"" if len(advisories) == 1 else "s"}</h2>'
+                  f"{row_list(advisory_rows(dict(advisories.values())))}</section>" if advisories else "")
     titles = data.get("titles") or {}
     related = "".join(f'<li><a href="/{other}"><b>{other}</b> {esc(short(titles.get(other, ""), 90))}</a></li>'
                       for other in data["related"].get(cid, ()))
@@ -1007,8 +1016,8 @@ def hub_pages(cves: list, data: dict) -> dict:
 
 
 def utc_day(value: object) -> str:
-    """UTC date of an ISO date or timestamp, read as logic.js reads it: a time
-    without a zone is UTC. Empty when there is no readable date."""
+    """UTC date of an ISO date or timestamp; a time without a zone is UTC. Empty
+    when there is no readable date."""
     if not isinstance(value, str) or not re.match(r"\d{4}-\d{2}-\d{2}", value):
         return ""
     try:
@@ -1019,7 +1028,7 @@ def utc_day(value: object) -> str:
 
 
 def star_label(stars: int) -> str:
-    """formatStars in logic.js."""
+    """1,234 stars as 1.2k."""
     return str(stars) if stars < 1000 else f"{tenths(stars / 1000)}k"
 
 
@@ -1029,7 +1038,7 @@ def star_cell(stars: int | None) -> str:
 
 
 def trend_age(value: object, now: datetime) -> str:
-    """Relative age and exact UTC tooltip, matching logic.js's trendAge."""
+    """Relative age and exact UTC tooltip. ago in logic.js keeps the age up to date."""
     if not utc_day(value):
         return '<span class="trend-age"></span>'
     moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -1057,8 +1066,8 @@ def trend_age(value: object, now: datetime) -> str:
 
 
 def trend_rows(items: object, landed: bool, now: datetime | None = None) -> str:
-    """A front-page list as logic.js renders it, in feed order. Just landed is
-    dated by first release, Trending by latest artifact commit."""
+    """A front-page list in feed order. Just landed is dated by first release,
+    Trending by latest artifact commit."""
     now = now or datetime.now(timezone.utc)
     if not isinstance(items, list):
         return '<div class="empty">This list is unavailable.</div>'
@@ -1101,13 +1110,6 @@ def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None)
     refreshed = datetime.fromisoformat(full.replace("Z", "+00:00")) if full else None
     if refreshed and (refreshed.tzinfo is None or refreshed.utcoffset() is None or refreshed > generated):
         raise ValueError("Invalid homepage full refresh time")
-    files = trending.get("files", {})
-    required_files = {"CVE_list.json", "repo_meta.json", "cvss.json", "advisories.json",
-                      "nuclei.json", "kev.json", "epss.json", "archives.json"}
-    if not isinstance(files, dict) or ("files" in trending and set(files) != required_files) or any(
-            not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
-            for value in files.values()):
-        raise ValueError("Invalid homepage file digests")
 
     website = {
         "@context": "https://schema.org",
@@ -1119,19 +1121,15 @@ def homepage(cves: list, kev: dict, trending: dict, now: datetime | None = None)
         "description": DESCRIPTION,
         "sameAs": REPO,
     }
-    landed = trending.get("landed")
+    moment = (refreshed or generated).astimezone(timezone.utc)
     with open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8") as handle:
         template = Template(handle.read())
     return template.substitute(
         brand=esc(BRAND), title=esc(TITLE), description=esc(DESCRIPTION), site=esc(SITE), assets=assets(),
         header=header(home=True), footer=footer(home=True), script_url=asset_url("logic.js"), website_schema=json_ld(website),
-        with_pocs=f"{len(indexed):,}", kev=f"{len(kev):,}", landed_rows=trend_rows(landed, True, now),
-        generated_iso=esc(generated.astimezone(timezone.utc).isoformat()),
-        refreshed_iso=esc(refreshed.astimezone(timezone.utc).isoformat()) if refreshed else "",
-        refreshed=("index refreshed " if refreshed else "index built ") +
-                  esc((refreshed or generated).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
-        file_digests=esc(json.dumps(files, sort_keys=True, separators=(",", ":"))),
-        feed_digest=hashlib.sha256(json.dumps(trending, ensure_ascii=False, indent=2).encode("utf-8")).hexdigest(),
+        with_pocs=f"{len(indexed):,}", kev=f"{len(kev):,}", built=esc(trending["generated"]),
+        landed=trend_rows(trending.get("landed"), True, now), trending=trend_rows(trending.get("items"), False, now),
+        refreshed=f'index {"refreshed" if refreshed else "built"} <time datetime="{moment.isoformat(timespec="seconds")}">{moment:%Y-%m-%d %H:%M} UTC</time>',
         years=year_links(Counter(cid.split("-")[1] for cid in indexed)),
         credits="".join(f"<div><h3>{esc(kind)}</h3>" + "".join(f'<a href="{esc(url)}">{esc(name)}</a>' for name, url in sources)
                         + "</div>" for kind, sources in CREDITS),

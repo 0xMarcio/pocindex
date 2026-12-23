@@ -36,9 +36,9 @@ NUCLEI_INPUT = INDEX / "nuclei.json"
 NUCLEI_OUTPUT = DOCS_DIR / "nuclei.json"
 METADATA_INPUT = INDEX / "metadata"
 METADATA_OUTPUT = DOCS_DIR / "cve_metadata.json"
-# The same metadata in the two halves the page loads apart: the CVSS rows the
-# severity filter needs before anything can be searched, and the advisories
-# only a rendered row shows. cve_metadata.json stays whole for API readers.
+# The same metadata in two halves, with the digests of the feed. Only homepages
+# from before the search index (December 2026) read them, where a browser still
+# keeps one. They can go once those are gone.
 CVSS_OUTPUT = DOCS_DIR / "cvss.json"
 ADVISORIES_OUTPUT = DOCS_DIR / "advisories.json"
 VERIFIED_REFERENCES = INDEX / "reference_pocs.txt"
@@ -193,13 +193,8 @@ GITHUB_HOSTS = {"github.com", "www.github.com"}
 
 
 def repo_from_url(url: str) -> str:
-    """owner/repo for a GitHub URL, matching repoFromUrl in logic.js exactly.
-
-    Two disagreements with the browser lived here. "github" as a substring of
-    the host accepted notgithub.example.com as a repository, and a clone URL
-    kept its .git suffix, so poc-rebar3.git and poc-rebar3 counted as two
-    sources on the page and one in search. 273 CVEs disagreed across the two.
-    """
+    """owner/repo for a GitHub URL. notgithub.example.com is no GitHub, and a
+    clone URL names the same repository without its .git suffix."""
     try:
         parsed = urlparse(url)
         host = (parsed.hostname or "").lower()
@@ -458,7 +453,9 @@ def collect_links(block: str, *, blacklist: Optional[Collection[str]] = None) ->
             continue
         try:
             parsed = urlparse(entry)
-            if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            # An address with a name and password in it, or a control character, is no public link.
+            if (parsed.scheme not in {"http", "https"} or not parsed.hostname or "@" in parsed.netloc
+                    or re.search(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]", entry)):
                 continue
         except ValueError:
             continue

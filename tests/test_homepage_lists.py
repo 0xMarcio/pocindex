@@ -1,8 +1,5 @@
-"""The front-page lists read the same before and after the feed arrives.
-
-build_pages pre-renders Just landed; logic.js renders both lists from
-trending_poc.json, run in node the way tests/test_search.js runs it.
-"""
+"""The two lists of the homepage, as build_pages writes them, and their ages as
+logic.js keeps them."""
 
 from __future__ import annotations
 
@@ -57,81 +54,24 @@ INDEXED = [{"cve": cve, "poc": ["https://example.org/" + cve]} for cve in
            ("CVE-2024-26642", "CVE-2026-21589", "CVE-2021-44228", "CVE-2026-24061", "CVE-2026-99999")]
 KEV = {cve: ["2026-10-07", 0] for cve in ("CVE-2026-21589", "CVE-2021-44228")}
 
-HARNESS = r"""
-const fs = require('node:fs');
-const vm = require('node:vm');
-const { MessageChannel } = require('node:worker_threads');
-const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-const elements = new Map();
-const buttons = ['LANDED', 'TRENDING'].map(mode => ({
-  dataset: { mode }, disabled: mode !== 'LANDED', pressed: null,
-  setAttribute(name, value) { if (name === 'aria-pressed') this.pressed = value; }
-}));
-const document = {
-  addEventListener() {},
-  querySelectorAll: selector => selector === '.trend-controls .switch button' ? buttons : [],
-  querySelector(selector) {
-    if (!elements.has(selector)) elements.set(selector, {
-      value: '', innerHTML: '', textContent: selector === '[data-stat-pocs]' ? String(input.indexed.length) : '',
-      getAttribute: () => null,
-      addEventListener() {}, setAttribute() {}, querySelectorAll: () => []
-    });
-    return elements.get(selector);
-  }
-};
-const context = vm.createContext({
-  Date: class extends Date { static now() { return Date.parse(input.now); } },
-  console: { warn() {} }, document, performance, MessageChannel, URLSearchParams, URL, AbortController,
-  location: { pathname: '/', search: '' },
-  window: { matchMedia: () => ({ matches: false }) },
-  setTimeout() {}, clearTimeout() {},
-  fetch: url => Promise.resolve({ ok: true, json: async () =>
-    url === '/trending_poc.json' ? input.feed
-    : url === '/CVE_list.json' ? input.indexed
-    : url === '/kev.json' ? input.kev
-    : {} })
-});
-vm.runInContext(fs.readFileSync(input.script, 'utf8'), context);
-const view = () => ({
-  rows: elements.get('[data-trend-rows]').innerHTML,
-  built: elements.get('[data-refreshed]').textContent,
-  date: elements.get('[data-trend-date]').textContent,
-  pressed: buttons.map(button => button.pressed),
-  disabled: buttons.map(button => button.disabled)
-});
-async function report() {
-  for (let attempt = 0; attempt < 30 && !vm.runInContext('indexMeta', context); attempt++) {
-    await new Promise(setImmediate);
-  }
-  const views = { initial: view() };
-  for (const mode of ['TRENDING', 'RECENT', 'LANDED']) {
-    vm.runInContext(`state.mode = ${JSON.stringify(mode)}; renderTrending();`, context);
-    views[mode] = view();
-  }
-  vm.runInContext('yieldPort.port1.close(); yieldPort.port2.close();', context);
-  process.stdout.write(JSON.stringify(views));
-}
-report();
+AGES = r"""
+const { script, stamps, now } = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const ago = new Function(`${/const amount = .*/.exec(script)[0]} ${/function ago\([^]*?\n}/.exec(script)[0]} return ago;`)();
+process.stdout.write(JSON.stringify(stamps.map(stamp => ago(stamp, Date.parse(now)))));
 """
 
 
-def browser(feed: dict) -> dict:
-    """What logic.js shows once the feed arrives, then for each switch value."""
+def aged(markup: str) -> list[str]:
+    """What logic.js makes of each time in a page."""
     node = shutil.which("node")
     if node is None:
-        raise unittest.SkipTest("node renders the browser lists")
-    payload = {"script": str(ROOT / "docs" / "logic.js"), "feed": feed, "now": NOW.isoformat(),
-               "indexed": INDEXED, "kev": KEV}
-    done = subprocess.run([node, "-e", HARNESS], input=json.dumps(payload), capture_output=True,
-                          text=True, timeout=60)
+        raise unittest.SkipTest("node runs the page's script")
+    payload = {"script": (ROOT / "docs" / "logic.js").read_text(encoding="utf-8"), "now": NOW.isoformat(),
+               "stamps": re.findall(r'<time [^>]*datetime="([^"]*)"', markup)}
+    done = subprocess.run([node, "-e", AGES], input=json.dumps(payload), capture_output=True, text=True, timeout=60)
     if done.returncode:
         raise AssertionError(done.stderr)
     return json.loads(done.stdout)
-
-
-def as_browser(markup: str) -> str:
-    """html.escape writes an apostrophe as &#x27; where logic.js writes &#39;."""
-    return markup.replace("&#x27;", "&#39;")
 
 
 def cells(markup: str) -> list[dict]:
@@ -150,40 +90,36 @@ def cells(markup: str) -> list[dict]:
 
 
 class HomepageListTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.views = browser(FEED)
+    LANDED = build_pages.trend_rows(LANDED, True, NOW)
+    TRENDING = build_pages.trend_rows(TRENDING, False, NOW)
 
-    def test_browser_and_prerendered_homepage_render_the_same_rows(self) -> None:
-        landed, trending = build_pages.trend_rows(LANDED, True, NOW), build_pages.trend_rows(TRENDING, False, NOW)
-        for mode in ("initial", "LANDED", "RECENT"):
-            with self.subTest(mode=mode):
-                self.assertEqual(self.views[mode]["rows"], as_browser(landed))
-        self.assertEqual(self.views["TRENDING"]["rows"], as_browser(trending))
+    def test_both_lists_are_on_the_page_and_the_first_one_shows(self) -> None:
         page = build_pages.homepage(INDEXED, {}, FEED, NOW)
-        self.assertIn(landed, page)
-        self.assertNotIn("telnetd", page)
+        for name, rows, column, shown in (("landed", self.LANDED, "Released", ""), ("trending", self.TRENDING, "Updated", " hidden")):
+            with self.subTest(list=name):
+                part = re.search(rf'<div data-rows-of="{name}" data-fresh="{name}"{shown}>(.*?)\n</div>\n(?=<div data-rows-of|</section>)', page, re.S)[1]
+                self.assertIn(f"<div data-trend-rows>{rows}</div>", part)
+                self.assertRegex(part, rf"<span title=\"[^\"]+\">{column}</span></div>")
+                self.assertIn(f'<button type="button" data-list="{name}" aria-pressed="{"false" if shown else "true"}">', page)
 
-    def test_static_footer_carries_precise_build_and_full_refresh_context(self) -> None:
-        files = {name: hashlib.sha256(name.encode()).hexdigest() for name in (
-            "CVE_list.json", "repo_meta.json", "cvss.json", "advisories.json",
-            "nuclei.json", "kev.json", "epss.json", "archives.json")}
-        feed = {**FEED, "generated": "2026-10-07T09:00:00.123456+00:00",
-                "refreshed": "2026-10-07T08:00:00.654321+00:00", "files": files}
-        page = build_pages.homepage(INDEXED, KEV, feed, NOW)
-        self.assertIn('data-generated="2026-10-07T09:00:00.123456+00:00"', page)
-        self.assertIn('data-full-refresh="2026-10-07T08:00:00.654321+00:00"', page)
-        self.assertIn('index refreshed 2026-10-07 08:00 UTC', page)
-        self.assertIn('data-files="' + html.escape(json.dumps(files, sort_keys=True, separators=(",", ":")),
-                                                      quote=True) + '"', page)
-        self.assertIn('data-feed-digest="' + hashlib.sha256(json.dumps(
-            feed, ensure_ascii=False, indent=2).encode()).hexdigest() + '"', page)
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "trending_poc.json"
-            build_site.write_json(output, feed, indent=2)
-            self.assertIn('data-feed-digest="' + hashlib.sha256(output.read_bytes()).hexdigest() + '"', page)
-        self.assertIn('<nav class="years" data-years', page)
+    def test_the_page_says_when_its_data_is_from(self) -> None:
+        feed = {**FEED, "generated": "2026-10-07T01:15:00.123456+02:00"}
+        for more, words in (({}, "index built <time datetime=\"2026-10-06T23:15:00+00:00\">2026-10-06 23:15 UTC</time>"),
+                            ({"refreshed": "2026-10-06T22:00:00.654321Z"}, "index refreshed <time datetime=\"2026-10-06T22:00:00+00:00\">2026-10-06 22:00 UTC</time>")):
+            page = build_pages.homepage(INDEXED, KEV, {**feed, **more}, NOW)
+            footer = re.search(r"<span class=\"aside\" data-refreshed[^>]*>.*?</span>", page)[0]
+            self.assertIn(words, footer)
+            # The build as the search index names it, letter by letter.
+            self.assertIn('data-built="2026-10-07T01:15:00.123456+02:00"', footer)
+        self.assertEqual(aged(footer), ["11 hours ago"])
+        self.assertIn('<nav class="years" data-fresh="years"', page)
         self.assertIn('<a href="/2026">2026 <span>3</span></a>', page)
+
+    def test_what_a_newer_build_replaces_is_on_the_page_once(self) -> None:
+        page = build_pages.homepage(INDEXED, KEV, FEED, NOW)
+        self.assertEqual(sorted(re.findall(r'data-fresh="([^"]*)"', page)), ["count", "exploited", "landed", "refreshed", "trending", "years"])
+        # Without its script the page must not wait for it.
+        self.assertRegex(page, r'<script src="/logic\.js\?v=[0-9a-f]{16}" defer onerror="delete document\.documentElement\.dataset\.waiting"></script>')
 
     def test_refresh_timestamp_and_file_digests_validate_at_publication(self) -> None:
         generated = datetime.fromisoformat("2026-10-07T09:00:00.123456+00:00")
@@ -209,20 +145,18 @@ class HomepageListTests(unittest.TestCase):
                 build_site.build_nuclei([{"cve": "CVE-2026-1234"}])
 
     def test_each_list_keeps_its_published_order_and_may_share_a_poc(self) -> None:
-        landed, trending = cells(self.views["LANDED"]["rows"]), cells(self.views["TRENDING"]["rows"])
+        landed, trending = cells(self.LANDED), cells(self.TRENDING)
         self.assertEqual([row["href"] for row in landed], [item["url"] for item in LANDED])
         self.assertEqual([row["href"] for row in trending], [item["url"] for item in TRENDING])
         self.assertIn(SHARED, [row["href"] for row in landed])
         self.assertIn(SHARED, [row["href"] for row in trending])
 
     def test_relative_dates_preserve_release_update_and_timestamp_precision(self) -> None:
-        landed, trending = cells(self.views["LANDED"]["rows"]), cells(self.views["TRENDING"]["rows"])
+        landed, trending = cells(self.LANDED), cells(self.TRENDING)
         self.assertEqual([row["date"] for row in landed], ["7 hours ago", "17 hours ago", "2 days ago"])
         self.assertEqual([row["date"] for row in trending], ["17 hours ago", "3 days ago", ""])
-        self.assertEqual([self.views[mode]["date"] for mode in ("initial", "TRENDING", "RECENT")],
-                         ["Released", "Updated", "Released"])
-        self.assertIn('title="2026-10-07 01:30:00.000 UTC"', self.views["LANDED"]["rows"])
-        self.assertIn('title="2026-10-05 UTC (time unavailable)"', self.views["LANDED"]["rows"])
+        self.assertIn('title="2026-10-07 01:30:00.000 UTC"', self.LANDED)
+        self.assertIn('title="2026-10-05 UTC (time unavailable)"', self.LANDED)
 
     def test_relative_age_boundaries_match_in_browser_and_prerender(self) -> None:
         cases = [(None, ""), ("invalid", ""), ("2026-02-30", ""), ("2026-10-08T00:00:00Z", "just now"),
@@ -232,12 +166,12 @@ class HomepageListTests(unittest.TestCase):
                  ("2026-10-06T09:00:00Z", "1 day ago"), ("2026-10-07", "today"),
                  ("2026-10-06", "1 day ago")]
         items = [{**LANDED[0], "released": value} for value, _ in cases]
-        markup = browser({**FEED, "landed": items})["initial"]["rows"]
-        self.assertEqual(markup, as_browser(build_pages.trend_rows(items, True, NOW)))
+        markup = build_pages.trend_rows(items, True, NOW)
         self.assertEqual([row["date"] for row in cells(markup)], [label for _, label in cases])
+        self.assertEqual(aged(markup), [label for _, label in cases if label])
 
     def test_rows_name_the_flaw_its_score_and_whose_exploit_it_is(self) -> None:
-        landed, trending = cells(self.views["LANDED"]["rows"]), cells(self.views["TRENDING"]["rows"])
+        landed, trending = cells(self.LANDED), cells(self.TRENDING)
         fields = ("cve", "title", "score", "kev", "name", "about", "stars")
         self.assertEqual([tuple(row[field] for field in fields) for row in landed], [
             # A zero is a score, and one file of a shared repository keeps its own name.
@@ -250,68 +184,33 @@ class HomepageListTests(unittest.TestCase):
             ("CVE-2026-24061", "telnetd", "", False, "owner/CVE-2026-24061", "", "1.3k ★"),
             # The repository's own name says nothing twice.
             ("CVE-2026-99999", "", "", False, "owner/unpublished", "", "40 ★")])
-        self.assertIn("Atlassian&#39;s &lt;b&gt;file read&lt;/b&gt;", self.views["LANDED"]["rows"])
-        self.assertIn("Atlassian &lt;file&gt; read, proven", self.views["TRENDING"]["rows"])
+        self.assertIn("Atlassian&#x27;s &lt;b&gt;file read&lt;/b&gt;", self.LANDED)
+        self.assertIn("Atlassian &lt;file&gt; read, proven", self.TRENDING)
 
-    def test_only_scores_of_nine_and_up_stand_out_in_both_renders(self) -> None:
-        # Two templates carry a second decimal, where the languages round a tie apart.
+    def test_only_scores_of_nine_and_up_stand_out(self) -> None:
+        # Two templates carry a second decimal, and Python alone would print 8.25 as 8.2.
         items = [{**LANDED[0], "cvss": score} for score in (None, 0.0, 8.25, 8.35, 8.9, 9.0, 9.88, 10.0)]
-        markup = browser({**FEED, "landed": items})["initial"]["rows"]
-        self.assertEqual(markup, as_browser(build_pages.trend_rows(items, True, NOW)))
+        markup = build_pages.trend_rows(items, True, NOW)
         self.assertEqual(re.findall(r'<span class="score( is-high)?">([\d.]*)</span>', markup),
                          [("", ""), ("", "0.0"), ("", "8.3"), ("", "8.3"), ("", "8.9"), (" is-high", "9.0"),
                           (" is-high", "9.9"), (" is-high", "10.0")])
 
-    def test_whitespace_artifact_name_falls_back_to_url_in_both_renders(self) -> None:
-        url = "https://example.org/%20"
-        row = {**LANDED[0], "url": url, "name": "   ", "source": "example.org",
-               "artifact": True, "stars": None}
-        feed = {**FEED, "landed": [row]}
-        prerendered = build_pages.trend_rows(feed["landed"], True, NOW)
-        rendered = browser(feed)["initial"]["rows"]
-        self.assertEqual(rendered, as_browser(prerendered))
-        self.assertEqual(cells(rendered)[0]["name"], "example.org/%20")
-
-    def test_switch_starts_on_just_landed_and_trending_waits_for_the_feed(self) -> None:
-        page = build_pages.homepage(INDEXED, {}, FEED)
-        landed = re.search(r'<button [^>]*data-mode="LANDED"[^>]*>', page).group(0)
-        trending = re.search(r'<button [^>]*data-mode="TRENDING"[^>]*>', page).group(0)
-        self.assertIn('aria-pressed="true"', landed)
-        self.assertIn(" disabled", trending)
-        self.assertEqual(self.views["initial"]["disabled"], [False, False])
-        self.assertEqual([self.views[mode]["pressed"] for mode in ("initial", "TRENDING", "RECENT")],
-                         [["true", "false"], ["false", "true"], ["true", "false"]])
+    def test_a_name_of_spaces_is_no_name(self) -> None:
+        row = {**LANDED[0], "url": "https://example.org/%20", "name": "   ", "source": "example.org", "artifact": True, "stars": None}
+        self.assertEqual(cells(build_pages.trend_rows([row], True, NOW))[0]["name"], "example.org/%20")
 
     def test_an_archived_original_keeps_its_name_in_both_lists(self) -> None:
         url = "https://web.archive.org/web/20240101120000/https://github.com/owner/gone-poc"
         items = [{**LANDED[1], "url": url, "stars": 50}, {**LANDED[1], "url": "https://github.com/Owner/Repo.GIT", "stars": 7}]
-        views = browser({**FEED, "landed": items, "items": items})
-        for mode, landed in (("initial", True), ("TRENDING", False)):
-            with self.subTest(mode=mode):
-                markup = views[mode]["rows"]
-                self.assertEqual(markup, as_browser(build_pages.trend_rows(items, landed, NOW)))
-                self.assertEqual([(row["href"], row["name"], row["stars"]) for row in cells(markup)],
+        for landed in (True, False):
+            with self.subTest(landed=landed):
+                self.assertEqual([(row["href"], row["name"], row["stars"]) for row in cells(build_pages.trend_rows(items, landed, NOW))],
                                  [(url, "owner/gone-poc", "50 ★"), ("https://github.com/Owner/Repo.GIT", "Owner/Repo", "7 ★")])
 
-    def test_an_empty_list_shows_the_empty_state_in_both(self) -> None:
-        views = browser({**FEED, "landed": [], "items": []})
-        for mode, message in (("initial", "No recent releases."),
-                              ("RECENT", "No recent releases."),
-                              ("TRENDING", "No trending entries.")):
-            empty = f'<div class="empty">{message}</div>'
-            self.assertEqual(views[mode]["rows"], empty)
-            self.assertEqual(build_pages.trend_rows([], mode != "TRENDING"), empty)
+    def test_an_empty_list_says_so(self) -> None:
+        for landed, message in ((True, "No recent releases."), (False, "No trending entries.")):
+            self.assertEqual(build_pages.trend_rows([], landed), f'<div class="empty">{message}</div>')
         self.assertIn("This list is unavailable", build_pages.homepage(INDEXED, {}, {**FEED, "landed": None}, NOW))
-
-    def test_refresh_footer_keeps_static_utc_and_live_relative_time(self) -> None:
-        feed = {**FEED, "generated": "2026-10-07T01:15:00.123456+02:00"}
-        label = "index built 2026-10-06 23:15 UTC"
-        page = build_pages.homepage(INDEXED, {}, feed, NOW)
-        self.assertIn(label, page)
-        self.assertNotIn('class="refresh-status"', page)
-        self.assertEqual(browser(feed)["initial"]["built"], "index built 10 hours ago")
-        self.assertEqual(browser({**feed, "refreshed": "2026-10-06T22:00:00Z"})["initial"]["built"],
-                         "index refreshed 11 hours ago")
 
 
 if __name__ == "__main__":
