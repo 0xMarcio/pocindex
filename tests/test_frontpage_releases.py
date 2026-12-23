@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import build_site
@@ -10,6 +11,9 @@ import releases
 
 
 class FrontpageReleaseTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch("archive_pocs.load_records", return_value={}))
+
     def test_description_formatting_is_text_and_encoded_payloads_are_preserved(self):
         self.assertEqual(build_site.normalise_block('<p>A &amp; B</p><p><strong>Example:</strong> '
                                                    '&lt;script&gt;alert(1)&lt;/script&gt;</p>'),

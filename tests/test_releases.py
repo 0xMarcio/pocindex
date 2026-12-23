@@ -21,6 +21,9 @@ URL = "https://github.com/researcher/CVE-2026-12345"
 
 
 class ReleaseLedgerTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch("archive_pocs.load_records", return_value={}))
+
     def test_current_homepage_only_link_survives_corpus_reconciliation(self):
         import build_site
         ledger = releases.Ledger()

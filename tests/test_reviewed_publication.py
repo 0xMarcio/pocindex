@@ -22,6 +22,7 @@ SPEC.loader.exec_module(trending)
 
 class ReviewedPublicationTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch("archive_pocs.load_records", return_value={}))
         build_site.scoped_source_pairs.cache_clear()
 
     def tearDown(self):

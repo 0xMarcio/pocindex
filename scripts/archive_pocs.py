@@ -635,14 +635,14 @@ def archived_fallbacks(records: dict | None = None, blacklist=(), exclusions=())
     """Recover the preserved artifact, never republish its unavailable original."""
     result = defaultdict(list)
     records = load_records() if records is None else records
+    if not records:
+        return result
     raw_oids = load_raw_oids()
     release_rows = eligible_ledger(include_unavailable_reviewed=True)
     manifests = load_source_manifests()
     records, _ = reassociate_verified_sources(
         records, pinned_release_targets(release_rows, manifests, raw_oids))
     rows = [(row, best_publishable_snapshot(row, raw_oids)) for row in records.values()]
-    if not rows:
-        return result
     eligible = defaultdict(dict)
     for row in release_rows:
         eligible[identity(row['url'])][row['cve']] = row
