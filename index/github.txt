@@ -31197,3 +31197,4 @@ CVE-2026-89009 - https://github.com/camdsmith/wavlink-sync_server-rce
 CVE-2026-43499 - https://github.com/ssaasec-eng/GhostLock-PD1950
 CVE-2026-89010 - https://github.com/camdsmith/wavlink-sync_server-rce
 CVE-2026-98276 - https://github.com/WhopperMcBigMac12/mochi
+CVE-2026-158336 - https://github.com/googlesky/CVE-2026-158336
