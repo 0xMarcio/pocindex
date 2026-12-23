@@ -20850,7 +20850,6 @@ CVE-2022-0824 - https://github.com/KatherineHuangg/metasploit-POC
 CVE-2022-0847 - https://github.com/AuthDev1/ez
 CVE-2022-0847 - https://github.com/DeEpinGh0st/RootHawkX
 CVE-2022-0847 - https://github.com/LKSTA/LKSDIKMEN-Cybersecurity-2026
-CVE-2022-0847 - https://github.com/OBLIVION-EDGE-VR-LLC/Archimedes
 CVE-2022-0847 - https://github.com/Sebastian294/cve-2026-31431
 CVE-2022-0847 - https://github.com/UploadMaster1/DirtyPipe-Android
 CVE-2022-0847 - https://github.com/aswanepo/DirtyPipe
@@ -22510,7 +22509,6 @@ CVE-2025-37164 - https://github.com/LACHHAB-Anas/Exploit_CVE-2025-37164
 CVE-2025-37164 - https://github.com/g0vguy/CVE-2025-37164-PoC
 CVE-2025-38001 - https://github.com/Jevil36239/CVE-2025-38001
 CVE-2025-38001 - https://github.com/ngobao2002/CVE-2025-38001-test
-CVE-2025-38079 - https://github.com/OBLIVION-EDGE-VR-LLC/Archimedes
 CVE-2025-38248 - https://github.com/guard-wait/CVE-2025-38248_EXP
 CVE-2025-38352 - https://github.com/AnalyticETH/chronomaly-webos
 CVE-2025-38352 - https://github.com/Crime2/poc-CVE-2025-38352
@@ -22527,7 +22525,6 @@ CVE-2025-39459 - https://github.com/TheBl4ckPh4nt0m/CVE-2025-39459
 CVE-2025-39682 - https://github.com/khoatran107/cve-2025-39682
 CVE-2025-39913 - https://github.com/byteReaper77/CVE-2025-39913
 CVE-2025-39946 - https://github.com/farazsth98/exploit-CVE-2025-39946
-CVE-2025-39964 - https://github.com/OBLIVION-EDGE-VR-LLC/Archimedes
 CVE-2025-39964 - https://github.com/n1k0oowang/CVE-2025-39964_EXP
 CVE-2025-39965 - https://github.com/Shreyas-Penkar/CVE-2025-39965
 CVE-2025-40019 - https://github.com/0xAtharv/CVE-2025-40019-POC
