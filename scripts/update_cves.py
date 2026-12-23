@@ -1428,7 +1428,7 @@ class GitHubClient:
         self.stopped = False
         self.request_deadline: float | None = None
         self.instability_splits = 0
-        self.short_searches: dict[str, tuple[int, set[str]] | None] = {}
+        self.short_searches: dict[str, tuple[int, set[str]]] = {}
 
     def rest_search_page(self, query_text: str, page: int) -> dict[str, Any]:
         if self.stopped:
@@ -1954,9 +1954,7 @@ def search_range_pages(
         page = client.search_page(query_text, cursor)
         if not started_rest and query_text in client.rest_queries:
             # A mid-page GraphQL failure returns REST page one. Verify that
-            # result on its own; GraphQL nodes cannot fill missing REST rows, nor
-            # does half a reading confirm that they are hidden.
-            client.short_searches[query_text] = None
+            # result on its own; GraphQL nodes cannot fill missing REST rows.
             yield from search_range_pages(client, search_terms, qualifier, start, end, page)
             return
         page_count = page.get("repositoryCount")
@@ -2023,9 +2021,7 @@ def search_without_range(client: GitHubClient, search_terms: str,
         page = client.search_page(query_text, cursor)
         if not started_rest and query_text in client.rest_queries:
             # A mid-page GraphQL failure returns REST page one. Verify that
-            # result on its own; GraphQL nodes cannot fill missing REST rows, nor
-            # does half a reading confirm that they are hidden.
-            client.short_searches[query_text] = None
+            # result on its own; GraphQL nodes cannot fill missing REST rows.
             yield from search_without_range(client, search_terms, page)
             return
     if search_complete(client, query_text, count, rows):

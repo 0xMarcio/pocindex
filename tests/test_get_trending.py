@@ -79,6 +79,17 @@ def released(rows, token, paths, ledger):
         item.update(_released=value if trending.releases.timestamp(value) else None, _basis="commit")
 
 
+def finds(rows: list[dict]):
+    """Stand in for search: every query finds rows, and reports them as it reads them."""
+    def search(_query, *, observer=None, **_kwargs):
+        for row in rows:
+            if observer is not None:
+                observer(row)
+        return len(rows), rows
+
+    return search
+
+
 def run_landed(rows: list[dict], dates: dict[str, str]) -> tuple[list[str], list[str]]:
     """Run the landed lane over search rows. A repository with a code date in
     dates carries an exploit; any other is an empty placeholder the real gate
@@ -97,7 +108,7 @@ def run_landed(rows: list[dict], dates: dict[str, str]) -> tuple[list[str], list
         for row in rows:
             row.update(_released=dates[row["name"]], _basis="commit")
 
-    with patch.multiple(trending, search=lambda query, **kwargs: (len(rows), rows), load_reviews=lambda: [], graphql=graphql, release_dates=released_dates,
+    with patch.multiple(trending, search=finds(rows), load_reviews=lambda: [], graphql=graphql, release_dates=released_dates,
                         published_repositories=lambda rows: rows), \
             redirect_stdout(io.StringIO()):
         listed = trending.just_landed("", {})
@@ -476,7 +487,7 @@ class JustLandedTests(unittest.TestCase):
             for row in rows:
                 row.update(_released=row["released_at"], _basis="commit")
 
-        with patch.multiple(trending, search=lambda query, **kwargs: (35, named + readme),
+        with patch.multiple(trending, search=finds(named + readme),
                             load_reviews=lambda: [], qualifying_repositories=qualify,
                             published_repositories=lambda rows: rows, release_dates=date), \
                 redirect_stdout(io.StringIO()):
@@ -618,7 +629,7 @@ class JustLandedTests(unittest.TestCase):
         def search(query: str, **kwargs) -> tuple[int, list[dict]]:
             if "reproducer" in query:
                 raise RuntimeError("GitHub returned incomplete results")
-            return len(rows), rows
+            return finds(rows)(query, **kwargs)
 
         with patch.multiple(trending, search=search, load_reviews=lambda: [], graphql=gate, release_dates=released,
                             published_repositories=lambda rows: rows, INCOMPLETE=[], SUMMARY=[]), \
@@ -645,7 +656,7 @@ class JustLandedTests(unittest.TestCase):
                     found[alias] = EMPTY
             return found
 
-        with patch.multiple(trending, search=lambda query, **kwargs: (35, real + empty), load_reviews=lambda: [],
+        with patch.multiple(trending, search=finds(real + empty), load_reviews=lambda: [],
                             graphql=graphql, release_dates=released, published_repositories=lambda rows: rows,
                             INCOMPLETE=[], SUMMARY=[]), \
                 redirect_stdout(io.StringIO()) as log:
@@ -1252,7 +1263,7 @@ class MainTests(unittest.TestCase):
                 figures=lambda: {"total_cves": 3, "with_pocs": 2, "kev": 1},
                 known_exploited=lambda: {CVE},
                 search_year=lambda year, since: (2, [dict(both), dict(older)]) if year == NOW.year else (0, []),
-                search=lambda query, **kwargs: (3, [dict(fresh), dict(both), dict(older)]),
+                search=finds([dict(fresh), dict(both), dict(older)]),
                 graphql=gate,
                 code_pushed=shipped,
                 release_dates=released,
@@ -1973,17 +1984,14 @@ class SearchTests(unittest.TestCase):
     def test_daily_coverage_counts_nonpublic_rows_but_returns_public_only(self) -> None:
         day = NOW.date()
         query = f'"CVE" in:name pushed:>={day} fork:false'
-        empty = {"total_count": 2, "incomplete_results": False, "items": []}
-        urls, urlopen = self.replies(
-            {"total_count": 2, "incomplete_results": False,
-             "items": [{"id": 1, "full_name": "acme/private", "private": True}]}, empty,
-            {"total_count": 2, "incomplete_results": False,
-             "items": [{"id": 2, "full_name": "acme/public"}]}, empty,
-        )
+        page = {"total_count": 2, "incomplete_results": False,
+                "items": [{"id": 1, "full_name": "acme/private", "private": True},
+                          {"id": 2, "full_name": "acme/public"}]}
+        urls, urlopen = self.replies(*(page, {**page, "items": []}) * 3)
         with patch.object(trending.request, "urlopen", urlopen):
             total, rows = trending.search_window(query, day, day)
         self.assertEqual((total, [row["full_name"] for row in rows]), (2, ["acme/public"]))
-        self.assertEqual(len(urls), 4)
+        self.assertEqual(len(urls), 1)
 
     def test_later_daily_visibility_replaces_an_earlier_public_observation(self) -> None:
         start, end = NOW.date() - timedelta(days=1), NOW.date()

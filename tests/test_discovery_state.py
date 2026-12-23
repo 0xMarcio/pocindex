@@ -314,14 +314,14 @@ class DiscoveryStateTests(unittest.TestCase):
                 return {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/graph-only"}],
                         "pageInfo": {"hasNextPage": True, "endCursor": "graph-next"}}
             client.rest_queries.add(query)
-            return {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/rest-only"}],
+            return {"repositoryCount": 2, "nodes": [{"nameWithOwner": f"owner/rest-{len(calls)}"}],
                     "pageInfo": {"hasNextPage": False, "endCursor": None}}
 
         client.search_page = page
         with self.assertRaises(update_cves.IncompleteSearch):
             list(update_cves.search_range_pages(client, "CVE- in:description", "pushed",
                                                 date(2026, 12, 12), date(2026, 12, 13)))
-        self.assertEqual(calls, [None, "graph-next"])
+        self.assertEqual(calls, [None, "graph-next", None])
 
     def test_graphql_count_change_restarts_and_emits_only_complete_rest_rows(self):
         client = update_cves.GitHubClient("token")

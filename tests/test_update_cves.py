@@ -1366,7 +1366,7 @@ class DiscoveryFailureTests(unittest.TestCase):
         self.assertEqual(rows[-1]["nameWithOwner"], "owner/poc-100")
         self.assertIn("page=2", fetch.call_args.args[0])
 
-    def test_rest_fallback_never_accepts_incomplete_or_short_results(self) -> None:
+    def test_rest_fallback_accepts_a_short_result_only_when_a_second_one_agrees(self) -> None:
         failure = update_cves.error.HTTPError("url", 502, "bad gateway", {}, None)
         incomplete = {"total_count": 1, "incomplete_results": True, "items": [self.rest_repo(0)]}
         with patch.object(update_cves, "http_json", side_effect=[failure, incomplete]), \

@@ -29,7 +29,6 @@ YEARS = 5
 PER_YEAR = 20
 SEARCH_PAGE = 100
 SEARCH_LIMIT = 1000
-HIDDEN_LIMIT = 5   # places in one search that GitHub may leave empty
 WINDOW_DAYS = 90
 MIN_STARS = 2
 LANDED_DAYS = 10
@@ -58,7 +57,8 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from brand import BRAND, DESCRIPTION, SEARCH_GUIDE, SITE, SLUG
 from update_cves import (load_blacklist, qualifying_repo_cves, attach_source_artifacts, ensure_cve_entries,
                          repository_is_nonpublic, discovery_search_terms, extract_cves, readme_text,
-                         root_has_cve_artifact, is_valid_cve, topic_names, README_FIELDS, README_PATHS)
+                         root_has_cve_artifact, is_valid_cve, topic_names, README_FIELDS, README_PATHS,
+                         HIDDEN_LIMIT)
 import releases
 import source_artifacts
 from source_artifacts import reviewed_artifacts, reviewed_cves, load_reviews, identity_cves
@@ -492,7 +492,8 @@ def search_window(query: str, start: date, end: date, *,
     """Read every repository pushed from start to end, both days included.
 
     GitHub shows the first thousand of a search, so each day is a search of its
-    own, and a day with more is halved until its parts fit.
+    own, and one with a thousand or more is halved until its parts fit, down to
+    a minute.
     """
     marker = f"pushed:>={start.isoformat()}"
     if start > end or marker not in query.split():
