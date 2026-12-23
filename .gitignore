@@ -11,7 +11,7 @@ docs/cvss.json
 docs/advisories.json
 docs/search/
 docs/epss.json
-docs/robots.txt
+docs/*.txt
 docs/opensearch.xml
 docs/sitemap.xml
 docs/sitemap-*.xml
@@ -38,5 +38,6 @@ CLAUDE.md
 GEMINI.md
 .mcp.json
 docs/page_lastmod.json
+changed_pages.txt
 docs/page_state.json
 docs/archives.json

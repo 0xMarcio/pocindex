@@ -119,6 +119,14 @@ jobs:
         with:
           path: docs
 
+      - name: Upload the list of changed pages
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: changed-pages
+          path: changed_pages.txt
+          retention-days: 1
+
       - name: Check publication revision
         id: publication
         env:
@@ -157,3 +165,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v5
+
+  # The site is live by now, so a failure here must not look like a failed deployment.
+  announce:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+      - name: Download the list of changed pages
+        uses: actions/download-artifact@v7
+        with:
+          name: changed-pages
+      - name: Tell search engines about them
+        run: python3 scripts/index_now.py changed_pages.txt

@@ -80,7 +80,7 @@ ARTWORK = 2
 HERO_URL = f"{RAW}/hero.svg"
 SEARCH_CTA_REV = "e7802bd80362260ba630204c8bdab064d3b42c60"
 SEARCH_CTA_URL = f"https://raw.githubusercontent.com/{SLUG}/{SEARCH_CTA_REV}/docs/search.svg"
-KEV_MARK = f'<img src="{RAW}/kev.svg?v={ARTWORK}" alt="KEV" title="CISA known exploited" height="14"> '
+KEV_MARK = f'<img src="{RAW}/kev.svg?v={ARTWORK}" alt="KEV" title="CISA known exploited" height="14">'
 
 
 class OutOfTime(RuntimeError):
@@ -1150,11 +1150,27 @@ def shorten(text: str) -> str:
     return text[:DESC_LIMIT].rsplit(" ", 1)[0] + "\u2026"
 
 
-def table_row(item: dict, when: str, *, at: datetime | None = None) -> str:
-    """One README row, drawn from the same item the feed publishes."""
-    return (f"| {star_cell(item.get('stars'))} | {time_ago(when, at=at)} "
-            f"| {KEV_MARK if item.get('kev') else ''}[{item.get('name')}]({item.get('url')}) "
-            f"| {shorten(item.get('desc'))} |")
+def table_head(when: str) -> list[str]:
+    return [f"| CVE | PoC | Description | Stars | {when} |", "| --- | --- | --- | --- | --- |"]
+
+
+def table_row(item: dict, when: str, live: set[str] | dict, *, at: datetime | None = None) -> str:
+    """One README row, drawn from the same item the feed publishes. The CVE links
+    to its page once the site has one."""
+    cve = item.get("cve") or ""
+    page = f"[{cve}]({SITE}/{cve})" if cve in live else cve
+    return (f"| {page}{f' {KEV_MARK}' if item.get('kev') else ''} | [{item.get('name')}]({item.get('url')}) "
+            f"| {shorten(item.get('desc'))} | {star_cell(item.get('stars'))} | {time_ago(when, at=at)} |")
+
+
+def live_pages() -> set[str] | dict:
+    """The pages the site has right now."""
+    from build_pages import previous_page_state
+    try:
+        return previous_page_state()
+    except (OSError, ValueError, http.client.HTTPException) as problem:
+        note(f"README without links to the CVE pages: {problem}")
+        return set()
 
 
 def figures() -> dict:
@@ -1548,22 +1564,19 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
     ledger = releases.reconcile(ledger, final_publication_pairs(items, fresh, corpus_pairs))
     landed = ledger_landed(ledger, fresh)
 
+    live = live_pages()
     completed_at = datetime.now(timezone.utc)
     stamp = completed_at.strftime("%Y%m%d%H%M")
     # No hyphens: they are the field separator in a shields badge path.
     synced = completed_at.strftime("%d %b %Y %H:%M UTC")
     sections = [
-        [f"## Trending in {year}", "", "| Repo stars | Updated | Repository | Description |",
-         "| --- | --- | --- | --- |",
-         *(table_row(row, row["pushed"], at=completed_at) for row in rows)]
+        [f"## Trending in {year}", "", *table_head("Updated"),
+         *(table_row(row, row["pushed"], live, at=completed_at) for row in rows)]
         for year, rows in year_rows
     ]
     lines = header(stamp, synced)
     if landed:
-        lines.append("## Just landed")
-        lines.append("")
-        lines.append("| Repo stars | Released | PoC | Description |")
-        lines.append("| --- | --- | --- | --- |")
+        lines += ["## Just landed", "", *table_head("Released")]
         lookups = 0
         for repo in landed:
             cve = cve_of(repo)
@@ -1596,7 +1609,7 @@ def main(*, history_limit: int = HISTORY_LIMIT, retry_history: bool = False,
                 "kev": exploited,
                 "landed": True,
             })
-            lines.append(table_row(items[-1], repo["_released"], at=completed_at))
+            lines.append(table_row(items[-1], repo["_released"], live, at=completed_at))
         lines.append("")
     for index, block in enumerate(sections):
         if index == FOLDED_AFTER and len(sections) > FOLDED_AFTER:

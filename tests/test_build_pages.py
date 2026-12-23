@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import html
 import io
 import json
 import re
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
@@ -315,6 +317,165 @@ process.stdout.write(JSON.stringify(paths.map(pathname => {
         # Only the address a CVE's page would have can say that there is none.
         self.assertEqual(json.loads(done.stdout), [[None, "CVE-2024-26642", False], ["/CVE-2024-26642", None, True],
                                                    ["/CVE-2024-26642", None, True], [None, None, True]])
+
+
+class SearchResultTests(unittest.TestCase):
+    """What a search engine shows of a page: its title, its description and its breadcrumbs."""
+
+    def page(self, entry: dict, **data) -> dict[str, str]:
+        entry = {"poc": ["https://github.com/owner/poc"], **entry}
+        markup = build_pages.page(entry, {**PageShellTests.DATA, "lastmod": {entry["cve"]: "2026-12-22"}, **data})
+        found = {name: html.unescape(value) for name, value in re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)"', markup)}
+        return {**found, "title": html.unescape(re.search("<title>(.*?)</title>", markup)[1]), "markup": markup}
+
+    def test_a_title_names_the_flaw_even_when_the_record_has_no_title(self) -> None:
+        flaw = "SQL injection vulnerability in functions/global.php in Elemata CMS RC 3.0 allows remote attackers to execute SQL"
+        begins = "SQL injection vulnerability in functions/global.php in Elemata CMS RC 3.0 allows remote attackers to execute\u2026"
+        for desc, about in ((flaw, begins), (f"** UNSUPPORTED WHEN ASSIGNED **  ** DISPUTED ** {flaw}", begins),
+                            ("A flaw.This issue is old", "A flaw. This issue is old")):
+            with self.subTest(desc=desc):
+                self.assertEqual(self.page({"cve": "CVE-2013-4952", "desc": desc})["title"],
+                                 f"CVE-2013-4952: 1 public PoC exploit. {about} | PoC Index")
+        self.assertEqual(self.page({"cve": "CVE-2013-4952", "desc": flaw, "title": "Elemata CMS  SQL injection"})["title"],
+                         "CVE-2013-4952: 1 public PoC exploit. Elemata CMS SQL injection | PoC Index")
+        for desc in ("Public proof-of-concept links are available. Official CVE details are pending.", ""):
+            self.assertEqual(self.page({"cve": "CVE-2013-4952", "desc": desc})["title"],
+                             "CVE-2013-4952: 1 public PoC exploit | PoC Index")
+
+    def test_a_description_says_where_the_exploits_are_and_leaves_room_for_the_flaw(self) -> None:
+        cve, title = "CVE-2021-44228", "Apache Log4j2 JNDI features do not protect against attacker controlled LDAP endpoints"
+        rated = {"meta": {cve: {"cvss": [["3.1", 10.0, "CRITICAL", "", "NVD", "Primary"]]}}, "kev": {cve: ["2021-12-10", 1]}}
+        everywhere = {"cve": cve, "title": title, "desc": "Apache Log4j2 2.0 to 2.15 \u2026", "poc": [
+            "https://github.com/owner/poc", "https://github.com/advisories/GHSA-jfh8-c2jp-5v3q", "https://example.com/poc"],
+            "msf": ["https://github.com/rapid7/metasploit-framework/blob/master/modules/a.rb"],
+            "nuclei": ["https://github.com/projectdiscovery/nuclei-templates/blob/main/a.yaml"],
+            "edb": ["https://www.exploit-db.com/exploits/1"], "vulhub": ["https://github.com/vulhub/vulhub/tree/master/a"],
+            "collections": ["https://github.com/zan8in/afrog/blob/main/a.yaml"]}
+        shown = self.page(everywhere, **rated)["description"]
+        self.assertTrue(shown.startswith("8 public PoC exploits from GitHub, Metasploit, Nuclei and more. "
+                                         "CVSS 10.0, exploited in the wild. Apache Log4j2 JNDI features do not"), shown)
+        self.assertGreaterEqual(len(shown.split("in the wild. ")[1]), 45)
+        for entry, data, expected in (
+                ({"desc": "A flaw"}, {}, "1 public PoC exploit from GitHub. A flaw"),
+                ({"desc": "A flaw", "poc": ["https://example.com/poc"]}, {}, "1 public PoC exploit. A flaw"),
+                ({"desc": "A flaw", "poc": ["https://example.com/poc", "https://github.com/owner/poc"]}, {},
+                 "2 public PoC exploits from GitHub and other sites. A flaw"),
+                ({"desc": "A flaw"}, {"kev": rated["kev"]}, "1 public PoC exploit from GitHub. Exploited in the wild. A flaw")):
+            with self.subTest(expected=expected):
+                self.assertEqual(self.page({"cve": cve, **entry}, **data)["description"], expected)
+        self.assertLessEqual(len(shown), 155)
+
+    def test_every_page_below_the_homepage_names_the_way_to_it(self) -> None:
+        pages = {**build_pages.hub_pages(PageShellTests.ENTRIES, PageShellTests.DATA)["pages"],
+                 "CVE-2024-1001.html": build_pages.page(PageShellTests.ENTRIES[0], PageShellTests.DATA)}
+        for name, trail in (("2024.html", ["CVE-2024"]), ("CVE-2024-1xxx.html", ["CVE-2024", "CVE-2024-1xxx"]),
+                            ("CVE-2024-1001.html", ["CVE-2024", "CVE-2024-1xxx", "CVE-2024-1001"])):
+            with self.subTest(page=name):
+                blocks = map(json.loads, re.findall(r'<script type="application/ld\+json">(.*?)</script>', pages[name]))
+                items = next(block for block in blocks if block["@type"] == "BreadcrumbList")["itemListElement"]
+                self.assertEqual([item["name"] for item in items], ["PoC Index", *trail])
+                self.assertEqual([item["position"] for item in items], list(range(1, len(trail) + 2)))
+                self.assertEqual(items[0]["item"], "https://pocindex.io/")
+                self.assertEqual(items[1]["item"], "https://pocindex.io/2024")
+                self.assertEqual(f'{items[-1]["item"].rpartition("/")[2]}.html', name)
+
+
+class RelatedTests(unittest.TestCase):
+    @staticmethod
+    def entries(count: int, **fields) -> list[dict]:
+        return [{"cve": f"CVE-2024-{1000 + number}", "poc": [], **fields} for number in range(count)]
+
+    def test_a_ring_links_every_member_equally_often_and_the_next_ones_first(self) -> None:
+        for size in (2, 3, 7, 9):
+            entries = self.entries(size, vendor=["Palo Alto Networks"], product=["PAN-OS", "Cloud NGFW"])
+            found = build_pages.build_same_product(entries, {})
+            named = Counter(other for _, others in found.values() for other in others)
+            with self.subTest(size=size):
+                self.assertEqual({product for product, _ in found.values()}, {"PAN-OS"})
+                self.assertEqual(set(named.values()), {min(size - 1, build_pages.RELATED)})
+                self.assertEqual(len(named), size)
+                self.assertTrue(all(cid not in others for cid, (_, others) in found.items()))
+        self.assertEqual(found["CVE-2024-1007"][1],
+                         [f"CVE-2024-{number}" for number in (1008, 1000, 1001, 1002, 1003, 1004)])
+
+    def test_a_product_needs_one_vendor_and_somebody_else_in_it(self) -> None:
+        def pair(first: dict, second: dict) -> dict:
+            return build_pages.build_same_product([{"cve": "CVE-2024-1000", **first}, {"cve": "CVE-2024-1001", **second}], {})
+
+        same = {"vendor": ["Acme"], "product": ["Router"]}
+        self.assertEqual(len(pair(same, {"vendor": ["ACME"], "product": ["router", "Switch"]})), 2)
+        for other in ({"vendor": ["Other"], "product": ["Router"]}, {"vendor": ["Acme"], "product": ["Switch", "Router"]},
+                      {"vendor": ["Acme", "Other"], "product": ["Router"]}, {"product": ["Router"]}, {"vendor": ["Acme"]}):
+            with self.subTest(other=other):
+                self.assertEqual(pair(same, other), {})
+        for nameless in ({"vendor": ["unspecified"], "product": ["Router"]}, {"vendor": ["Acme"], "product": ["security-advisories"]}):
+            self.assertEqual(pair(nameless, nameless), {})
+
+    def test_every_page_of_a_product_spells_it_as_most_records_do(self) -> None:
+        entries = [{"cve": f"CVE-2024-{1000 + number}", "vendor": ["Zyxel"], "product": [name]}
+                   for number, name in enumerate(("USG series Firmware", "USG Series firmware", "USG Series firmware"))]
+        self.assertEqual({product for product, _ in build_pages.build_same_product(entries, {}).values()}, {"USG Series firmware"})
+
+    def test_authors_count_once_and_what_they_name_is_not_repeated(self) -> None:
+        mine = [f"https://github.com/author/{name}" for name in ("one", "two/blob/main/a.py", "two/blob/main/b.py")]
+        entries = [{"cve": f"CVE-2024-{number}", "poc": mine, "vendor": ["Acme"], "product": ["Router"]}
+                   for number in (10000, 9999, 1000)]
+        related = build_pages.build_related(entries)
+        self.assertEqual(related["CVE-2024-9999"], ["CVE-2024-10000", "CVE-2024-1000"])
+        self.assertEqual(build_pages.build_same_product(entries, related), {})
+        crowd = [{**entry, "poc": ["https://github.com/author/one", "https://github.com/author/two"]} for entry in self.entries(41)]
+        self.assertEqual(build_pages.build_related(crowd), {})
+        self.assertEqual(len(build_pages.build_related(crowd[:40])), 40)
+
+    def test_a_page_lists_both_under_plain_headings(self) -> None:
+        entry = PageShellTests.ENTRIES[0]
+        data = {**PageShellTests.DATA, "titles": {"CVE-2024-2001": "Second <flaw>"},
+                "same_product": {entry["cve"]: ("A&B", ["CVE-2024-2001"])}, "related": {entry["cve"]: ["CVE-2025-1001"]}}
+        body = build_pages.page(entry, data).split('<div class="cve-body">')[1]
+        self.assertIn('<h2>More in A&amp;B</h2><ul class="cve-related"><li><a href="/CVE-2024-2001"><b>CVE-2024-2001</b> '
+                      'Second &lt;flaw&gt;</a></li></ul><h2>More by these authors</h2><ul class="cve-related"><li>'
+                      '<a href="/CVE-2025-1001"><b>CVE-2025-1001</b> </a></li></ul>', body)
+        self.assertNotIn("<h2>More", build_pages.page(entry, PageShellTests.DATA))
+        long = {**data, "same_product": {entry["cve"]: ("Snapdragon Auto, " * 9, ["CVE-2024-2001"])}}
+        self.assertIn("<h2>More in Snapdragon Auto, Snapdragon Auto, Snapdragon Auto\u2026</h2>", build_pages.page(entry, long))
+
+
+class ChangedPagesTests(unittest.TestCase):
+    ENTRIES = [{"cve": cid, "desc": "A flaw", "poc": ["https://github.com/owner/poc"]}
+               for cid in ("CVE-2024-1001", "CVE-2024-1002", "CVE-2025-1001")]
+
+    def build(self, entries: list[dict], previous: dict) -> tuple[list[str], dict]:
+        data = {**PageShellTests.DATA, "changed": set(), "previous": previous}
+        states = {entry["cve"]: build_pages.content_state(entry, data, previous) for entry in entries}
+        data["lastmod"] = {cid: state[1] for cid, state in states.items()}
+        states.update(build_pages.hub_pages(entries, data)["states"])
+        return build_pages.changed_pages(data["changed"], states, previous), states
+
+    def test_only_what_is_new_gone_or_different_is_announced(self) -> None:
+        first, states = self.build(self.ENTRIES, {})
+        self.assertEqual(first, [])
+        self.assertEqual(self.build(self.ENTRIES, states)[0], [])
+        different = [{**self.ENTRIES[0], "desc": "Another flaw"}, *self.ENTRIES[1:]]
+        self.assertEqual(self.build(different, states)[0], ["CVE-2024-1001", "CVE-2024-1xxx"])
+        new = {"cve": "CVE-2025-1002", "desc": "New", "poc": ["https://github.com/owner/new"]}
+        self.assertEqual(self.build([different[0], self.ENTRIES[2], new], states)[0],
+                         ["CVE-2025-1002", "CVE-2024-1002", "2025", "CVE-2025-1xxx", "2024", "CVE-2024-1001", "CVE-2024-1xxx"])
+
+    def test_a_page_that_kept_its_date_is_not_announced(self) -> None:
+        # Fingerprints of an earlier scheme differ, but stand for the same content.
+        entry, repo_meta = self.ENTRIES[0], {"owner/poc": [1, "2026-12-01"]}
+        data = {**PageShellTests.DATA, "changed": set(), "repo_meta": repo_meta}
+        payload = {"entry": entry, "cvss": None, "advisories": None, "nuclei": None, "kev": None}
+        previous = {entry["cve"]: [build_pages.digest({**payload, "pushed": {"owner/poc": "2026-12-01"}}), "2026-11-01"]}
+        self.assertEqual(build_pages.content_state(entry, data, previous)[1], "2026-11-01")
+        self.assertEqual(data["changed"], set())
+
+    def test_the_newest_come_first_when_there_are_too_many(self) -> None:
+        states = {f"CVE-2024-{number}": ["", ""] for number in range(1000, 1010)}
+        previous = {name: ["", ""] for name in list(states)[:8]}
+        with patch.object(build_pages, "CHANGED_LIMIT", 4):
+            self.assertEqual(build_pages.changed_pages(set(states), states, previous),
+                             ["CVE-2024-1009", "CVE-2024-1008", "CVE-2024-1007", "CVE-2024-1006"])
 
 
 class HomepageTests(unittest.TestCase):
@@ -650,7 +811,7 @@ class AssessmentRenderingTests(unittest.TestCase):
             (rfc, "nofollow noopener", "", ""),
         ])
         # The listed PoC keeps its own section and count, and is not repeated as a reference.
-        self.assertIn("<title>CVE-2026-1234: 1 public PoC exploit | PoC Index</title>", markup)
+        self.assertIn("<title>CVE-2026-1234: 1 public PoC exploit. Widget flaw | PoC Index</title>", markup)
         self.assertIn('<h2>1 public exploit</h2>\n<section class="group"><h3>GitHub</h3><ul class="cve-links"><li>'
                       f'<span class="poc-name"><a href="{poc}" rel="nofollow noopener" target="_blank">owner/poc</a></span>', markup)
 
@@ -740,7 +901,7 @@ class WaybackTests(unittest.TestCase):
             'aria-label="find archive of EDB-50592 on the Wayback Machine">find archive</a></div>', markup)
         # The original stays the PoC link, counts are unchanged and advisories are not PoCs.
         self.assertIn(f'<li><span class="poc-name"><a href="{self.URL}" rel="nofollow noopener" target="_blank">owner/poc</a></span>', markup)
-        self.assertIn("<title>CVE-2026-1234: 2 public PoC exploits | PoC Index</title>", markup)
+        self.assertIn("<title>CVE-2026-1234: 2 public PoC exploits. Widget flaw | PoC Index</title>", markup)
         advisories = markup.split("<h2>1 CVE reference</h2>", 1)[1].split("</ul>", 1)[0]
         self.assertIn(f'href="{advisory}"', advisories)
         self.assertNotIn("wayback", advisories)
@@ -896,7 +1057,7 @@ class WaybackTests(unittest.TestCase):
             'aria-label="123456.json, the report JSON of hackerone.com/reports/123456, Wayback Machine capture 2026-10-22 16:10 UTC">'
             "123456.json</a></div></details></div></li>", markup)
         # Saved files are no PoCs of their own, and nothing saved is looked up again.
-        self.assertIn("<title>CVE-2026-1234: 3 public PoC exploits | PoC Index</title>", markup)
+        self.assertIn("<title>CVE-2026-1234: 3 public PoC exploits. Widget flaw | PoC Index</title>", markup)
         self.assertEqual(markup.count('class="wayback '), 3)
         self.assertEqual(markup.count("<details "), 3)
         self.assertNotRegex(markup, r"/web/\*/https://(?:web\.archive\.org|raw\.githubusercontent\.com|hackerone\.com/reports/123456\.json)")
@@ -1038,7 +1199,7 @@ class WaybackTests(unittest.TestCase):
         for poc in (primary["original"], primary["url"]):
             with self.subTest(poc=poc):
                 markup = self.render({"cve": "CVE-2026-1234", "desc": "Widget flaw", "poc": [poc]}, archives)
-                self.assertIn("<title>CVE-2026-1234: 1 public PoC exploit | PoC Index</title>", markup)
+                self.assertIn("<title>CVE-2026-1234: 1 public PoC exploit. Widget flaw | PoC Index</title>", markup)
                 self.assertIn(f'<details class="sources" style="--files:2" data-sources="{poc}"><summary', markup)
                 for saved in (helper, readme):
                     self.assertIn(f'<a href="{saved["url"]}" target="_blank"', markup)
