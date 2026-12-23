@@ -80,7 +80,8 @@ def normalise_block(text: str) -> str:
     text = text.replace("\r\n", "\n")
     text = re.sub(r"\n{2,}", "\n", text.strip())
     lines = [
-        re.sub(r"^#{1,6}\s+", "", line.lstrip("- ")).rstrip()
+        # The mark of a list item and a line of dashes go, the minus of -EBUSY or of an option stays.
+        re.sub(r"^#{1,6}\s+", "", re.sub(r"^\s*(?:-+(?:\s+|$))*", "", line)).rstrip()
         for line in text.split("\n")
     ]
     return "\n".join(line for line in lines if line)

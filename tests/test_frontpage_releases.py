@@ -19,6 +19,10 @@ class FrontpageReleaseTests(unittest.TestCase):
         encoded = 'The bypass uses &#x6A;avascript: and the literal &lt;script&gt;.'
         self.assertEqual(build_site.normalise_block(encoded), encoded)
 
+    def test_a_list_loses_its_marks_and_a_minus_stays(self):
+        self.assertEqual(build_site.normalise_block('It returns\n -EINPROGRESS. Run\n    -E "x"\n- one\n - - two\n  ----   -----\n---\n---truncated---\n## Title\n'),
+                         'It returns\n-EINPROGRESS. Run\n-E "x"\none\ntwo\n---truncated---\nTitle')
+
     def test_undated_cves_use_real_poc_observations_without_inventing_publication_dates(self):
         cve, url = 'CVE-2026-1234', 'https://github.com/owner/poc'
         other = 'https://github.com/owner/other'
