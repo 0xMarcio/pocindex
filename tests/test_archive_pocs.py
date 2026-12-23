@@ -1110,10 +1110,10 @@ class ArchiveTests(unittest.TestCase):
         self.client.submit.assert_not_called()
         with patch.object(archive, 'eligible_ledger', return_value=[{'cve': CVE, 'url': URL}]):
             self.assertEqual(len(archive.archived_fallbacks(self.rows)[CVE]), 1)
-        self.assertFalse(archive.archived_fallbacks(self.rows, blacklist={'owner/poc'}))
-        self.assertFalse(archive.archived_fallbacks(self.rows, exclusions={(CVE, 'owner/poc')}))
-        self.rows[URL]['parent'] = URL + '-parent'
-        self.assertFalse(archive.archived_fallbacks(self.rows))
+            self.assertFalse(archive.archived_fallbacks(self.rows, blacklist={'owner/poc'}))
+            self.assertFalse(archive.archived_fallbacks(self.rows, exclusions={(CVE, 'owner/poc')}))
+            self.rows[URL]['parent'] = URL + '-parent'
+            self.assertFalse(archive.archived_fallbacks(self.rows))
 
     def test_cooldown_and_checkpoints_survive_merge(self):
         with tempfile.TemporaryDirectory() as directory:

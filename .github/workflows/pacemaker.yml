@@ -27,13 +27,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # How many runs of a workflow are waiting to start, or nothing if GitHub does not say.
-          waiting() {
-            timeout 20s gh run list --workflow "$1" --branch main --limit 20 --json databaseId,status \
-              --jq "map(select(.databaseId != $GITHUB_RUN_ID and .status != \"completed\" and .status != \"in_progress\")) | length" ||
-              echo "::warning::Could not list the runs of $1" >&2
-          }
-          if [ "$(waiting pacemaker.yml)" -gt 0 ] 2>/dev/null; then
+          next_link=$(timeout 20s gh run list --workflow pacemaker.yml --branch main --limit 20 --json databaseId,status \
+            --jq "map(select(.databaseId != $GITHUB_RUN_ID and .status != \"completed\" and .status != \"in_progress\"))[0].databaseId") ||
+            echo "::warning::Could not list the runs of this workflow"
+          if [ -n "$next_link" ]; then
             echo "A newer link is waiting; it takes over"
             exit 0
           fi
@@ -48,10 +45,14 @@ jobs:
             if [ "$tries" = 3 ]; then failed=1; break; fi
             sleep 5
           done
-          if [ "$(waiting hot_cves.yml)" -gt 0 ] 2>/dev/null; then
-            echo "The last hourly search has not started yet"
-          else
-            gh workflow run hot_cves.yml --ref main || failed=1
-          fi
+          # A search waits while an import is at work, and a second one in line would find
+          # nothing new. The run as a whole also says so when only its deployment waits.
+          last=$(timeout 20s gh run list --workflow hot_cves.yml --branch main --limit 1 --json databaseId --jq '.[].databaseId') &&
+            search=$(timeout 20s gh run view "$last" --json jobs --jq '.jobs[] | select(.name == "search").status') ||
+            echo "::warning::Could not read the last hourly search"
+          case "${search:-}" in
+            queued | pending | waiting) echo "The last hourly search has not started yet" ;;
+            *) gh workflow run hot_cves.yml --ref main || failed=1 ;;
+          esac
           gh workflow run monitor_freshness.yml --ref main || failed=1
           exit "$failed"
