@@ -31208,3 +31208,10 @@ CVE-2026-99490 - https://github.com/aoxzh/cve-2026-98260-CVE-2026-99490-vivo-tem
 CVE-2016-2434 - https://github.com/CrackerCat/exploitPlayground
 CVE-2016-5342 - https://github.com/CrackerCat/exploitPlayground
 CVE-2016-8655 - https://github.com/CrackerCat/exploitPlayground
+CVE-2016-6914 - https://github.com/Root200X/CVE-2016-6914-UniFiVideo-LPE
+CVE-2019-16278 - https://github.com/Root200X/CVE-2019-16278_Nostromo-1.9.6---Remote-Code-Execution
+CVE-2025-60458 - https://github.com/ayjaytech/CVE-2025-60458
+CVE-2026-133730 - https://github.com/buakyi/CVE-2026-133730
+CVE-2026-142748 - https://github.com/wongalus7/IIS-Exploit-Pack
+CVE-2026-80521 - https://github.com/AwesomeHyper/CVE-2026-80521
+CVE-2026-93528 - https://github.com/VulnX0/CVE-2026-93528
