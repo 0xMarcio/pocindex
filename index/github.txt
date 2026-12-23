@@ -31118,7 +31118,6 @@ CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-156840_key-path_RCE_Proof-
 CVE-2026-156554 - https://github.com/googlesky/CVE-2026-156554
 CVE-2015-6564 - https://github.com/hackingyseguridad/ssha
 CVE-2016-6210 - https://github.com/hackingyseguridad/ssha
-CVE-2024-4367 - https://github.com/testalways/CVE-2024-4367-POC
 CVE-2026-147463 - https://github.com/gabrielwonheld/CVE-2026-147463
 CVE-2026-105519 - https://github.com/thiagosmith/CVE-2026-105519
 CVE-2026-137827 - https://github.com/ashrafzaryouh/CVE-2026-137827
@@ -31201,3 +31200,5 @@ CVE-2026-156569 - https://github.com/YuzuSa1t/CVE-2026-156569-webmin
 CVE-2026-80770 - https://github.com/AwesomeHyper/CVE-2026-80770
 CVE-2026-158243 - https://github.com/googlesky/CVE-2026-158243
 CVE-2021-41773 - https://github.com/Sadia-tahir2309/nuclei-cve-2021-41773
+CVE-2026-157914 - https://github.com/dinosn/CVE-2026-157914
+CVE-2026-120704 - https://github.com/rimuruA1/CVE-2026-120704

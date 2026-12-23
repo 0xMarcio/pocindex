@@ -3977,11 +3977,11 @@
       "known_checked": [
         "CVE-2022-22965-spring4shell/scripts/canary_probe.py"
       ],
-      "last_attempt_at": "2026-12-22T18:17:12.894449+00:00",
-      "last_checked_at": "2026-12-22T18:17:12.894449+00:00",
+      "last_attempt_at": "2026-12-23T09:22:49.093208+00:00",
+      "last_checked_at": "2026-12-23T09:22:49.093208+00:00",
       "review_set_sha256": "8cd52fa210de269bc5427281bf99feb3c17886abbcd9d2cdcc0312e9e0fee3f4",
-      "revision": "52e27c384683978df14eb260b68205cf0dbb9236",
-      "revision_observed_at": "2026-12-22T18:17:12.894449+00:00",
+      "revision": "a1803649b1ac49b50ba2251c15076c7ce7bfd101",
+      "revision_observed_at": "2026-12-23T09:22:49.093208+00:00",
       "scan_complete": true,
       "scan_limited": false,
       "skipped_paths": [],
@@ -4852,15 +4852,15 @@
         "agent/exploits/cve_2024_0012.py",
         "agent/exploits/cve_2024_12209.py"
       ],
-      "last_attempt_at": "2026-12-23T08:58:37.921306+00:00",
-      "last_checked_at": "2026-12-23T08:58:37.921306+00:00",
+      "last_attempt_at": "2026-12-23T09:30:52.919881+00:00",
+      "last_checked_at": "2026-12-23T09:30:52.919881+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
-      "revision": "c2da288341237d021187e9d41ca4f4c58bc7f24a",
-      "revision_observed_at": "2026-12-23T08:58:37.921306+00:00",
+      "revision": "526637551927c4cd7c57855dadab7d1f538ac7ff",
+      "revision_observed_at": "2026-12-23T09:42:27.223828+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
-      "status": "file_limited"
+      "status": "budget_deferred"
     },
     "owais2003/iishell-cve-2026-142748": {
       "artifacts": [
