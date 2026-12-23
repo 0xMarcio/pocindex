@@ -31194,3 +31194,6 @@ CVE-2026-152603 - https://github.com/3028184062/dlink-dir868l-pigwidgeon-cmdinj
 CVE-2026-156799 - https://github.com/t3rm1nal666/CVE-2026-156799
 CVE-2026-158251 - https://github.com/googlesky/CVE-2026-158251
 CVE-2026-89009 - https://github.com/camdsmith/wavlink-sync_server-rce
+CVE-2026-43499 - https://github.com/ssaasec-eng/GhostLock-PD1950
+CVE-2026-89010 - https://github.com/camdsmith/wavlink-sync_server-rce
+CVE-2026-98276 - https://github.com/WhopperMcBigMac12/mochi
