@@ -21596,7 +21596,6 @@ CVE-2024-23334 - https://github.com/0xR00/CVE-2024-23334
 CVE-2024-23334 - https://github.com/Sn0wBaall/CVE-2024-23334-PoC
 CVE-2024-23620 - https://github.com/daniteaxh853/cve_2024_23620
 CVE-2024-23659 - https://github.com/amis13/SPIP-CVE-2024-23659-
-CVE-2024-23692 - https://github.com/sandimfz/CVE-2024-23692
 CVE-2024-2389 - https://github.com/getdrive/PoC
 CVE-2024-23897 - https://github.com/Anekant-Singhai/Exploits
 CVE-2024-23897 - https://github.com/Ap0dexMe0/CVE-2024-23897
@@ -31232,3 +31231,4 @@ CVE-2026-98260 - https://github.com/sofa7320/CVE-2026-98260-for-nova6
 CVE-2026-136858 - https://github.com/Fl0sec/CVE-2026-136858
 CVE-2023-31059 - https://github.com/thiagosmith/CVE-2023-31059
 CVE-2026-14284 - https://github.com/googlesky/CVE-2026-14284
+CVE-2026-18389 - https://github.com/aastikgakhar/CVE-2026-18389
