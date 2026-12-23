@@ -57,7 +57,8 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from brand import BRAND, DESCRIPTION, SEARCH_GUIDE, SITE, SLUG
 from update_cves import (load_blacklist, qualifying_repo_cves, attach_source_artifacts, ensure_cve_entries,
                          repository_is_nonpublic, discovery_search_terms, extract_cves, readme_text,
-                         root_has_cve_artifact, is_valid_cve, topic_names, README_FIELDS, README_PATHS)
+                         root_has_cve_artifact, is_valid_cve, topic_names, README_FIELDS, README_PATHS,
+                         HIDDEN_LIMIT)
 import releases
 import source_artifacts
 from source_artifacts import reviewed_artifacts, reviewed_cves, load_reviews, identity_cves
@@ -205,16 +206,18 @@ class RepositoryObservations:
 
 def search(query: str, *, limit: int = SEARCH_LIMIT,
            reject_saturated: bool = False,
-           allow_partial: bool = False,
            include_nonpublic: bool = False,
-           raw_observations: bool = False,
            observer: Callable[[dict], None] | None = None) -> tuple[int, list[dict]]:
-    """Read up to limit distinct repositories, verifying coverage across pages.
+    """Read up to limit distinct repositories, and make sure that none is missing.
+
+    A push while the pages are read moves repositories between them, so a search
+    that came back short is read again, up to three times in all. Places that two
+    readings in a row found empty are not missing: GitHub counts a few
+    repositories that it never shows.
 
     Normal results contain public rows in recency order. With include_nonpublic,
     public and private rows are in observation order, and only public rows count
-    toward the limit. raw_observations returns every row in page order, including
-    duplicates. observer receives those raw rows too.
+    toward the limit. observer receives every row as it was read.
     """
     if "is:public" not in query.split():
         query += " is:public"
@@ -225,12 +228,13 @@ def search(query: str, *, limit: int = SEARCH_LIMIT,
     if token:
         headers["Authorization"] = f"Bearer {token}"
     found = RepositoryObservations()
-    observed = []
     total = 0
+    hidden = None
     global SEARCH_NOT_BEFORE
     limit = min(limit, SEARCH_LIMIT)
-    for _ in range(1 if allow_partial else 3):
+    for _ in range(3):
         pass_found = RepositoryObservations()
+        empty = 0
         for page in range(1, (limit + SEARCH_PAGE - 1) // SEARCH_PAGE + 1):
             # The REST API reads sort and order. The website's s and o are ignored
             # and leave the results in best-match order.
@@ -283,21 +287,23 @@ def search(query: str, *, limit: int = SEARCH_LIMIT,
                 pause(delay, "a GitHub search retry")
             total = max(total, payload["total_count"])
             items = payload["items"]
+            empty += max(0, min(SEARCH_PAGE, payload["total_count"] - (page - 1) * SEARCH_PAGE) - len(items))
             for repo in items:
                 if observer is not None:
                     observer(repo)
-                if raw_observations:
-                    observed.append(repo)
                 pass_found.add(repo)
                 found.add(repo)
             if pass_found.covered() >= min(total, limit) or not items:
                 break
-        if found.covered() >= min(total, limit):
+        missing = min(total, limit) - found.covered()
+        if missing <= 0:
             break
-    if found.covered() < min(total, limit) and not allow_partial:
+        if missing == empty == hidden and empty <= HIDDEN_LIMIT:
+            print(f"GitHub counts {hidden} more than it shows for {query}")
+            break
+        hidden = empty
+    else:
         raise IncompleteSearch(f"GitHub search returned only {found.covered()} of {min(total, limit)} repositories for {query}")
-    if raw_observations:
-        return total, observed
     return total, found.values(current_names=True, public_only=not include_nonpublic,
                                observed_order=include_nonpublic, limit=limit)
 
@@ -480,49 +486,46 @@ def release_dates(repositories: list[dict], token: str, paths: dict[str, list[st
                     _copy=bool(row.get("copy")), _bulk=bool(row.get("bulk")))
 
 
-def search_saturated_window(query: str, start: date, end: date, *,
-                            include_nonpublic: bool = False,
-                            observer: Callable[[dict], None] | None = None) -> tuple[int, list[dict]]:
-    """Split a capped or shifting recent search into complete inclusive UTC days."""
-    try:
-        return search(query, reject_saturated=True, include_nonpublic=include_nonpublic,
-                      observer=observer)
-    except (SearchSaturated, IncompleteSearch):
-        pass
+def search_window(query: str, start: date, end: date, *,
+                  include_nonpublic: bool = False,
+                  observer: Callable[[dict], None] | None = None) -> tuple[int, list[dict]]:
+    """Read every repository pushed from start to end, both days included.
+
+    GitHub shows the first thousand of a search, so each day is a search of its
+    own, and one with a thousand or more is halved until its parts fit, down to
+    a minute.
+    """
     marker = f"pushed:>={start.isoformat()}"
     if start > end or marker not in query.split():
-        raise ValueError("a saturated search needs its bounded pushed window")
-    total = 0
+        raise ValueError("a search by window needs the pushed date it starts from")
     found = RepositoryObservations()
-    day = start
-    while day <= end:
-        daily_query = query.replace(marker, f"pushed:{day.isoformat()}..{day.isoformat()}", 1)
-        daily_found = RepositoryObservations()
-        expected = 0
-        for _ in range(3):
-            daily_total, rows = search(daily_query, reject_saturated=True,
-                                       allow_partial=True, raw_observations=True)
-            expected = max(expected, daily_total)
-            for repo in rows:
-                daily_found.add(repo)
-                found.add(repo)
-                if observer is not None:
-                    observer(repo)
-            if daily_found.covered() >= expected:
-                break
-        else:
-            raise IncompleteSearch(
-                f"GitHub search returned only {daily_found.covered()} of {expected} repositories for {daily_query}"
-            )
-        total += expected
-        day += timedelta(days=1)
+
+    def observe(repo: dict) -> None:
+        found.add(repo)
+        if observer is not None:
+            observer(repo)
+
+    total = 0
+    midnight = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
+    windows = [(midnight + timedelta(days=day), midnight + timedelta(days=day + 1, seconds=-1))
+               for day in range((end - start).days + 1)]
+    while windows:
+        low, high = windows.pop(0)
+        window = f"pushed:{low:%Y-%m-%dT%H:%M:%SZ}..{high:%Y-%m-%dT%H:%M:%SZ}"
+        try:
+            total += search(query.replace(marker, window, 1), reject_saturated=True, observer=observe)[0]
+        except SearchSaturated:
+            half = (high - low).seconds // 2
+            if half < 30:
+                raise
+            windows[:0] = [(low, low + timedelta(seconds=half)), (low + timedelta(seconds=half + 1), high)]
     return total, found.values(current_names=True, public_only=not include_nonpublic,
                                observed_order=include_nonpublic)
 
 
 def search_candidates(identifier: str, filters: str, *,
                       failures: list[str] | None = None,
-                      saturated_window: tuple[date, date] | None = None) -> tuple[int, list[dict]]:
+                      window: tuple[date, date] | None = None) -> tuple[int, list[dict]]:
     """Collect candidates; optionally retain successful queries after a failure."""
     found = RepositoryObservations()
     queries = discovery_search_terms(identifier)
@@ -536,10 +539,8 @@ def search_candidates(identifier: str, filters: str, *,
         # The landed README lane can judge at most this many recent rows.
         # Keep the full search window for per-year trending candidates.
         try:
-            if position == 0 and saturated_window is not None:
-                _, rows = search_saturated_window(query, *saturated_window,
-                                                  include_nonpublic=True,
-                                                  observer=found.add)
+            if position == 0 and window is not None:
+                _, rows = search_window(query, *window, include_nonpublic=True, observer=found.add)
             else:
                 _, rows = (search(query, limit=LANDED_LIMIT, include_nonpublic=True,
                                   observer=found.add)
@@ -668,7 +669,7 @@ def just_landed(token: str, ledger: dict | None = None, *, index_pending: list[d
     failures: list[str] = []
     try:
         _, rows = search_candidates("CVE", f"pushed:>={since}", failures=failures,
-                                    saturated_window=(since, now.date()))
+                                    window=(since, now.date()))
     except OutOfTime as problem:
         incomplete("just landed", problem, "listed from the release ledger alone")
         return []

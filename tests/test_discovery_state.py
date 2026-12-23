@@ -305,23 +305,27 @@ class DiscoveryStateTests(unittest.TestCase):
                 update_cves.GitHubClient("token").search_page("query")
 
     def test_mid_pagination_rest_fallback_checks_rest_rows_independently(self):
-        client = update_cves.GitHubClient("token")
-        calls = []
+        for reader, search in (
+                ("search_range_pages", lambda client: update_cves.search_range_pages(
+                    client, "CVE- in:description", "pushed", date(2026, 12, 12), date(2026, 12, 13))),
+                ("search_without_range", lambda client: update_cves.search_without_range(client, "CVE- in:description"))):
+            client = update_cves.GitHubClient("token")
+            calls = []
 
-        def page(query, cursor=None):
-            calls.append(cursor)
-            if len(calls) == 1:
-                return {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/graph-only"}],
-                        "pageInfo": {"hasNextPage": True, "endCursor": "graph-next"}}
-            client.rest_queries.add(query)
-            return {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/rest-only"}],
-                    "pageInfo": {"hasNextPage": False, "endCursor": None}}
+            def page(query, cursor=None):
+                calls.append(cursor)
+                if len(calls) == 1:
+                    return {"repositoryCount": 2, "nodes": [{"nameWithOwner": "owner/graph-only"}],
+                            "pageInfo": {"hasNextPage": True, "endCursor": "graph-next"}}
+                client.rest_queries.add(query)
+                return {"repositoryCount": 2, "nodes": [{"nameWithOwner": f"owner/rest-{len(calls)}"}],
+                        "pageInfo": {"hasNextPage": False, "endCursor": None}}
 
-        client.search_page = page
-        with self.assertRaises(update_cves.IncompleteSearch):
-            list(update_cves.search_range_pages(client, "CVE- in:description", "pushed",
-                                                date(2026, 12, 12), date(2026, 12, 13)))
-        self.assertEqual(calls, [None, "graph-next"])
+            client.search_page = page
+            with self.subTest(reader=reader):
+                with self.assertRaises(update_cves.IncompleteSearch):
+                    list(search(client))
+                self.assertEqual(calls, [None, "graph-next", None])
 
     def test_graphql_count_change_restarts_and_emits_only_complete_rest_rows(self):
         client = update_cves.GitHubClient("token")
@@ -498,39 +502,36 @@ class DiscoveryStateTests(unittest.TestCase):
                 list(update_cves.search_range_pages(client, "CVE", "pushed", date(2026, 10, 6), date(2026, 10, 6)))
             self.assertEqual(caught.exception.count, 2)
 
-    def test_single_day_rejects_matching_incomplete_api_results(self):
-        query = date(2026, 11, 6)
-        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc", "description": None}
-        graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
+    def test_repositories_github_counts_but_never_shows_do_not_hold_a_search_open(self):
+        def answers(count, names):
+            """The same rows from GraphQL and, page by page, from REST."""
+            rows = [{"nameWithOwner": name, "url": f"https://github.com/{name}", "description": None}
+                    for name in names]
+            yield {"data": {"search": {"repositoryCount": count, "nodes": rows,
                                        "pageInfo": {"hasNextPage": False}},
                             "rateLimit": {"remaining": 100}}}
-        rest = {"total_count": 2, "incomplete_results": False,
-                "items": [{"full_name": "owner/poc", "html_url": "https://github.com/owner/poc",
-                           "description": None}]}
-        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
-            with self.assertRaises(update_cves.IncompleteSearch):
-                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
-                    '"CVE-2026" poc in:readme', "pushed", query, query))
+            shown = [{"full_name": name, "html_url": f"https://github.com/{name}", "description": None}
+                     for name in names]
+            first = min(99, len(shown)) if count > 100 else len(shown)
+            yield {"total_count": count, "incomplete_results": False, "items": shown[:first]}
+            if count > 100:
+                yield {"total_count": count, "incomplete_results": False, "items": shown[first:]}
 
-    def test_single_day_rejects_matching_paginated_shortfall(self):
-        query = date(2026, 12, 6)
-        names = [f"owner/poc-{index}" for index in range(100)]
-        graphql = {"data": {"search": {"repositoryCount": 101,
-                                       "nodes": [{"nameWithOwner": name, "url": f"https://github.com/{name}",
-                                                  "description": None} for name in names],
-                                       "pageInfo": {"hasNextPage": False}},
-                            "rateLimit": {"remaining": 100}}}
-        first = {"total_count": 101, "incomplete_results": False,
-                 "items": [{"full_name": name, "html_url": f"https://github.com/{name}",
-                            "description": None} for name in names[:99]]}
-        last = {"total_count": 101, "incomplete_results": False,
-                "items": [{"full_name": names[99], "html_url": f"https://github.com/{names[99]}",
-                           "description": None}]}
-        with patch.object(update_cves, "http_json", side_effect=[graphql, first, last]), \
-                patch.object(update_cves.time, "sleep"):
-            with self.assertRaises(update_cves.IncompleteSearch):
-                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
-                    '"CVE-2026" exploit in:readme', "pushed", query, query))
+        day = date(2026, 11, 6)
+        for count, shown, complete in ((2, 1, True), (1, 0, True), (101, 100, True), (105, 100, True), (106, 100, False)):
+            names = [f"owner/poc-{index}" for index in range(shown)]
+            for end in (day, date(2026, 11, 7)):
+                with self.subTest(count=count, shown=shown, end=end), \
+                        patch.object(update_cves, "http_json", side_effect=answers(count, names)) as fetch, \
+                        patch.object(update_cves.time, "sleep"):
+                    search = update_cves.search_range_pages(update_cves.GitHubClient("token"),
+                                                            '"CVE-2026" poc in:readme', "pushed", day, end)
+                    if complete:
+                        self.assertEqual([row["nameWithOwner"] for row in search], names)
+                    else:
+                        with self.assertRaises(update_cves.IncompleteSearch):
+                            list(search)
+                    self.assertEqual(fetch.call_count, 3 if count > 100 else 2)
 
     def test_single_day_rejects_unconfirmed_shortfall(self):
         query = date(2026, 11, 6)
@@ -548,30 +549,6 @@ class DiscoveryStateTests(unittest.TestCase):
                 with self.assertRaises(update_cves.IncompleteSearch):
                     list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
                         '"CVE-2026" poc in:readme', "pushed", query, query))
-    def test_single_day_rejects_matching_empty_shortfall(self):
-        query = date(2026, 11, 6)
-        graphql = {"data": {"search": {"repositoryCount": 1, "nodes": [],
-                                       "pageInfo": {"hasNextPage": False}},
-                            "rateLimit": {"remaining": 100}}}
-        rest = {"total_count": 1, "incomplete_results": False, "items": []}
-        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
-            with self.assertRaises(update_cves.IncompleteSearch):
-                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
-                    '"CVE-2026" poc in:readme', "pushed", query, query))
-
-    def test_multi_day_rejects_matching_shortfall(self):
-        start, end = date(2026, 11, 6), date(2026, 11, 7)
-        repo = {"nameWithOwner": "owner/poc", "url": "https://github.com/owner/poc", "description": None}
-        graphql = {"data": {"search": {"repositoryCount": 2, "nodes": [repo],
-                                       "pageInfo": {"hasNextPage": False}},
-                            "rateLimit": {"remaining": 100}}}
-        rest = {"total_count": 2, "incomplete_results": False,
-                "items": [{"full_name": "owner/poc", "html_url": "https://github.com/owner/poc",
-                           "description": None}]}
-        with patch.object(update_cves, "http_json", side_effect=[graphql, rest]):
-            with self.assertRaises(update_cves.IncompleteSearch):
-                list(update_cves.search_range_pages(update_cves.GitHubClient("token"),
-                    '"CVE-2026" poc in:readme', "pushed", start, end))
 
     def test_single_day_rejects_api_count_disagreement(self):
         query = date(2026, 11, 6)
