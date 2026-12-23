@@ -31202,3 +31202,4 @@ CVE-2026-158243 - https://github.com/googlesky/CVE-2026-158243
 CVE-2021-41773 - https://github.com/Sadia-tahir2309/nuclei-cve-2021-41773
 CVE-2026-157914 - https://github.com/dinosn/CVE-2026-157914
 CVE-2026-120704 - https://github.com/rimuruA1/CVE-2026-120704
+CVE-2019-18935 - https://github.com/Jammysk8/CVE-2019-18935
