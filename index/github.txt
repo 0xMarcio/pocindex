@@ -31231,3 +31231,6 @@ CVE-2026-136858 - https://github.com/Fl0sec/CVE-2026-136858
 CVE-2023-31059 - https://github.com/thiagosmith/CVE-2023-31059
 CVE-2026-14284 - https://github.com/googlesky/CVE-2026-14284
 CVE-2026-18389 - https://github.com/aastikgakhar/CVE-2026-18389
+CVE-2025-27209 - https://github.com/SpiralBL0CK/CVE-2025-27209
+CVE-2026-155832 - https://github.com/googlesky/CVE-2026-155832
+CVE-2026-155101 - https://github.com/Dannners/CVE-2026-155101_POC
