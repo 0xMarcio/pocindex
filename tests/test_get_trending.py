@@ -534,10 +534,10 @@ class JustLandedTests(unittest.TestCase):
 
         def search(query: str, *, observer=None, **kwargs) -> tuple[int, list[dict]]:
             if "in:readme" in query:
-                self.assertNotIn("reject_saturated", kwargs)
+                self.assertNotIn("most", kwargs)
                 readme.append(query)
                 return 0, []
-            self.assertTrue(kwargs["reject_saturated"])
+            self.assertEqual(kwargs["most"], trending.SEARCH_LIMIT)
             days.append(re.search(r"pushed:(\S+)", query).group(1))
             row = repo(f"acme/CVE-{NOW.year}-{1000 + len(days)}", stamp(1))
             observer(row)
@@ -560,12 +560,12 @@ class JustLandedTests(unittest.TestCase):
                    + [midnight + timedelta(hours=21, seconds=index) for index in range(1500)])
         asked: list[tuple[datetime, datetime]] = []
 
-        def search(query: str, *, reject_saturated, observer) -> tuple[int, list[dict]]:
+        def search(query: str, *, most, observer) -> tuple[int, list[dict]]:
             low, high = (datetime.fromisoformat(value.replace("Z", "+00:00"))
                          for value in re.search(r"pushed:(\S+)\.\.(\S+)", query).groups())
             rows = [{"id": index + 1, "full_name": f"acme/{index}"}
                     for index, moment in enumerate(moments) if low <= moment <= high]
-            if len(rows) >= trending.SEARCH_LIMIT:
+            if len(rows) > most:
                 raise trending.SearchSaturated("capped")
             asked.append((low, high))
             for row in rows:
@@ -1696,8 +1696,8 @@ class SearchTests(unittest.TestCase):
              "items": [{"full_name": f"a/{n}"} for n in range(100)]},
         )
         with patch.object(trending.request, "urlopen", urlopen):
-            with self.assertRaisesRegex(trending.SearchSaturated, "1000-repository result cap"):
-                trending.search("CVE in:name", reject_saturated=True)
+            with self.assertRaisesRegex(trending.SearchSaturated, "GitHub has 1000 repositories"):
+                trending.search("CVE in:name", most=999)
         self.assertEqual(len(urls), 1)
 
     def test_empty_later_page_does_not_publish_a_partial_search(self) -> None:
@@ -1746,6 +1746,45 @@ class SearchTests(unittest.TestCase):
         with patch.object(trending.request, 'urlopen', urlopen):
             with self.assertRaisesRegex(RuntimeError, 'malformed results'):
                 trending.search('CVE in:name')
+
+    def test_a_day_that_moves_while_it_is_read_is_split_into_pages(self) -> None:
+        """Whenever GitHub is asked for hours that need several pages, their last repository leaves."""
+        day = NOW.date() - timedelta(days=1)
+        midnight = datetime.combine(day, datetime.min.time(), tzinfo=timezone.utc)
+        query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
+        spread = [midnight + timedelta(minutes=5 * index) for index in range(250)]
+        burst = [midnight + timedelta(hours=14, seconds=index // 8) for index in range(320)]
+        # hidden is what GitHub counts in the first minute and never shows.
+        for hidden, moments in ((0, spread), (trending.HIDDEN_LIMIT, spread), (trending.HIDDEN_LIMIT + 1, spread),
+                                (0, sorted(spread + burst))):
+            listed = [(moment, {"id": index + 1, "full_name": f"acme/{index}"}) for index, moment in enumerate(moments)]
+            asked: list[tuple[timedelta, int, int]] = []
+
+            def urlopen(req, timeout):
+                values = parse_qs(urlparse(req.full_url).query)
+                low, high = (datetime.fromisoformat(value.replace("Z", "+00:00"))
+                             for value in re.search(r"pushed:(\S+)\.\.(\S+)", values["q"][0]).groups())
+                rows = [entry for entry in listed if low <= entry[0] <= high]
+                count, page = len(rows) + hidden * (low == midnight), int(values["page"][0])
+                asked.append((high - low, count, page))
+                if count > 100 and page == 1 and high - low > timedelta(hours=1):
+                    listed.remove(rows[-1])
+                return io.BytesIO(json.dumps({"total_count": count, "items": [
+                    row for _, row in rows[100 * (page - 1):100 * page]]}).encode())
+
+            with self.subTest(hidden=hidden, rows=len(moments)), patch.object(trending.request, "urlopen", urlopen), \
+                    redirect_stdout(io.StringIO()):
+                if hidden > trending.HIDDEN_LIMIT:
+                    with self.assertRaisesRegex(trending.IncompleteSearch, "only 72 of 78"):
+                        trending.search_window(query, day, day)
+                else:
+                    rows = trending.search_window(query, day, day)[1]
+                    self.assertLessEqual({row["id"] for _, row in listed}, {row["id"] for row in rows})
+                # Besides the whole day only what is too short to be halved is read over several pages.
+                self.assertEqual({width for width, count, page in asked
+                                  if count > 100 and page > 1 and width > timedelta(minutes=1)},
+                                 {timedelta(days=1, seconds=-1)})
+                self.assertLess(len(asked), 60)
 
     def test_places_github_always_leaves_empty_are_not_missing(self) -> None:
         def pages(shown: int) -> tuple[dict, dict]:
@@ -1845,8 +1884,6 @@ class SearchTests(unittest.TestCase):
         self.assertEqual((total, len(rows)), (1001, 1001))
 
     def test_an_idless_rename_alias_is_not_a_second_repository(self) -> None:
-        day = NOW.date()
-        query = f'"CVE" in:name pushed:>={day} fork:false'
         common = [{"id": index + 1, "full_name": f"acme/{index}"} for index in range(99)]
         old = {"id": 0, "full_name": "acme/old"}
         identified = {"id": 700, "full_name": "acme/old"}
@@ -1859,7 +1896,7 @@ class SearchTests(unittest.TestCase):
         )
         with patch.object(trending.request, "urlopen", urlopen):
             with self.assertRaisesRegex(trending.IncompleteSearch, "only 100 of 101"):
-                trending.search_window(query, day, day)
+                trending.search("CVE in:name")
         self.assertEqual(len(urls), 8)
 
     def test_daily_aggregation_keeps_replacement_ownership_in_observation_order(self) -> None:

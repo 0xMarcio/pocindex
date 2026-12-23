@@ -58,7 +58,7 @@ from brand import BRAND, DESCRIPTION, SEARCH_GUIDE, SITE, SLUG
 from update_cves import (load_blacklist, qualifying_repo_cves, attach_source_artifacts, ensure_cve_entries,
                          repository_is_nonpublic, discovery_search_terms, extract_cves, readme_text,
                          root_has_cve_artifact, is_valid_cve, topic_names, README_FIELDS, README_PATHS,
-                         HIDDEN_LIMIT)
+                         HIDDEN_LIMIT, IncompleteSearch)
 import releases
 import source_artifacts
 from source_artifacts import reviewed_artifacts, reviewed_cves, load_reviews, identity_cves
@@ -88,10 +88,6 @@ class OutOfTime(RuntimeError):
 
 
 class SearchSaturated(RuntimeError):
-    pass
-
-
-class IncompleteSearch(RuntimeError):
     pass
 
 
@@ -205,7 +201,7 @@ class RepositoryObservations:
 
 
 def search(query: str, *, limit: int = SEARCH_LIMIT,
-           reject_saturated: bool = False,
+           most: int | None = None,
            include_nonpublic: bool = False,
            observer: Callable[[dict], None] | None = None) -> tuple[int, list[dict]]:
     """Read up to limit distinct repositories, and make sure that none is missing.
@@ -213,7 +209,7 @@ def search(query: str, *, limit: int = SEARCH_LIMIT,
     A push while the pages are read moves repositories between them, so a search
     that came back short is read again, up to three times in all. Places that two
     readings in a row found empty are not missing: GitHub counts a few
-    repositories that it never shows.
+    repositories that it never shows. SearchSaturated if there are more than most.
 
     Normal results contain public rows in recency order. With include_nonpublic,
     public and private rows are in observation order, and only public rows count
@@ -274,10 +270,8 @@ def search(query: str, *, limit: int = SEARCH_LIMIT,
                     if (not isinstance(payload, dict) or type(payload.get("total_count")) is not int
                             or payload["total_count"] < 0 or not isinstance(payload.get("items"), list)):
                         raise RuntimeError(f"GitHub search returned malformed results for {query}")
-                    if reject_saturated and payload["total_count"] >= SEARCH_LIMIT:
-                        raise SearchSaturated(
-                            f"GitHub search reached the {SEARCH_LIMIT}-repository result cap for {query}"
-                        )
+                    if most is not None and payload["total_count"] > most:
+                        raise SearchSaturated(f"GitHub has {payload['total_count']} repositories for {query}")
                     # A search that runs out of time still answers, with whatever
                     # it had found so far.
                     if not payload.get("incomplete_results"):
@@ -303,7 +297,8 @@ def search(query: str, *, limit: int = SEARCH_LIMIT,
             break
         hidden = empty
     else:
-        raise IncompleteSearch(f"GitHub search returned only {found.covered()} of {min(total, limit)} repositories for {query}")
+        raise IncompleteSearch(f"GitHub search returned only {found.covered()} of {min(total, limit)} repositories for {query}",
+                               total)
     return total, found.values(current_names=True, public_only=not include_nonpublic,
                                observed_order=include_nonpublic, limit=limit)
 
@@ -492,8 +487,12 @@ def search_window(query: str, start: date, end: date, *,
     """Read every repository pushed from start to end, both days included.
 
     GitHub shows the first thousand of a search, so each day is a search of its
-    own, and one with a thousand or more is halved until its parts fit, down to
-    a minute.
+    own, and one with more is halved until its parts fit, down to a minute.
+
+    A repository that is pushed again leaves a past day, and the count can then
+    promise one that no page shows. Such a day is halved until its parts fit on
+    one page, which cannot change while it is read. Less than a minute is read
+    over as many pages as it needs.
     """
     marker = f"pushed:>={start.isoformat()}"
     if start > end or marker not in query.split():
@@ -507,18 +506,21 @@ def search_window(query: str, start: date, end: date, *,
 
     total = 0
     midnight = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
-    windows = [(midnight + timedelta(days=day), midnight + timedelta(days=day + 1, seconds=-1))
+    windows = [(midnight + timedelta(days=day), midnight + timedelta(days=day + 1, seconds=-1), SEARCH_LIMIT)
                for day in range((end - start).days + 1)]
     while windows:
-        low, high = windows.pop(0)
+        low, high, most = windows.pop(0)
         window = f"pushed:{low:%Y-%m-%dT%H:%M:%SZ}..{high:%Y-%m-%dT%H:%M:%SZ}"
+        half = (high - low).seconds // 2
         try:
-            total += search(query.replace(marker, window, 1), reject_saturated=True, observer=observe)[0]
-        except SearchSaturated:
-            half = (high - low).seconds // 2
-            if half < 30:
+            total += search(query.replace(marker, window, 1), most=most if half >= 30 else SEARCH_LIMIT, observer=observe)[0]
+        except (SearchSaturated, IncompleteSearch) as problem:
+            incomplete = isinstance(problem, IncompleteSearch)
+            if half < 30 or incomplete and problem.count <= SEARCH_PAGE:
                 raise
-            windows[:0] = [(low, low + timedelta(seconds=half)), (low + timedelta(seconds=half + 1), high)]
+            if incomplete:
+                most = SEARCH_PAGE
+            windows[:0] = [(low, low + timedelta(seconds=half), most), (low + timedelta(seconds=half + 1), high, most)]
     return total, found.values(current_names=True, public_only=not include_nonpublic,
                                observed_order=include_nonpublic)
 
