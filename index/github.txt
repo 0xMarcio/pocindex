@@ -31200,3 +31200,4 @@ CVE-2026-158336 - https://github.com/googlesky/CVE-2026-158336
 CVE-2026-156569 - https://github.com/YuzuSa1t/CVE-2026-156569-webmin
 CVE-2026-80770 - https://github.com/AwesomeHyper/CVE-2026-80770
 CVE-2026-158243 - https://github.com/googlesky/CVE-2026-158243
+CVE-2021-41773 - https://github.com/Sadia-tahir2309/nuclei-cve-2021-41773
