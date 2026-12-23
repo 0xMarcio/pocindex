@@ -117918,3 +117918,10 @@ CVE-2026-63479 - https://github.com/advisories/GHSA-rc2h-3q45-5h55
 CVE-2026-85735 - https://github.com/advisories/GHSA-56qh-7rgp-wfgr
 CVE-2026-93603 - https://github.com/advisories/GHSA-j89j-5m6r-cr2q
 CVE-2026-93606 - https://github.com/advisories/GHSA-6454-5x88-m6jw
+CVE-2019-9082 - https://github.com/xiayulei/open_source_bms/issues/33
+CVE-2024-25197 - https://github.com/ros-planning/navigation2/issues/3940
+CVE-2025-11600 - https://github.com/zzonce/cve/issues/1
+CVE-2025-4193 - https://github.com/XuepengZhao-insp/vuldb/issues/5
+CVE-2025-5081 - https://github.com/wzylky/CVE/issues/1
+CVE-2025-8329 - https://github.com/zgqsdx/cve/issues/2
+CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035

@@ -40852,3 +40852,5 @@ CVE-2026-96529 - https://wpscan.com/vulnerability/7a62ebd4-04b8-408e-979d-49c6d2
 CVE-2026-97217 - https://wpscan.com/vulnerability/a81b8285-fb9e-47b9-8416-4c5ab10d6b1c/
 CVE-2026-97218 - https://wpscan.com/vulnerability/d1e71f8d-f078-4d9a-9887-7b2388a90d5c/
 CVE-2026-97220 - https://wpscan.com/vulnerability/f555e290-daee-4923-94a7-65c2845b006f/
+CVE-2025-5081 - https://github.com/wzylky/CVE/issues/1
+CVE-2026-6126 - https://github.com/zhayujie/chatgpt-on-wechat/issues/2733#issue-4177804035

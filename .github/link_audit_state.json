@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-22T11:01:58.259354+00:00",
-  "cursor": "dinosn/cve-2026-21606",
-  "recovery_cursor": "https://github.com/raulpazemecxas/pocvuldb/blob/main/README2.md",
-  "reference_cursor": "https://wpscan.com/vulnerability/14eded96-f061-4220-af30-decb43b40e66/",
-  "repository_recovery_cursor": "redsplit/shiguresh"
+  "checked": "2026-12-23T11:03:42.587978+00:00",
+  "cursor": "h3xcr4ck3r/distccd_rce_cve-2004-2687",
+  "recovery_cursor": "https://wpvulndb.com/vulnerabilities/9964",
+  "reference_cursor": "https://www.exploit-db.com/exploits/18328",
+  "repository_recovery_cursor": "jonathan1010/cve-2026-50160"
 }
