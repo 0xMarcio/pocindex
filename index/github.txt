@@ -18893,7 +18893,6 @@ CVE-2026-25253 - https://github.com/KajzingerAkos/CVE-2026-25253
 CVE-2026-25253 - https://github.com/al4n4n/CVE-2026-25253-research
 CVE-2026-25253 - https://github.com/ethiack/moltbot-1click-rce
 CVE-2026-25253 - https://github.com/the-void-ia/ai-agent-security-labs
-CVE-2026-25253 - https://github.com/tonydzi/leash-poc
 CVE-2026-25512 - https://github.com/NumberOreo1/CVE-2026-25512
 CVE-2026-25512 - https://github.com/mbanyamer/CVE-2026-25512-PoC-Group-Office-Authenticated-RCE
 CVE-2026-25513 - https://github.com/lukasz-rybak/CVE-2026-25513
@@ -31198,3 +31197,4 @@ CVE-2026-43499 - https://github.com/ssaasec-eng/GhostLock-PD1950
 CVE-2026-89010 - https://github.com/camdsmith/wavlink-sync_server-rce
 CVE-2026-98276 - https://github.com/WhopperMcBigMac12/mochi
 CVE-2026-158336 - https://github.com/googlesky/CVE-2026-158336
+CVE-2026-156569 - https://github.com/YuzuSa1t/CVE-2026-156569-webmin
