@@ -497,8 +497,10 @@ class JustLandedTests(unittest.TestCase):
         ]
         queries: list[str] = []
 
-        def search(query: str, **kwargs) -> tuple[int, list[dict]]:
+        def search(query: str, *, observer, **kwargs) -> tuple[int, list[dict]]:
             queries.append(query)
+            for row in rows:
+                observer(row)
             return len(rows), rows
 
         with patch.multiple(trending, search=search, load_reviews=lambda: [], graphql=gate, release_dates=released, published_repositories=lambda rows: rows), \
@@ -509,89 +511,69 @@ class JustLandedTests(unittest.TestCase):
             [found["full_name"] for found in landed],
             ["example/CVE-2019-0708-poc", "example/CVE-2021-44228-rce", "example/cve-exploits", f"Example/{CVE}"],
         )
-        self.assertEqual(len(queries), 5)
-        self.assertTrue(any("in:readme" in query for query in queries))
-        self.assertIn("pushed:>=", queries[0])
+        self.assertEqual(sum("in:readme" in query for query in queries), 4)
+        self.assertEqual(sum("in:name" in query for query in queries), trending.LANDED_DAYS + 1)
         self.assertNotRegex(queries[0], r"created:|language:|stars:|CVE-\d{4}")
 
-    def test_saturated_metadata_search_splits_only_that_lane_into_daily_windows(self) -> None:
+    def test_only_the_name_search_is_asked_day_by_day(self) -> None:
         end = NOW.date()
         start = end - timedelta(days=2)
-        calls: list[tuple[str, dict]] = []
-        daily: list[str] = []
+        days: list[str] = []
+        readme: list[str] = []
 
-        def search(query: str, **kwargs) -> tuple[int, list[dict]]:
-            calls.append((query, kwargs))
-            if "in:name,description,topics" in query:
-                self.assertTrue(kwargs.get("reject_saturated"))
-                if "pushed:>=" in query:
-                    raise trending.SearchSaturated("GitHub search reached the result cap")
-                match = re.search(r"pushed:(\d{4}-\d{2}-\d{2})\.\.\1", query)
-                self.assertIsNotNone(match)
-                daily.append(match.group(1))
-                return 1, [repo(f"acme/CVE-{NOW.year}-{1000 + len(daily)}", stamp(1))]
-            self.assertIn("in:readme", query)
-            self.assertNotIn("reject_saturated", kwargs)
-            return 0, []
+        def search(query: str, *, observer=None, **kwargs) -> tuple[int, list[dict]]:
+            if "in:readme" in query:
+                self.assertNotIn("reject_saturated", kwargs)
+                readme.append(query)
+                return 0, []
+            self.assertTrue(kwargs["reject_saturated"])
+            days.append(re.search(r"pushed:(\S+)", query).group(1))
+            row = repo(f"acme/CVE-{NOW.year}-{1000 + len(days)}", stamp(1))
+            observer(row)
+            return 1, [row]
 
         with patch.object(trending, "search", side_effect=search), \
                 patch.object(trending, "load_reviews", return_value=[]), \
                 redirect_stdout(io.StringIO()):
-            total, found = trending.search_candidates(
-                "CVE", f"pushed:>={start}", saturated_window=(start, end)
-            )
+            total, found = trending.search_candidates("CVE", f"pushed:>={start}", window=(start, end))
 
-        expected = [(start + timedelta(days=offset)).isoformat() for offset in range(3)]
-        self.assertEqual(daily, expected)
-        self.assertEqual((total, len(found)), (3, 3))
-        self.assertEqual(len([query for query, _ in calls if "in:readme" in query]), 4)
+        self.assertEqual(days, [f"{day}T00:00:00Z..{day}T23:59:59Z"
+                                for day in (start, start + timedelta(days=1), end)])
+        self.assertEqual((total, len(found), len(readme)), (3, 3, 4))
 
-    def test_saturated_single_day_partition_remains_incomplete(self) -> None:
+    def test_a_busy_day_is_halved_until_every_part_fits(self) -> None:
         day = NOW.date()
+        midnight = datetime.combine(day, datetime.min.time(), tzinfo=timezone.utc)
+        # 2,600 pushes, 1,500 of them between 21:00 and 21:25.
+        moments = ([midnight + timedelta(seconds=78 * index) for index in range(1100)]
+                   + [midnight + timedelta(hours=21, seconds=index) for index in range(1500)])
+        asked: list[tuple[datetime, datetime]] = []
+
+        def search(query: str, *, reject_saturated, observer) -> tuple[int, list[dict]]:
+            low, high = (datetime.fromisoformat(value.replace("Z", "+00:00"))
+                         for value in re.search(r"pushed:(\S+)\.\.(\S+)", query).groups())
+            rows = [{"id": index + 1, "full_name": f"acme/{index}"}
+                    for index, moment in enumerate(moments) if low <= moment <= high]
+            if len(rows) >= trending.SEARCH_LIMIT:
+                raise trending.SearchSaturated("capped")
+            asked.append((low, high))
+            for row in rows:
+                observer(row)
+            return len(rows), rows
+
         query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
+        with patch.object(trending, "search", side_effect=search):
+            total, rows = trending.search_window(query, day, day)
+        self.assertEqual((total, len({row["id"] for row in rows})), (2600, 2600))
+        self.assertEqual(asked[0][0], midnight)
+        self.assertEqual(asked[-1][1], midnight + timedelta(days=1, seconds=-1))
+        for (_, high), (low, _) in zip(asked, asked[1:]):
+            self.assertEqual(low - high, timedelta(seconds=1))
+
         with patch.object(trending, "search", side_effect=trending.SearchSaturated("still capped")) as search:
             with self.assertRaisesRegex(trending.SearchSaturated, "still capped"):
-                trending.search_saturated_window(query, day, day)
-        self.assertEqual(search.call_count, 2)
-        self.assertIn(f"pushed:{day}..{day}", search.call_args_list[-1].args[0])
-
-    def test_daily_search_recovers_a_repository_shifted_between_pages(self) -> None:
-        day = NOW.date()
-        query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
-        first = {"full_name": "acme/first"}
-        second = {"full_name": "acme/second"}
-        with patch.object(trending, "search", side_effect=[
-            trending.IncompleteSearch("pages shifted"),
-            (2, [first]),
-            (2, [second]),
-        ]) as search:
-            total, rows = trending.search_saturated_window(query, day, day)
-        self.assertEqual(total, 2)
-        self.assertCountEqual([row["full_name"] for row in rows], ["acme/first", "acme/second"])
-        self.assertTrue(search.call_args_list[1].kwargs["allow_partial"])
-
-    def test_daily_search_stays_incomplete_after_bounded_retries(self) -> None:
-        day = NOW.date()
-        query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
-        row = {"full_name": "acme/first"}
-        with patch.object(trending, "search", side_effect=[
-            trending.SearchSaturated("capped"),
-            (2, [row]), (2, [row]), (2, [row]),
-        ]):
-            with self.assertRaisesRegex(trending.IncompleteSearch, "only 1 of 2"):
-                trending.search_saturated_window(query, day, day)
-
-    def test_daily_search_rename_does_not_count_as_second_repository(self) -> None:
-        day = NOW.date()
-        query = f'"CVE" in:name,description,topics pushed:>={day} fork:false'
-        first = {"id": 7, "full_name": "acme/old"}
-        renamed = {"id": 7, "full_name": "acme/new"}
-        with patch.object(trending, "search", side_effect=[
-            trending.IncompleteSearch("pages shifted"),
-            (2, [first]), (2, [renamed]), (2, [renamed]),
-        ]):
-            with self.assertRaisesRegex(trending.IncompleteSearch, "only 1 of 2"):
-                trending.search_saturated_window(query, day, day)
+                trending.search_window(query, day, day)
+        self.assertLess(search.call_count, 15)
 
     def test_empty_placeholders_cannot_crowd_out_fresh_pocs(self) -> None:
         empty = pushed_rows("spam", 5000, 45, created=1, newest=0.01)
@@ -1605,6 +1587,19 @@ class SearchTests(unittest.TestCase):
 
         return urls, urlopen
 
+    @staticmethod
+    def answers(*searches: list[dict]):
+        """Stand in for search: one answer after the other, each row reported as it is read."""
+        queue = iter(searches)
+
+        def search(_query, *, observer, **_kwargs):
+            rows = next(queue)
+            for row in rows:
+                observer(row)
+            return len(rows), rows
+
+        return search
+
     def test_incomplete_body_and_disconnect_retry_the_same_page(self) -> None:
         first_page = {"total_count": 101, "incomplete_results": False,
                       "items": [{"full_name": f"owner/reproducer-{index}"} for index in range(100)]}
@@ -1679,12 +1674,12 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(len(urls), 1)
 
     def test_empty_later_page_does_not_publish_a_partial_search(self) -> None:
-        first = {'total_count': 101, 'incomplete_results': False,
+        first = {'total_count': 110, 'incomplete_results': False,
                  'items': [{'full_name': f'a/{n}'} for n in range(100)]}
-        empty = {'total_count': 101, 'incomplete_results': False, 'items': []}
+        empty = {'total_count': 110, 'incomplete_results': False, 'items': []}
         urls, urlopen = self.replies(*(first, empty) * 3)
         with patch.object(trending.request, 'urlopen', urlopen):
-            with self.assertRaisesRegex(RuntimeError, 'only 100 of 101'):
+            with self.assertRaisesRegex(RuntimeError, 'only 100 of 110'):
                 trending.search('CVE in:name')
         self.assertEqual([parse_qs(urlparse(url).query)['page'][0] for url in urls], ['1', '2'] * 3)
 
@@ -1702,16 +1697,6 @@ class SearchTests(unittest.TestCase):
                 trending.search("CVE in:name")
         self.assertEqual([parse_qs(urlparse(url).query)['page'][0] for url in urls],
                          ['1', '2', '3'] * 3)
-
-    def test_partial_daily_search_returns_rows_for_bounded_reconciliation(self) -> None:
-        _, urlopen = self.replies(
-            {'total_count': 101, 'incomplete_results': False,
-             'items': [{'full_name': f'a/{n}'} for n in range(100)]},
-            {'total_count': 101, 'incomplete_results': False, 'items': []},
-        )
-        with patch.object(trending.request, 'urlopen', urlopen):
-            total, rows = trending.search('CVE in:name', allow_partial=True)
-        self.assertEqual((total, len(rows)), (101, 100))
 
     def test_shrinking_total_does_not_hide_an_incomplete_search(self) -> None:
         first = {'total_count': 101, 'incomplete_results': False,
@@ -1735,18 +1720,22 @@ class SearchTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'malformed results'):
                 trending.search('CVE in:name')
 
-    def test_short_final_page_does_not_publish_a_partial_search(self) -> None:
-        pages = (
-            {'total_count': 200, 'incomplete_results': False,
-             'items': [{'full_name': f'a/{n}'} for n in range(100)]},
-            {'total_count': 200, 'incomplete_results': False,
-             'items': [{'full_name': f'a/{n}'} for n in range(100, 199)]},
-        )
-        urls, urlopen = self.replies(*pages * 3)
-        with patch.object(trending.request, 'urlopen', urlopen):
-            with self.assertRaisesRegex(RuntimeError, 'only 199 of 200'):
-                trending.search('CVE in:name', limit=200)
-        self.assertEqual([parse_qs(urlparse(url).query)['page'][0] for url in urls], ['1', '2'] * 3)
+    def test_places_github_always_leaves_empty_are_not_missing(self) -> None:
+        def pages(shown: int) -> tuple[dict, dict]:
+            return tuple({'total_count': 200, 'incomplete_results': False,
+                          'items': [{'full_name': f'a/{n}'} for n in span]}
+                         for span in (range(100), range(100, shown)))
+
+        for shown, readings in ((199, 2), (195, 2), (194, 3)):
+            urls, urlopen = self.replies(*pages(shown) * 3)
+            with self.subTest(shown=shown), patch.object(trending.request, 'urlopen', urlopen), \
+                    redirect_stdout(io.StringIO()):
+                if readings == 3:
+                    with self.assertRaisesRegex(trending.IncompleteSearch, f'only {shown} of 200'):
+                        trending.search('CVE in:name', limit=200)
+                else:
+                    self.assertEqual(len(trending.search('CVE in:name', limit=200)[1]), shown)
+            self.assertEqual(len([url for url in urls if parse_qs(urlparse(url).query)['page'] == ['1']]), readings)
 
     def test_replay_finishes_its_pages_and_keeps_the_newest_two_hundred(self) -> None:
         older = [{"id": index + 1, "full_name": f"a/{index}",
@@ -1812,15 +1801,14 @@ class SearchTests(unittest.TestCase):
         self.assertEqual([parse_qs(urlparse(url).query)["page"][0] for url in urls],
                          ["1", "2", "1"])
 
-    def test_saturated_days_and_distinct_queries_keep_more_than_one_thousand(self) -> None:
+    def test_days_and_distinct_queries_keep_more_than_one_thousand(self) -> None:
         start, end = NOW.date() - timedelta(days=1), NOW.date()
         query = f'"CVE" in:name pushed:>={start} fork:false'
         first = [{"id": index + 1, "full_name": f"acme/{index}"} for index in range(500)]
         second = [{"id": index + 501, "full_name": f"acme/{index + 500}"}
                   for index in range(501)]
-        with patch.object(trending, "search", side_effect=[
-            trending.SearchSaturated("capped"), (500, first), (501, second)]):
-            total, rows = trending.search_saturated_window(query, start, end)
+        with patch.object(trending, "search", side_effect=self.answers(first, second)):
+            total, rows = trending.search_window(query, start, end)
         self.assertEqual((total, len(rows)), (1001, 1001))
 
         with patch.object(trending, "discovery_search_terms", return_value=["in:name", "in:readme"]), \
@@ -1829,7 +1817,7 @@ class SearchTests(unittest.TestCase):
             total, rows = trending.search_candidates("CVE-2026", "pushed:>=2026-01-01")
         self.assertEqual((total, len(rows)), (1001, 1001))
 
-    def test_daily_raw_observations_preserve_an_idless_rename_alias(self) -> None:
+    def test_an_idless_rename_alias_is_not_a_second_repository(self) -> None:
         day = NOW.date()
         query = f'"CVE" in:name pushed:>={day} fork:false'
         common = [{"id": index + 1, "full_name": f"acme/{index}"} for index in range(99)]
@@ -1838,39 +1826,32 @@ class SearchTests(unittest.TestCase):
         renamed = {"id": 700, "full_name": "acme/new"}
         full = lambda items: {"total_count": 101, "incomplete_results": False, "items": items}
         urls, urlopen = self.replies(
-            {"total_count": 1000, "incomplete_results": False, "items": []},
             full(common + [old]), full([]),
             full(common + [identified]), full([renamed]), full([]),
             full(common + [identified]), full([renamed]), full([]),
         )
         with patch.object(trending.request, "urlopen", urlopen):
             with self.assertRaisesRegex(trending.IncompleteSearch, "only 100 of 101"):
-                trending.search_saturated_window(query, day, day)
-        self.assertEqual(len(urls), 9)
+                trending.search_window(query, day, day)
+        self.assertEqual(len(urls), 8)
 
     def test_daily_aggregation_keeps_replacement_ownership_in_observation_order(self) -> None:
         day = NOW.date()
         query = f'"CVE" in:name pushed:>={day} fork:false'
         old = {"id": 7, "full_name": "acme/x", "updated_at": "2026-01-01T00:00:00Z"}
         replacement = {"id": 8, "full_name": "acme/x", "updated_at": "2026-01-02T00:00:00Z"}
-        with patch.object(trending, "search", side_effect=[
-            trending.SearchSaturated("capped"), (1, [old, replacement])]):
-            total, rows = trending.search_saturated_window(query, day, day,
-                                                            include_nonpublic=True)
-        self.assertEqual((total, [row["id"] for row in rows]), (1, [8]))
+        with patch.object(trending, "search", side_effect=self.answers([old, replacement])):
+            _, rows = trending.search_window(query, day, day, include_nonpublic=True)
+        self.assertEqual([row["id"] for row in rows], [8])
 
     def test_completed_days_preserve_an_idless_alias_across_a_rename(self) -> None:
         start, end = NOW.date() - timedelta(days=1), NOW.date()
         query = f'"CVE" in:name pushed:>={start} fork:false'
-        with patch.object(trending, "search", side_effect=[
-            trending.SearchSaturated("capped"),
-            (1, [{"full_name": "acme/old"}]),
-            (1, [{"id": 7, "full_name": "acme/old"},
-                 {"id": 7, "full_name": "acme/new"}]),
-        ]):
-            total, rows = trending.search_saturated_window(query, start, end)
-        self.assertEqual((total, [(row["id"], row["full_name"]) for row in rows]),
-                         (2, [(7, "acme/new")]))
+        with patch.object(trending, "search", side_effect=self.answers(
+                [{"full_name": "acme/old"}],
+                [{"id": 7, "full_name": "acme/old"}, {"id": 7, "full_name": "acme/new"}])):
+            _, rows = trending.search_window(query, start, end)
+        self.assertEqual([(row["id"], row["full_name"]) for row in rows], [(7, "acme/new")])
 
     def test_candidate_owner_uses_observation_order_after_search_sorting(self) -> None:
         old = {"id": 7, "full_name": "acme/x", "updated_at": "2026-01-01T00:00:00Z",
@@ -1974,52 +1955,43 @@ class SearchTests(unittest.TestCase):
                   "pushed_at": "2026-01-02T12:00:00Z"})
         self.assertEqual(rows.values()[0]["pushed_at"], "2026-01-02T12:00:00Z")
 
-    def test_daily_retries_reconcile_id_aliases_from_rest_pages(self) -> None:
+    def test_retries_reconcile_id_aliases_from_rest_pages(self) -> None:
         day = NOW.date()
         query = f'"CVE" in:name pushed:>={day} fork:false'
-        saturated = {"total_count": 1000, "incomplete_results": False, "items": []}
-        empty = {"total_count": 2, "incomplete_results": False, "items": []}
-        pages = [saturated]
+        empty = {"total_count": 10, "incomplete_results": False, "items": []}
+        pages = []
         for row in ({"id": 7, "full_name": "acme/x"},
                     {"id": 0, "full_name": "ACME/X"},
                     {"id": 7, "full_name": "acme/x"}):
-            pages.extend([{"total_count": 2, "incomplete_results": False, "items": [row]}, empty])
+            pages.extend([{"total_count": 10, "incomplete_results": False, "items": [row]}, empty])
         urls, urlopen = self.replies(*pages)
         with patch.object(trending.request, "urlopen", urlopen):
-            with self.assertRaisesRegex(trending.IncompleteSearch, "only 1 of 2"):
-                trending.search_saturated_window(query, day, day)
-        self.assertEqual(len(urls), 7)
-        self.assertEqual([parse_qs(urlparse(url).query)["page"][0] for url in urls],
-                         ["1", "1", "2", "1", "2", "1", "2"])
+            with self.assertRaisesRegex(trending.IncompleteSearch, "only 1 of 10"):
+                trending.search_window(query, day, day)
+        self.assertEqual([parse_qs(urlparse(url).query)["page"][0] for url in urls], ["1", "2"] * 3)
 
     def test_daily_coverage_counts_nonpublic_rows_but_returns_public_only(self) -> None:
         day = NOW.date()
         query = f'"CVE" in:name pushed:>={day} fork:false'
-        saturated = {"total_count": 1000, "incomplete_results": False, "items": []}
         empty = {"total_count": 2, "incomplete_results": False, "items": []}
         urls, urlopen = self.replies(
-            saturated,
             {"total_count": 2, "incomplete_results": False,
              "items": [{"id": 1, "full_name": "acme/private", "private": True}]}, empty,
             {"total_count": 2, "incomplete_results": False,
              "items": [{"id": 2, "full_name": "acme/public"}]}, empty,
         )
         with patch.object(trending.request, "urlopen", urlopen):
-            total, rows = trending.search_saturated_window(query, day, day)
+            total, rows = trending.search_window(query, day, day)
         self.assertEqual((total, [row["full_name"] for row in rows]), (2, ["acme/public"]))
-        self.assertEqual(len(urls), 5)
+        self.assertEqual(len(urls), 4)
 
     def test_later_daily_visibility_replaces_an_earlier_public_observation(self) -> None:
         start, end = NOW.date() - timedelta(days=1), NOW.date()
         query = f'"CVE" in:name pushed:>={start} fork:false'
-        with patch.object(trending, "search", side_effect=[
-            trending.SearchSaturated("capped"),
-            (1, [{"id": 7, "full_name": "acme/poc", "private": False}]),
-            (1, [{"id": 7, "full_name": "acme/poc", "private": True}]),
-        ]) as search:
-            total, rows = trending.search_saturated_window(query, start, end)
-        self.assertEqual((total, rows), (2, []))
-        self.assertTrue(all(call.kwargs.get("raw_observations") for call in search.call_args_list[1:]))
+        with patch.object(trending, "search", side_effect=self.answers(
+                [{"id": 7, "full_name": "acme/poc", "private": False}],
+                [{"id": 7, "full_name": "acme/poc", "private": True}])):
+            self.assertEqual(trending.search_window(query, start, end), (2, []))
 
     def test_later_successful_query_refreshes_candidate_without_losing_id(self) -> None:
         old = {"id": 13, "full_name": "acme/poc", "pushed_at": "2026-01-01T00:00:00Z"}
@@ -2065,13 +2037,12 @@ class SearchTests(unittest.TestCase):
         self.assertEqual((total, {row["id"] for row in rows}), (2, {14, 15}))
 
     def test_just_landed_and_finish_expose_recovery_or_persistent_gap(self) -> None:
-        first = {"total_count": 2, "incomplete_results": False,
-                 "items": [{"id": 1, "full_name": "acme/first"}]}
-        empty = {"total_count": 2, "incomplete_results": False, "items": []}
-        second = {"total_count": 2, "incomplete_results": False,
-                  "items": [{"id": 2, "full_name": "acme/second"}]}
-        for payloads, expected in (((first, empty, second, empty), 0),
-                                   ((first, empty) * 6, trending.PARTIAL_EXIT)):
+        def reading(total: int, *names: str) -> tuple[dict, dict]:
+            items = [{"id": index, "full_name": name} for index, name in enumerate(names, len(names[0]))]
+            return tuple({"total_count": total, "incomplete_results": False, "items": rows} for rows in (items, []))
+
+        for payloads, expected in (((*reading(2, "acme/first"), *reading(2, "acme/second")), 0),
+                                   (reading(10, "acme/first") * 3, trending.PARTIAL_EXIT)):
             with self.subTest(expected=expected):
                 urls, urlopen = self.replies(*payloads)
                 judged = []
@@ -2081,7 +2052,8 @@ class SearchTests(unittest.TestCase):
                     return [], {}
 
                 with patch.object(trending.request, "urlopen", urlopen), \
-                        patch.object(trending, "discovery_search_terms", return_value=["in:readme"]), \
+                        patch.object(trending, "LANDED_DAYS", 0), \
+                        patch.object(trending, "discovery_search_terms", return_value=["in:name"]), \
                         patch.object(trending, "load_reviews", return_value=[]), \
                         patch.object(trending, "qualifying_repositories", side_effect=qualify), \
                         patch.object(trending, "published_repositories", return_value=[]), \
@@ -2091,18 +2063,12 @@ class SearchTests(unittest.TestCase):
                     trending.just_landed("", {}, index_pending=[])
                     self.assertEqual(trending.finish(1, 100), expected)
                     if expected:
-                        self.assertIn("IncompleteSearch: GitHub search returned only 1 of 2 repositories",
-                                      "\n".join(trending.SUMMARY))
-                        daily = [parse_qs(urlparse(url).query)["q"][0] for url in urls
-                                 if re.search(r"pushed:\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}",
-                                              parse_qs(urlparse(url).query)["q"][0])]
-                        self.assertTrue(daily)
-                        first_day = re.search(r"pushed:\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}",
-                                              daily[0]).group()
-                        self.assertIn(first_day, "\n".join(trending.SUMMARY))
+                        self.assertRegex("\n".join(trending.SUMMARY),
+                                         r"IncompleteSearch: GitHub search returned only 1 of 10 repositories .*"
+                                         r"pushed:\d{4}-\d\d-\d\dT00:00:00Z\.\.")
                     else:
                         self.assertCountEqual(judged, ["acme/first", "acme/second"])
-                self.assertEqual(len(urls), 12 if expected else 4)
+                self.assertEqual(len(urls), len(payloads))
 
     def test_nonpublic_search_result_is_excluded_without_counting_as_missing(self) -> None:
         _, urlopen = self.replies({'total_count': 2, 'incomplete_results': False,

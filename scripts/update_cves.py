@@ -47,6 +47,7 @@ README_BACKLOG_HOURS = 3
 README_OVERLAP = timedelta(hours=2)
 README_BACKLOG_CANDIDATE_LIMIT = 900
 SEARCH_INSTABILITY_SPLIT_LIMIT = 64
+HIDDEN_LIMIT = 5   # places in one search that GitHub may leave empty
 PUSHED_NAME_CANDIDATE_LIMIT = 64
 DESCRIPTION_CANDIDATE_LIMIT = 32
 RECORD_RETRY_INTERVAL = timedelta(minutes=30)
@@ -1427,6 +1428,7 @@ class GitHubClient:
         self.stopped = False
         self.request_deadline: float | None = None
         self.instability_splits = 0
+        self.short_searches: dict[str, tuple[int, set[str]] | None] = {}
 
     def rest_search_page(self, query_text: str, page: int) -> dict[str, Any]:
         if self.stopped:
@@ -1850,6 +1852,30 @@ def filter_recent_repository_progress(keys: Collection[str], floor: datetime) ->
     return result
 
 
+def search_complete(client: GitHubClient, query_text: str, count: int, rows: list[dict[str, Any]]) -> bool:
+    """Whether a search that was read to its end has everything there is to see.
+
+    GitHub counts a few repositories that it never shows, however often it is
+    asked. False asks for a second reading, which tells those from rows that
+    moved between the pages.
+    """
+    names = {str(repo.get("nameWithOwner") or "").lower() for repo in rows}
+    if len(rows) == len(names) == count:
+        return True
+    detail = f"{len(rows)} rows, {len(names)} distinct of {count} expected"
+    if query_text not in client.short_searches:
+        print(f"GitHub returned {detail}; reading the search again through REST")
+        client.short_searches[query_text] = count, names
+        client.rest_queries.add(query_text)
+        return False
+    hidden = count - len(rows)
+    if (client.short_searches[query_text] == (count, names) and len(rows) == len(names)
+            and 0 < hidden <= HIDDEN_LIMIT):
+        print(f"GitHub counts {hidden} more than it shows for {query_text}")
+        return True
+    raise IncompleteSearch(f"GitHub search returned {detail} repositories", count)
+
+
 def search_range(
     client: GitHubClient,
     search_terms: str,
@@ -1912,13 +1938,11 @@ def search_range_pages(
     print(f"GitHub {qualifier} {start}..{end}: {count} repositories")
     page = first_page
     started_rest = query_text in client.rest_queries
-    received: set[str] = set()
     rows: list[dict[str, Any]] = []
     cursors: set[str] = set()
     while True:
         for repo in page.get("nodes") or []:
             if repo:
-                received.add(str(repo.get("nameWithOwner") or "").lower())
                 rows.append(repo)
         page_info = page.get("pageInfo") or {}
         if not page_info.get("hasNextPage"):
@@ -1930,7 +1954,9 @@ def search_range_pages(
         page = client.search_page(query_text, cursor)
         if not started_rest and query_text in client.rest_queries:
             # A mid-page GraphQL failure returns REST page one. Verify that
-            # result on its own; GraphQL nodes cannot fill missing REST rows.
+            # result on its own; GraphQL nodes cannot fill missing REST rows, nor
+            # does half a reading confirm that they are hidden.
+            client.short_searches[query_text] = None
             yield from search_range_pages(client, search_terms, qualifier, start, end, page)
             return
         page_count = page.get("repositoryCount")
@@ -1944,15 +1970,10 @@ def search_range_pages(
                 return
             raise IncompleteSearch(f"GitHub search count changed from {count} to {page_count} for {query_text}",
                                    max(count, page_count))
-    if len(received) != count or len(rows) != count:
-        detail = f"{len(rows)} rows, {len(received)} distinct of {count} expected"
-        if query_text not in client.rest_queries:
-            print(f"GitHub GraphQL returned {detail}; retrying complete query through REST")
-            client.rest_queries.add(query_text)
-            yield from search_range_pages(client, search_terms, qualifier, start, end)
-            return
-        raise IncompleteSearch(f"GitHub search returned {detail} repositories", count)
-    yield from rows
+    if search_complete(client, query_text, count, rows):
+        yield from rows
+    else:
+        yield from search_range_pages(client, search_terms, qualifier, start, end)
 
 
 def search_readme_window(client: GitHubClient, start: datetime, end: datetime,
@@ -1982,7 +2003,6 @@ def search_without_range(client: GitHubClient, search_terms: str,
         yield from search_range(client, search_terms, "created", date(2008, 1, 1), datetime.now(timezone.utc).date())
         return
     cursors: set[str] = set()
-    received: set[str] = set()
     rows: list[dict[str, Any]] = []
     while True:
         page_count = page.get("repositoryCount")
@@ -1992,7 +2012,6 @@ def search_without_range(client: GitHubClient, search_terms: str,
             raise RuntimeError(f"GitHub search count changed from {count} to {page_count} for {query_text}")
         for repo in page.get("nodes") or []:
             if repo:
-                received.add(str(repo.get("nameWithOwner") or "").lower())
                 rows.append(repo)
         page_info = page.get("pageInfo") or {}
         if not page_info.get("hasNextPage"):
@@ -2004,18 +2023,15 @@ def search_without_range(client: GitHubClient, search_terms: str,
         page = client.search_page(query_text, cursor)
         if not started_rest and query_text in client.rest_queries:
             # A mid-page GraphQL failure returns REST page one. Verify that
-            # result on its own; GraphQL nodes cannot fill missing REST rows.
+            # result on its own; GraphQL nodes cannot fill missing REST rows, nor
+            # does half a reading confirm that they are hidden.
+            client.short_searches[query_text] = None
             yield from search_without_range(client, search_terms, page)
             return
-    if len(received) != count or len(rows) != count:
-        detail = f"{len(rows)} rows, {len(received)} distinct of {count} expected"
-        if query_text not in client.rest_queries:
-            print(f"GitHub GraphQL returned {detail}; retrying complete query through REST")
-            client.rest_queries.add(query_text)
-            yield from search_without_range(client, search_terms)
-            return
-        raise IncompleteSearch(f"GitHub search returned {detail} repositories", count)
-    yield from rows
+    if search_complete(client, query_text, count, rows):
+        yield from rows
+    else:
+        yield from search_without_range(client, search_terms)
 
 
 def discovery_search_terms(identifier: str) -> list[str]:
