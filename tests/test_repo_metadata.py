@@ -16,6 +16,7 @@ from update_cves import GitHubClient
 
 class RepositoryMetadataTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch("archive_pocs.load_records", return_value={}))
         health = patch('link_health.load', return_value={'repositories': {}, 'urls': {}})
         health.start()
         self.addCleanup(health.stop)
@@ -101,7 +102,6 @@ class RepositoryMetadataTests(unittest.TestCase):
                                    build_trending=lambda _: [], build_landed=lambda *args: []), \
                     patch('releases.load_ledger', return_value={'old': {
                         'cve': cve, 'url': source, 'repo': 12}}), \
-                    patch('archive_pocs.load_records', return_value={}), \
                     patch.object(metadata, 'http_json', side_effect=[missing, restored]), \
                     patch.object(metadata.link_health, 'record'), \
                     patch('audit_poc_links.prune_unavailable'), \
@@ -167,8 +167,7 @@ class RepositoryMetadataTests(unittest.TestCase):
             with patch.multiple(metadata, METADATA=cache, STATE=state), \
                     patch.object(build_site, 'build_cve_list', return_value=(entries, 1)), \
                     patch('releases.load_ledger', return_value={'old': {
-                        'cve': cve, 'url': source, 'repo': 12}}), \
-                    patch('archive_pocs.load_records', return_value={}):
+                        'cve': cve, 'url': source, 'repo': 12}}):
                 base = {'html_url': f'https://github.com/{name}', 'stargazers_count': 99,
                         'pushed_at': '2026-12-20T00:00:00Z'}
                 metadata.remember([{**base, 'id': 99}])
@@ -470,7 +469,6 @@ class RepositoryMetadataTests(unittest.TestCase):
                     patch.multiple(build_site, build_cve_list=lambda _: (entries, 1),
                                    build_trending=lambda _: [], build_landed=lambda *args: []), \
                     patch('releases.load_ledger', return_value={}), \
-                    patch('archive_pocs.load_records', return_value={}), \
                     patch.object(metadata, 'survey', side_effect=survey), \
                     patch.object(metadata.link_health, 'record'), \
                     patch('audit_poc_links.prune_unavailable'), \

@@ -24,6 +24,7 @@ import update_cves
 
 class LinkHealthTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch("archive_pocs.load_records", return_value={}))
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
@@ -142,7 +143,6 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(build_site, 'build_cve_list', side_effect=lambda _: (published[0], 1)), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(audit, 'load_state', return_value={}), \
                 patch.object(audit, 'save_state'), \
                 patch.object(audit, 'survey', side_effect=replacement), \
@@ -205,7 +205,6 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(build_site, 'build_cve_list', return_value=(entries, 1)), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(audit, 'http_json', return_value=payload), \
                 patch.object(health.request, 'urlopen', side_effect=disabled) as get, \
                 patch.object(audit, 'restore_recovered', return_value=0), \
@@ -247,7 +246,6 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(build_site, 'build_cve_list', return_value=(entries, 1)), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(audit, 'REPO_META', cache), \
                 patch.object(audit, 'load_state', return_value={}), \
                 patch.object(audit, 'survey', return_value=({name}, {}, {name})), \
@@ -286,7 +284,6 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(build_site, 'build_cve_list', return_value=([{'cve': cve, 'poc': [archive_url]}], 1)), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(audit, 'http_json', return_value=payload), \
                 patch.object(health.request, 'urlopen', side_effect=limited) as get, \
                 patch.object(audit, 'restore_recovered', return_value=0), \
@@ -330,7 +327,6 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(build_site, 'build_cve_list', side_effect=build), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(audit, 'survey', side_effect=survey), \
                 patch.object(audit, 'prune_entries', return_value=(0, 0, set())), \
                 patch.object(audit, 'restore_recovered', return_value=0), \
@@ -374,7 +370,6 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(audit, 'collect_repositories', return_value=({}, {checked, target})), \
                 patch.object(build_site, 'build_cve_list', side_effect=build), \
                 patch('releases.load_ledger', return_value={}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(audit, 'survey', side_effect=survey), \
                 patch.object(audit, 'prune_entries', return_value=(0, 0, set())), \
                 patch.object(audit, 'restore_recovered', return_value=0), \
@@ -412,7 +407,6 @@ class LinkHealthTests(unittest.TestCase):
                     'cve': cve, 'poc': [archive_url]}], 1)), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(audit, 'survey', side_effect=inconclusive), \
                 patch.object(audit, 'restore_recovered', return_value=0), \
                 patch.object(audit, 'refresh_kev', return_value=1), \
@@ -468,7 +462,6 @@ class LinkHealthTests(unittest.TestCase):
                         patch('releases.load_ledger', return_value={
                             'first': {'cve': cve_a, 'url': source_a, 'repo': 99},
                             'second': {'cve': cve_b, 'url': source_b, 'repo': 12}}), \
-                        patch('archive_pocs.load_records', return_value={}), \
                         patch.object(audit, 'collect_repositories', return_value=({}, {checked, archived})), \
                         patch.object(audit, 'survey', side_effect=survey), \
                         patch.object(audit, 'prune_entries', return_value=(0, 0, set())), \
@@ -519,7 +512,6 @@ class LinkHealthTests(unittest.TestCase):
                 patch.object(build_site, 'build_cve_list', return_value=([{'cve': cve, 'poc': [archive_url]}], 1)), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(audit, 'http_json', return_value=payload), \
                 patch.object(health.request, 'urlopen', side_effect=disabled), \
                 patch.object(metadata, 'save', side_effect=fail_cache), \
@@ -896,7 +888,7 @@ class LinkHealthTests(unittest.TestCase):
         (self.cves / f'2026/{cve}.md').write_text(text)
         stored = {cve: {'cvss': {'v3': [9.8, 'CRITICAL']}, 'advisories': [
             [dead, ['Exploit']], ['https://vendor.example/advisory', ['Vendor Advisory']]]}}
-        with patch("archive_pocs.load_records", return_value={}), patch.multiple(build_site, CVES=self.cves, load_dates=lambda: {},
+        with patch.multiple(build_site, CVES=self.cves, load_dates=lambda: {},
                             load_metadata=lambda: stored, load_verified_references=lambda: set()):
             entries, total = build_site.build_cve_list(set())
             enriched = build_site.build_metadata(entries)
@@ -1181,7 +1173,6 @@ class LinkHealthTests(unittest.TestCase):
                                build_trending=lambda _: [], build_landed=lambda *args: []), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(metadata, 'http_json', return_value=payload), \
                 patch.object(health.request, 'urlopen', side_effect=disabled), \
                 patch.object(audit, 'prune_unavailable'), \
@@ -1217,7 +1208,6 @@ class LinkHealthTests(unittest.TestCase):
                     'cve': cve, 'poc': [source]}], 1),
                                build_trending=lambda _: [], build_landed=lambda *args: []), \
                 patch('releases.load_ledger', return_value={}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(metadata, 'http_json', return_value=absent), \
                 patch.object(health.request, 'urlopen', side_effect=disabled), \
                 patch.object(metadata, 'save', side_effect=fail_cache), \
@@ -1266,7 +1256,6 @@ class LinkHealthTests(unittest.TestCase):
                                        build_trending=lambda _: [], build_landed=lambda *args: []), \
                         patch('releases.load_ledger', return_value={'old': {
                             'cve': cve, 'url': source, 'repo': 12}}), \
-                        patch('archive_pocs.load_records', return_value={}), \
                         patch.object(metadata, 'http_json', side_effect=[absent, found]), \
                         patch.object(health.request, 'urlopen', side_effect=disabled) as get, \
                         patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
@@ -1315,7 +1304,6 @@ class LinkHealthTests(unittest.TestCase):
                                build_trending=lambda _: [], build_landed=lambda *args: []), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(metadata, 'http_json', side_effect=[absent, absent]), \
                 patch.object(health.request, 'urlopen', side_effect=[disabled, response]) as get, \
                 patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
@@ -1373,7 +1361,6 @@ class LinkHealthTests(unittest.TestCase):
                                build_landed=lambda *args: []), \
                 patch('releases.load_ledger', return_value={'old': {
                     'cve': cve, 'url': source, 'repo': 12}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(metadata, 'http_json', side_effect=[first, absent]), \
                 patch.object(health.request, 'urlopen', side_effect=get), \
                 patch.object(metadata, 'save', side_effect=fail_final_cache), \
@@ -1429,7 +1416,6 @@ class LinkHealthTests(unittest.TestCase):
                                        build_trending=lambda _: [], build_landed=lambda *args: []), \
                         patch('releases.load_ledger', return_value={'old': {
                             'cve': cve, 'url': source, 'repo': 12}}), \
-                        patch('archive_pocs.load_records', return_value={}), \
                         patch.object(metadata, 'http_json', side_effect=[first, second]), \
                         patch.object(health.request, 'urlopen', side_effect=gone) as get, \
                         patch.dict(metadata.os.environ, {'GITHUB_TOKEN': 'test'}), \
@@ -1472,7 +1458,6 @@ class LinkHealthTests(unittest.TestCase):
                 patch.multiple(build_site, build_cve_list=build,
                                build_trending=lambda _: [], build_landed=lambda *args: []), \
                 patch('releases.load_ledger', return_value={'old': {'cve': cve, 'url': source}}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(metadata, 'http_json', return_value={'data': {'r0': {
                     'databaseId': 11, 'isPrivate': False, 'visibility': 'PUBLIC', 'isDisabled': False,
                     'stargazerCount': 2, 'pushedAt': '2026-12-20T00:00:00Z'}}}), \
@@ -1519,7 +1504,6 @@ class LinkHealthTests(unittest.TestCase):
                                build_trending=lambda _: [], build_landed=lambda *args: []), \
                 patch('releases.load_ledger', return_value={str(i): {
                     'cve': cve, 'url': source, 'repo': i + 12} for i, source in enumerate(sources)}), \
-                patch('archive_pocs.load_records', return_value={}), \
                 patch.object(metadata, 'http_json', side_effect=[
                     {'data': {'r0': repo(12), 'r1': repo(13)}},
                     {'data': {'r0': repo(13), 'r1': repo(14)}}]) as graphql, \

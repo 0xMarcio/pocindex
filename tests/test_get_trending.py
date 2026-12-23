@@ -1164,6 +1164,7 @@ class MainTests(unittest.TestCase):
         self.final_publication_pairs = publication.start()
         self.addCleanup(publication.stop)
         self.enterContext(patch("build_pages.previous_page_state", return_value={CVE: ["", ""]}))
+        self.enterContext(patch("archive_pocs.load_records", return_value={}))
         reconcile = patch.object(trending.releases, "reconcile", side_effect=lambda ledger, pairs: ledger)
         self.reconcile = reconcile.start()
         self.addCleanup(reconcile.stop)

@@ -76,6 +76,7 @@ class ArchiveTests(unittest.TestCase):
         # Here main() ends with 1 when the batch met an outage. What a workflow
         # makes of that is tested in BatchResultTests.
         self.enterContext(patch.object(archive, 'batch_result', side_effect=lambda targets, rows, outage: int(outage)))
+        self.enterContext(patch('build_site.METADATA_INPUT', Path('no-metadata')))
         self.target = {'original': URL, 'cves': [CVE], 'priority': archive.now()}
         self.rows = {}
         self.client = MagicMock()
