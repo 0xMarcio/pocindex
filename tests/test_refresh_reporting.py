@@ -1,459 +1,97 @@
-"""Exercise the hourly marker and final status without running data collection."""
+"""How an hourly run ends, and when it counts as a complete update."""
 
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 import tempfile
-import textwrap
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import record_full_refresh
-import report_refresh_status
+import report_refresh_status as report
 import update_cves
 
 WORKFLOW = (ROOT / ".github/workflows/hot_cves.yml").read_text()
-STEPS = ("checkout", "python", "pending", "discovery", "readme_discovery",
-         "repository_metadata", "trending", "ingest", "refresh", "releases",
-         "hero", "counts", "commit", "published", "archive_dispatch")
+NOW = datetime(2026, 12, 23, 10, 40, tzinfo=timezone.utc)
+REPORTED = re.findall(r"^            (\w+)=\$\{\{ steps\.\1\.outcome \}\}$", WORKFLOW, re.M)
+FINE = dict.fromkeys(REPORTED, "success")
 
 
-def step(identifier):
-    text = WORKFLOW.split(f"        id: {identifier}\n", 1)[1]
-    return text.split("\n      - name:", 1)[0]
-
-
-class RefreshReportingTests(unittest.TestCase):
-    def test_marker_requires_contiguous_coverage_and_writes_atomically(self):
-        now = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
+class RecordTests(unittest.TestCase):
+    def record(self, state, outstanding=()):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "state.json"
-            original = {"years": {}, "pending": {}, "readme": "2026-12-20T06:00:00+00:00",
-                        "readme_current": "2026-12-20T10:00:00+00:00",
-                        "readme_tree_progress": {"owner/repo": {"revision": "a" * 40, "trees": {}}},
-                        "refreshed": "2026-12-19T10:00:00Z"}
-            path.write_text(json.dumps(original))
+            path.write_text(json.dumps({"years": {}, "pending": {}, "refreshed": "2026-12-23T08:00:00Z", **state}))
             with mock.patch.object(update_cves, "DISCOVERY_STATE_FILE", path), \
                     mock.patch.object(record_full_refresh.sync_repo_metadata,
-                                      "outstanding_repository_metadata", return_value=set()):
-                self.assertFalse(record_full_refresh.record(now))
-                self.assertEqual(json.loads(path.read_text()), original)
-                path.write_text(json.dumps({**original, "readme": "2026-12-20T09:00:00+00:00"}))
-                self.assertFalse(record_full_refresh.record(now))
-                complete = {**original, "readme": "2026-12-20T09:00:00+00:00",
-                            "readme_tree_progress": {}}
-                path.write_text(json.dumps(complete))
-                with mock.patch.object(Path, "replace", side_effect=OSError("write failed")):
-                    with self.assertRaisesRegex(OSError, "write failed"):
-                        record_full_refresh.record(now)
-                self.assertEqual(json.loads(path.read_text()), complete)
-                self.assertTrue(record_full_refresh.record(now))
-                saved = json.loads(path.read_text())
-                self.assertEqual(saved["refreshed"], "2026-12-20T10:00:00Z")
-                self.assertEqual(saved["readme_tree_progress"], {})
+                                      "outstanding_repository_metadata", return_value=set(outstanding)):
+                return record_full_refresh.record(NOW), json.loads(path.read_text())["refreshed"]
 
-    def test_marker_step_outputs_drive_reporter_for_complete_gap_and_write_failure(self):
-        complete = {"years": {}, "pending": {}, "readme": "2026-12-20T09:00:00+00:00",
-                    "readme_current": "2026-12-20T10:00:00+00:00",
-                    "readme_tree_progress": {}, "refreshed": "2026-12-19T10:00:00Z"}
-        for case in ("complete", "gap", "write failure"):
-            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
-                path = Path(directory) / "state.json"
-                output = Path(directory) / "step-output"
-                summary = Path(directory) / "summary"
-                state = {**complete}
-                if case == "gap":
-                    state["readme_tree_progress"] = {"owner/repo": {"revision": "a" * 40, "trees": {}}}
-                path.write_text(json.dumps(state))
-                with mock.patch.object(update_cves, "DISCOVERY_STATE_FILE", path), \
-                     mock.patch.object(record_full_refresh.sync_repo_metadata,
-                                       "outstanding_repository_metadata", return_value=set()), \
-                     mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}):
-                    if case == "write failure":
-                        with mock.patch.object(Path, "replace", side_effect=OSError("write failed")):
-                            with self.assertRaisesRegex(OSError, "write failed"):
-                                record_full_refresh.main()
-                    else:
-                        self.assertEqual(record_full_refresh.main(), 0)
-                values = dict(line.split("=", 1) for line in output.read_text().splitlines()) if output.exists() else {}
-                outcomes = dict.fromkeys(STEPS, "success")
-                outcomes["deploy_site"] = "skipped"
-                if case == "write failure":
-                    outcomes["refresh"] = "failure"
-                env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
-                       "COVERAGE_GAP": values.get("coverage_gap", ""),
-                       "COVERAGE_KIND": values.get("coverage_kind", ""),
-                       "RECORDED": values.get("recorded", ""), "COMMITTED": "false", "PUSHED": "false",
-                       "GITHUB_STEP_SUMMARY": str(summary)}
-                with mock.patch.dict(os.environ, env):
-                    self.assertEqual(report_refresh_status.main(), 0 if case == "complete" else 1)
-                self.assertEqual(values.get("recorded"),
-                                 "true" if case == "complete" else "false" if case == "gap" else None)
-                self.assertEqual(values.get("coverage_gap"),
-                                 "false" if case == "complete" else "true" if case == "gap" else None)
-                self.assertIn({"complete": "Complete hourly refresh", "gap": "README coverage gap",
-                               "write failure": "refresh (failure)"}[case], summary.read_text())
+    def test_only_a_run_without_gaps_moves_the_time(self):
+        whole = {"readme": "2026-12-23T09:30:00+00:00", "readme_current": "2026-12-23T10:30:00+00:00"}
+        behind = {**whole, "readme": "2026-12-23T06:00:00+00:00"}
+        self.assertEqual(self.record(whole), ([], "2026-12-23T10:40:00Z"))
+        self.assertEqual(self.record(behind), (["readmes"], "2026-12-23T08:00:00Z"))
+        self.assertEqual(self.record(whole, {"owner/poc"}), (["stars"], "2026-12-23T08:00:00Z"))
+        self.assertEqual(self.record(behind, {"owner/poc"})[0], ["readmes", "stars"])
 
-    def test_workflow_uses_stable_ids_and_reports_every_stage(self):
-        for identifier in STEPS:
-            self.assertIn(f"        id: {identifier}\n", WORKFLOW)
-            self.assertIn(f"{identifier}=${{{{ steps.{identifier}.outcome }}}}", WORKFLOW)
-        self.assertIn("continue-on-error: true", step("refresh"))
-        self.assertIn("python3 scripts/record_full_refresh.py", step("refresh"))
-        self.assertIn("committed=true", step("commit"))
-        self.assertIn("pushed=true", step("published"))
-        self.assertIn("push_target=$(git rev-parse HEAD)", step("commit"))
-        commit = step("commit")
-        self.assertLess(commit.index("push_target=$(git rev-parse HEAD)"),
-                        commit.index("if git push origin HEAD:main"))
-        self.assertIn("PUSH_TARGET: ${{ steps.commit.outputs.push_target }}", WORKFLOW)
-        self.assertIn("success() && !cancelled()", step("commit"))
-        self.assertIn("always() && !cancelled()", step("published"))
-        self.assertIn("!cancelled()", step("archive_dispatch"))
-        self.assertLess(step("commit").index("committed=true"), step("commit").index("pushed=true"))
-        self.assertIn('gh workflow run archive_pocs.yml -R "$GITHUB_REPOSITORY"', step("archive_dispatch"))
-        self.assertIn("if: always()", WORKFLOW.split("      - name: Report hourly refresh status", 1)[1])
-        self.assertIn("scripts/report_refresh_status.py", WORKFLOW)
-        self.assertIn("RECORDED: ${{ steps.refresh.outputs.recorded }}", WORKFLOW)
-        self.assertIn("COVERAGE_KIND: ${{ steps.refresh.outputs.coverage_kind }}", WORKFLOW)
-        self.assertIn("          PUSHED: ${{ steps.published.outputs.pushed }}", WORKFLOW.splitlines())
-        self.assertIn("          COMMIT_PUSHED: ${{ steps.commit.outputs.pushed }}", WORKFLOW.splitlines())
-        self.assertIn("          DEPLOYMENT_DEFERRED: 'true'", WORKFLOW.splitlines())
-        self.assertIn("          CANCELLED: ${{ job.status == 'cancelled' }}", WORKFLOW.splitlines())
-        self.assertIn("      pushed: ${{ steps.published.outputs.pushed }}", WORKFLOW.splitlines())
-        self.assertIn("      target_sha: ${{ steps.published.outputs.target_sha }}", WORKFLOW.splitlines())
-        deploy = WORKFLOW.split("\n  deploy:\n", 1)[1]
-        self.assertIn("    if: ${{ !cancelled() && needs.ScheduledRun.outputs.pushed == 'true' }}",
-                      deploy.splitlines())
-        self.assertIn("uses: ./.github/workflows/deploy_committed_site.yml", deploy)
-        self.assertIn("      target_sha: ${{ needs.ScheduledRun.outputs.target_sha }}", deploy.splitlines())
 
-    def test_marker_blocks_late_published_metadata_retry(self):
-        now = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
+class StatusTests(unittest.TestCase):
+    def status(self, *, hours=1.0, gaps=(), **outcomes):
+        return report.status({**FINE, **outcomes}, list(gaps), NOW - timedelta(hours=hours), NOW)
+
+    def test_the_workflow_reports_every_step_that_can_fail(self):
+        steps = WORKFLOW.split("      - name: Say what is missing")[0]
+        self.assertEqual(REPORTED, [name for name in re.findall(r"^        id: (\w+)$", steps, re.M)
+                                    if name not in ("checkout", "python")])
+        self.assertLess(set(report.REPEATED), set(REPORTED))
+        gate = steps.split("        id: complete\n", 1)[1].split("        run:", 1)[0]
+        self.assertEqual(sorted(re.findall(r"steps\.(\w+)\.outcome == 'success'", gate)),
+                         sorted(set(report.REPEATED) - {"archive"}))
+
+    def test_a_complete_run_says_so(self):
+        self.assertEqual(self.status(), ("", "Complete"))
+
+    def test_a_missing_source_is_a_warning_until_three_hours_have_passed(self):
+        late = {"readmes": "failure", "complete": "skipped"}
+        self.assertEqual(self.status(**late), ("warning", "The next run makes up for: README search"))
+        self.assertEqual(self.status(hours=3, **late)[0], "warning")
+        self.assertEqual(self.status(hours=3 + 1 / 3600, **late),
+                         ("error", "Nothing complete for more than three hours. Missing now: README search"))
+        self.assertEqual(report.status({**FINE, **late}, [], None, NOW)[0], "error")
+        self.assertEqual(self.status(gaps=["stars"])[0], "warning")
+        self.assertEqual(self.status(gaps=["stars"], stars="failure", complete="skipped"),
+                         ("warning", "The next run makes up for: stars and dead repositories"))
+
+    def test_any_other_step_that_did_not_succeed_is_an_error(self):
+        for name in set(REPORTED) - set(report.REPEATED):
+            for outcome in ("failure", "cancelled", "skipped", ""):
+                with self.subTest(name=name, outcome=outcome):
+                    self.assertEqual(self.status(**{name: outcome}), ("error", f"Failed: {name}"))
+        self.assertEqual(self.status(archive="failure"), ("warning", "The next run makes up for: the Wayback Machine"))
+        self.assertEqual(self.status(archive="failure", complete="failure")[0], "error")
+        self.assertEqual(self.status(lists="failure", complete="skipped", push="failure"),
+                         ("error", "Failed: push, Just landed and Trending"))
+        self.assertEqual(self.status(unknown="failure")[0], "error")
+
+    def test_exit_code_and_summary(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "state.json"
-            output = Path(directory) / "output"
-            original = {"years": {}, "pending": {}, "readme": "2026-12-20T09:00:00+00:00",
-                        "readme_current": now.isoformat(), "refreshed": "2026-12-19T10:00:00Z"}
-            path.write_text(json.dumps(original))
-            with mock.patch.object(update_cves, "DISCOVERY_STATE_FILE", path), \
-                    mock.patch.object(record_full_refresh.sync_repo_metadata,
-                                      "outstanding_repository_metadata", return_value={"owner/reappeared"}), \
-                    mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}):
-                self.assertEqual(record_full_refresh.main(), 0)
-            self.assertEqual(json.loads(path.read_text()), original)
-            values = dict(line.split("=", 1) for line in output.read_text().splitlines())
-            self.assertEqual(values["coverage_gap"], "true")
-            self.assertEqual(values["coverage_kind"], "metadata")
-            self.assertEqual(values["recorded"], "false")
-            outcomes = dict.fromkeys(STEPS, "success")
-            outcomes.update(deploy_site="skipped", archive_dispatch="success")
-            summary = Path(directory) / 'summary'
-            env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
-                   "COVERAGE_GAP": values["coverage_gap"], "COVERAGE_KIND": values["coverage_kind"],
-                   "RECORDED": values["recorded"], "COMMITTED": "false", "PUSHED": "false",
-                   "GITHUB_STEP_SUMMARY": str(summary)}
-            with mock.patch.dict(os.environ, env):
-                self.assertEqual(report_refresh_status.main(), 1)
-            self.assertIn("repository metadata coverage gap", summary.read_text())
-
-    def test_marker_and_reporter_include_both_coverage_gaps(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / 'state.json'
-            output = Path(directory) / 'output'
-            summary = Path(directory) / 'summary'
-            original = {"years": {}, "pending": {}, "readme": "2026-12-20T06:00:00+00:00",
-                        "readme_current": "2026-12-20T10:00:00+00:00",
-                        "readme_tree_progress": {"owner/repo": {"revision": "a" * 40, "trees": {}}},
-                        "refreshed": "2026-12-19T10:00:00Z"}
-            path.write_text(json.dumps(original))
-            with mock.patch.object(update_cves, 'DISCOVERY_STATE_FILE', path), \
-                    mock.patch.object(record_full_refresh.sync_repo_metadata,
-                                      'outstanding_repository_metadata', return_value={'owner/repo'}), \
-                    mock.patch.dict(os.environ, {'GITHUB_OUTPUT': str(output)}):
-                self.assertEqual(record_full_refresh.main(), 0)
-            self.assertEqual(json.loads(path.read_text()), original)
-            values = dict(line.split('=', 1) for line in output.read_text().splitlines())
-            self.assertEqual(values['coverage_kind'], 'readme,metadata')
-            outcomes = dict.fromkeys(STEPS, 'success')
-            outcomes['deploy_site'] = 'skipped'
-            with mock.patch.dict(os.environ, {
-                    'STEP_OUTCOMES': ' '.join(f'{key}={value}' for key, value in outcomes.items()),
-                    'COVERAGE_GAP': values['coverage_gap'], 'COVERAGE_KIND': values['coverage_kind'],
-                    'RECORDED': values['recorded'], 'COMMITTED': 'false', 'PUSHED': 'false',
-                    'GITHUB_STEP_SUMMARY': str(summary)}):
-                self.assertEqual(report_refresh_status.main(), 1)
-            self.assertIn('README coverage gap', summary.read_text())
-            self.assertIn('repository metadata coverage gap', summary.read_text())
-
-    def test_complete_no_change_and_deployed_refresh(self):
-        outcomes = dict.fromkeys(STEPS, "success")
-        outcomes["deploy_site"] = "skipped"
-        self.assertEqual(report_refresh_status.status(outcomes, False, False, False)[0], True)
-        self.assertIn("No tracked changes", report_refresh_status.status(outcomes, False, False, False)[2])
-        outcomes["deploy_site"] = "success"
-        self.assertEqual(report_refresh_status.status(outcomes, False, True, True)[0], True)
-        self.assertIn("pushed and deployed", report_refresh_status.status(outcomes, False, True, True)[2])
-        self.assertFalse(report_refresh_status.status(outcomes, False, True, True, recorded=False)[0])
-
-    def test_gap_failed_marker_push_exhaustion_and_unverified_deployment(self):
-        outcomes = dict.fromkeys(STEPS, "success")
-        outcomes["deploy_site"] = "success"
-        clean, title, detail = report_refresh_status.status(outcomes, True, True, True)
-        self.assertFalse(clean)
-        self.assertIn("coverage gap", detail)
-        self.assertEqual(title, "Incomplete hourly refresh")
-        outcomes["refresh"] = "failure"
-        outcomes["commit"] = "failure"
-        outcomes["deploy_site"] = "skipped"
-        clean, _, detail = report_refresh_status.status(outcomes, False, True, False)
-        self.assertFalse(clean)
-        self.assertIn("refresh (failure)", detail)
-        self.assertIn("commit (failure)", detail)
-        self.assertIn("committed locally but not pushed", detail)
-        outcomes["commit"] = "success"
-        outcomes["refresh"] = "success"
-        clean, _, detail = report_refresh_status.status(outcomes, False, True, True)
-        self.assertFalse(clean)
-        self.assertIn("deployment (skipped)", detail)
-        self.assertIn("deployment is unverified", detail)
-
-    def test_uncertain_push_is_not_reported_as_definitely_local(self):
-        outcomes = dict.fromkeys(STEPS, "success")
-        outcomes["deploy_site"] = "skipped"
-        clean, _, detail = report_refresh_status.status(outcomes, False, True, None)
-        self.assertFalse(clean)
-        self.assertIn("push is unverified", detail)
-        self.assertNotIn("locally but not pushed", detail)
-        with mock.patch.object(report_refresh_status.subprocess, "run") as run:
-            run.return_value = mock.Mock(stdout="a" * 40 + "\trefs/heads/main\n")
-            self.assertTrue(report_refresh_status.verified_push("a" * 40))
-            self.assertIsNone(report_refresh_status.verified_push("b" * 40))
-            self.assertIsNone(report_refresh_status.verified_push(""))
-            self.assertEqual(run.call_count, 2)
-            with tempfile.TemporaryDirectory() as directory:
-                summary = Path(directory) / "summary"
-                env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
-                       "COMMITTED": "true", "PUSHED": "", "PUSH_TARGET": "b" * 40,
-                       "GITHUB_STEP_SUMMARY": str(summary)}
-                with mock.patch.dict(os.environ, env):
-                    self.assertEqual(report_refresh_status.main(), 1)
-                self.assertIn("push is unverified", summary.read_text())
-                self.assertNotIn("locally but not pushed", summary.read_text())
-
-    def test_final_push_ack_loss_is_shared_with_reporter_and_deployment(self):
-        commit = step("commit")
-        loop = re.search(r"(?ms)^          for attempt in 1 2 3; do\n.*?"
-                         r"^          done\n          exit 1", commit)
-        self.assertIsNotNone(loop)
-        verify = textwrap.dedent(step("published").split("        run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            git_env = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
-            real_git = shutil.which("git")
-            self.assertIsNotNone(real_git)
-            remote = root / "remote.git"
-            seed = root / "seed"
-            seed.mkdir()
-
-            def git(*args, cwd=seed):
-                return subprocess.check_output([real_git, *args], cwd=cwd, env=git_env,
-                                               text=True, stderr=subprocess.PIPE, timeout=20).strip()
-
-            git("init", "-b", "main")
-            git("config", "user.name", "Test")
-            git("config", "user.email", "test@example.com")
-            (seed / "base.txt").write_text("base\n")
-            git("add", "base.txt")
-            git("commit", "-m", "base")
-            git("init", "--bare", str(remote))
-            git("remote", "add", "origin", str(remote))
-            git("push", "-u", "origin", "main")
-            checkout = root / "checkout"
-            git("clone", "--branch", "main", str(remote), str(checkout))
-            git("config", "user.name", "Test", cwd=checkout)
-            git("config", "user.email", "test@example.com", cwd=checkout)
-            (checkout / "writer.txt").write_text("writer\n")
-            git("add", "writer.txt", cwd=checkout)
-            git("commit", "-m", "writer", cwd=checkout)
-            original_target = git("rev-parse", "HEAD", cwd=checkout)
-            (seed / "other.txt").write_text("other\n")
-            git("add", "other.txt")
-            git("commit", "-m", "competing writer")
-            git("push", "origin", "HEAD:main")
-
-            wrapper_dir = root / "bin"
-            wrapper_dir.mkdir()
-            wrapper = wrapper_dir / "git"
-            wrapper.write_text(f'''#!/bin/sh
-if [ "$1" = push ]; then
-  count=0
-  [ ! -f "$PUSH_COUNT" ] || count=$(cat "$PUSH_COUNT")
-  count=$((count + 1))
-  echo "$count" > "$PUSH_COUNT"
-  if [ "$count" -lt 3 ]; then exit 1; fi
-  "{real_git}" "$@" || exit $?
-  touch "$REMOTE_ACCEPTED"
-  exit 1
-fi
-if [ "$1" = fetch ] && [ -f "$REMOTE_ACCEPTED" ]; then exit 1; fi
-exec "{real_git}" "$@"
-''')
-            wrapper.chmod(0o755)
-            timeout = wrapper_dir / "timeout"
-            timeout.write_text('#!/bin/sh\n[ "$1" = 20s ] || exit 99\nshift\nexec "$@"\n')
-            timeout.chmod(0o755)
-            output = root / "commit-output"
-            environment = {**git_env, "PATH": f"{wrapper_dir}{os.pathsep}{os.environ['PATH']}",
-                           "GITHUB_OUTPUT": str(output), "PUSH_COUNT": str(root / "push-count"),
-                           "REMOTE_ACCEPTED": str(root / "remote-accepted")}
-            attempted = subprocess.run(["bash", "-e", "-c", textwrap.dedent(loop.group())],
-                                       cwd=checkout, env=environment, text=True, capture_output=True,
-                                       timeout=30)
-            self.assertNotEqual(attempted.returncode, 0)
-            self.assertEqual((root / "push-count").read_text().strip(), "3")
-            self.assertTrue((root / "remote-accepted").exists())
-            target = git("rev-parse", "HEAD", cwd=checkout)
-            self.assertNotEqual(target, original_target)
-            self.assertEqual(git("rev-parse", "refs/heads/main", cwd=remote), target)
-            targets = [line.split("=", 1)[1] for line in output.read_text().splitlines()
-                       if line.startswith("push_target=")]
-            self.assertEqual(targets, [original_target, target, target])
-            commit_values = dict(line.split("=", 1) for line in output.read_text().splitlines())
-            self.assertEqual(commit_values, {"push_target": target})
-
-            published_output = root / "published-output"
-            confirmed = subprocess.run(["bash", "-e", "-c", verify], cwd=checkout,
-                                       env={**git_env, "PATH": environment["PATH"],
-                                            "GITHUB_OUTPUT": str(published_output),
-                                            "PUSH_TARGET": commit_values["push_target"], "PUSH_ACK": ""},
-                                       text=True, capture_output=True, timeout=30)
-            self.assertEqual(confirmed.returncode, 0, confirmed.stderr)
-            published_values = dict(line.split("=", 1) for line in published_output.read_text().splitlines())
-            self.assertEqual(published_values, {"target_sha": target, "pushed": "true"})
-            self.assertIn("pushed: ${{ steps.published.outputs.pushed }}", WORKFLOW)
-            self.assertIn("target_sha: ${{ needs.ScheduledRun.outputs.target_sha }}", WORKFLOW)
-
-            summary = root / "summary"
-            outcomes = dict.fromkeys(STEPS, "success")
-            outcomes["commit"] = "failure"
-            report_env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
-                          "COMMITTED": "true", "PUSHED": published_values["pushed"],
-                          "DEPLOYMENT_DEFERRED": "true", "RECORDED": "true",
-                          "GITHUB_STEP_SUMMARY": str(summary)}
-            with mock.patch.dict(os.environ, report_env):
-                self.assertEqual(report_refresh_status.main(), 1)
-            self.assertIn("Changes were pushed. See the deployment job for publication status", summary.read_text())
-            self.assertIn("commit (failure)", summary.read_text())
-
-            unknown_output = root / "unknown-output"
-            unknown = subprocess.run(["bash", "-e", "-c", verify], cwd=checkout,
-                                     env={**git_env, "PATH": environment["PATH"],
-                                          "GITHUB_OUTPUT": str(unknown_output),
-                                          "PUSH_TARGET": "b" * 40, "PUSH_ACK": ""},
-                                     text=True, capture_output=True, timeout=30)
-            self.assertNotEqual(unknown.returncode, 0)
-            self.assertFalse(unknown_output.exists())
-
-    def test_deferred_deployment_keeps_collection_and_cancellation_truthful(self):
-        outcomes = dict.fromkeys(STEPS, "success")
-        clean, title, detail = report_refresh_status.status(
-            outcomes, False, True, True, deployment_deferred=True)
-        self.assertTrue(clean)
-        self.assertEqual(title, "Hourly collection complete")
-        self.assertIn("See the deployment job for publication status", detail)
-        for changed, pushed, cancelled, expected in (
-            ({"repository_metadata": "failure"}, True, False, "repository_metadata (failure)"),
-            ({"archive_dispatch": "failure"}, True, False, "archive dispatch (failure)"),
-            ({}, None, False, "commit push could not be verified"),
-            ({"archive_dispatch": "skipped"}, True, True, "deployment skipped after cancellation"),
-        ):
-            with self.subTest(expected=expected):
-                clean, title, detail = report_refresh_status.status(
-                    {**outcomes, **changed}, False, True, pushed,
-                    deployment_deferred=True, cancelled=cancelled)
-                self.assertFalse(clean)
-                self.assertIn(expected, detail)
-                if expected == "archive dispatch (failure)":
-                    self.assertEqual(title, "Hourly collection complete; archive dispatch failed")
-        with tempfile.TemporaryDirectory() as directory:
-            summary = Path(directory) / "summary"
-            env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
-                   "COMMITTED": "true", "PUSHED": "", "DEPLOYMENT_DEFERRED": "true",
-                   "RECORDED": "true", "GITHUB_STEP_SUMMARY": str(summary)}
-            with mock.patch.dict(os.environ, env), \
-                    mock.patch.object(report_refresh_status, "verified_push") as verify:
-                self.assertEqual(report_refresh_status.main(), 1)
-            verify.assert_not_called()
-            self.assertIn("push is unverified", summary.read_text())
-            cancelled_summary = Path(directory) / "cancelled-summary"
-            with mock.patch.dict(os.environ, {**env, "CANCELLED": "true", "COMMIT_PUSHED": "true",
-                                                "GITHUB_STEP_SUMMARY": str(cancelled_summary)}):
-                self.assertEqual(report_refresh_status.main(), 1)
-            self.assertIn("deployment was skipped after cancellation", cancelled_summary.read_text())
-            self.assertNotIn("push is unverified", cancelled_summary.read_text())
-            for cancelled, commit_pushed, published in (("true", "", "skipped"),
-                                                         ("false", "true", "failure")):
-                with self.subTest(cancelled=cancelled, commit_pushed=commit_pushed):
-                    summary.unlink(missing_ok=True)
-                    with mock.patch.dict(os.environ, {**env, "CANCELLED": cancelled,
-                                                     "COMMIT_PUSHED": commit_pushed,
-                                                     "STEP_OUTCOMES": env["STEP_OUTCOMES"] +
-                                                     f" published={published}"}):
-                        self.assertEqual(report_refresh_status.main(), 1)
-                    self.assertIn("push is unverified", summary.read_text())
-
-    def test_skipped_unknown_checkout_and_archive_failure_stay_red(self):
-        outcomes = dict.fromkeys(STEPS, "success")
-        outcomes["deploy_site"] = "skipped"
-        for name, value in (("readme_discovery", "skipped"), ("checkout", "failure"),
-                            ("python", ""), ("archive_dispatch", "failure")):
-            with self.subTest(name=name):
-                changed = {**outcomes, name: value}
-                clean, title, detail = report_refresh_status.status(changed, False, False, False)
-                self.assertFalse(clean)
-                self.assertIn(name.replace("_", " ") if name == "archive_dispatch" else name, detail)
-                if name == "archive_dispatch":
-                    self.assertEqual(title, "Full refresh complete; archive dispatch failed")
-                else:
-                    self.assertEqual(title, "Incomplete hourly refresh")
-        cancelled = {**outcomes, "readme_discovery": "cancelled"}
-        self.assertFalse(report_refresh_status.status(cancelled, False, False, False)[0])
-
-    def test_empty_checkout_uses_fallback_and_keeps_original_failures(self):
-        source = WORKFLOW.split("      - name: Report hourly refresh status\n", 1)[1]
-        script = textwrap.dedent(source.split("        run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as directory:
-            summary = Path(directory) / "summary"
-            env = {**os.environ, "STEP_OUTCOMES": "checkout=failure python=skipped archive_dispatch=failure",
-                   "GITHUB_STEP_SUMMARY": str(summary)}
-            done = subprocess.run(["bash", "-e", "-c", script], cwd=directory, env=env,
-                                  text=True, capture_output=True, timeout=10)
-            self.assertEqual(done.returncode, 1, done.stderr)
-            self.assertIn("checkout=failure", summary.read_text())
-            self.assertIn("archive_dispatch=failure", done.stdout)
-
-    def test_reporter_writes_summary_and_fails_after_second_stage_failure(self):
-        with tempfile.TemporaryDirectory() as directory:
-            summary = Path(directory) / "summary"
-            outcomes = dict.fromkeys(STEPS, "success")
-            outcomes.update(readme_discovery="failure", archive_dispatch="failure", deploy_site="success")
-            env = {"STEP_OUTCOMES": " ".join(f"{key}={value}" for key, value in outcomes.items()),
-                   "GITHUB_STEP_SUMMARY": str(summary), "COMMITTED": "true", "PUSHED": "true",
-                   "RECORDED": "true"}
-            with mock.patch.dict(os.environ, env):
-                self.assertEqual(report_refresh_status.main(), 1)
-            text = summary.read_text()
-            self.assertIn("readme_discovery (failure)", text)
-            self.assertIn("archive dispatch (failure)", text)
-            self.assertIn("pushed and deployed", text)
+            state, summary = Path(directory) / "state.json", Path(directory) / "summary"
+            for refreshed, code in ((datetime.now(timezone.utc) - timedelta(hours=1), 0),
+                                    (datetime.now(timezone.utc) - timedelta(hours=4), 1)):
+                state.write_text(json.dumps({"refreshed": refreshed.isoformat()}))
+                outcomes = {**FINE, "stars": "failure", "complete": "skipped"}
+                env = {"STEP_OUTCOMES": " ".join(f"{name}={value}" for name, value in outcomes.items()),
+                       "GAPS": "", "GITHUB_STEP_SUMMARY": str(summary)}
+                with self.subTest(code=code), mock.patch.dict(os.environ, env), \
+                        mock.patch.object(report, "STATE", state):
+                    self.assertEqual(report.main(), code)
+                    self.assertIn("stars and dead repositories", summary.read_text())
 
 
 if __name__ == "__main__":

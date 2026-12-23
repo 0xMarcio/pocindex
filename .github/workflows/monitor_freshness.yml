@@ -1,17 +1,15 @@
-name: Monitor PoC Index freshness
+name: Check that the site is up to date
 
 on:
   schedule:
     - cron: '13 */3 * * *'
   workflow_dispatch:
   workflow_run:
-    workflows: ['Hot CVEs List', 'Hourly index refresh']
+    workflows: ['Find new PoCs']
     types: [completed]
 
 permissions:
   contents: read
-  actions: read
-  checks: read
   issues: write
 
 concurrency:
@@ -20,14 +18,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  inspect:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           ref: main
-      - name: Check deployed and committed freshness
+          sparse-checkout: |
+            scripts/
+            index/github_discovery_state.json
+          sparse-checkout-cone-mode: false
+
+      - name: Open or close the issue about a stale site
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/monitor_freshness.py

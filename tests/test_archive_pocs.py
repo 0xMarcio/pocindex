@@ -32,6 +32,35 @@ def snapshot(url=URL, stamp=None):
     return result
 
 
+class BatchResultTests(unittest.TestCase):
+    def result(self, outage, *ages, waiting=True):
+        """After a batch whose newest snapshots are so many hours old."""
+        rows = {}
+        for index, age in enumerate(ages):
+            url = f'https://github.com/owner/poc-{index}'
+            rows[url] = {'original': url, 'snapshot': {**snapshot(url), 'verified_at': archive.after(-age * 3600)}}
+        targets = {url: {} for url in rows} | ({URL: {}} if waiting else {})
+        with patch('sys.stdout', new_callable=io.StringIO) as output:
+            return archive.batch_result(targets, rows, outage), output.getvalue().split('::')[1:2]
+
+    def test_an_outage_is_a_warning_and_three_days_without_a_snapshot_an_error(self):
+        self.assertEqual(self.result(False, 1), (0, []))
+        self.assertEqual(self.result(True, 1), (0, ['warning']))
+        self.assertEqual(self.result(True, 90, 71), (0, ['warning']))
+        self.assertEqual(self.result(False, 90, 73), (1, ['error']))
+        self.assertEqual(self.result(True, 73)[0], 1)
+
+    def test_the_three_days_start_again_when_a_pause_ends(self):
+        for hours, code in ((1, 0), (71, 0), (73, 1)):
+            with self.subTest(hours=hours), \
+                    patch.dict(archive.os.environ, {'POCINDEX_CAPTURE_PAUSED_UNTIL': archive.after(-hours * 3600)}):
+                self.assertEqual(self.result(True, 96)[0], code)
+
+    def test_nothing_waiting_or_nothing_saved_yet_is_no_standstill(self):
+        self.assertEqual(self.result(False, 90, waiting=False), (0, []))
+        self.assertEqual(self.result(False), (0, []))
+
+
 class ArchiveTests(unittest.TestCase):
     def test_sha256_pinned_source_keeps_its_blob_proof(self):
         revision, blob = 'a' * 64, 'b' * 64
@@ -44,6 +73,9 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(archive.exact_blob(targets[raw]), blob)
 
     def setUp(self):
+        # Here main() ends with 1 when the batch met an outage. What a workflow
+        # makes of that is tested in BatchResultTests.
+        self.enterContext(patch.object(archive, 'batch_result', side_effect=lambda targets, rows, outage: int(outage)))
         self.target = {'original': URL, 'cves': [CVE], 'priority': archive.now()}
         self.rows = {}
         self.client = MagicMock()

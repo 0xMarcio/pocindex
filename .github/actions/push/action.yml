@@ -1,0 +1,25 @@
+name: Commit and push
+description: Commit what a job changed and push it to main, on top of whatever landed there meanwhile
+inputs:
+  message:
+    description: Commit message; the time is added
+    required: true
+  paths:
+    description: What to commit, separated by spaces or lines
+    required: true
+outputs:
+  pushed:
+    description: true once the commit is on main; empty when there was nothing to commit
+    value: ${{ steps.push.outputs.pushed }}
+  target_sha:
+    description: The commit on main
+    value: ${{ steps.push.outputs.target_sha }}
+runs:
+  using: composite
+  steps:
+    - id: push
+      shell: bash
+      env:
+        MESSAGE: ${{ inputs.message }}
+        PATHS: ${{ inputs.paths }}
+      run: bash "$GITHUB_ACTION_PATH/push.sh"

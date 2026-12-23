@@ -1,15 +1,16 @@
-name: Archive Public PoCs
+name: Save PoCs to the Wayback Machine
 
+# Started after every hourly search; the schedule covers for a missing one.
 on:
   workflow_dispatch:
     inputs:
       limit:
-        description: Maximum new targets in this batch
+        description: How many new addresses to save at most
         type: choice
         default: '200'
         options: ['200', '100', '10', '3']
       max_seconds:
-        description: Maximum worker time in seconds
+        description: How many seconds to spend on saving
         type: choice
         default: '2400'
         options: ['2400', '2100', '300']
@@ -21,7 +22,9 @@ permissions:
   actions: write
 
 jobs:
-  capture:
+  # Talks to web.archive.org for up to an hour, so it holds no lock on main and
+  # hands what it did to the next job as an artifact.
+  save:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     concurrency:
@@ -32,51 +35,62 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-python@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - name: Find the last durable worker checkpoint
+
+      # The last run's work may not be on main yet, or never have got there.
+      - name: Find what the last run saved
         id: previous
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=archive-checkpoints&per_page=100" \
             --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | if . == null then empty else "artifact=\(.id)\nrun=\(.workflow_run.id)" end' >> "$GITHUB_OUTPUT"
-      - name: Recover state even if the previous publish failed
+
+      - name: Download it
         if: steps.previous.outputs.artifact != ''
         uses: actions/download-artifact@v7
         with:
           artifact-ids: ${{ steps.previous.outputs.artifact }}
           github-token: ${{ github.token }}
           run-id: ${{ steps.previous.outputs.run }}
-          path: /tmp/previous-archive-checkpoint
+          path: /tmp/last-run
           merge-multiple: true
-      - name: Merge the recovered checkpoint
+
+      - name: Merge it
         if: steps.previous.outputs.artifact != ''
-        run: python3 scripts/archive_pocs.py --merge-from /tmp/previous-archive-checkpoint
-      - name: Discover actual PoC source files at immutable revisions
+        run: python3 scripts/archive_pocs.py --merge-from /tmp/last-run
+
+      - name: Find the source files of new PoCs
         id: sources
         continue-on-error: true
         timeout-minutes: 12
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: exec python3 -u scripts/archive_sources.py --limit 100 --requests 800 --max-seconds 600
-      - name: Resolve historical pinned source IDs
-        id: raw_oids
+
+      - name: Look up the checksums of older source files
+        id: checksums
         continue-on-error: true
         timeout-minutes: 5
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: exec python3 -u scripts/archive_sources.py --raw-oids --limit 100 --requests 100 --max-seconds 240
-      - name: Record batch baseline
-        id: baseline
-        run: python3 scripts/archive_pocs.py --stats > /tmp/archive-batch-before.json
-      - name: Resume 2026-onward captures within service limits
-        id: capture
+
+      - name: Count what is saved so far
+        id: before
+        run: python3 scripts/archive_pocs.py --stats > /tmp/before.json
+
+      - name: Save new PoCs
+        id: save
         continue-on-error: true
         timeout-minutes: 45
         env:
@@ -85,18 +99,17 @@ jobs:
           ARCHIVE_LIMIT: ${{ inputs.limit || '200' }}
           ARCHIVE_SECONDS: ${{ inputs.max_seconds || '2400' }}
           POCINDEX_CAPTURE_PAUSED_UNTIL: ${{ vars.POCINDEX_CAPTURE_PAUSED_UNTIL }}
-        run: |
-          case "$ARCHIVE_LIMIT" in 3|10|100|200) ;; *) exit 1 ;; esac
-          case "$ARCHIVE_SECONDS" in 300|2100|2400) ;; *) exit 1 ;; esac
-          exec python3 -u scripts/archive_pocs.py --capture --min-year 2026 --limit "$ARCHIVE_LIMIT" --max-seconds "$ARCHIVE_SECONDS"
-      - name: Find and verify existing captures across the 2026 backlog
-        id: lookup
+        run: exec python3 -u scripts/archive_pocs.py --capture --min-year 2026 --limit "$ARCHIVE_LIMIT" --max-seconds "$ARCHIVE_SECONDS"
+
+      - name: Find snapshots that exist already
+        id: find
         continue-on-error: true
         timeout-minutes: 12
         env:
           POCINDEX_CAPTURE_PAUSED_UNTIL: ${{ vars.POCINDEX_CAPTURE_PAUSED_UNTIL }}
         run: exec python3 -u scripts/archive_pocs.py --lookup-pages --min-year 2026 --limit 500 --max-seconds 600
-      - name: Verify preserved source files across the 2026 backlog
+
+      - name: Check the saved source files
         id: files
         continue-on-error: true
         timeout-minutes: 16
@@ -105,8 +118,9 @@ jobs:
           IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
           POCINDEX_CAPTURE_PAUSED_UNTIL: ${{ vars.POCINDEX_CAPTURE_PAUSED_UNTIL }}
         run: exec python3 -u scripts/archive_pocs.py --files-only --min-year 2026 --limit 150 --max-seconds 900
-      - name: Preserve checkpoints even after interruption
-        id: checkpoint
+
+      - name: Hand over what was saved
+        id: upload
         if: always()
         uses: actions/upload-artifact@v6
         with:
@@ -115,47 +129,44 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           overwrite: true
-      - name: Report verified batch progress
-        if: always() && steps.baseline.outcome == 'success'
+
+      - name: Count again
+        if: always() && steps.before.outcome == 'success'
         run: |
-          python3 scripts/archive_pocs.py --stats > /tmp/archive-batch-after.json
+          python3 scripts/archive_pocs.py --stats > /tmp/after.json
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
-          before = json.load(open('/tmp/archive-batch-before.json'))
-          after = json.load(open('/tmp/archive-batch-after.json'))
-          print('| Verified snapshots | Before | After | Added |')
+          before = json.load(open('/tmp/before.json'))
+          after = json.load(open('/tmp/after.json'))
+          print('| Saved | Before | After | Added |')
           print('| --- | ---: | ---: | ---: |')
-          for key, label in [('verified_target_files', 'Current raw source files'),
-                             ('verified_files', 'Published raw source files including prior revisions'),
-                             ('verified_pages', 'Current pages')]:
+          for key, label in [('verified_target_files', 'Source files of current PoCs'),
+                             ('verified_files', 'Source files in all'),
+                             ('verified_pages', 'Pages')]:
               print(f'| {label} | {before[key]} | {after[key]} | {after[key] - before[key]:+d} |')
           PY
-      - name: Report archive failures
+
+      # An outage at web.archive.org is a warning in the step's log, not a failure.
+      - name: Fail if a step failed
         if: ${{ !cancelled() }}
         env:
           OUTCOMES: >-
             sources=${{ steps.sources.outcome }}
-            raw_oids=${{ steps.raw_oids.outcome }}
-            capture=${{ steps.capture.outcome }}
-            lookup=${{ steps.lookup.outcome }}
+            checksums=${{ steps.checksums.outcome }}
+            save=${{ steps.save.outcome }}
+            find=${{ steps.find.outcome }}
             files=${{ steps.files.outcome }}
-            checkpoint=${{ steps.checkpoint.outcome }}
+            upload=${{ steps.upload.outcome }}
         run: |
           failed=$(tr ' ' '\n' <<< "$OUTCOMES" | sed -n 's/=failure$//p' | paste -sd ' ' -)
-          if [ -z "$failed" ]; then
-            exit 0
-          fi
-          message="Failed steps: $failed. Checkpoint upload: ${{ steps.checkpoint.outcome }}."
-          echo "::error title=Incomplete archive run::$message"
-          echo "**Incomplete archive run.** $message" >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+          [ -z "$failed" ] || { echo "::error::Failed: $failed"; exit 1; }
 
   publish:
     outputs:
-      pushed: ${{ steps.commit.outputs.pushed }}
-      target_sha: ${{ steps.commit.outputs.target_sha }}
-    if: always() && needs.capture.result != 'skipped'
-    needs: capture
+      pushed: ${{ steps.push.outputs.pushed }}
+      target_sha: ${{ steps.push.outputs.target_sha }}
+    if: always() && needs.save.result != 'skipped'
+    needs: save
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
@@ -163,63 +174,46 @@ jobs:
       queue: max
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-python@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - uses: actions/download-artifact@v7
+
+      - name: Download what was saved
+        uses: actions/download-artifact@v7
         with:
           name: archive-checkpoints
           path: /tmp/archive-checkpoints
-      - name: Merge durable capture results into current data
+
+      - name: Merge it into the index
         id: snapshots
         run: |
-          python3 -c 'import sys,json; sys.path.insert(0,"scripts"); import archive_pocs; print(json.dumps({"fallbacks":archive_pocs.archived_fallbacks(),"snapshots":archive_pocs.published_snapshots()},sort_keys=True))' > /tmp/archive-before.json
+          links() {
+            python3 -c 'import sys,json; sys.path.insert(0,"scripts"); import archive_pocs; print(json.dumps({"fallbacks":archive_pocs.archived_fallbacks(),"snapshots":archive_pocs.published_snapshots()},sort_keys=True))'
+          }
+          links > /tmp/before.json
           python3 scripts/archive_pocs.py --merge-from /tmp/archive-checkpoints
           python3 scripts/archive_pocs.py --stats >> "$GITHUB_STEP_SUMMARY"
-          python3 -c 'import sys,json; sys.path.insert(0,"scripts"); import archive_pocs; print(json.dumps({"fallbacks":archive_pocs.archived_fallbacks(),"snapshots":archive_pocs.published_snapshots()},sort_keys=True))' > /tmp/archive-after.json
-          if ! cmp -s /tmp/archive-before.json /tmp/archive-after.json; then
-            echo 'changed=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Refresh counts for preserved sources
+          links > /tmp/after.json
+          cmp -s /tmp/before.json /tmp/after.json || echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Redraw the README's banner and counts
         if: steps.snapshots.outputs.changed == 'true'
         run: |
           python3 .github/hero.py
           python3 .github/getTrending.py --counts-only
-      - name: Publish verified archive links
-        id: commit
-        run: |
-          git config user.name 'CVE-BOT'
-          git config user.email 'bot@pocindex.io'
-          git add --all -- index/archives/ README.md docs/hero.svg docs/social-card.svg docs/stats.json
-          if git diff --cached --quiet; then
-            echo 'No archive updates'
-            exit 0
-          fi
-          git commit -m "Preserve public PoC snapshots $(date -u +'%Y-%m-%d')"
-          for attempt in 1 2 3; do
-            target_sha=$(git rev-parse HEAD)
-            if ! [[ "$target_sha" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error title=Invalid pushed revision::Expected a full commit SHA"
-              exit 1
-            fi
-            if git push origin HEAD:main; then
-              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            git fetch --unshallow origin main 2>/dev/null || git fetch origin main
-            if [ "$(git rev-parse FETCH_HEAD)" = "$target_sha" ]; then
-              echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "Push not confirmed; replaying archive updates (attempt $attempt)"
-            git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
-          done
-          exit 1
+
+      - name: Commit and push
+        id: push
+        uses: ./.github/actions/push
+        with:
+          message: Wayback snapshots
+          paths: index/archives/ README.md docs/hero.svg docs/social-card.svg docs/stats.json
 
   deploy:
     needs: publish

@@ -1254,7 +1254,7 @@ def header(stamp: str, synced: str) -> list[str]:
     home = f"{SITE}/"
     badges = [
         pill("last sync", synced, SOFT, f"https://github.com/{SLUG}/commits/main"),
-        live_pill("actions/workflow/status/" + SLUG + "/hot_cves.yml", "CI", SOFT,
+        live_pill("actions/workflow/status/" + SLUG + "/hot_cves.yml", "hourly search", SOFT,
                   f"https://github.com/{SLUG}/actions/workflows/hot_cves.yml", stamp),
     ]
     if counts.get("with_pocs"):
@@ -1333,8 +1333,8 @@ Newest uses that fallback and labels it separately as “PoC observed”.
 
 ## Sources
 
-Public PoCs are indexed as soon as they pass source checks. CVE and NVD metadata
-enrich the listing when available; pending CVE records do not hide PoC links.
+A PoC is listed as soon as its code has been checked, even before its CVE record
+is published.
 
 | Source | What it contributes |
 | --- | --- |
@@ -1351,18 +1351,19 @@ enrich the listing when available; pending CVE records do not hide PoC links.
 | [NVD](https://nvd.nist.gov/) | CVSS assessments and tagged vendor, third-party, patch and mitigation references |
 | [CVE Program](https://www.cve.org/) | The CVE record, publication state and CNA references |
 
-## Build
+## Updates
 
-| Job | Cadence | Picks up |
+| Workflow | Runs | Does |
 | --- | --- | --- |
-| [Hourly index refresh](.github/workflows/hot_cves.yml) | hourly | Front-page repositories, new repository metadata, recent-year GitHub PoCs, a rotating refresh of older repositories and CVE Program scores received during discovery |
-| [CVE sync](.github/workflows/sync_cve_pocs.yml) | daily | New CVEs and CNA references, recent-year GitHub PoCs and one older CVE year scanned through today |
-| [Metadata sync](.github/workflows/sync_metadata.yml) | daily plus weekly full pass | CVSS, advisories, rejected records, current CISA KEV status and reviewed Gist and mailing list reproducers |
-| [Nuclei sync](.github/workflows/sync_nuclei.yml) | daily | New templates and rating changes |
-| [Exploit archives](.github/workflows/sync_exploits.yml) | daily | ExploitDB, Metasploit and Vulhub mappings |
-| [Historical GitHub sync](.github/workflows/sync_pocingithub.yml) | daily | Older PoC repositories missed by the recent-push window |
-| [Path collection sync](.github/workflows/sync_collections.yml) | every 6 hours | CVE-specific artifacts inside curated multi-CVE repositories |
-| [Link audit](.github/workflows/audit_poc_links.yml) | daily | Repositories that went dead, dropped from the index |
+| [Find new PoCs](.github/workflows/hot_cves.yml) | hourly | Searches GitHub, refreshes stars, picks what just landed and what is trending |
+| [Save PoCs to the Wayback Machine](.github/workflows/archive_pocs.yml) | hourly | Keeps a copy for the day a PoC disappears |
+| [Import PoC collections](.github/workflows/sync_collections.yml) | every 6 hours | Files for a single CVE inside larger collections |
+| [Import new CVEs and search older years](.github/workflows/sync_cve_pocs.yml) | daily | New and changed CVE records with their references, and one older CVE year on GitHub |
+| [Update CVSS, advisories and KEV](.github/workflows/sync_metadata.yml) | daily | NVD, CVE Program, GitHub Advisories and CISA KEV, all of it again on Sundays |
+| [Import PoC-in-GitHub](.github/workflows/sync_pocingithub.yml) | daily | Repositories that our own search missed |
+| [Import Nuclei templates](.github/workflows/sync_nuclei.yml) | daily | New templates and changed ratings |
+| [Import Exploit-DB, Metasploit and Vulhub](.github/workflows/sync_exploits.yml) | daily | New exploits, modules and environments |
+| [Remove dead links](.github/workflows/audit_poc_links.yml) | daily | Repositories and files that are gone |
 
 ## Contributing
 

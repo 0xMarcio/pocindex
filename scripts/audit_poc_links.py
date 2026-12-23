@@ -453,11 +453,6 @@ def interleave_by_host(urls: list[str]) -> list[str]:
     return ordered
 
 
-def dead_references(urls: list[str], *, workers: int, timeout: int) -> set[str]:
-    """Confirmed unavailable URLs. Inconclusive checks keep their links."""
-    return link_health.survey_urls(urls, workers=workers, timeout=timeout)[0]
-
-
 def prune_references(
     references: dict[str, list[tuple[Path, str]]],
     dead: set[str],
@@ -703,9 +698,10 @@ def main() -> int:
         print(f"Pruning {len(blocked)} explicitly blacklisted repositories")
     missing |= blocked
     deferred = set(scope) - missing - metadata.keys()
+    nothing_checked = bool(scope) and deferred == set(scope)
     if deferred:
-        print(f"::warning::{len(deferred)} repository checks were unresolved; existing links retained")
-        print("Unresolved repositories: " + ", ".join(sorted(deferred)[:20]))
+        print(f"::warning::{len(deferred)} of {len(scope)} repositories gave no answer; their links stay")
+        print("No answer: " + ", ".join(sorted(deferred)[:20]))
 
     entries, links, dead_urls = prune_entries(references, missing, dry_run=args.dry_run)
     inventory = prune_inventory(dead_urls, dry_run=args.dry_run)
@@ -775,7 +771,10 @@ def main() -> int:
     kev_refreshed = refresh_kev(dry_run=args.dry_run) is not None
     badged, unbadged = sync_kev_badges(dry_run=args.dry_run)
     print(f"KEV badges: {badged} written, {unbadged} withdrawn")
-    return int(bool(deferred or unresolved) or not kev_refreshed)
+    if unresolved:
+        print(f"::warning::{len(unresolved)} repositories may not be the ones that were archived; "
+              "the hourly run checks them again")
+    return int(nothing_checked or not kev_refreshed)
 
 
 if __name__ == "__main__":

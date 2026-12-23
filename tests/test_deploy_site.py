@@ -460,15 +460,11 @@ class EntrypointTests(unittest.TestCase):
                                 env={"PATH": os.defpath}, timeout=5)
         self.assertEqual(result.returncode, 1)
         self.assertIn("title=Stale Pages build", result.stdout)
-        verify = source.split("\n  verify:\n", 1)[1].split("\n  build:\n", 1)[0]
-        self.assertLess(verify.index("/usr/bin/python3"), verify.index("actions/setup-python"))
-        action = (ROOT / ".github/actions/deploy-site/action.yml").read_text()
-        self.assertIn("run: python3 scripts/deploy_site.py", action)
-        self.assertNotIn("target_sha:", action)
-        name = (ROOT / ".github/workflows/hot_cves.yml").read_text().splitlines()[0].removeprefix("name: ")
-        monitor = (ROOT / ".github/workflows/monitor_freshness.yml").read_text()
-        self.assertIn(f"'{name}'", monitor)
-        self.assertIn("'Hot CVEs List'", monitor)
+        checks = source.split("\n  test:\n", 1)[1].split("\n  build:\n", 1)[0]
+        self.assertLess(checks.index("/usr/bin/python3"), checks.index("actions/setup-python"))
+        # Runs that started before this workflow called the script itself still use the action.
+        for file in ("actions/deploy-site/action.yml", "workflows/deploy_committed_site.yml"):
+            self.assertIn("run: python3 scripts/deploy_site.py", (ROOT / ".github" / file).read_text())
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
-name: Hourly index refresh
+name: Find new PoCs
 
+# Started every hour by pacemaker.yml.
 on:
   workflow_dispatch:
 
@@ -8,10 +9,10 @@ permissions:
   actions: write
 
 jobs:
-  ScheduledRun:
+  search:
     outputs:
-      pushed: ${{ steps.published.outputs.pushed }}
-      target_sha: ${{ steps.published.outputs.target_sha }}
+      pushed: ${{ steps.push.outputs.pushed }}
+      target_sha: ${{ steps.push.outputs.target_sha }}
     concurrency:
       group: repository-updates
       queue: max
@@ -21,10 +22,10 @@ jobs:
     env:
       PYTHONUNBUFFERED: '1'
     steps:
-      - name: Start the job clock
+      - name: Note the start time
         run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
 
-      - name: Checkout repository
+      - name: Checkout
         id: checkout
         uses: actions/checkout@v7
         with:
@@ -36,211 +37,124 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Publish saved candidates and refresh pending CVE metadata
-        id: pending
+      # A step that collects data may fail: the next run asks again, and the
+      # last step says what is missing.
+      - name: Fetch CVE records that were not published yet
+        id: records
         continue-on-error: true
         run: python3 scripts/update_cves.py --pending-only
 
-      - name: Discover this year's PoCs pushed in the last day
-        id: discovery
+      - name: Search GitHub for PoCs of the last two CVE years
+        id: repositories
         continue-on-error: true
         timeout-minutes: 30
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: exec python3 scripts/update_cves.py --lookback-days 1 --years 2 --skip-cvelist --skip-readmes
 
-      - name: Discover old-year PoCs in repository READMEs
-        id: readme_discovery
+      - name: Search GitHub READMEs for PoCs of older CVEs
+        id: readmes
         continue-on-error: true
         timeout-minutes: 12
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: exec python3 scripts/update_cves.py --readme-only --readme-budget-seconds 480
 
-      - name: Refresh repository metadata and remove confirmed dead links
-        id: repository_metadata
+      - name: Refresh stars and drop repositories that are gone
+        id: stars
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/sync_repo_metadata.py
 
-      - name: Rebuild the trending PoC table
-        id: trending
+      - name: Pick what landed and what is trending
+        id: lists
         continue-on-error: true
         timeout-minutes: 26
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Reserve forty minutes for ingestion and writer finalization.
-          left=$(( ${JOB_STARTED:?} + 90 * 60 - 40 * 60 - $(date +%s) ))
+          # The steps after this one need forty minutes of the job's ninety.
+          left=$(( ${JOB_STARTED:?} + 50 * 60 - $(date +%s) ))
           budget=$(( left < 24 * 60 ? left : 24 * 60 ))
           if [ "$budget" -lt 240 ]; then
-            echo "::error title=Trending refresh skipped::Only ${left}s left before writer finalization; last hour's tables stay published"
+            echo "Only ${left}s left; the lists of the last run stay"
             exit 1
           fi
           status=0
           timeout --kill-after=30 $(( budget + 60 )) \
             python3 .github/getTrending.py --budget-seconds "$budget" || status=$?
-          case "$status" in
-            0) echo "written=true" >> "$GITHUB_OUTPUT" ;;
-            75) echo "written=true" >> "$GITHUB_OUTPUT"
-                echo "::warning title=Trending refresh incomplete::Tables written, but some lanes kept last hour's rows or judged fewer candidates; the step summary says which" ;;
-            124|137) echo "::error title=Trending refresh killed::Still running a minute past its ${budget}s budget; last hour's tables stay published" ;;
-          esac
+          # 75: the lists are written, with some rows of the last run in them.
+          if [ "$status" = 0 ] || [ "$status" = 75 ]; then
+            echo "written=true" >> "$GITHUB_OUTPUT"
+          fi
           exit "$status"
 
-      - name: Ingest the current candidates
+      - name: Add them to the index
         id: ingest
         continue-on-error: true
-        if: steps.trending.outputs.written == 'true'
+        if: steps.lists.outputs.written == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/sync_pocingithub.py --input index/trending.json
 
-      - name: Record the last complete hourly refresh
-        id: refresh
+      - name: Record a complete update
+        id: complete
         continue-on-error: true
-        if: steps.pending.outcome == 'success' && steps.discovery.outcome == 'success' && steps.readme_discovery.outcome == 'success' && steps.repository_metadata.outcome == 'success' && steps.trending.outcome == 'success' && steps.ingest.outcome == 'success'
+        if: steps.records.outcome == 'success' && steps.repositories.outcome == 'success' && steps.readmes.outcome == 'success' && steps.stars.outcome == 'success' && steps.lists.outcome == 'success' && steps.ingest.outcome == 'success'
         run: python3 scripts/record_full_refresh.py
 
-      - name: Record published artifact releases
+      - name: Record when each PoC was released
         id: releases
         run: python3 scripts/releases.py --record
 
-      - name: Redraw the banner and recount the index
-        id: hero
+      - name: Redraw the README's banner and counts
+        id: banner
         run: |
           python3 .github/hero.py
+          python3 .github/getTrending.py --counts-only
 
-      - name: Refresh README counts
-        id: counts
-        run: python3 .github/getTrending.py --counts-only
+      - name: Commit and push
+        id: push
+        uses: ./.github/actions/push
+        with:
+          message: New PoCs
+          paths: >-
+            README.md docs/hero.svg docs/social-card.svg docs/stats.json docs/kev.svg
+            .github/repo_metadata_state.json index/link_health.json index/repo_meta.json
+            index/metadata/ index/trending.json index/github.txt index/references.txt
+            index/reference_pocs.txt index/cve_dates.json index/cve_record_state.json
+            index/github_discovery_state.json index/source_artifact_reviews.json
+            index/source_artifact_candidates.json index/releases/ cves/
 
-      - name: Check for changes and commit
-        id: commit
-        if: success() && !cancelled() && steps.checkout.outcome == 'success'
-        run: |
-          git config user.name 'CVE-BOT'
-          git config user.email 'bot@pocindex.io'
-          git add --all -- \
-            README.md \
-            .github/repo_metadata_state.json \
-            index/link_health.json \
-            index/repo_meta.json \
-            index/metadata/ \
-            index/trending.json \
-            index/github.txt \
-            index/references.txt \
-            index/reference_pocs.txt \
-            index/cve_dates.json \
-            index/cve_record_state.json \
-            index/github_discovery_state.json \
-            index/source_artifact_reviews.json \
-            index/source_artifact_candidates.json \
-            docs/hero.svg \
-            docs/social-card.svg \
-            docs/stats.json \
-            docs/kev.svg \
-            index/releases/ \
-            cves/
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-            exit 0
-          fi
-
-          git commit -m "Trending CVEs update $(date -u +'%Y-%m-%d %H:%M') :robot:"
-          echo "committed=true" >> "$GITHUB_OUTPUT"
-
-          for attempt in 1 2 3; do
-            push_target=$(git rev-parse HEAD)
-            if ! [[ "$push_target" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error title=Invalid pushed revision::Expected a full commit SHA"
-              exit 1
-            fi
-            echo "push_target=$push_target" >> "$GITHUB_OUTPUT"
-            if git push origin HEAD:main; then
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            git fetch --unshallow origin main 2>/dev/null || git fetch origin main
-            if [ "$(git rev-parse FETCH_HEAD)" = "$push_target" ]; then
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "Push not confirmed; replaying onto the current main (attempt $attempt)"
-            git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
-          done
-          exit 1
-
-      - name: Verify the pushed revision for reporting and deployment
-        id: published
-        if: always() && !cancelled() && steps.commit.outputs.committed == 'true'
-        env:
-          PUSH_TARGET: ${{ steps.commit.outputs.push_target }}
-          PUSH_ACK: ${{ steps.commit.outputs.pushed }}
-        run: |
-          set -euo pipefail
-          if ! [[ "$PUSH_TARGET" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error title=Invalid pushed revision::Expected a full commit SHA"
-            exit 1
-          fi
-          if [ "$PUSH_ACK" != 'true' ]; then
-            current=$(timeout 20s git ls-remote origin refs/heads/main | cut -f1)
-            if [ "$current" != "$PUSH_TARGET" ]; then
-              echo "::error title=Push unverified::main is $current, expected $PUSH_TARGET"
-              exit 1
-            fi
-          fi
-          echo "target_sha=$PUSH_TARGET" >> "$GITHUB_OUTPUT"
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Continue the archive queue
-        id: archive_dispatch
+      - name: Start saving them to the Wayback Machine
+        id: archive
         if: always() && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run archive_pocs.yml -R "$GITHUB_REPOSITORY" --ref main
 
-      - name: Report hourly refresh status
-        if: always()
+      - name: Say what is missing
+        if: always() && steps.python.outcome == 'success'
         env:
+          GAPS: ${{ steps.complete.outputs.gaps }}
           STEP_OUTCOMES: >-
-            checkout=${{ steps.checkout.outcome }}
-            python=${{ steps.python.outcome }}
-            pending=${{ steps.pending.outcome }}
-            discovery=${{ steps.discovery.outcome }}
-            readme_discovery=${{ steps.readme_discovery.outcome }}
-            repository_metadata=${{ steps.repository_metadata.outcome }}
-            trending=${{ steps.trending.outcome }}
+            records=${{ steps.records.outcome }}
+            repositories=${{ steps.repositories.outcome }}
+            readmes=${{ steps.readmes.outcome }}
+            stars=${{ steps.stars.outcome }}
+            lists=${{ steps.lists.outcome }}
             ingest=${{ steps.ingest.outcome }}
-            refresh=${{ steps.refresh.outcome }}
+            complete=${{ steps.complete.outcome }}
             releases=${{ steps.releases.outcome }}
-            hero=${{ steps.hero.outcome }}
-            counts=${{ steps.counts.outcome }}
-            commit=${{ steps.commit.outcome }}
-            published=${{ steps.published.outcome }}
-            archive_dispatch=${{ steps.archive_dispatch.outcome }}
-          COVERAGE_GAP: ${{ steps.refresh.outputs.coverage_gap }}
-          COVERAGE_KIND: ${{ steps.refresh.outputs.coverage_kind }}
-          RECORDED: ${{ steps.refresh.outputs.recorded }}
-          COMMITTED: ${{ steps.commit.outputs.committed }}
-          PUSHED: ${{ steps.published.outputs.pushed }}
-          COMMIT_PUSHED: ${{ steps.commit.outputs.pushed }}
-          DEPLOYMENT_DEFERRED: 'true'
-          CANCELLED: ${{ job.status == 'cancelled' }}
-        run: |
-          if [ -f scripts/report_refresh_status.py ] && command -v python3 >/dev/null; then
-            python3 scripts/report_refresh_status.py
-          else
-            reason="Checkout or Python setup failed; hourly stages could not be reported from the repository. ${STEP_OUTCOMES}"
-            echo "::error title=Incomplete hourly refresh::${reason}"
-            echo "**Incomplete hourly refresh.** ${reason}" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+            banner=${{ steps.banner.outcome }}
+            push=${{ steps.push.outcome }}
+            archive=${{ steps.archive.outcome }}
+        run: python3 scripts/report_refresh_status.py
 
   deploy:
-    needs: ScheduledRun
-    if: ${{ !cancelled() && needs.ScheduledRun.outputs.pushed == 'true' }}
+    needs: search
+    if: ${{ !cancelled() && needs.search.outputs.pushed == 'true' }}
     uses: ./.github/workflows/deploy_committed_site.yml
     with:
-      target_sha: ${{ needs.ScheduledRun.outputs.target_sha }}
+      target_sha: ${{ needs.search.outputs.target_sha }}
