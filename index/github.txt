@@ -30457,7 +30457,6 @@ CVE-2026-142748 - https://github.com/Sachinart/CVE-2026-142748/blob/7e81392fccd3
 CVE-2026-142748 - https://github.com/SanaullahAmanullah/NemesIIS/blob/728dd7202c8f737d7b9e207b2fa7d9b1b2700e55/iisniper.py
 CVE-2026-142748 - https://github.com/SilentSnowfall/CVE-2026-142748
 CVE-2026-142748 - https://github.com/Unclecheng-li/poc-lab/blob/a7b3459f93ae837c5784f92be02c690ed5ce7c70/Web%20Servers%20%26%20Protocols/CVE-2026-142748%20NemesIIS/exploit/nemesiis-full.py
-CVE-2026-142748 - https://github.com/ZafranYusof/nemes-iis-toolkit
 CVE-2026-142748 - https://github.com/ahmedeaygoren/NemesIIS-RCE-PoC/blob/f7c0be7e44b79fcf7fd3f28c9f4d85fb67cd7497/exploit.py
 CVE-2026-142748 - https://github.com/arkmarta/NemesIIS
 CVE-2026-142748 - https://github.com/b4zinga/Raphael/blob/140c766ddcf453d4c97d3df2142a7de94c72e71f/plugins/iis_cve_2026_142748.py
@@ -31227,3 +31226,6 @@ CVE-2026-18389 - https://github.com/aastikgakhar/CVE-2026-18389
 CVE-2025-27209 - https://github.com/SpiralBL0CK/CVE-2025-27209
 CVE-2026-155832 - https://github.com/googlesky/CVE-2026-155832
 CVE-2026-155101 - https://github.com/Dannners/CVE-2026-155101_POC
+CVE-2017-10951 - https://github.com/SpiralBL0CK/CVE-2017-10951
+CVE-2025-46279 - https://github.com/SpiralBL0CK/CVE-2025-46279
+CVE-2026-67467 - https://github.com/Dannners/CVE-2026-67467_POC
