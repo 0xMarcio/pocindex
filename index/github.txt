@@ -23964,7 +23964,6 @@ CVE-2026-54121 - https://github.com/tc4dy/CVE-2026-54121-PoC-Exploit
 CVE-2026-54350 - https://github.com/BiiTts/CVE-2026-54350-Budibase-NoSQL-Injection
 CVE-2026-54527 - https://github.com/jiy2020/Stored-XSS-leading-to-Remote-Code-Execution-Vulnerability-in-gpu-jupyter-
 CVE-2026-54917 - https://github.com/BiiTts/CVE-2026-54917-SeaweedFS-Cross-Bucket-Traversal
-CVE-2026-55200 - https://github.com/Brandonweisser/expl
 CVE-2026-55200 - https://github.com/Coldtears7/exploitarium
 CVE-2026-55200 - https://github.com/HongKyoungIn/exploitarium-fork
 CVE-2026-55200 - https://github.com/TreasureBoy99/exploitarium
@@ -31230,3 +31229,5 @@ CVE-2017-10951 - https://github.com/SpiralBL0CK/CVE-2017-10951
 CVE-2025-46279 - https://github.com/SpiralBL0CK/CVE-2025-46279
 CVE-2026-67467 - https://github.com/Dannners/CVE-2026-67467_POC
 CVE-2026-159159 - https://github.com/googlesky/CVE-2026-159159
+CVE-2026-43499 - https://github.com/Jamlee/oppo_r17pro_su
+CVE-2026-98432 - https://github.com/Jamlee/oppo_r17pro_su
