@@ -31240,3 +31240,12 @@ CVE-2026-52910 - https://github.com/FuckYourAndroid/CVE-2026-52910
 CVE-2026-86060 - https://github.com/VictorAzariah/MikroTik-RouterOS-CVE-2026-86060
 CVE-2026-143204 - https://github.com/misavv/BingsuQuest3sRoot
 CVE-2026-153512 - https://github.com/7Ragnarok7/CVE-2026-153512
+CVE-2017-0785 - https://github.com/Apo1o13/BlueStrike
+CVE-2017-1000251 - https://github.com/Apo1o13/BlueStrike
+CVE-2017-2741 - https://github.com/UnDefinedCS/JetDirectPwn
+CVE-2017-5689 - https://github.com/thiagoschnell/docs-articles
+CVE-2017-5705 - https://github.com/thiagoschnell/docs-articles
+CVE-2017-7117 - https://github.com/nnxdot/tessera
+CVE-2017-7494 - https://github.com/lemrei2024/Taller-explotaci-n-post-explotaci-n-y-borrado-de-huellas-en-Kali-con-Docker
+CVE-2017-7529 - https://github.com/my-python-course-dz/dz10
+CVE-2025-32463 - https://github.com/DeddCode31251/CVE-2025-32463-Sudo-Chroot-Privilege-Escalation.

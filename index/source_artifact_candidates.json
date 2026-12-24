@@ -6655,6 +6655,46 @@
           "bytes": 5268,
           "path": "agent/exploits/cve_2026_120201.py",
           "sha256": "d8b91cf3f2ffbde9604eec7fd253433545f881d1c6df5a3461a754419b0457d7"
+        },
+        {
+          "bytes": 5127,
+          "path": "agent/exploits/cve_2026_120442.py",
+          "sha256": "9e67b405a0a1077d42465505afe9502655546031f740879387f3fe30684d8aa4"
+        },
+        {
+          "bytes": 10220,
+          "path": "agent/exploits/cve_2026_120656.py",
+          "sha256": "d749436bc8c25e2298d5f0ad4ff8e50a9521746ec95c233d76e1f5205c30c5a6"
+        },
+        {
+          "bytes": 2468,
+          "path": "agent/exploits/cve_2026_1207.py",
+          "sha256": "aa23177e5b8bc4462639d38abde3b306ebc2a08b7b08d8419d60d8d0a2ba39e1"
+        },
+        {
+          "bytes": 7741,
+          "path": "agent/exploits/cve_2026_120701.py",
+          "sha256": "714b613dc220fca5abb64f18f90c5e496b5a5cf5c82ac3bce1a26150da95a324"
+        },
+        {
+          "bytes": 7906,
+          "path": "agent/exploits/cve_2026_120705.py",
+          "sha256": "0971a6e6cb78c1debbfdd0e31113f835cf2abe794b6849654d3bd5620f261a98"
+        },
+        {
+          "bytes": 16479,
+          "path": "agent/exploits/cve_2026_120706.py",
+          "sha256": "998ceb5e4efe02a249431b346ce8135e25110dbaf2462cd30097c6b294f45ce3"
+        },
+        {
+          "bytes": 3738,
+          "path": "agent/exploits/cve_2026_12227.py",
+          "sha256": "7895fba15b3cdcb63c68d91b7c1f0238a0a15bbf821dee2843aedfce20a72ac5"
+        },
+        {
+          "bytes": 11921,
+          "path": "agent/exploits/cve_2026_123007.py",
+          "sha256": "6128fdb47ec382bd88687f487213754a878d6ca061a14c72488fd61a70ef364f"
         }
       ],
       "cves": [
@@ -6758,15 +6798,15 @@
         "agent/exploits/wp_umbrella_traversal.py",
         "agent/utils/defensive_metadata.py"
       ],
-      "last_attempt_at": "2026-12-24T08:24:12.343911+00:00",
-      "last_checked_at": "2026-12-24T08:24:12.343911+00:00",
+      "last_attempt_at": "2026-12-24T09:04:30.955521+00:00",
+      "last_checked_at": "2026-12-24T09:04:30.955521+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
       "revision": "5c6d63eacf5fc918f4edc182f619a50bd2218496",
-      "revision_observed_at": "2026-12-24T08:34:50.275542+00:00",
+      "revision_observed_at": "2026-12-24T09:04:30.955521+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
-      "status": "budget_deferred"
+      "status": "file_limited"
     },
     "owais2003/iishell-cve-2026-142748": {
       "artifacts": [
