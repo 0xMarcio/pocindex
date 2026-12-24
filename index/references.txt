@@ -111461,7 +111461,6 @@ CVE-2026-86675 - https://github.com/ltranquility/submit_repository/issues/12
 CVE-2026-86808 - https://github.com/moltis-org/moltis/issues/1177
 CVE-2026-12259 - https://github.com/advisories/GHSA-5wp5-5229-5g6q
 CVE-2026-49114 - https://github.com/advisories/GHSA-q56x-g2fj-4rj6
-CVE-2026-60004 - https://github.com/advisories/GHSA-rcr6-4jqh-j84m
 CVE-2026-62383 - https://github.com/advisories/GHSA-3hhw-38pf-pxj6
 CVE-2026-62384 - https://github.com/advisories/GHSA-f833-7jw8-xwrv
 CVE-2026-62385 - https://github.com/advisories/GHSA-568f-pv23-39p4
@@ -117946,3 +117945,4 @@ CVE-2026-158779 - https://www.zeroscience.mk/codes/smartgateways_creds.txt
 CVE-2026-158780 - https://www.zeroscience.mk/#/advisories/ZSL-2026-6041
 CVE-2026-158780 - https://www.zeroscience.mk/codes/smartgateways_xss.txt
 CVE-2026-158974 - https://github.com/corazawaf/coraza/security/advisories/GHSA-5vmv-4mmm-v8qh
+CVE-2026-56273 - https://github.com/advisories/GHSA-w6v6-49gh-mc9w
