@@ -31256,3 +31256,6 @@ CVE-2026-82104 - https://github.com/Christbowel/CVE-2026-82104-POC
 CVE-2026-12118 - https://github.com/overflowed7/CVE-2026-12118-PoC
 CVE-2026-155801 - https://github.com/banshpalharsh/emacs-ses-etags-rce-poc
 CVE-2026-155802 - https://github.com/banshpalharsh/emacs-ses-etags-rce-poc
+CVE-2019-11932 - https://github.com/Ahm1t/cve-2019-11932-lab
+CVE-2026-15409 - https://github.com/Keller-EC/CVE-2026-15409
+CVE-2026-154740 - https://github.com/3j27/sqlite2shell
