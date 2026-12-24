@@ -31268,3 +31268,4 @@ CVE-2026-126983 - https://github.com/dinosn/CVE-2026-126983
 CVE-2026-89791 - https://github.com/FuckYourAndroid/CVE-2026-89791
 CVE-2026-159417 - https://github.com/googlesky/CVE-2026-159417
 CVE-2026-31431 - https://github.com/yora1928/afalg-pagecache-write-CVE-2026-31431
+CVE-2026-99491 - https://github.com/Yugugyiugiyguiygugyyg/BunnyRoot
