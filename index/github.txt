@@ -31238,3 +31238,5 @@ CVE-2026-131524 - https://github.com/abbishal/cve-2026-131524
 CVE-2026-152070 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-52910 - https://github.com/FuckYourAndroid/CVE-2026-52910
 CVE-2026-86060 - https://github.com/VictorAzariah/MikroTik-RouterOS-CVE-2026-86060
+CVE-2026-143204 - https://github.com/misavv/BingsuQuest3sRoot
+CVE-2026-153512 - https://github.com/7Ragnarok7/CVE-2026-153512
