@@ -31229,3 +31229,4 @@ CVE-2026-155101 - https://github.com/Dannners/CVE-2026-155101_POC
 CVE-2017-10951 - https://github.com/SpiralBL0CK/CVE-2017-10951
 CVE-2025-46279 - https://github.com/SpiralBL0CK/CVE-2025-46279
 CVE-2026-67467 - https://github.com/Dannners/CVE-2026-67467_POC
+CVE-2026-159159 - https://github.com/googlesky/CVE-2026-159159
