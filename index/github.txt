@@ -31249,3 +31249,4 @@ CVE-2017-7117 - https://github.com/nnxdot/tessera
 CVE-2017-7494 - https://github.com/lemrei2024/Taller-explotaci-n-post-explotaci-n-y-borrado-de-huellas-en-Kali-con-Docker
 CVE-2017-7529 - https://github.com/my-python-course-dz/dz10
 CVE-2025-32463 - https://github.com/DeddCode31251/CVE-2025-32463-Sudo-Chroot-Privilege-Escalation.
+CVE-2026-145717 - https://github.com/CaptainAI-Labs/BIG-IP-F5-CVE-2026-145717
