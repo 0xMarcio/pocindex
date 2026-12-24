@@ -31269,3 +31269,6 @@ CVE-2026-89791 - https://github.com/FuckYourAndroid/CVE-2026-89791
 CVE-2026-159417 - https://github.com/googlesky/CVE-2026-159417
 CVE-2026-31431 - https://github.com/yora1928/afalg-pagecache-write-CVE-2026-31431
 CVE-2026-99491 - https://github.com/Yugugyiugiyguiygugyyg/BunnyRoot
+CVE-2016-4323 - https://github.com/SpiralBL0CK/CVE-2016-4323
+CVE-2026-109618 - https://github.com/jakeloai/jlf-php2shell
+CVE-2026-109619 - https://github.com/jakeloai/jlf-php2shell
