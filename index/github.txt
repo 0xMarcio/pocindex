@@ -31253,3 +31253,4 @@ CVE-2026-145717 - https://github.com/CaptainAI-Labs/BIG-IP-F5-CVE-2026-145717
 CVE-2026-142621 - https://github.com/Christbowel/CVE-2026-142621-POC
 CVE-2026-43499 - https://github.com/466pdx/JEF-Nova7-Exploit
 CVE-2026-82104 - https://github.com/Christbowel/CVE-2026-82104-POC
+CVE-2026-12118 - https://github.com/overflowed7/CVE-2026-12118-PoC

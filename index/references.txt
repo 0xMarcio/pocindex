@@ -117946,3 +117946,9 @@ CVE-2026-158780 - https://www.zeroscience.mk/#/advisories/ZSL-2026-6041
 CVE-2026-158780 - https://www.zeroscience.mk/codes/smartgateways_xss.txt
 CVE-2026-158974 - https://github.com/corazawaf/coraza/security/advisories/GHSA-5vmv-4mmm-v8qh
 CVE-2026-56273 - https://github.com/advisories/GHSA-w6v6-49gh-mc9w
+CVE-2019-6129 - https://github.com/glennrp/libpng/issues/269
+CVE-2022-45208 - https://github.com/jeecgboot/jeecg-boot/issues/4126
+CVE-2024-37568 - https://github.com/lepture/authlib/issues/654
+CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
+CVE-2025-6937 - https://github.com/Catcheryp/CVE/issues/3
+CVE-2026-7400 - https://github.com/geekgod382/filesystem-mcp-server/issues/1

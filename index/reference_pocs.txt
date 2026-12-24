@@ -40875,3 +40875,4 @@ CVE-2026-158779 - https://www.zeroscience.mk/codes/smartgateways_creds.txt
 CVE-2026-158780 - https://www.zeroscience.mk/#/advisories/ZSL-2026-6041
 CVE-2026-158780 - https://www.zeroscience.mk/codes/smartgateways_xss.txt
 CVE-2026-158974 - https://github.com/corazawaf/coraza/security/advisories/GHSA-5vmv-4mmm-v8qh
+CVE-2026-7400 - https://github.com/geekgod382/filesystem-mcp-server/issues/1
