@@ -115940,7 +115940,6 @@ CVE-2026-125078 - https://github.com/yuechuya/sourcecodester-vuln-reports/blob/m
 CVE-2026-125079 - https://github.com/XueDugu/dlink-dcs6501lh-media-service-credential-evidence
 CVE-2026-125082 - https://github.com/sunkaifei/FlyCms/issues/18
 CVE-2026-125086 - https://github.com/XueDugu/dlink-m60-easymesh-mqtt-credential-evidence
-CVE-2026-125399 - https://github.com/VulnSVNC/CVE-2026-125399
 CVE-2026-125695 - https://wpscan.com/vulnerability/3ed91985-fb29-4ad8-b68b-2827573b1520/
 CVE-2026-125711 - https://wpscan.com/vulnerability/87cbeff9-277e-48ea-b61a-53e1e2aaeed2/
 CVE-2026-125742 - https://potion-brew.pages.dev/posts/7zip-cab-lzx-window-desync-rce/
@@ -116141,8 +116140,6 @@ CVE-2026-132776 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/140
 CVE-2026-132777 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/139/139_Conditional_execute_bifs_conditional_c_69
 CVE-2026-132778 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/136/136_gf_sg_proto_field_is_sftime_offset_scenegraph_vrml_proto_c_1283
 CVE-2026-132814 - https://wpscan.com/vulnerability/f442b280-573d-43a3-a52b-86dc2571a722/
-CVE-2026-133274 - https://github.com/VulnSVNC/CVE-2026-133274
-CVE-2026-133305 - https://github.com/VulnSVNC/CVE-2026-133305
 CVE-2026-133327 - https://www.helx.io/en/blog/advisory-dolibarr
 CVE-2026-133362 - https://wpscan.com/vulnerability/3cfd7014-c3d4-4028-8677-33390a14c301/
 CVE-2026-133415 - https://github.com/To-LingJing/CVE-Issues/issues/4
@@ -116243,8 +116240,6 @@ CVE-2026-134702 - https://github.com/sigdevel/pocs/blob/main/res/gpac/MP4Box/218
 CVE-2026-134731 - https://github.com/q251995379/submit/issues/1
 CVE-2026-134732 - https://github.com/PassMoon/CVE-application/tree/main/assimp-2-ase-heap-corruption
 CVE-2026-134733 - https://github.com/ckkkkj/submit/issues/3
-CVE-2026-134753 - https://github.com/VulnSVNC/CVE-2026-134753
-CVE-2026-134758 - https://github.com/VulnSVNC/CVE-2026-134758
 CVE-2026-134779 - https://github.com/PassMoon/CVE-application/tree/main/assimp-3-copy-move-oob-write
 CVE-2026-134780 - https://github.com/PassMoon/CVE-application/tree/main/assimp-4-joinvertices-oob-write
 CVE-2026-134781 - https://github.com/PassMoon/CVE-application/tree/main/assimp-5-pretransform-oob-write
@@ -116308,7 +116303,6 @@ CVE-2026-135811 - https://github.com/GongShengyue/OnlineBooks/issues/16
 CVE-2026-135814 - https://gist.github.com/haoran37/8bc863556714b5dbbd0b6e8761c9a72e
 CVE-2026-135815 - https://gist.github.com/haoran37/9a6cfd4d0b892cf5f55c79a6af0c06e7
 CVE-2026-135816 - https://github.com/yuhuixiaowu/cve/edit/main/gougucms_v4.08.18_RCE.md
-CVE-2026-136131 - https://github.com/VulnSVNC/CVE-2026-136131
 CVE-2026-136139 - https://github.com/user-attachments/files/33945830/poc.zip
 CVE-2026-136141 - https://github.com/Gum29/rrrreeeeeeee-readme/blob/main/images/img/Backdrop-RCE-Standard-Vuln-Report-EN.md
 CVE-2026-136147 - https://drive.google.com/drive/folders/1_TDjalqWp_WQhc6OXzV8gYt-aBq3TV7c?usp=drive_link

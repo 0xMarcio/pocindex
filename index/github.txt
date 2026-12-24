@@ -28130,7 +28130,6 @@ CVE-2026-112688 - https://github.com/0xjohnnydev/CVE-2026-112688-backboardd
 CVE-2023-37474 - https://github.com/0D00-0721-0/hdu-is-work1-copyparty-cve-2023-37474
 CVE-2024-4367 - https://github.com/minhi1/CVE-2024-4367
 CVE-2026-111497 - https://github.com/EQSTLab/CVE-2026-111497
-CVE-2026-115904 - https://github.com/VulnSVNC/CVE-2026-115904
 CVE-2026-63030 - https://github.com/l-i-uqing/CVE-2026-63030-wp2shell-repro
 CVE-2026-42945 - https://github.com/basesixtythree/B63-POC-CVE-2026-42945
 CVE-2024-57521 - https://github.com/cipher-xs/CVE-2024-57521-RuoYi-SQLi
@@ -28531,7 +28530,6 @@ CVE-2026-123158 - https://github.com/Certbn/CVE-2026-123158-OpenSSH-sshd-SSHhole
 CVE-2026-43720 - https://github.com/kevinisgoated24-spec/PS5-14.20-Jailbreak-Research
 CVE-2026-109618 - https://github.com/TarzEH/php2shell-demo
 CVE-2026-98432 - https://github.com/rootagi/CVE-2026-98432
-CVE-2026-125399 - https://github.com/VulnSVNC/CVE-2026-125399
 CVE-2026-98432 - https://github.com/zake1god/CVE-2026-98432
 CVE-2026-119977 - https://github.com/BlackHatExploitation/CVE-2026-119977
 CVE-2026-89052 - https://github.com/sergioamsilva/CVE-2026-89052-archer-c6-aes
@@ -28881,8 +28879,6 @@ CVE-2026-111497 - https://github.com/googlesky/CVE-2026-111497
 CVE-2026-123007 - https://github.com/im0xfay/CVE-2026-123007
 CVE-2026-63219 - https://github.com/Fckroun/CVE-2026-63219-POC
 CVE-2021-44228 - https://github.com/Morgenlicht1210/log4j2-cve-2021-44228-poc
-CVE-2026-133274 - https://github.com/VulnSVNC/CVE-2026-133274
-CVE-2026-133305 - https://github.com/VulnSVNC/CVE-2026-133305
 CVE-2026-43499 - https://github.com/mahmoud-mess/Ghostlock-SystemUI-Cache-Recovery-Nothing2A
 CVE-2026-123007 - https://github.com/DeFexNN/defex-ngnix
 CVE-2026-113425 - https://github.com/windshock/NGINX2Root
@@ -28973,7 +28969,6 @@ CVE-2026-58400 - https://github.com/FrenzisRed/GeoNetwork_RCE
 CVE-2026-59924 - https://github.com/0x5t4l1n/CVE-2026-59924
 CVE-2026-63219 - https://github.com/FrenzisRed/GeoNetwork_RCE
 CVE-2026-125396 - https://github.com/evenomn/CVE-2026-125396-upload2shell
-CVE-2026-134758 - https://github.com/VulnSVNC/CVE-2026-134758
 CVE-2026-114938 - https://github.com/adjscent/CVE-2026-114938-POC
 CVE-2026-123158 - https://github.com/0xsyr0/CVE-2026-123158-POC
 CVE-2026-9506 - https://github.com/0x5t4l1n/CVE-2026-9506
@@ -29282,7 +29277,6 @@ CVE-2026-135743 - https://github.com/cveForge/CVE-2026-135743
 CVE-2026-136120 - https://github.com/cveForge/CVE-2026-136120
 CVE-2026-136123 - https://github.com/cveForge/CVE-2026-136123
 CVE-2026-136126 - https://github.com/cveForge/CVE-2026-136126
-CVE-2026-136131 - https://github.com/VulnSVNC/CVE-2026-136131
 CVE-2026-39137 - https://github.com/0psecCatastr0phique/Mimer-RadioServer-CVE
 CVE-2026-39138 - https://github.com/0psecCatastr0phique/Mimer-RadioServer-CVE
 CVE-2026-39139 - https://github.com/0psecCatastr0phique/Mimer-RadioServer-CVE
@@ -30251,7 +30245,6 @@ CVE-2022-29217 - https://github.com/Varsaa-10/SentinelMesh
 CVE-2026-137827 - https://github.com/achrafzaryouh/CVE-2026-137827
 CVE-2026-142748 - https://github.com/pap4yo/NemesIIS-POC
 CVE-2026-145693 - https://github.com/ucanml/CVE-2026-145693-poc
-CVE-2026-147818 - https://github.com/VulnSVNC/CVE-2026-147818
 CVE-2026-43499 - https://github.com/xhily/NOH-AN00-temp-root
 CVE-2026-137827 - https://github.com/Masriyan/CVE-2026-137827
 CVE-2026-142748 - https://github.com/0xSebin/NemesIIS-PowerShell
