@@ -533,11 +533,11 @@
       "known_checked": [
         "pocs/iis/rce/CVE-2026-142748/poc.py"
       ],
-      "last_attempt_at": "2026-12-23T20:25:17.587448+00:00",
-      "last_checked_at": "2026-12-23T20:25:17.587448+00:00",
+      "last_attempt_at": "2026-12-24T06:25:01.202324+00:00",
+      "last_checked_at": "2026-12-24T06:25:01.202324+00:00",
       "review_set_sha256": "5ba2b97a7bd86ed1d22f77567747ab666c64885add4a9dfb88cd98c63d956afe",
-      "revision": "583c362dbe075a47f9c6dbff10c5c9e310804810",
-      "revision_observed_at": "2026-12-23T20:25:17.587448+00:00",
+      "revision": "6acd0f0629e7f83b6f17e1162845bc268d737165",
+      "revision_observed_at": "2026-12-24T06:25:01.202324+00:00",
       "scan_complete": true,
       "scan_limited": false,
       "skipped_paths": [],
@@ -6335,6 +6335,126 @@
           "bytes": 5043,
           "path": "agent/exploits/cve_2026_0300.py",
           "sha256": "94922cd5bac0c0e993f66ae84325bbf6563fbbe2831039f5b465dd43d1ccc1d6"
+        },
+        {
+          "bytes": 4387,
+          "path": "agent/exploits/cve_2026_0310.py",
+          "sha256": "7596232cf6b1d874c40385f436d1efb489690ba1ca1c3d4dbbb882b8a8e8e1e5"
+        },
+        {
+          "bytes": 4262,
+          "path": "agent/exploits/cve_2026_0545.py",
+          "sha256": "5db23efd1074fdc5b659902bbf7d17a33af8a57b6b1925f398a4bf66372c2242"
+        },
+        {
+          "bytes": 4333,
+          "path": "agent/exploits/cve_2026_0650.py",
+          "sha256": "76c24bc9efd5368481b1e14be9379e5fd06d347508f6cc086375c7fa5f7f1bcc"
+        },
+        {
+          "bytes": 5119,
+          "path": "agent/exploits/cve_2026_0768.py",
+          "sha256": "d5b2e6b6e0582b5320320bd258cb9d4455feed88a8d7c23a397855d73deacfe2"
+        },
+        {
+          "bytes": 5260,
+          "path": "agent/exploits/cve_2026_102084.py",
+          "sha256": "18ebac3f999d6ed158866398821e6a49321385213b08033bad831a5bebfeb58a"
+        },
+        {
+          "bytes": 15223,
+          "path": "agent/exploits/cve_2026_102288.py",
+          "sha256": "744927516495c9cb29bec5212c3feafe520ff16b316e23571f0c075cf8e13965"
+        },
+        {
+          "bytes": 7231,
+          "path": "agent/exploits/cve_2026_102610.py",
+          "sha256": "6be6bd66f452a50d6a3bf0c3348f6f5e2bea035b6536e5c62b277f4c2c1ba12b"
+        },
+        {
+          "bytes": 17542,
+          "path": "agent/exploits/cve_2026_102738.py",
+          "sha256": "b71e12199e02c78523cf30c259741c7e8f3dee03cdcb7d98d7cd1350ac5278d4"
+        },
+        {
+          "bytes": 5248,
+          "path": "agent/exploits/cve_2026_102782.py",
+          "sha256": "504be683e8a6d8a0221aae962e1cb4daa1fca70502163f865bf04e8977bb8f4e"
+        },
+        {
+          "bytes": 6111,
+          "path": "agent/exploits/cve_2026_102894.py",
+          "sha256": "dc10a7fe16ef2b4bb548008ab8d91ccb323fc4e6d771014e3cc0959f92fae8b3"
+        },
+        {
+          "bytes": 6063,
+          "path": "agent/exploits/cve_2026_102895.py",
+          "sha256": "6f4c8327faa6c9eef2d462a294a78b73c0b3ba59e82e542857ae1213481affc1"
+        },
+        {
+          "bytes": 4876,
+          "path": "agent/exploits/cve_2026_103956.py",
+          "sha256": "28f5d18ade2d1dbeb2c5cc3b4d616d888785268b09f85dcb1c0fac492bda030d"
+        },
+        {
+          "bytes": 9956,
+          "path": "agent/exploits/cve_2026_104071.py",
+          "sha256": "0ec6f503e9eca0e131cbc2e94a66ed232b231a18087fe518fc80d07f234c344f"
+        },
+        {
+          "bytes": 7296,
+          "path": "agent/exploits/cve_2026_104203.py",
+          "sha256": "4488f8350cf4c5187fb578a052ae8611436fa0f43fedc90df50bdb52d4aea0e1"
+        },
+        {
+          "bytes": 10912,
+          "path": "agent/exploits/cve_2026_104608.py",
+          "sha256": "f536904b079fdd4c491fa3b49655c44445a7b61fc6415bb927fe4ba2356edb58"
+        },
+        {
+          "bytes": 8411,
+          "path": "agent/exploits/cve_2026_104935.py",
+          "sha256": "b2e56a3fbfc31c554fea645b1608547761c436c8bb8c8d8fc5559347503f8b7f"
+        },
+        {
+          "bytes": 3879,
+          "path": "agent/exploits/cve_2026_104998.py",
+          "sha256": "4137afcc105c7122a5b188119d69b19f378d7cd2acc129d037951c538e8770b8"
+        },
+        {
+          "bytes": 3883,
+          "path": "agent/exploits/cve_2026_105133.py",
+          "sha256": "0f4855daae576ded00b0ace3ac446ff8f5ccf0d72536c62dd83326bc2608f3e7"
+        },
+        {
+          "bytes": 4971,
+          "path": "agent/exploits/cve_2026_10520.py",
+          "sha256": "e8c73361e60aed60e9ca1dfe6a7a9d4ea757631d36d316dbbb4ae12f102dfb08"
+        },
+        {
+          "bytes": 14118,
+          "path": "agent/exploits/cve_2026_105519.py",
+          "sha256": "82340601fad06c0ffe4e52ed1e4a8e94b07a1804dd277a0a482c31fad5e94ee1"
+        },
+        {
+          "bytes": 3248,
+          "path": "agent/exploits/cve_2026_105740.py",
+          "sha256": "041f3358deb5182ede038c9ea87c7d446647540d39cc54f046a712429ae8a5d1"
+        },
+        {
+          "bytes": 6164,
+          "path": "agent/exploits/cve_2026_106125.py",
+          "sha256": "7b102857e5f090f949f06feed1a8b2da27ca81e0608a3bbd5a9aec627be32cf2"
+        },
+        {
+          "bytes": 4880,
+          "path": "agent/exploits/cve_2026_107406.py",
+          "sha256": "8e283406f51db3a740281c56f8cfdcb6885ca449a226f49a9008329704176756"
+        },
+        {
+          "bytes": 2006,
+          "path": "agent/exploits/cve_2026_107654.py",
+          "sha256": "07b49978d0bba4407e394e44172da868f9961c9bf18f2ceaa57710c34d0612bf"
         }
       ],
       "cves": [
@@ -6438,11 +6558,11 @@
         "agent/exploits/wp_umbrella_traversal.py",
         "agent/utils/defensive_metadata.py"
       ],
-      "last_attempt_at": "2026-12-24T05:24:38.922129+00:00",
-      "last_checked_at": "2026-12-24T05:24:38.922129+00:00",
+      "last_attempt_at": "2026-12-24T06:23:59.736869+00:00",
+      "last_checked_at": "2026-12-24T06:23:59.736869+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
       "revision": "5c6d63eacf5fc918f4edc182f619a50bd2218496",
-      "revision_observed_at": "2026-12-24T05:34:55.236671+00:00",
+      "revision_observed_at": "2026-12-24T06:35:33.881301+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],

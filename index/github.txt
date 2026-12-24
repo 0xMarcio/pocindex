@@ -31234,3 +31234,7 @@ CVE-2026-98432 - https://github.com/Jamlee/oppo_r17pro_su
 CVE-2026-158826 - https://github.com/jennofrie/cve-2026-158826
 CVE-2026-33704 - https://github.com/duypt02/CVE-2026-33704-PoC
 CVE-2026-35628 - https://github.com/Halimovku/CVE-2026-35628-Demon-Atack
+CVE-2026-131524 - https://github.com/abbishal/cve-2026-131524
+CVE-2026-152070 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-52910 - https://github.com/FuckYourAndroid/CVE-2026-52910
+CVE-2026-86060 - https://github.com/VictorAzariah/MikroTik-RouterOS-CVE-2026-86060
