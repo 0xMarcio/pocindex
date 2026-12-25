@@ -31271,3 +31271,4 @@ CVE-2026-99491 - https://github.com/Yugugyiugiyguiygugyyg/BunnyRoot
 CVE-2016-4323 - https://github.com/SpiralBL0CK/CVE-2016-4323
 CVE-2026-109618 - https://github.com/jakeloai/jlf-php2shell
 CVE-2026-109619 - https://github.com/jakeloai/jlf-php2shell
+CVE-2026-159580 - https://github.com/googlesky/CVE-2026-159580
