@@ -31296,3 +31296,5 @@ CVE-2026-159710 - https://github.com/tarxtuga/CVE-2026-159710
 CVE-2026-43499 - https://github.com/ZhengWill/GhostLock-HonorFne
 CVE-2026-98260 - https://github.com/p0rt39/98260AutoBreacher
 CVE-2026-63077 - https://github.com/estebanzarate/CVE-2026-63077-JetBrains-TeamCity-Unauthenticated-RCE-PoC
+CVE-2026-43499 - https://github.com/djakh564/CVE-2026-43499-FullRoot-Chain
+CVE-2027-20601 - https://github.com/nullbyter19/CVE-2027-20601
