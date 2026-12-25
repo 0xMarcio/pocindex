@@ -31295,3 +31295,4 @@ CVE-2026-93528 - https://github.com/Murad-Islamzada/CVE-2026-93528
 CVE-2026-159651 - https://github.com/nhh/anacron-backdoor-research
 CVE-2026-159710 - https://github.com/tarxtuga/CVE-2026-159710
 CVE-2026-43499 - https://github.com/ZhengWill/GhostLock-HonorFne
+CVE-2026-98260 - https://github.com/p0rt39/98260AutoBreacher
