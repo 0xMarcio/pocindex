@@ -31299,3 +31299,6 @@ CVE-2026-43499 - https://github.com/djakh564/CVE-2026-43499-FullRoot-Chain
 CVE-2027-20601 - https://github.com/nullbyter19/CVE-2027-20601
 CVE-2026-59309 - https://github.com/nullbyter19/CVE-2026-59309
 CVE-2026-93603 - https://github.com/olise-j/2026-93603
+CVE-2026-109619 - https://github.com/nullbyter19/CVE-2026-109619-PHP2Shell
+CVE-2026-147724 - https://github.com/im0xfay/CVE-2026-147724
+CVE-2026-93603 - https://github.com/olise-j/CVE-2026-93603
