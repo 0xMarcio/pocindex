@@ -31281,3 +31281,4 @@ CVE-2026-157914 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-34182 - https://github.com/kutumin/CVE-2026-34182-cms-authenvelopeddata-poc
 CVE-2026-114015 - https://github.com/123xiao/cve-2026-114015-hotspot
 CVE-2026-114015 - https://github.com/hackersden09/CVE-2026-114015-openwrt-mitmcap
+CVE-2026-159430 - https://github.com/yora1928/CVE-2026-159430-phpRedisAdmin-Export-Injection
