@@ -31272,3 +31272,8 @@ CVE-2016-4323 - https://github.com/SpiralBL0CK/CVE-2016-4323
 CVE-2026-109618 - https://github.com/jakeloai/jlf-php2shell
 CVE-2026-109619 - https://github.com/jakeloai/jlf-php2shell
 CVE-2026-159580 - https://github.com/googlesky/CVE-2026-159580
+CVE-2025-29891 - https://github.com/DilshanAberathna/offsec-CVE-2025-29891
+CVE-2026-14284 - https://github.com/Nxploited/CVE-2026-14284
+CVE-2026-156569 - https://github.com/Nxploited/CVE-2026-156569
+CVE-2026-159640 - https://github.com/googlesky/CVE-2026-159640
+CVE-2026-80770 - https://github.com/zxcvbnm23333/CVE-2026-80770-honor-6.6.139
