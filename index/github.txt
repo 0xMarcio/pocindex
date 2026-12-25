@@ -31302,3 +31302,5 @@ CVE-2026-93603 - https://github.com/olise-j/2026-93603
 CVE-2026-109619 - https://github.com/nullbyter19/CVE-2026-109619-PHP2Shell
 CVE-2026-147724 - https://github.com/im0xfay/CVE-2026-147724
 CVE-2026-93603 - https://github.com/olise-j/CVE-2026-93603
+CVE-2026-43499 - https://github.com/Sasni/ghostlock-z3s
+CVE-2026-99491 - https://github.com/R0rt1z2/CVE-2026-99491
