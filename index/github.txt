@@ -31288,3 +31288,4 @@ CVE-2026-88464 - https://github.com/BinopsyAI/Mikrotik-CVE-2026-88464
 CVE-2026-97935 - https://github.com/wmdhs12138/CVE-2026-97935-vivo-5.15.197
 CVE-2026-33439 - https://github.com/waelswaid/CVE-2026-33439
 CVE-2026-101107 - https://github.com/ogatomo21/CVE-2026-101107
+CVE-2026-155101 - https://github.com/gagaltotal/CVE-2026-155101-poc
