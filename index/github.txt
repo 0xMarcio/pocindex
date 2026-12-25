@@ -30922,7 +30922,6 @@ CVE-2026-43499 - https://github.com/Naiwa-commits/DT1901A_4.14_Jailbreak
 CVE-2026-85091 - https://github.com/coboliqcom/cve-2026-85091-zlib-safe-rust
 CVE-2026-109619 - https://github.com/puropwn1337/php2shell
 CVE-2026-115423 - https://github.com/sweetpotatohack/CVE-2026-115423
-CVE-2026-143204 - https://github.com/CrystalXYN/cve-2026-143204
 CVE-2026-145930 - https://github.com/durck/dirtywrap-go
 CVE-2026-145930 - https://github.com/gracecondition/CVE-2026-145930-POC
 CVE-2026-4408 - https://github.com/sweetpotatohack/CVE-2026-4408
@@ -31296,3 +31295,4 @@ CVE-2026-159651 - https://github.com/nhh/anacron-backdoor-research
 CVE-2026-159710 - https://github.com/tarxtuga/CVE-2026-159710
 CVE-2026-43499 - https://github.com/ZhengWill/GhostLock-HonorFne
 CVE-2026-98260 - https://github.com/p0rt39/98260AutoBreacher
+CVE-2026-63077 - https://github.com/estebanzarate/CVE-2026-63077-JetBrains-TeamCity-Unauthenticated-RCE-PoC

@@ -54164,7 +54164,6 @@ CVE-2021-38209 - https://cdn.kernel.org/pub/linux/kernel/v5.x/ChangeLog-5.12.2
 CVE-2021-3822 - https://huntr.dev/bounties/1e3ed803-b7ed-42f1-a4ea-c4c75da9de73
 CVE-2021-38221 - https://github.com/mlogclub/bbs-go/issues/112
 CVE-2021-38241 - https://www.du1ge.com/archives/CVE-2021-38241
-CVE-2021-38244 - https://github.com/cBioPortal/cbioportal/issues/8680
 CVE-2021-3825 - https://pentest.blog/liderahenk-0day-all-your-pardus-clients-belongs-to-me/
 CVE-2021-38263 - https://issues.liferay.com/browse/LPE-17061
 CVE-2021-38266 - https://issues.liferay.com/browse/LPE-17191
