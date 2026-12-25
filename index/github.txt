@@ -31282,3 +31282,10 @@ CVE-2026-34182 - https://github.com/kutumin/CVE-2026-34182-cms-authenvelopeddata
 CVE-2026-114015 - https://github.com/123xiao/cve-2026-114015-hotspot
 CVE-2026-114015 - https://github.com/hackersden09/CVE-2026-114015-openwrt-mitmcap
 CVE-2026-159430 - https://github.com/yora1928/CVE-2026-159430-phpRedisAdmin-Export-Injection
+CVE-2016-3088 - https://github.com/sh1yan/Lscan
+CVE-2016-5195 - https://github.com/Luciftias/Oppo-f1s-Rooting
+CVE-2016-5195 - https://github.com/nano-rex/phpGap
+CVE-2016-5195 - https://github.com/nano-rex/popcorn
+CVE-2016-6210 - https://github.com/diogo-bellini/sshole-cve
+CVE-2026-88464 - https://github.com/BinopsyAI/Mikrotik-CVE-2026-88464
+CVE-2026-97935 - https://github.com/wmdhs12138/CVE-2026-97935-vivo-5.15.197
