@@ -31270,7 +31270,6 @@ CVE-2025-29891 - https://github.com/DilshanAberathna/offsec-CVE-2025-29891
 CVE-2026-14284 - https://github.com/Nxploited/CVE-2026-14284
 CVE-2026-156569 - https://github.com/Nxploited/CVE-2026-156569
 CVE-2026-159640 - https://github.com/googlesky/CVE-2026-159640
-CVE-2026-80770 - https://github.com/zxcvbnm23333/CVE-2026-80770-honor-6.6.139
 CVE-2026-145459 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-156354 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-156590 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
@@ -31293,3 +31292,5 @@ CVE-2022-1040 - https://github.com/kebpf/cve-2022-1040
 CVE-2026-129448 - https://github.com/psikoma/CVE-2026-129448-RCE-apache-xmlrpc
 CVE-2026-84600 - https://github.com/OwenPawling/CVE-2026-84600
 CVE-2026-93528 - https://github.com/Murad-Islamzada/CVE-2026-93528
+CVE-2026-159651 - https://github.com/nhh/anacron-backdoor-research
+CVE-2026-159710 - https://github.com/tarxtuga/CVE-2026-159710
