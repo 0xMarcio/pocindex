@@ -28555,7 +28555,6 @@ CVE-2017-11466 - https://packetstormsecurity.com/files/143383/dotcms411-shell.tx
 CVE-2017-11478 - https://github.com/ImageMagick/ImageMagick/issues/528
 CVE-2017-11494 - https://www.exploit-db.com/exploits/42408/
 CVE-2017-11495 - https://github.com/ZIllR0/Routers/blob/master/PHICOMM
-CVE-2017-11500 - http://blackwolfsec.cc/2017/07/20/Metinfo-directory-traversal-bypass/
 CVE-2017-11503 - https://cxsecurity.com/issue/WLB-2017060181
 CVE-2017-11503 - https://packetstormsecurity.com/files/143138/phpmailer-xss.txt
 CVE-2017-11505 - https://github.com/ImageMagick/ImageMagick/issues/526
@@ -37736,7 +37735,6 @@ CVE-2018-6014 - https://www.youtube.com/watch?v=t3nYuhAHOMg
 CVE-2018-6015 - https://www.exploit-db.com/exploits/43872/
 CVE-2018-6017 - https://www.wired.com/story/tinder-lack-of-encryption-lets-strangers-spy-on-swipes/
 CVE-2018-6018 - https://www.wired.com/story/tinder-lack-of-encryption-lets-strangers-spy-on-swipes/
-CVE-2018-6022 - http://blackwolfsec.cc/2018/01/22/Nonecms/
 CVE-2018-6023 - http://packetstormsecurity.com/files/147571/Fastweb-FASTGate-0.00.47-Cross-Site-Request-Forgery.html
 CVE-2018-6023 - https://www.exploit-db.com/exploits/44606/
 CVE-2018-6024 - http://packetstormsecurity.com/files/146454/Joomla-Project-Log-1.5.3-SQL-Injection.html
