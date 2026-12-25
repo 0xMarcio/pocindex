@@ -31160,7 +31160,6 @@ CVE-2026-88235 - https://github.com/godylockz/CVE-2026-88235
 CVE-2026-43499 - https://github.com/OpenZybTeam/T20Pro-v4.3.0-GhostLock
 CVE-2026-145930 - https://github.com/ChrishSec/DirtyWrap
 CVE-2026-157312 - https://github.com/googlesky/CVE-2026-157312
-CVE-2026-43284 - https://github.com/themasterofpeaceandchaos/Maorth
 CVE-2026-43499 - https://github.com/viperulez/tcl-32s5k-root
 CVE-2021-44228 - https://github.com/dogasantos/PoC-in-GitHub-index
 CVE-2026-40217 - https://github.com/hikmat-m/CVE-2026-40217-litellm-guardrail-sandbox-escape
@@ -31289,3 +31288,4 @@ CVE-2016-5195 - https://github.com/nano-rex/popcorn
 CVE-2016-6210 - https://github.com/diogo-bellini/sshole-cve
 CVE-2026-88464 - https://github.com/BinopsyAI/Mikrotik-CVE-2026-88464
 CVE-2026-97935 - https://github.com/wmdhs12138/CVE-2026-97935-vivo-5.15.197
+CVE-2026-33439 - https://github.com/waelswaid/CVE-2026-33439
