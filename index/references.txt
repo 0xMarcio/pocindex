@@ -61177,7 +61177,6 @@ CVE-2022-36182 - https://packetstormsecurity.com/files/168654/Hashicorp-Boundary
 CVE-2022-36186 - https://github.com/gpac/gpac/issues/2223
 CVE-2022-36190 - https://github.com/gpac/gpac/issues/2220
 CVE-2022-36191 - https://github.com/gpac/gpac/issues/2218
-CVE-2022-36193 - https://github.com/G37SYS73M/Advisory_G37SYS73M/blob/main/CVE-2022-36193/POC.md
 CVE-2022-36194 - http://packetstormsecurity.com/files/168149/Centreon-22.04.0-Cross-Site-Scripting.html
 CVE-2022-36194 - https://github.com/amdsyad/poc-dump/blob/main/Stored%20XSS%20in%20name%20parameter%20in%20Centreon%20version%2022.04.0
 CVE-2022-36197 - https://github.com/bigtreecms/BigTree-CMS/issues/392
@@ -63442,7 +63441,6 @@ CVE-2022-4605 - https://huntr.dev/bounties/df455d44-0dec-470c-b576-8ea86ec5a367
 CVE-2022-4606 - https://huntr.dev/bounties/3dab0466-c35d-4163-b3c7-a8666e2f7d95
 CVE-2022-46074 - https://www.youtube.com/watch?v=5Q3vyTo02bc&ab_channel=IkariShinji
 CVE-2022-46076 - https://github.com/Zarathustra-L/IoT_Vul/tree/main/D-Link/DIR-869
-CVE-2022-46087 - https://github.com/G37SYS73M/Advisory_G37SYS73M/blob/main/CVE-2022-46087/poc.md
 CVE-2022-46088 - https://packetstormsecurity.com
 CVE-2022-4609 - https://huntr.dev/bounties/5b3115c5-776c-43d3-a7be-c8dc13ab81ce
 CVE-2022-4610 - https://modzero.com/modlog/archives/2022/12/19/better_make_sure_your_password_manager_is_secure/index.html
@@ -65144,7 +65142,6 @@ CVE-2023-22620 - http://seclists.org/fulldisclosure/2023/Apr/7
 CVE-2023-22620 - https://github.com/MrTuxracer/advisories/blob/master/CVEs/CVE-2023-22620.txt
 CVE-2023-22621 - https://github.com/strapi/strapi/releases
 CVE-2023-22621 - https://strapi.io/blog/security-disclosure-of-vulnerabilities-cve
-CVE-2023-22621 - https://www.ghostccamm.com/blog/multi_strapi_vulns/
 CVE-2023-22622 - https://www.tenable.com/plugins/was/113449
 CVE-2023-22629 - http://packetstormsecurity.com/files/171737/Titan-FTP-Path-Traversal.html
 CVE-2023-22629 - https://f20.be/cves/titan-ftp-vulnerabilities
@@ -65184,10 +65181,8 @@ CVE-2023-2287 - https://wpscan.com/vulnerability/1b36a184-2138-4a65-8940-07e7764
 CVE-2023-2288 - https://wpscan.com/vulnerability/93acb4ee-1053-48e1-8b69-c09dc3b2f302
 CVE-2023-22893 - https://github.com/strapi/strapi/releases
 CVE-2023-22893 - https://strapi.io/blog/security-disclosure-of-vulnerabilities-cve
-CVE-2023-22893 - https://www.ghostccamm.com/blog/multi_strapi_vulns/
 CVE-2023-22894 - https://github.com/strapi/strapi/releases
 CVE-2023-22894 - https://strapi.io/blog/security-disclosure-of-vulnerabilities-cve
-CVE-2023-22894 - https://www.ghostccamm.com/blog/multi_strapi_vulns/
 CVE-2023-22897 - http://packetstormsecurity.com/files/171928/SecurePoint-UTM-12.x-Memory-Leak.html
 CVE-2023-22897 - http://seclists.org/fulldisclosure/2023/Apr/8
 CVE-2023-22897 - https://github.com/MrTuxracer/advisories/blob/master/CVEs/CVE-2023-22897.txt
@@ -66248,7 +66243,6 @@ CVE-2023-27728 - https://github.com/nginx/njs/issues/618
 CVE-2023-27729 - https://github.com/nginx/njs/issues/619
 CVE-2023-27730 - https://github.com/nginx/njs/issues/615
 CVE-2023-27739 - https://threeshield.ca/easyxdm-2.5.20.html
-CVE-2023-27742 - https://github.com/G37SYS73M/CVE-2023-27742
 CVE-2023-27754 - https://github.com/10cksYiqiyinHangzhouTechnology/vox2mesh_poc
 CVE-2023-27772 - https://github.com/mz-automation/libiec61850/issues/442
 CVE-2023-27775 - https://github.com/marcovntr/CVE/blob/main/2023/CVE-2023-27775/CVE-2023-27775.md
@@ -68041,9 +68035,7 @@ CVE-2023-37628 - https://github.com/1337kid/Piggery_CMS_multiple_vulns_PoC/tree/
 CVE-2023-37629 - http://packetstormsecurity.com/files/173656/Online-Piggery-Management-System-1.0-Shell-Upload.html
 CVE-2023-37629 - https://github.com/1337kid/Piggery_CMS_multiple_vulns_PoC/tree/main/CVE-2023-37629
 CVE-2023-37630 - https://github.com/1337kid/Piggery_CMS_multiple_vulns_PoC/tree/main/CVE-2023-37630
-CVE-2023-37649 - https://www.ghostccamm.com/blog/multi_cockpit_vulns/
 CVE-2023-3765 - https://huntr.dev/bounties/4be5fd63-8a0a-490d-9ee1-f33dc768ed76
-CVE-2023-37650 - https://www.ghostccamm.com/blog/multi_cockpit_vulns/
 CVE-2023-37679 - http://packetstormsecurity.com/files/176920/Mirth-Connect-4.4.0-Remote-Command-Execution.html
 CVE-2023-37679 - https://www.ihteam.net/advisory/mirth-connect
 CVE-2023-37683 - https://github.com/rt122001/CVES/blob/main/CVE-2023-37683.txt

@@ -12995,7 +12995,6 @@ CVE-2023-27587 - https://github.com/vagnerd/CVE-2023-27587-PoC
 CVE-2023-27703 - https://github.com/happy0717/CVE-2023-27703
 CVE-2023-27704 - https://github.com/happy0717/CVE-2023-27704
 CVE-2023-27706 - https://github.com/RedTeamPentesting/bitwarden-windows-hello
-CVE-2023-27742 - https://github.com/G37SYS73M/CVE-2023-27742
 CVE-2023-27842 - https://github.com/0xFTW/CVE-2023-27842
 CVE-2023-27842 - https://github.com/cowsecurity/CVE-2023-27842
 CVE-2023-27997 - https://github.com/Cyb3rEnthusiast/CVE-2023-27997
@@ -31298,3 +31297,5 @@ CVE-2026-98260 - https://github.com/p0rt39/98260AutoBreacher
 CVE-2026-63077 - https://github.com/estebanzarate/CVE-2026-63077-JetBrains-TeamCity-Unauthenticated-RCE-PoC
 CVE-2026-43499 - https://github.com/djakh564/CVE-2026-43499-FullRoot-Chain
 CVE-2027-20601 - https://github.com/nullbyter19/CVE-2027-20601
+CVE-2026-59309 - https://github.com/nullbyter19/CVE-2026-59309
+CVE-2026-93603 - https://github.com/olise-j/2026-93603

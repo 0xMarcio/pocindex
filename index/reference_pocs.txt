@@ -18079,7 +18079,6 @@ CVE-2022-3605 - https://wpscan.com/vulnerability/28ecdf61-e478-42c3-87c0-80a9912
 CVE-2022-3609 - https://wpscan.com/vulnerability/b893cac2-6511-4e2a-9eff-baf0f3cc9d7e
 CVE-2022-3610 - https://wpscan.com/vulnerability/33b52dd7-613f-46e4-b8ee-beddd31689eb
 CVE-2022-3618 - https://wpscan.com/vulnerability/2011dc7b-8e8c-4190-ab34-de288e14685b
-CVE-2022-36193 - https://github.com/G37SYS73M/Advisory_G37SYS73M/blob/main/CVE-2022-36193/POC.md
 CVE-2022-36194 - https://github.com/amdsyad/poc-dump/blob/main/Stored%20XSS%20in%20name%20parameter%20in%20Centreon%20version%2022.04.0
 CVE-2022-36215 - https://github.com/whitehatl/Vulnerability/blob/main/web/dedebiz/6.0.0/sys_info.poc.md
 CVE-2022-36216 - https://github.com/whitehatl/Vulnerability/blob/main/web/dedecms/5.7.94/member_toadmin.poc.md
@@ -18432,7 +18431,6 @@ CVE-2022-4599 - https://seclists.org/fulldisclosure/2022/Dec/att-11/proof-of-con
 CVE-2022-4600 - https://seclists.org/fulldisclosure/2022/Dec/att-11/proof-of-concept-shoplazza.txt
 CVE-2022-4601 - https://seclists.org/fulldisclosure/2022/Dec/att-11/proof-of-concept-shoplazza.txt
 CVE-2022-4602 - https://seclists.org/fulldisclosure/2022/Dec/att-11/proof-of-concept-shoplazza.txt
-CVE-2022-46087 - https://github.com/G37SYS73M/Advisory_G37SYS73M/blob/main/CVE-2022-46087/poc.md
 CVE-2022-4611 - https://modzero.com/modlog/archives/2022/12/19/better_make_sure_your_password_manager_is_secure/index.html
 CVE-2022-4622 - https://wpscan.com/vulnerability/ea055ed4-324d-4d77-826a-b6f814413eb2
 CVE-2022-4623 - https://wpscan.com/vulnerability/1b3201da-f254-406f-9b4a-cd5025b6b03d
