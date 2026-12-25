@@ -1730,7 +1730,6 @@ CVE-2016-3081 - https://github.com/nikamajinkya/Sn1p3r
 CVE-2016-3087 - https://github.com/aazard/Cyber_Security_Base_Project_II
 CVE-2016-3088 - https://github.com/cl4ym0re/CVE-2016-3088
 CVE-2016-3088 - https://github.com/cyberaguiar/CVE-2016-3088
-CVE-2016-3088 - https://github.com/HeArtE4t3r/CVE-2016-3088
 CVE-2016-3088 - https://github.com/Kaizhe/attacker
 CVE-2016-3088 - https://github.com/Ma1Dong/ActiveMQ_putshell-CVE-2016-3088
 CVE-2016-3088 - https://github.com/pudiding/CVE-2016-3088
