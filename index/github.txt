@@ -31059,8 +31059,6 @@ CVE-2026-143945 - https://github.com/fasih-420/ParseFall
 CVE-2026-151113 - https://github.com/everythingBlackkk/CVE-2026-151113-POC
 CVE-2026-43499 - https://github.com/FatBrother1/k40-kernelsu-repo
 CVE-2026-79724 - https://github.com/zenniskayy2k4/CVE-2026-79724
-CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-pagecache
-CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-2
 CVE-2026-152070 - https://github.com/Christbowel/CVE-2026-152070-152079-POC
 CVE-2026-152079 - https://github.com/Christbowel/CVE-2026-152070-152079-POC
 CVE-2018-8611 - https://github.com/0xNullShadow/CVE-2018-8611-PoC
@@ -31277,3 +31275,8 @@ CVE-2026-14284 - https://github.com/Nxploited/CVE-2026-14284
 CVE-2026-156569 - https://github.com/Nxploited/CVE-2026-156569
 CVE-2026-159640 - https://github.com/googlesky/CVE-2026-159640
 CVE-2026-80770 - https://github.com/zxcvbnm23333/CVE-2026-80770-honor-6.6.139
+CVE-2026-145459 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-156354 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-156590 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-157914 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-34182 - https://github.com/kutumin/CVE-2026-34182-cms-authenvelopeddata-poc
