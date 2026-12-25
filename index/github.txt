@@ -31294,3 +31294,4 @@ CVE-2026-84600 - https://github.com/OwenPawling/CVE-2026-84600
 CVE-2026-93528 - https://github.com/Murad-Islamzada/CVE-2026-93528
 CVE-2026-159651 - https://github.com/nhh/anacron-backdoor-research
 CVE-2026-159710 - https://github.com/tarxtuga/CVE-2026-159710
+CVE-2026-43499 - https://github.com/ZhengWill/GhostLock-HonorFne
