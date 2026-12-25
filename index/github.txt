@@ -31086,10 +31086,8 @@ CVE-2026-27604 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-cha
 CVE-2026-33543 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
 CVE-2026-42341 - https://github.com/daveningfr/FOSSBilling-v0.7.2-unauth-rce-chain
 CVE-2026-98432 - https://github.com/armBookCodeExamples/mptcp-race-98432
-CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC
 CVE-2026-145404 - https://github.com/speedyfriend433/CVE-2026-145404-PoC
 CVE-2021-1905 - https://github.com/kaislate/lg-g7-thinq-root
-CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-1
 CVE-2026-156317 - https://github.com/googlesky/CVE-2026-156317
 CVE-2026-105519 - https://github.com/kayabaguette/cve-2026-105519
 CVE-2026-132058 - https://github.com/YongSheng109/CVE-2026-132058
@@ -31289,3 +31287,4 @@ CVE-2016-6210 - https://github.com/diogo-bellini/sshole-cve
 CVE-2026-88464 - https://github.com/BinopsyAI/Mikrotik-CVE-2026-88464
 CVE-2026-97935 - https://github.com/wmdhs12138/CVE-2026-97935-vivo-5.15.197
 CVE-2026-33439 - https://github.com/waelswaid/CVE-2026-33439
+CVE-2026-101107 - https://github.com/ogatomo21/CVE-2026-101107

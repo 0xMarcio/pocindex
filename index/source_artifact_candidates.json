@@ -4880,6 +4880,126 @@
           "bytes": 2431,
           "path": "agent/exploits/cve_2024_41713.py",
           "sha256": "6db3fd53661bf85936b847ccf8db451509385cfc4bfe721a6707b89d723efdbb"
+        },
+        {
+          "bytes": 2738,
+          "path": "agent/exploits/cve_2024_42450.py",
+          "sha256": "a1e6561c8d77c8a167620b4667ff312d3e83297110e3e09109dd7313640fe524"
+        },
+        {
+          "bytes": 6990,
+          "path": "agent/exploits/cve_2024_4577.py",
+          "sha256": "17d32dc8f59b01400845de31205d32fb80418db0ee573920dffd77665dc226f4"
+        },
+        {
+          "bytes": 4716,
+          "path": "agent/exploits/cve_2024_47575.py",
+          "sha256": "1e584df8833c21621dd96926400b1cd6c7ab5f0382245c60e83065cf8fd5dae7"
+        },
+        {
+          "bytes": 4121,
+          "path": "agent/exploits/cve_2024_48248.py",
+          "sha256": "e0eb08de2bbea3b2aac0f8beab991b7630f99af53d73b2d20540b86f24347f9a"
+        },
+        {
+          "bytes": 3812,
+          "path": "agent/exploits/cve_2024_50340.py",
+          "sha256": "65eac0d54be18a75a513bc08a38ab6463eeddee92b8128b0c5af0e4dd8bb0763"
+        },
+        {
+          "bytes": 5692,
+          "path": "agent/exploits/cve_2024_50603.py",
+          "sha256": "6fbf2c1c6f36369708568c8f1f444e597a119ef6779c79dd29245ae2c3f85472"
+        },
+        {
+          "bytes": 3227,
+          "path": "agent/exploits/cve_2024_51378.py",
+          "sha256": "0ef4349af55eec34472497630ec2bb138de3982c59fefbd3183b5cd1c22dc8ee"
+        },
+        {
+          "bytes": 4907,
+          "path": "agent/exploits/cve_2024_51567.py",
+          "sha256": "7e925be6550e4c7edb95b02467b548adff47ce923566bcb47ab92382191fdcaf"
+        },
+        {
+          "bytes": 4198,
+          "path": "agent/exploits/cve_2024_56145.py",
+          "sha256": "e506f25d047f294c8c2595dc6be5b34344217ba2b892494a4d2c61045bf6faca"
+        },
+        {
+          "bytes": 4473,
+          "path": "agent/exploits/cve_2024_57727.py",
+          "sha256": "447ddcbcea1208524e09c9d30ca001ce8eff06fa3000a01e81c4d10428120e29"
+        },
+        {
+          "bytes": 3781,
+          "path": "agent/exploits/cve_2024_6911.py",
+          "sha256": "5a406e8acff2c3f518e2f55d31e903235c8be6834a5581d66538f0d47ad6a60c"
+        },
+        {
+          "bytes": 1465,
+          "path": "agent/exploits/cve_2024_7029.py",
+          "sha256": "f2cef51a3e4f041e3d1f4c877725d674e5d3a9fd12d303b801de2a3eab906ae9"
+        },
+        {
+          "bytes": 3295,
+          "path": "agent/exploits/cve_2024_7120.py",
+          "sha256": "975bb2ac1440d66cc07698cb6d75ed218427d3fc64e0215e9ebdee4bfd49dded"
+        },
+        {
+          "bytes": 5480,
+          "path": "agent/exploits/cve_2024_8522.py",
+          "sha256": "6ebbb8c36890f5c7ac354fadcbde0e87d4d34ce4d06d9ed66ada26dcec55f0bf"
+        },
+        {
+          "bytes": 3291,
+          "path": "agent/exploits/cve_2024_8956.py",
+          "sha256": "d587527df8f7198de25449b92bfd3209532121e3aeb80ec5d95b33d88c16706e"
+        },
+        {
+          "bytes": 2496,
+          "path": "agent/exploits/cve_2024_8963.py",
+          "sha256": "fda2970f005c7e7134e13bf94bf62226c6e4241c490e513622249f13b163567a"
+        },
+        {
+          "bytes": 1701,
+          "path": "agent/exploits/cve_2024_9465.py",
+          "sha256": "4113e0eb3b000609b737fc3d6842e445e216fa40f19c84e55a327d3bd20aeab8"
+        },
+        {
+          "bytes": 4444,
+          "path": "agent/exploits/cve_2024_9643.py",
+          "sha256": "90e29c2a57cf5b74293bc5d41edcd5ae82504b62363f3605c52e1d29876326cd"
+        },
+        {
+          "bytes": 18452,
+          "path": "agent/exploits/cve_2026_142748.py",
+          "sha256": "68d2ba2f25439037bdfd6b093944579269fff0558eb44845e16b7b2b097864e3"
+        },
+        {
+          "bytes": 3532,
+          "path": "agent/exploits/cyberpanel_upgrademysqlstatus_rce.py",
+          "sha256": "835316ddec52a6888f25f1de39ce7221ea90f2bd84d26337bd608f6e67d20a87"
+        },
+        {
+          "bytes": 17034,
+          "path": "agent/exploits/defensive_http.py",
+          "sha256": "56f22786df4b352672bba0d54a04ecbcc24303a256f51517cacec0de92fc1735"
+        },
+        {
+          "bytes": 2400,
+          "path": "agent/exploits/four_faith_default_login.py",
+          "sha256": "43b39b375338a45d3bd1c6cc76464ebdc2dd19fa5a5538f078be75c49db6244c"
+        },
+        {
+          "bytes": 4552,
+          "path": "agent/exploits/kev_timing.py",
+          "sha256": "69edc12555b5a1e78e25150a08d0d019c6e63efb36cf6516835b403646b4db3f"
+        },
+        {
+          "bytes": 4171,
+          "path": "agent/exploits/kev_timing_base.py",
+          "sha256": "7e86b21b39b80b70e9421900116c871783bc7cc3560fbad5b19cc2a6253c67dd"
         }
       ],
       "cves": [
@@ -4946,13 +5066,37 @@
         "agent/exploits/cve_2024_38475.py",
         "agent/exploits/cve_2024_38856.py",
         "agent/exploits/cve_2024_4040.py",
-        "agent/exploits/cve_2024_41713.py"
+        "agent/exploits/cve_2024_41713.py",
+        "agent/exploits/cve_2024_42450.py",
+        "agent/exploits/cve_2024_4577.py",
+        "agent/exploits/cve_2024_47575.py",
+        "agent/exploits/cve_2024_48248.py",
+        "agent/exploits/cve_2024_50340.py",
+        "agent/exploits/cve_2024_50603.py",
+        "agent/exploits/cve_2024_51378.py",
+        "agent/exploits/cve_2024_51567.py",
+        "agent/exploits/cve_2024_56145.py",
+        "agent/exploits/cve_2024_57727.py",
+        "agent/exploits/cve_2024_6911.py",
+        "agent/exploits/cve_2024_7029.py",
+        "agent/exploits/cve_2024_7120.py",
+        "agent/exploits/cve_2024_8522.py",
+        "agent/exploits/cve_2024_8956.py",
+        "agent/exploits/cve_2024_8963.py",
+        "agent/exploits/cve_2024_9465.py",
+        "agent/exploits/cve_2024_9643.py",
+        "agent/exploits/cve_2026_142748.py",
+        "agent/exploits/cyberpanel_upgrademysqlstatus_rce.py",
+        "agent/exploits/defensive_http.py",
+        "agent/exploits/four_faith_default_login.py",
+        "agent/exploits/kev_timing.py",
+        "agent/exploits/kev_timing_base.py"
       ],
-      "last_attempt_at": "2026-12-25T09:33:35.069787+00:00",
-      "last_checked_at": "2026-12-25T09:33:35.069787+00:00",
+      "last_attempt_at": "2026-12-25T10:27:04.498783+00:00",
+      "last_checked_at": "2026-12-25T10:27:04.498783+00:00",
       "review_set_sha256": "6121136e0c55194c3de4a2fed1f3b231c4182fc5f719406238ed3c2d6c88df80",
       "revision": "4afed6c44758ed4494577f0c6758d6edec6c1e6d",
-      "revision_observed_at": "2026-12-25T09:43:10.762220+00:00",
+      "revision_observed_at": "2026-12-25T10:31:39.729458+00:00",
       "scan_complete": false,
       "scan_limited": true,
       "skipped_paths": [],
