@@ -40937,3 +40937,16 @@ CVE-2026-159542 - https://github.com/Xuan-crane/IoT-CVE-Records/tree/main/D-Link
 CVE-2026-159543 - https://github.com/Xuan-crane/IoT-CVE-Records/tree/main/D-Link/55-dlink-dir1260-dos-jsonrpc-recursion
 CVE-2026-159544 - https://github.com/Xuan-crane/IoT-CVE-Records/tree/main/D-Link/58-d-link-dir-1260-ssrf-downloadurl
 CVE-2026-159545 - https://github.com/Xuan-crane/IoT-CVE-Records/tree/main/D-Link/65-d-link-dir-x3000z-dos-backup-sid
+CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
+CVE-2025-10321 - https://github.com/ZZ2266/.github.io/tree/main/WAVLINK/WL-WN578W2/live_online.shtml
+CVE-2025-10322 - https://github.com/ZZ2266/.github.io/tree/main/WAVLINK/WL-WN578W2/sysinit.html
+CVE-2025-10323 - https://github.com/ZZ2266/.github.io/tree/main/WAVLINK/WL-WN578W2/adm.cgi/wizard_rep.shtml
+CVE-2025-10324 - https://github.com/ZZ2266/.github.io/tree/main/WAVLINK/WL-WN578W2/firewall.cgi/websSysFirewall
+CVE-2025-10325 - https://github.com/ZZ2266/.github.io/blob/main/WAVLINK/WL-WN578W2/login.cgi/login/readme.md
+CVE-2025-10359 - https://github.com/ZZ2266/.github.io/tree/main/WAVLINK/WL-WN578W2/wireless.cgi/add_mac#proof-of-concept-poc
+CVE-2025-9589 - https://github.com/ZZ2266/.github.io/tree/main/Cudy#steps-to-reproduce
+CVE-2026-10254 - https://github.com/MICHEY-Ben/cve/issues/2
+CVE-2026-136722 - https://github.com/namedmyself/mymps-cve1/issues/1
+CVE-2026-5338 - https://github.com/ZZ2266/.github.io/tree/main/Tenda%20G103/action_set_system_settings
+CVE-2026-5339 - https://github.com/ZZ2266/.github.io/tree/main/Tenda%20G103/authLoid
+CVE-2026-8125 - https://github.com/MICHEY-Ben/cve/issues/1

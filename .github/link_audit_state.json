@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-24T11:25:12.945748+00:00",
-  "cursor": "k8gege/ladon",
-  "recovery_cursor": "https://github.com/marcelomulder/cve/blob/main/i-educar/Broken%20Access%20Control%20%20in%20%60.unificacao-aluno%60%20Endpoint.md",
-  "reference_cursor": "https://www.exploit-db.com/exploits/31402",
-  "repository_recovery_cursor": "guchengwuyue/yshopmall"
+  "checked": "2026-12-25T11:29:09.096910+00:00",
+  "cursor": "modzero/mz-23-01-poly-voip-devices",
+  "recovery_cursor": "https://wpvulndb.com/vulnerabilities/9186",
+  "reference_cursor": "https://www.exploit-db.com/exploits/44823",
+  "repository_recovery_cursor": "zhangyu-del/cve"
 }
