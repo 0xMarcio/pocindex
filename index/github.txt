@@ -22649,7 +22649,6 @@ CVE-2025-49132 - https://github.com/malw0re/CVE-2025-49132-Mods
 CVE-2025-49132 - https://github.com/matesz44/CVE-2025-49132
 CVE-2025-49132 - https://github.com/nik123-py/CVE-2025-49132_HTB_SEASON10
 CVE-2025-49132 - https://github.com/popyue/CVE-2025-49132
-CVE-2025-49132 - https://github.com/ramzihafiz/CVE-2025-49132
 CVE-2025-49132 - https://github.com/rippsec/CVE-2025-49132-PHP-PEAR
 CVE-2025-49132 - https://github.com/scroollocker/CVE-2025-49132
 CVE-2025-49132 - https://github.com/str1keboo/CVE-2025-49132
@@ -31280,3 +31279,5 @@ CVE-2026-156354 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-156590 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-157914 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-34182 - https://github.com/kutumin/CVE-2026-34182-cms-authenvelopeddata-poc
+CVE-2026-114015 - https://github.com/123xiao/cve-2026-114015-hotspot
+CVE-2026-114015 - https://github.com/hackersden09/CVE-2026-114015-openwrt-mitmcap
