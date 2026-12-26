@@ -1,3 +1,3 @@
 {"version":1,"entries":{
-"CVE-2027-20601 github:nullbyter19/cve-2027-20601?#":{"basis":"pending","checked":"2026-12-25T21:25:25Z","created":"2026-12-25T15:54:54Z","cve":"CVE-2027-20601","field":"poc","head":"895f5c1fdf27946cf0403a5e5da70b6454d72f42","pending":true,"pushed_at":"2026-12-25T17:14:30Z","reference_verified":false,"released":null,"repo":1511548651,"section":"#### Github","seen":"2026-12-25T16:24:01Z","url":"https://github.com/nullbyter19/CVE-2027-20601"}
+"CVE-2027-20601 github:nullbyter19/cve-2027-20601?#":{"basis":"pending","checked":"2026-12-25T21:25:25Z","created":"2026-12-25T15:54:54Z","cve":"CVE-2027-20601","field":"poc","gate_checked":"2026-12-26T02:22:10Z","head":"895f5c1fdf27946cf0403a5e5da70b6454d72f42","pending":true,"pushed_at":"2026-12-25T17:14:30Z","reference_verified":false,"released":null,"repo":1511548651,"section":"#### Github","seen":"2026-12-25T16:24:01Z","url":"https://github.com/nullbyter19/CVE-2027-20601"}
 }}
