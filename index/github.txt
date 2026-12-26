@@ -31323,3 +31323,5 @@ CVE-2025-32023 - https://github.com/Ssss4562/redis-strike
 CVE-2026-35628 - https://github.com/GaelzinLucky/CVE-2026-35628-Demon-Atack
 CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC
 CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-1
+CVE-2026-143466 - https://github.com/NanalyCollins/cve-2026-143466-sukisu-nova
+CVE-2026-157312 - https://github.com/momika233/CVE-2026-157312
