@@ -31329,3 +31329,5 @@ CVE-2026-145930 - https://github.com/Luscious8/-CVE-2026-145930
 CVE-2026-160082 - https://github.com/googlesky/CVE-2026-160082
 CVE-2026-98260 - https://github.com/alex193a/Root-My-Pixel
 CVE-2022-0594 - https://github.com/noctasecurity/NL-2026-002
+CVE-2026-0124 - https://github.com/z905888415-beep/pixel8pro-arb-unbrick-guide
+CVE-2026-43499 - https://github.com/viperulez/firetv-karat
