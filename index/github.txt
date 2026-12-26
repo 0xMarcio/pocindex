@@ -31329,3 +31329,4 @@ CVE-2016-5195 - https://github.com/Snat87-M/sm-t210-dirtycow-root
 CVE-2023-6241 - https://github.com/CommandPrompt-Wang/JITBreak-Huawei-Nova5
 CVE-2026-118633 - https://github.com/jjjeanmax/cve-2026-118633
 CVE-2026-143204 - https://github.com/imeiplus/cve-2026-143204
+CVE-2026-127584 - https://github.com/gatekeeperrr/CVE-2026-127584
