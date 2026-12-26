@@ -31312,3 +31312,5 @@ CVE-2026-132450 - https://github.com/OwenPawling/CVE-2026-132450
 CVE-2026-142748 - https://github.com/Keller-EC/CVE-2026-142748
 CVE-2026-145459 - https://github.com/joomo-enterprises/ios-cve-2026-145459
 CVE-2026-43499 - https://github.com/xiaquwan1001/P40pro-ghostlock
+CVE-2026-114015 - https://github.com/viniedodo/CVE-2026-114015-openwrt-mitmcap-x86_64
+CVE-2026-160087 - https://github.com/googlesky/CVE-2026-160087
