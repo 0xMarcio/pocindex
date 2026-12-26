@@ -34960,7 +34960,6 @@ CVE-2026-8305 - https://github.com/Dave-gilmore-aus/security-advisories/blob/mai
 CVE-2026-8318 - https://github.com/VectifyAI/PageIndex/issues/174
 CVE-2026-8319 - https://github.com/aiwaves-cn/agents/issues/219
 CVE-2026-8320 - https://github.com/jishenghua/jshERP/issues/152
-CVE-2026-8321 - https://github.com/inkeep/agents/issues/3024
 CVE-2026-8344 - https://github.com/lipenghai/iot_bug/blob/main/D-Link/DIR816/1.md
 CVE-2026-8345 - https://github.com/lipenghai/iot_bug/blob/main/D-Link/DIR816/2.md
 CVE-2026-8346 - https://github.com/lipenghai/iot_bug/blob/main/D-Link/DIR816/3.md
