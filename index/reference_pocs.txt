@@ -40953,3 +40953,5 @@ CVE-2026-159651 - https://www.pruva.dev/reproductions/REPRO-2026-00464
 CVE-2026-159712 - https://github.com/seidnerj/advisories/blob/main/advisories/2026/SA-2026-001-starling-home-hub.md
 CVE-2026-160125 - https://unpkg.com/@inverz/shield@0.4.0/src/detectors/payload.js
 CVE-2026-160131 - https://gist.github.com/VanyaCherneha/66e906dcbfd15e8b9ada615a20f0e583#file-writeup-smenikdov-libreoffice-convert-md
+CVE-2024-6009 - https://github.com/AutoZhou1/cve/issues/1
+CVE-2026-3616 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/1#issue-3972001812

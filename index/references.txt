@@ -118045,3 +118045,11 @@ CVE-2026-159651 - https://www.pruva.dev/reproductions/REPRO-2026-00464
 CVE-2026-159712 - https://github.com/seidnerj/advisories/blob/main/advisories/2026/SA-2026-001-starling-home-hub.md
 CVE-2026-160125 - https://unpkg.com/@inverz/shield@0.4.0/src/detectors/payload.js
 CVE-2026-160131 - https://gist.github.com/VanyaCherneha/66e906dcbfd15e8b9ada615a20f0e583#file-writeup-smenikdov-libreoffice-convert-md
+CVE-2017-8418 - https://github.com/bbatsov/rubocop/issues/4336
+CVE-2018-6594 - https://github.com/dlitz/pycrypto/issues/253
+CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
+CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346
+CVE-2024-57097 - https://github.com/ClassCMS/ClassCMS/issues/5
+CVE-2024-6009 - https://github.com/AutoZhou1/cve/issues/1
+CVE-2025-6936 - https://github.com/Catcheryp/CVE/issues/2
+CVE-2026-3616 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/1#issue-3972001812
