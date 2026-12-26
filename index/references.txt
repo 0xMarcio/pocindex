@@ -118040,3 +118040,8 @@ CVE-2026-136722 - https://github.com/namedmyself/mymps-cve1/issues/1
 CVE-2026-5338 - https://github.com/ZZ2266/.github.io/tree/main/Tenda%20G103/action_set_system_settings
 CVE-2026-5339 - https://github.com/ZZ2266/.github.io/tree/main/Tenda%20G103/authLoid
 CVE-2026-8125 - https://github.com/MICHEY-Ben/cve/issues/1
+CVE-2026-111796 - https://offsec1337.com/posts/CVE-2026-111796-PoC.html
+CVE-2026-159651 - https://www.pruva.dev/reproductions/REPRO-2026-00464
+CVE-2026-159712 - https://github.com/seidnerj/advisories/blob/main/advisories/2026/SA-2026-001-starling-home-hub.md
+CVE-2026-160125 - https://unpkg.com/@inverz/shield@0.4.0/src/detectors/payload.js
+CVE-2026-160131 - https://gist.github.com/VanyaCherneha/66e906dcbfd15e8b9ada615a20f0e583#file-writeup-smenikdov-libreoffice-convert-md

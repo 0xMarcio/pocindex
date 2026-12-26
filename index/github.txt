@@ -31318,3 +31318,6 @@ CVE-2026-156256 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-43499 - https://github.com/67833672/LIO-AN00-KernelSU
 CVE-2026-118028 - https://github.com/Dannners/CVE-2026-118028_POC
 CVE-2026-43284 - https://github.com/fzsz-mrjiang32/DirtyFrag-NDL-W00
+CVE-2015-3636 - https://github.com/rastral-null/sc8830-ixion-p140-mainline
+CVE-2025-32023 - https://github.com/Ssss4562/redis-strike
+CVE-2026-35628 - https://github.com/GaelzinLucky/CVE-2026-35628-Demon-Atack
