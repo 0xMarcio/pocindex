@@ -29302,7 +29302,6 @@ CVE-2012-2122 - https://github.com/K3ysTr0K3R/CVE-2012-2122
 CVE-2014-6271 - https://github.com/K3ysTr0K3R/CVE-2014-6271-EXPLOIT
 CVE-2015-10141 - https://github.com/K3ysTr0K3R/CVE-2015-10141
 CVE-2015-2166 - https://github.com/K3ysTr0K3R/CVE-2015-2166-EXPLOIT
-CVE-2016-0287 - https://github.com/nullbyter19/cve-2016-0287
 CVE-2017-0564 - https://github.com/outmains/CVE-2017-0564-ION-PoC
 CVE-2017-12615 - https://github.com/K3ysTr0K3R/CVE-2017-12615
 CVE-2017-5487 - https://github.com/K3ysTr0K3R/CVE-2017-5487-EXPLOIT
@@ -29310,7 +29309,6 @@ CVE-2017-7921 - https://github.com/K3ysTr0K3R/CVE-2017-7921-EXPLOIT
 CVE-2017-8225 - https://github.com/K3ysTr0K3R/CVE-2017-8225-EXPLOIT
 CVE-2017-9841 - https://github.com/K3ysTr0K3R/CVE-2017-9841-EXPLOIT
 CVE-2018-10933 - https://github.com/K3ysTr0K3R/CVE-2018-10933
-CVE-2018-10933 - https://github.com/nullbyter19/cve-2018-10933
 CVE-2018-14847 - https://github.com/K3ysTr0K3R/CVE-2018-14847-EXPLOIT
 CVE-2018-18778 - https://github.com/K3ysTr0K3R/CVE-2018-18778
 CVE-2018-9995 - https://github.com/K3ysTr0K3R/CVE-2018-9995-EXPLOIT
@@ -31130,7 +31128,6 @@ CVE-2026-138046 - https://github.com/Xeyalm/CVE-2026-138046
 CVE-2026-43499 - https://github.com/67yttuyt/CVE-2026-43499-OCE-AN50-TempRoot
 CVE-2022-22965 - https://github.com/jonathan-k05/CVE-2022-22965
 CVE-2026-41940 - https://github.com/Keller-EC/CVE-2026-41940
-CVE-2026-59309 - https://github.com/nullbyter19/vcenter-vmdir-srp-bypass
 CVE-2017-9248 - https://github.com/flagsheikhemporium/mharcf
 CVE-2020-1472 - https://github.com/Extenedi/ZeroLogon-PoC-DC-Pwn
 CVE-2022-0847 - https://github.com/unisocsu/deeppipe
@@ -31296,10 +31293,7 @@ CVE-2026-43499 - https://github.com/ZhengWill/GhostLock-HonorFne
 CVE-2026-98260 - https://github.com/p0rt39/98260AutoBreacher
 CVE-2026-63077 - https://github.com/estebanzarate/CVE-2026-63077-JetBrains-TeamCity-Unauthenticated-RCE-PoC
 CVE-2026-43499 - https://github.com/djakh564/CVE-2026-43499-FullRoot-Chain
-CVE-2027-20601 - https://github.com/nullbyter19/CVE-2027-20601
-CVE-2026-59309 - https://github.com/nullbyter19/CVE-2026-59309
 CVE-2026-93603 - https://github.com/olise-j/2026-93603
-CVE-2026-109619 - https://github.com/nullbyter19/CVE-2026-109619-PHP2Shell
 CVE-2026-147724 - https://github.com/im0xfay/CVE-2026-147724
 CVE-2026-93603 - https://github.com/olise-j/CVE-2026-93603
 CVE-2026-43499 - https://github.com/Sasni/ghostlock-z3s
@@ -31330,3 +31324,4 @@ CVE-2023-6241 - https://github.com/CommandPrompt-Wang/JITBreak-Huawei-Nova5
 CVE-2026-118633 - https://github.com/jjjeanmax/cve-2026-118633
 CVE-2026-143204 - https://github.com/imeiplus/cve-2026-143204
 CVE-2026-127584 - https://github.com/gatekeeperrr/CVE-2026-127584
+CVE-2026-43499 - https://github.com/LinkCo-null/ghostlock-rmx2051
