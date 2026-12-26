@@ -25009,7 +25009,6 @@ CVE-2021-4034 - https://github.com/pombredanne/CVE-2021-4034
 CVE-2021-4034 - https://github.com/ramahmdr/PwnKit
 CVE-2021-4034 - https://github.com/rusakalimantan/PwnKit-CVE-2021-4034
 CVE-2021-4034 - https://github.com/rvzsec/CVE-2021-4034
-CVE-2021-4034 - https://github.com/tachote/CVE-2021-4034
 CVE-2021-4034 - https://github.com/usmansec/-CVE-2021-4034
 CVE-2021-40346 - https://github.com/jmg0929/CVE-2021-40346
 CVE-2021-40438 - https://github.com/n0m-d/CVE-2021-40438-POC
@@ -31332,3 +31331,5 @@ CVE-2022-0594 - https://github.com/noctasecurity/NL-2026-002
 CVE-2026-0124 - https://github.com/z905888415-beep/pixel8pro-arb-unbrick-guide
 CVE-2026-43499 - https://github.com/viperulez/firetv-karat
 CVE-2026-142748 - https://github.com/estebanzarate/CVE-2026-142748-NemesIIS-ASP.NET-Unauthenticated-RCE
+CVE-2021-4034 - https://github.com/Kelnor/CVE-2021-4034_Verification
+CVE-2026-142748 - https://github.com/shakiba-cp/CVE-2026-142748
