@@ -31329,7 +31329,13 @@ CVE-2026-160082 - https://github.com/googlesky/CVE-2026-160082
 CVE-2026-98260 - https://github.com/alex193a/Root-My-Pixel
 CVE-2022-0594 - https://github.com/noctasecurity/NL-2026-002
 CVE-2026-0124 - https://github.com/z905888415-beep/pixel8pro-arb-unbrick-guide
-CVE-2026-43499 - https://github.com/viperulez/firetv-karat
 CVE-2026-142748 - https://github.com/estebanzarate/CVE-2026-142748-NemesIIS-ASP.NET-Unauthenticated-RCE
 CVE-2021-4034 - https://github.com/Kelnor/CVE-2021-4034_Verification
 CVE-2026-142748 - https://github.com/shakiba-cp/CVE-2026-142748
+CVE-2026-99490 - https://github.com/bili2233-bili/cve-2026-99490-shizuku-root
+CVE-2019-19781 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
+CVE-2022-31813 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
+CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
+CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
+CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
+CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
