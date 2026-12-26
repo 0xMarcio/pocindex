@@ -31325,3 +31325,7 @@ CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC
 CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-1
 CVE-2026-143466 - https://github.com/NanalyCollins/cve-2026-143466-sukisu-nova
 CVE-2026-157312 - https://github.com/momika233/CVE-2026-157312
+CVE-2016-5195 - https://github.com/Snat87-M/sm-t210-dirtycow-root
+CVE-2023-6241 - https://github.com/CommandPrompt-Wang/JITBreak-Huawei-Nova5
+CVE-2026-118633 - https://github.com/jjjeanmax/cve-2026-118633
+CVE-2026-143204 - https://github.com/imeiplus/cve-2026-143204
