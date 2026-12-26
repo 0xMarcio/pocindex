@@ -31325,3 +31325,7 @@ CVE-2026-118633 - https://github.com/jjjeanmax/cve-2026-118633
 CVE-2026-143204 - https://github.com/imeiplus/cve-2026-143204
 CVE-2026-127584 - https://github.com/gatekeeperrr/CVE-2026-127584
 CVE-2026-43499 - https://github.com/LinkCo-null/ghostlock-rmx2051
+CVE-2026-145930 - https://github.com/Luscious8/-CVE-2026-145930
+CVE-2026-160082 - https://github.com/googlesky/CVE-2026-160082
+CVE-2026-98260 - https://github.com/alex193a/Root-My-Pixel
+CVE-2022-0594 - https://github.com/noctasecurity/NL-2026-002
