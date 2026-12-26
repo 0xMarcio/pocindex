@@ -31316,3 +31316,5 @@ CVE-2026-114015 - https://github.com/viniedodo/CVE-2026-114015-openwrt-mitmcap-x
 CVE-2026-160087 - https://github.com/googlesky/CVE-2026-160087
 CVE-2026-156256 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-43499 - https://github.com/67833672/LIO-AN00-KernelSU
+CVE-2026-118028 - https://github.com/Dannners/CVE-2026-118028_POC
+CVE-2026-43284 - https://github.com/fzsz-mrjiang32/DirtyFrag-NDL-W00
