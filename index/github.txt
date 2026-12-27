@@ -31348,3 +31348,6 @@ CVE-2026-99491 - https://github.com/SuTeCH007/DirtyVivo
 CVE-2025-55182 - https://github.com/chadzaid/CVE-2025-55182-PoC
 CVE-2014-0160 - https://github.com/Antohardo/VHE_Python
 CVE-2026-25253 - https://github.com/tonydzi/leash-poc
+CVE-2025-69212 - https://github.com/Amoru-Bek/CVE-2025-69212-POC
+CVE-2026-52910 - https://github.com/ffdfdfdfdfd/quest3s-root-4183210031400610-repro
+CVE-2026-98260 - https://github.com/ffdfdfdfdfd/quest3s-root-4183210031400610-repro
