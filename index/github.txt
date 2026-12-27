@@ -31343,3 +31343,5 @@ CVE-2026-124237 - https://github.com/Dannners/CVE-2026-124237_POC
 CVE-2026-132566 - https://github.com/Dannners/CVE-2026-132566_POC
 CVE-2026-160415 - https://github.com/googlesky/CVE-2026-160415
 CVE-2026-43499 - https://github.com/sallybean/FireKernel
+CVE-2026-157312 - https://github.com/huocai250/Webscanner
+CVE-2026-43499 - https://github.com/sunny-boy-fqy/mate20-root

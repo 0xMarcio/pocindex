@@ -117671,10 +117671,6 @@ CVE-2026-86704 - https://wpscan.com/vulnerability/ff9d3053-be3e-4cb9-903e-cea48b
 CVE-2026-86835 - https://wpscan.com/vulnerability/01bb931a-1f54-4738-9672-8ba552f5d076/
 CVE-2026-87751 - https://wpscan.com/vulnerability/e6ba031f-261a-4b16-9a66-d00a11a06a4a/
 CVE-2026-97213 - https://wpscan.com/vulnerability/718f5caf-8af2-4ac8-94ac-f400273f3785/
-CVE-2025-4304 - https://github.com/3507998897/myCVE/issues/3
-CVE-2025-4308 - https://github.com/3507998897/myCVE/issues/5
-CVE-2025-4456 - https://github.com/3507998897/myCVE/issues/7
-CVE-2025-6474 - https://github.com/1609624781/cve/issues/1
 CVE-2021-48030 - https://github.com/0xVyper/CVE-2021-48030-PoC
 CVE-2026-133441 - https://codepen.io/herodevs/pen/ramovYR/a51d8ae1848ebb3cad0e215cf2bf5f53
 CVE-2026-155758 - https://codepen.io/herodevs/pen/bNWPWog/7e9ec0784b94b5854f9bf217688db877
