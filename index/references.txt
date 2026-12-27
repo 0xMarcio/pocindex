@@ -111112,8 +111112,6 @@ CVE-2026-81347 - https://wpscan.com/vulnerability/61e54f2f-6d70-43fc-83a8-c47f8e
 CVE-2026-82186 - https://wpscan.com/vulnerability/a0285ba3-0741-4382-a037-db0ac3fc49d2/
 CVE-2026-82193 - https://wpscan.com/vulnerability/ee70edba-f70e-4055-a656-63612de8097d/
 CVE-2026-82194 - https://wpscan.com/vulnerability/bb68f7ae-e380-4154-bd77-8511d8f949d3/
-CVE-2026-82526 - https://github.com/SciPhi-AI/R2R/issues/2309
-CVE-2026-82527 - https://github.com/SciPhi-AI/R2R/issues/2308
 CVE-2026-84066 - https://wpscan.com/vulnerability/99d990ce-aef3-404d-8ce0-803215fbf0bb/
 CVE-2026-84146 - https://wpscan.com/vulnerability/8e7cdd07-0337-4e0b-adf6-b865e13322a2/
 CVE-2026-85100 - https://github.com/hackerguopeng/cve/tree/main/Agent_Squad_Streaming_Background_DoS_Report
@@ -115426,8 +115424,6 @@ CVE-2026-134543 - https://ucn9h68n9289.feishu.cn/wiki/ZkAEwbKNSitfe4kKz9GcEtNXnY
 CVE-2026-134623 - https://drive.google.com/file/d/12i44uf7aLyHZOWdpJXaXco4mGxdl7bBv/view?usp=drive_link
 CVE-2019-12728 - https://github.com/grails/grails-core/issues/11250
 CVE-2023-39661 - https://github.com/gventuri/pandas-ai/issues/410
-CVE-2025-5252 - https://github.com/Schatten-42/MyCVE/issues/12
-CVE-2025-55476 - https://github.com/ShaneIsrael/fireshare/issues/311
 CVE-2026-133680 - https://github.com/roit-wolf/CVE/
 CVE-2026-133993 - https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/router-firmware-GitHub-advisories/related-findings/D-Link-DIR-600L-gena-cgi-stack-overflow-review.md
 CVE-2026-58262 - https://github.com/advisories/GHSA-f9h7-4mmq-vgcq
@@ -115456,8 +115452,6 @@ CVE-2026-135797 - https://github.com/nenghun/IoT/blob/main/Volans%20NGFW%20(nf51
 CVE-2021-41497 - https://github.com/RaRe-Technologies/bounter/issues/47
 CVE-2023-48967 - https://github.com/noear/solon/issues/226
 CVE-2024-27564 - https://github.com/dirk1983/chatgpt/issues/114
-CVE-2025-4874 - https://github.com/Schatten-42/MyCVE/issues/7
-CVE-2025-5251 - https://github.com/Schatten-42/MyCVE/issues/11
 CVE-2026-129995 - https://github.com/advisories/GHSA-qwwm-vrm9-4mw8
 CVE-2026-134019 - https://github.com/advisories/GHSA-3r7g-mq96-7hhc
 CVE-2026-134021 - https://github.com/advisories/GHSA-whc7-2g23-hfwj
@@ -115486,7 +115480,6 @@ CVE-2026-94565 - https://github.com/advisories/GHSA-662q-v5rm-78gm
 CVE-2026-94566 - https://github.com/advisories/GHSA-ccf2-6mf6-j78j
 CVE-2026-94567 - https://github.com/advisories/GHSA-cp55-wmv6-wxpp
 CVE-2026-94599 - https://github.com/advisories/GHSA-3q6c-wfxw-7hj6
-CVE-2025-4880 - https://github.com/Schatten-42/MyCVE/issues/8
 CVE-2026-118517 - https://github.com/advisories/GHSA-c76g-9c4c-gxrw
 CVE-2026-140230 - https://github.com/advisories/GHSA-xm6h-2993-3ch9
 CVE-2026-140235 - https://github.com/advisories/GHSA-rgjp-p5j7-w36x
@@ -117148,7 +117141,6 @@ CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
 CVE-2025-8330 - https://github.com/zgqsdx/cve/issues/1
-CVE-2026-1196 - https://github.com/SourByte05/MineAdmin-Vulnerability/issues/3
 CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
 CVE-2021-46743 - https://github.com/firebase/php-jwt/issues/351
@@ -118114,6 +118106,5 @@ CVE-2021-39557 - https://github.com/matthiaskramm/swftools/issues/97
 CVE-2022-45207 - https://github.com/jeecgboot/jeecg-boot/issues/4127
 CVE-2023-37644 - https://github.com/matthiaskramm/swftools/issues/202
 CVE-2024-53473 - https://github.com/nilsonLazarin/WeGIA/issues/791
-CVE-2025-5249 - https://github.com/Schatten-42/MyCVE/issues/9
 CVE-2026-2531 - https://github.com/mindsdb/mindsdb/issues/12163
 CVE-2026-7088 - https://github.com/nidieaaa/test/issues/3

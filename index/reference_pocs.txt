@@ -35374,8 +35374,6 @@ CVE-2026-81347 - https://wpscan.com/vulnerability/61e54f2f-6d70-43fc-83a8-c47f8e
 CVE-2026-82186 - https://wpscan.com/vulnerability/a0285ba3-0741-4382-a037-db0ac3fc49d2/
 CVE-2026-82193 - https://wpscan.com/vulnerability/ee70edba-f70e-4055-a656-63612de8097d/
 CVE-2026-82194 - https://wpscan.com/vulnerability/bb68f7ae-e380-4154-bd77-8511d8f949d3/
-CVE-2026-82526 - https://github.com/SciPhi-AI/R2R/issues/2309
-CVE-2026-82527 - https://github.com/SciPhi-AI/R2R/issues/2308
 CVE-2026-84066 - https://wpscan.com/vulnerability/99d990ce-aef3-404d-8ce0-803215fbf0bb/
 CVE-2026-84146 - https://wpscan.com/vulnerability/8e7cdd07-0337-4e0b-adf6-b865e13322a2/
 CVE-2026-85100 - https://github.com/hackerguopeng/cve/tree/main/Agent_Squad_Streaming_Background_DoS_Report
