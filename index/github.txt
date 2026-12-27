@@ -31125,7 +31125,6 @@ CVE-2026-8452 - https://github.com/maxprog-svg/CitrixBleedCVE-2026-8452-2025-577
 CVE-2026-138046 - https://github.com/Xeyalm/CVE-2026-138046
 CVE-2026-43499 - https://github.com/67yttuyt/CVE-2026-43499-OCE-AN50-TempRoot
 CVE-2022-22965 - https://github.com/jonathan-k05/CVE-2022-22965
-CVE-2026-41940 - https://github.com/Keller-EC/CVE-2026-41940
 CVE-2017-9248 - https://github.com/flagsheikhemporium/mharcf
 CVE-2020-1472 - https://github.com/Extenedi/ZeroLogon-PoC-DC-Pwn
 CVE-2022-0847 - https://github.com/unisocsu/deeppipe
@@ -31243,12 +31242,10 @@ CVE-2026-12118 - https://github.com/overflowed7/CVE-2026-12118-PoC
 CVE-2026-155801 - https://github.com/banshpalharsh/emacs-ses-etags-rce-poc
 CVE-2026-155802 - https://github.com/banshpalharsh/emacs-ses-etags-rce-poc
 CVE-2019-11932 - https://github.com/Ahm1t/cve-2019-11932-lab
-CVE-2026-15409 - https://github.com/Keller-EC/CVE-2026-15409
 CVE-2026-154740 - https://github.com/3j27/sqlite2shell
 CVE-2019-9978 - https://github.com/echosso/CVE-2019-9978
 CVE-2022-1026 - https://github.com/VictorAzariah/Kyocera-Net-View-Address-Book-Exposure
 CVE-2026-86218 - https://github.com/gray-deers/CVE-2026-86218
-CVE-2026-0257 - https://github.com/Keller-EC/CVE-2026-0257
 CVE-2026-155101 - https://github.com/Christbowel/CVE-2026-155101-POC
 CVE-2026-126983 - https://github.com/dinosn/CVE-2026-126983
 CVE-2026-89791 - https://github.com/FuckYourAndroid/CVE-2026-89791
@@ -31301,7 +31298,6 @@ CVE-2026-112615 - https://github.com/3j27/sl0pra1n
 CVE-2026-113897 - https://github.com/3j27/sl0pra1n
 CVE-2026-127507 - https://github.com/Skidware-osint-dc/CVE-2026-127507
 CVE-2026-132450 - https://github.com/OwenPawling/CVE-2026-132450
-CVE-2026-142748 - https://github.com/Keller-EC/CVE-2026-142748
 CVE-2026-145459 - https://github.com/joomo-enterprises/ios-cve-2026-145459
 CVE-2026-43499 - https://github.com/xiaquwan1001/P40pro-ghostlock
 CVE-2026-114015 - https://github.com/viniedodo/CVE-2026-114015-openwrt-mitmcap-x86_64
