@@ -2806,7 +2806,6 @@ CVE-2006-3111 - http://marc.info/?l=bugtraq&m=115024576618386&w=2
 CVE-2006-3112 - http://marc.info/?l=bugtraq&m=115024576618386&w=2
 CVE-2006-3113 - http://www.securityfocus.com/archive/1/446658/100/200/threaded
 CVE-2006-3114 - http://securityreason.com/securityalert/1340
-CVE-2006-3134 - http://europe.nokia.com/nokia/0,,93034,00.html
 CVE-2006-3142 - https://www.exploit-db.com/exploits/4140
 CVE-2006-3144 - https://www.exploit-db.com/exploits/1929
 CVE-2006-3144 - https://www.exploit-db.com/exploits/9699
@@ -24446,7 +24445,6 @@ CVE-2015-5617 - http://packetstormsecurity.com/files/133082/Enorth-Webpublisher-
 CVE-2015-5619 - http://packetstormsecurity.com/files/133269/Logstash-1.5.3-Man-In-The-Middle.html
 CVE-2015-5621 - https://sourceforge.net/p/net-snmp/bugs/2615/
 CVE-2015-5621 - https://www.exploit-db.com/exploits/45547/
-CVE-2015-5664 - https://www.qnap.com/i/en/support/con_show.php?cid=93
 CVE-2015-5673 - https://github.com/isucon/isucon5-qualify/commit/150e3e6d851acb31a0b15ce93380a7dab14203fa
 CVE-2015-5675 - http://packetstormsecurity.com/files/133335/FreeBSD-Security-Advisory-IRET-Handler-Privilege-Escalation.html
 CVE-2015-5681 - http://packetstormsecurity.com/files/132671/WordPress-WP-PowerPlayGallery-3.3-File-Upload-SQL-Injection.html
@@ -24504,7 +24502,6 @@ CVE-2015-5999 - http://packetstormsecurity.com/files/134379/D-Link-DIR-816L-Cros
 CVE-2015-5999 - http://seclists.org/fulldisclosure/2015/Nov/45
 CVE-2015-5999 - https://www.exploit-db.com/exploits/38707/
 CVE-2015-6000 - https://www.exploit-db.com/exploits/38345/
-CVE-2015-6003 - https://www.qnap.com/i/en/support/con_show.php?cid=85
 CVE-2015-6006 - http://www.securifera.com/advisories/CVE-2015-2898-2901/
 CVE-2015-6008 - https://www.exploit-db.com/exploits/38292/
 CVE-2015-6009 - https://www.exploit-db.com/exploits/38292/
@@ -118113,3 +118110,14 @@ CVE-2026-160203 - https://github.com/drbloop2000/Project-Zomboid-RCE/blob/b1852f
 CVE-2026-160203 - https://github.com/drbloop2000/Project-Zomboid-RCE/blob/b1852f1ce1fb73d79f07591aabdf7873b151e885/README.md
 CVE-2026-160204 - https://github.com/piuppi/Proof-of-Concepts/blob/ea4e94fce79d7c38770a083b3ad749043bf7c993/MuseHub/README.md
 CVE-2026-16040 - https://wpscan.com/vulnerability/3cb05b62-763b-429c-8367-68a43de04f92/
+CVE-2017-11099 - https://github.com/matthiaskramm/swftools/issues/31
+CVE-2017-14132 - https://github.com/mdadams/jasper/issues/147
+CVE-2017-5516 - https://github.com/semplon/GeniXCMS/issues/65
+CVE-2017-8401 - https://github.com/matthiaskramm/swftools/issues/14
+CVE-2021-39557 - https://github.com/matthiaskramm/swftools/issues/97
+CVE-2022-45207 - https://github.com/jeecgboot/jeecg-boot/issues/4127
+CVE-2023-37644 - https://github.com/matthiaskramm/swftools/issues/202
+CVE-2024-53473 - https://github.com/nilsonLazarin/WeGIA/issues/791
+CVE-2025-5249 - https://github.com/Schatten-42/MyCVE/issues/9
+CVE-2026-2531 - https://github.com/mindsdb/mindsdb/issues/12163
+CVE-2026-7088 - https://github.com/nidieaaa/test/issues/3
