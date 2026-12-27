@@ -65434,7 +65434,6 @@ CVE-2023-24234 - https://medium.com/%400x2bit/inventory-management-system-multip
 CVE-2023-24234 - https://medium.com/@0x2bit/inventory-management-system-multiple-stored-xss-vulnerability-b296365065b
 CVE-2023-24236 - https://github.com/Am1ngl/ttt/tree/main/19
 CVE-2023-24238 - https://github.com/Am1ngl/ttt/tree/main/20
-CVE-2023-24249 - https://flyd.uk/post/cve-2023-24249/
 CVE-2023-24251 - https://github.com/Cutegod/CMS_0_day/issues/2
 CVE-2023-2426 - https://huntr.dev/bounties/3451be4c-91c8-4d08-926b-cbff7396f425
 CVE-2023-24261 - https://justinapplegate.me/2023/glinet-CVE-2023-24261/
@@ -113237,7 +113236,6 @@ CVE-2025-67298 - https://gist.github.com/prashunbaral/70c4f6f9d9ff8b82295623073e
 CVE-2025-67840 - https://gist.github.com/GregDurys/ef7fc6a36646df927374bba8e7279270
 CVE-2025-69601 - https://gist.github.com/Waqar-Arain/9cd59aa74de540eeb3b09d15bac35e36
 CVE-2025-69691 - https://seclists.org/fulldisclosure/2026/Feb/16
-CVE-2025-69929 - https://gist.github.com/JoseAbreu28/67f5d8bfc7ba1def526efeda5771a244
 CVE-2025-70314 - https://gist.github.com/Err0rzz/3afe49f54e1121b8a08a69801b61cfcc
 CVE-2025-70849 - https://gist.github.com/kazisabu/27f3e272f474005001a9ecd2c258dbea
 CVE-2025-70873 - https://gist.github.com/cnwangjihe/f496393f30f5ecec5b18c8f5ab072054
