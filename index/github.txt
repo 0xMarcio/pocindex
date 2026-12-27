@@ -31346,3 +31346,6 @@ CVE-2026-160417 - https://github.com/googlesky/CVE-2026-160417
 CVE-2026-160086 - https://github.com/Dannners/CVE-2026-160086_POC
 CVE-2026-99491 - https://github.com/SuTeCH007/DirtyVivo
 CVE-2025-55182 - https://github.com/chadzaid/CVE-2025-55182-PoC
+CVE-2014-0160 - https://github.com/Antohardo/VHE_Python
+CVE-2026-52910 - https://github.com/poketbuild1-star/quest3s-root-4183210031400610-repro
+CVE-2026-98260 - https://github.com/poketbuild1-star/quest3s-root-4183210031400610-repro
