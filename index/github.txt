@@ -31347,3 +31347,5 @@ CVE-2026-157312 - https://github.com/huocai250/Webscanner
 CVE-2026-43499 - https://github.com/sunny-boy-fqy/mate20-root
 CVE-2020-14871 - https://github.com/SeanBurford/cve-2020-14871
 CVE-2026-160417 - https://github.com/googlesky/CVE-2026-160417
+CVE-2026-160086 - https://github.com/Dannners/CVE-2026-160086_POC
+CVE-2026-99491 - https://github.com/SuTeCH007/DirtyVivo

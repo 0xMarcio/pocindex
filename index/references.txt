@@ -117532,7 +117532,6 @@ CVE-2023-42278 - https://github.com/dromara/hutool/issues/3289
 CVE-2023-47249 - https://github.com/InternationalColorConsortium/DemoIccMAX/issues/54
 CVE-2024-27532 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3130
 CVE-2024-57099 - https://github.com/ClassCMS/ClassCMS/issues/6
-CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
 CVE-2025-5137 - https://github.com/CyberPunk-Infernity/Advisory/issues/2
 CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
 CVE-2025-8502 - https://github.com/freshfish-hust/my-cves/issues/1
@@ -117776,7 +117775,6 @@ CVE-2024-22914 - https://github.com/matthiaskramm/swftools/issues/214
 CVE-2024-22920 - https://github.com/matthiaskramm/swftools/issues/211
 CVE-2024-22956 - https://github.com/matthiaskramm/swftools/issues/208
 CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
-CVE-2025-15140 - https://github.com/Anti1i/cve/issues/4
 CVE-2025-5206 - https://github.com/be2398/aaa/issues/4
 CVE-2026-10661 - https://github.com/ahujasid/blender-mcp/issues/202
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
@@ -118041,6 +118039,5 @@ CVE-2018-6594 - https://github.com/dlitz/pycrypto/issues/253
 CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
 CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346
 CVE-2024-57097 - https://github.com/ClassCMS/ClassCMS/issues/5
-CVE-2024-6009 - https://github.com/AutoZhou1/cve/issues/1
 CVE-2025-6936 - https://github.com/Catcheryp/CVE/issues/2
 CVE-2026-3616 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/1#issue-3972001812
