@@ -31351,3 +31351,5 @@ CVE-2026-25253 - https://github.com/tonydzi/leash-poc
 CVE-2025-69212 - https://github.com/Amoru-Bek/CVE-2025-69212-POC
 CVE-2026-52910 - https://github.com/ffdfdfdfdfd/quest3s-root-4183210031400610-repro
 CVE-2026-98260 - https://github.com/ffdfdfdfdfd/quest3s-root-4183210031400610-repro
+CVE-2023-6241 - https://github.com/CommandPrompt-Wang/JITBreak
+CVE-2026-3494 - https://github.com/Kelnor/CVE-2026-3494_Verification
