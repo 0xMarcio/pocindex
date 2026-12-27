@@ -117750,7 +117750,6 @@ CVE-2017-16890 - https://github.com/matthiaskramm/swftools/issues/57
 CVE-2018-1098 - https://github.com/coreos/etcd/issues/9353
 CVE-2018-1099 - https://github.com/coreos/etcd/issues/9353
 CVE-2018-12582 - https://github.com/p8w/akcms/issues/1
-CVE-2018-16552 - https://github.com/MicroPyramid/Django-CRM/issues/68
 CVE-2018-19432 - https://github.com/erikd/libsndfile/issues/427
 CVE-2018-8810 - https://github.com/radare/radare2/issues/9727
 CVE-2021-32435 - https://github.com/leesavide/abcm2ps/issues/84
@@ -117774,7 +117773,6 @@ CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
 CVE-2025-5206 - https://github.com/be2398/aaa/issues/4
 CVE-2026-10661 - https://github.com/ahujasid/blender-mcp/issues/202
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
-CVE-2026-81847 - https://github.com/MAA-AI/MaaMCP/issues/31
 CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-46495_OpenDJ_RCE_Proof-of-Concept
 CVE-2026-157312 - https://johnjean.io/advisories/proxmox-ve-hypervisor-takeover-from-console/
 CVE-2026-77229 - https://codeant.ai/security-research/cve-2026-77229-camunda-zeebe-kryo-deserialization
@@ -118019,11 +118017,9 @@ CVE-2025-9090 - https://github.com/ZZ2266/.github.io/blob/main/AC20/telnet/readm
 CVE-2025-9091 - https://github.com/ZZ2266/.github.io/blob/main/AC20/hardcoded%20password/readme.md
 CVE-2025-9589 - https://github.com/ZZ2266/.github.io/tree/main/Cudy#steps-to-reproduce
 CVE-2025-9938 - https://github.com/ZZ2266/.github.io/tree/main/Dlink/DI-8400/yyxz.asp
-CVE-2026-10254 - https://github.com/MICHEY-Ben/cve/issues/2
 CVE-2026-136722 - https://github.com/namedmyself/mymps-cve1/issues/1
 CVE-2026-5338 - https://github.com/ZZ2266/.github.io/tree/main/Tenda%20G103/action_set_system_settings
 CVE-2026-5339 - https://github.com/ZZ2266/.github.io/tree/main/Tenda%20G103/authLoid
-CVE-2026-8125 - https://github.com/MICHEY-Ben/cve/issues/1
 CVE-2026-111796 - https://offsec1337.com/posts/CVE-2026-111796-PoC.html
 CVE-2026-159651 - https://www.pruva.dev/reproductions/REPRO-2026-00464
 CVE-2026-159712 - https://github.com/seidnerj/advisories/blob/main/advisories/2026/SA-2026-001-starling-home-hub.md

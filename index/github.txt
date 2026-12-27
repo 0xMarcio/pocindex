@@ -31353,3 +31353,5 @@ CVE-2026-52910 - https://github.com/ffdfdfdfdfd/quest3s-root-4183210031400610-re
 CVE-2026-98260 - https://github.com/ffdfdfdfdfd/quest3s-root-4183210031400610-repro
 CVE-2023-6241 - https://github.com/CommandPrompt-Wang/JITBreak
 CVE-2026-3494 - https://github.com/Kelnor/CVE-2026-3494_Verification
+CVE-2026-39987 - https://github.com/TheAslanDev/CVE-2026-39987-marimo-Pre-Auth-RCE
+CVE-2026-43499 - https://github.com/sosukigara/oppo-a5-root
