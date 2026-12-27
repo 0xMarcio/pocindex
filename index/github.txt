@@ -31355,3 +31355,6 @@ CVE-2023-6241 - https://github.com/CommandPrompt-Wang/JITBreak
 CVE-2026-3494 - https://github.com/Kelnor/CVE-2026-3494_Verification
 CVE-2026-39987 - https://github.com/TheAslanDev/CVE-2026-39987-marimo-Pre-Auth-RCE
 CVE-2026-43499 - https://github.com/sosukigara/oppo-a5-root
+CVE-2026-143204 - https://github.com/u3211426934-ui/iqoo16-cve-2026-143204
+CVE-2026-160577 - https://github.com/zapstiko/CVE-2026-160577
+CVE-2026-145717 - https://github.com/ashrafzaryouh/CVE-2026-145717
