@@ -3366,7 +3366,6 @@ CVE-2018-15685 - https://github.com/rahulr311295/Electron_RCE
 CVE-2018-15708 - https://github.com/lkduy2602/Detecting-CVE-2018-15708-Vulnerabilities
 CVE-2018-15727 - https://github.com/u238/grafana-CVE-2018-15727
 CVE-2018-15732 - https://github.com/gtworek/Priv2Admin
-CVE-2018-15877 - https://github.com/Cinnamon1212/CVE-2018-15877-RCE
 CVE-2018-15877 - https://github.com/cved-sources/cve-2018-15877
 CVE-2018-15912 - https://github.com/coderobe/CVE-2018-15912-PoC
 CVE-2018-15961 - https://github.com/bu1xuan2/CVE-2018-15961
@@ -6114,7 +6113,6 @@ CVE-2020-10770 - https://github.com/ramshazar/keycloak-blind-ssrf-poc
 CVE-2020-10808 - https://github.com/CSpanias/vesta-rce-exploit
 CVE-2020-10881 - https://github.com/hacefresko/CVE-2025-40634
 CVE-2020-10882 - https://github.com/lnversed/CVE-2020-10882
-CVE-2020-10915 - https://github.com/Cinnamon1212/Modified-CVE-2020-10915-MsfModule
 CVE-2020-10963 - https://github.com/scopion/CVE-2020-10963
 CVE-2020-10977 - https://github.com/avrah/gitlab-rce
 CVE-2020-10977 - https://github.com/dotPY-hax/gitlab_RCE
@@ -31313,7 +31311,6 @@ CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-1
 CVE-2026-143466 - https://github.com/NanalyCollins/cve-2026-143466-sukisu-nova
 CVE-2026-157312 - https://github.com/momika233/CVE-2026-157312
 CVE-2016-5195 - https://github.com/Snat87-M/sm-t210-dirtycow-root
-CVE-2023-6241 - https://github.com/CommandPrompt-Wang/JITBreak-Huawei-Nova5
 CVE-2026-118633 - https://github.com/jjjeanmax/cve-2026-118633
 CVE-2026-143204 - https://github.com/imeiplus/cve-2026-143204
 CVE-2026-127584 - https://github.com/gatekeeperrr/CVE-2026-127584
