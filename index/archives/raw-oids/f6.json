@@ -10,9 +10,9 @@
       "next_check_at": "2027-01-03T06:37:14Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-5562/e20e908f9226e783ebae3dd1a7a08e75326cf383/scanner.py": {
-      "checked_at": "2026-12-20T06:47:02Z",
+      "checked_at": "2026-12-27T07:30:28Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-27T06:47:02Z"
+      "next_check_at": "2027-01-03T07:30:28Z"
     }
   },
   "version": 1

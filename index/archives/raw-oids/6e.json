@@ -22,9 +22,9 @@
       "next_check_at": "2027-01-03T06:37:21Z"
     },
     "https://raw.githubusercontent.com/obrunolima1910/cve-2026-24061/27cf2128a8364393f587e8de608922b6d3c62689/main.py": {
-      "checked_at": "2026-12-20T06:47:11Z",
+      "checked_at": "2026-12-27T07:30:37Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-27T06:47:11Z"
+      "next_check_at": "2027-01-03T07:30:37Z"
     },
     "https://raw.githubusercontent.com/t54r/cve-2026-10795_poc/0f64000851138a88fc7f7affcf5d87370899d3a8/CVE-2026-10795.py": {
       "checked_at": "2026-12-13T04:30:28Z",
