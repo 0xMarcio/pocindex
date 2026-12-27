@@ -31339,3 +31339,4 @@ CVE-2022-39952 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf4
 CVE-2022-40684 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
 CVE-2023-20198 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
 CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/934afea45bf49b6facf0afad24e92ea9bb6dfc28
+CVE-2026-142748 - https://github.com/Keller-EC/NemesIIS
