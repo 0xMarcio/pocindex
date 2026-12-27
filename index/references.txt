@@ -93305,7 +93305,6 @@ CVE-2025-11072 - https://wpscan.com/vulnerability/538117c5-b04c-45fc-a953-6f619f
 CVE-2025-11074 - https://github.com/asd1238525/cve/blob/main/SQL5.md
 CVE-2025-11075 - https://github.com/xiaolonr/cve/issues/2
 CVE-2025-11076 - https://github.com/xiaolonr/cve/issues/1
-CVE-2025-11077 - https://github.com/AbcDzfq/testdeom/issues/1
 CVE-2025-11078 - https://github.com/fengbenjianmo/CVE/issues/1
 CVE-2025-11079 - https://github.com/unicorn33355/cve/issues/1
 CVE-2025-11080 - https://github.com/xkalami-Tta0/CVE/blob/main/wisdom-education/%E6%B0%B4%E5%B9%B3%E8%B6%8A%E6%9D%83.md#vulnerability-reproduction
@@ -117534,7 +117533,6 @@ CVE-2023-47249 - https://github.com/InternationalColorConsortium/DemoIccMAX/issu
 CVE-2024-27532 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3130
 CVE-2024-57099 - https://github.com/ClassCMS/ClassCMS/issues/6
 CVE-2025-14565 - https://github.com/Anti1i/cve/issues/1
-CVE-2025-4195 - https://github.com/ARPANET-cybersecurity/vuldb/issues/6
 CVE-2025-5137 - https://github.com/CyberPunk-Infernity/Advisory/issues/2
 CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
 CVE-2025-8502 - https://github.com/freshfish-hust/my-cves/issues/1

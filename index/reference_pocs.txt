@@ -25137,7 +25137,6 @@ CVE-2025-11072 - https://wpscan.com/vulnerability/538117c5-b04c-45fc-a953-6f619f
 CVE-2025-11074 - https://github.com/asd1238525/cve/blob/main/SQL5.md
 CVE-2025-11075 - https://github.com/xiaolonr/cve/issues/2
 CVE-2025-11076 - https://github.com/xiaolonr/cve/issues/1
-CVE-2025-11077 - https://github.com/AbcDzfq/testdeom/issues/1
 CVE-2025-11078 - https://github.com/fengbenjianmo/CVE/issues/1
 CVE-2025-11079 - https://github.com/unicorn33355/cve/issues/1
 CVE-2025-11080 - https://github.com/xkalami-Tta0/CVE/blob/main/wisdom-education/%E6%B0%B4%E5%B9%B3%E8%B6%8A%E6%9D%83.md#vulnerability-reproduction
