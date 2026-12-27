@@ -6,9 +6,9 @@
       "next_check_at": "2027-01-03T05:42:32Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-20963/19dfca2466ca90c6838b084a9d9bd42b85863d34/scanner.py": {
-      "checked_at": "2026-12-20T05:53:09Z",
+      "checked_at": "2026-12-27T06:37:16Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-27T05:53:09Z"
+      "next_check_at": "2027-01-03T06:37:16Z"
     },
     "https://raw.githubusercontent.com/lightspeedc/20261022-research-php-cve/ab5e8c2fa5a1eef8a1c64cbea2b6c724b4946d58/index.html": {
       "checked_at": "2026-12-20T06:47:09Z",

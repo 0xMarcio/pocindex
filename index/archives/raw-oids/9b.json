@@ -6,14 +6,14 @@
       "next_check_at": "2027-01-03T05:42:35Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-3296/bf67e88c8c529b48038d9a1b5d300aa0632cbc7d/scanner.py": {
-      "checked_at": "2026-12-20T05:53:18Z",
+      "checked_at": "2026-12-27T06:37:25Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-27T05:53:18Z"
+      "next_check_at": "2027-01-03T06:37:25Z"
     },
     "https://raw.githubusercontent.com/jonathan1010/cve-2026-42647/0de89de3c7cc883cd44ecfd3ccc9c25154d2b98e/scanner.py": {
-      "checked_at": "2026-12-20T05:53:30Z",
+      "checked_at": "2026-12-27T06:37:37Z",
       "error": "github-http-404",
-      "next_check_at": "2026-12-27T05:53:30Z"
+      "next_check_at": "2027-01-03T06:37:37Z"
     },
     "https://raw.githubusercontent.com/m0ud4/cve-2026-105810/3148952e167705c0fd425806b977b3cd253a222a/poc.py": {
       "checked_at": "2026-12-13T04:28:50Z",
