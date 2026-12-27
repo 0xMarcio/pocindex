@@ -31345,3 +31345,4 @@ CVE-2020-14871 - https://github.com/SeanBurford/cve-2020-14871
 CVE-2026-160417 - https://github.com/googlesky/CVE-2026-160417
 CVE-2026-160086 - https://github.com/Dannners/CVE-2026-160086_POC
 CVE-2026-99491 - https://github.com/SuTeCH007/DirtyVivo
+CVE-2025-55182 - https://github.com/chadzaid/CVE-2025-55182-PoC

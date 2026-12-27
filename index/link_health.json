@@ -2413,6 +2413,7 @@
     "https://github.com/cve-hunters/cve/blob/main/i-educar/Reflected%20Cross-Site%20Scripting%20(XSS)%20in%20educar_matricula_lst.php%20via%20ref_cod_aluno%20Parameter.md": "2026-10-23T14:14:02.215874+00:00",
     "https://github.com/cve-hunters/cve/blob/main/i-educar/Stored%20Cross-Site%20Scripting%20XSS%20in%20atendidos_cad.php%20via%20nome%2C%20nome_social%2C%20and%20email%20Parameters.md": "2026-10-23T14:14:02.215874+00:00",
     "https://github.com/cve-hunters/cve/blob/main/i-educar/XSS_educar_matricula_reclassificar_cad.php.md": "2026-10-23T14:14:02.215874+00:00",
+    "https://github.com/cyberpunk-infernity/advisory/issues/2": "2026-12-27T08:15:52.082468+00:00",
     "https://github.com/cymiao1978/cve/blob/main/10.md": "2026-10-24T12:10:16.410383+00:00",
     "https://github.com/dave-gilmore-aus/security-advisories/blob/main/AI-Trader-Unauthenticated%20Sensitive%20Data%20Exposure%20in%20Research%20Export%20(CVE-Pending).md": "2026-10-23T15:12:51.402403+00:00",
     "https://github.com/dave-gilmore-aus/security-advisories/blob/main/AstrBot-Security-Advisory": "2026-10-23T15:12:51.402403+00:00",

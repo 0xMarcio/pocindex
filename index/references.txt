@@ -117532,7 +117532,6 @@ CVE-2023-42278 - https://github.com/dromara/hutool/issues/3289
 CVE-2023-47249 - https://github.com/InternationalColorConsortium/DemoIccMAX/issues/54
 CVE-2024-27532 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3130
 CVE-2024-57099 - https://github.com/ClassCMS/ClassCMS/issues/6
-CVE-2025-5137 - https://github.com/CyberPunk-Infernity/Advisory/issues/2
 CVE-2025-7757 - https://github.com/hex31415926/cve/issues/4
 CVE-2025-8502 - https://github.com/freshfish-hust/my-cves/issues/1
 CVE-2026-156237 - https://github.com/tyldx/shandong-school-deeplink-jsbridge/blob/1.0/REPORT.md

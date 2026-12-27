@@ -40536,7 +40536,6 @@ CVE-2026-155973 - https://github.com/opaquevector/advisories/blob/main/2026/help
 CVE-2026-155974 - https://github.com/recyvan/cve/issues/1
 CVE-2026-155978 - https://github.com/jac40577-art/EasyAdmin/blob/main/EasyAdmin%20NginxUI%20Configuration%20Read%20Function%20Arbitrary%20File%20Read%20Vulnerability.md
 CVE-2026-155987 - https://github.com/elunez/eladmin/issues/945
-CVE-2025-5137 - https://github.com/CyberPunk-Infernity/Advisory/issues/2
 CVE-2026-156237 - https://github.com/tyldx/shandong-school-deeplink-jsbridge/blob/1.0/REPORT.md
 CVE-2026-137788 - https://wpscan.com/vulnerability/d4b27676-1074-4fe2-8f61-c5159fae8f22/
 CVE-2026-141346 - https://wpscan.com/vulnerability/78eccafd-20d1-403e-9ff7-50d93e69d7b3/
