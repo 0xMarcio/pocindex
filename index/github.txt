@@ -8942,7 +8942,6 @@ CVE-2021-4034 - https://github.com/dadvlingd/CVE-2021-4034
 CVE-2021-4034 - https://github.com/DanaEpp/pwncat-workshop
 CVE-2021-4034 - https://github.com/DanaEpp/pwncat_pwnkit
 CVE-2021-4034 - https://github.com/dannyotown/linux-vulnerability
-CVE-2021-4034 - https://github.com/deep-know/CVE-2021-4034
 CVE-2021-4034 - https://github.com/defhacks/cve-2021-4034
 CVE-2021-4034 - https://github.com/deoxykev/CVE-2021-4034-Rust
 CVE-2021-4034 - https://github.com/DosAmp/pkwned
