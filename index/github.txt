@@ -31076,7 +31076,6 @@ CVE-2026-132058 - https://github.com/YongSheng109/CVE-2026-132058
 CVE-2021-4034 - https://github.com/MarcelloMorettoni/CVE-2021-4034
 CVE-2026-125632 - https://github.com/Dannners/CVE-2026-125632_POC
 CVE-2026-156781 - https://github.com/googlesky/CVE-2026-156781
-CVE-2026-102895 - https://github.com/sdkhhp/CVE-2026-102895
 CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-156840_key-path_RCE_Proof-of-Concept
 CVE-2026-156554 - https://github.com/googlesky/CVE-2026-156554
 CVE-2015-6564 - https://github.com/hackingyseguridad/ssha
@@ -31401,3 +31400,6 @@ CVE-2026-161174 - https://github.com/ph0neh0me/CVE-2026-161174
 CVE-2025-24071 - https://github.com/00x777/CVE-2025-24071
 CVE-2026-160840 - https://github.com/jennofrie/CVE-2026-160840-PoC
 CVE-2026-84255 - https://github.com/Mushr00w/CVE-2026-84255
+CVE-2026-141323 - https://github.com/Sirbu-Boeti-Eduard/better-auth-cve-2026-141323-poc
+CVE-2026-161211 - https://github.com/googlesky/CVE-2026-161211
+CVE-2026-84255 - https://github.com/dan-codeScript/CVE-2026-84255
