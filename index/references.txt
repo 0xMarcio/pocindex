@@ -83616,8 +83616,6 @@ CVE-2026-6335 - https://hackerone.com/reports/3673647
 CVE-2026-6336 - https://hackerone.com/reports/3661988
 CVE-2026-6352 - https://hackerone.com/reports/3631344
 CVE-2026-63720 - https://rahulkarne.com/#/cve/CVE-2026-63720
-CVE-2026-63730 - https://github.com/hyperdxio/hyperdx/issues/2588
-CVE-2026-63731 - https://github.com/hyperdxio/hyperdx/issues/2588
 CVE-2026-63764 - https://github.com/InternLM/lmdeploy/issues/4761
 CVE-2026-63765 - https://github.com/chatwoot/chatwoot/issues/15072
 CVE-2026-63767 - https://github.com/kvcache-ai/ktransformers/issues/2087
