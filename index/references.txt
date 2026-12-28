@@ -117901,7 +117901,6 @@ CVE-2019-6129 - https://github.com/glennrp/libpng/issues/269
 CVE-2022-45208 - https://github.com/jeecgboot/jeecg-boot/issues/4126
 CVE-2024-37568 - https://github.com/lepture/authlib/issues/654
 CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
-CVE-2026-7400 - https://github.com/geekgod382/filesystem-mcp-server/issues/1
 CVE-2026-105952 - https://wpscan.com/vulnerability/64e059a1-3d06-4466-b826-78b6a96871c3/
 CVE-2026-105954 - https://wpscan.com/vulnerability/ef4081dc-5472-425b-afb5-5e51cef3b2f1/
 CVE-2026-110953 - https://drive.google.com/drive/folders/1L0LpZm9ZMqPnPeLfzKz_Tz1MiBUCGVfI?usp=sharing

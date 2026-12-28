@@ -20915,7 +20915,6 @@ CVE-2022-22963 - https://github.com/Fhwang0926/seo-labs
 CVE-2022-22963 - https://github.com/cyberkartik/CVE
 CVE-2022-22963 - https://github.com/onewinner/VulToolsKit
 CVE-2022-22963 - https://github.com/r4y-br/CVE-2022-22963
-CVE-2022-22963 - https://github.com/xmqaq/CVE-2022-22963
 CVE-2022-22965 - https://github.com/0xBlackash/CVE-2022-22965
 CVE-2022-22965 - https://github.com/DataDog/security-labs-pocs
 CVE-2022-22965 - https://github.com/Fhwang0926/seo-labs
@@ -31378,3 +31377,6 @@ CVE-2026-145930 - https://github.com/MrDreamReal/Dirty-Wrap-CVE-2026-145930
 CVE-2026-149118 - https://github.com/Christbowel/CVE-2026-149118-POC
 CVE-2026-160697 - https://github.com/googlesky/CVE-2026-160697
 CVE-2025-20281 - https://github.com/mister-utka/CVE-2025-20281-PoC
+CVE-2026-160414 - https://github.com/Christbowel/CVE-2026-160414-POC
+CVE-2026-160591 - https://github.com/evenomn/CVE-2026-160591
+CVE-2026-43499 - https://github.com/sofa7320/CVE-2026-43499-for-nova6
