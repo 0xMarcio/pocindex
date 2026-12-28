@@ -31398,3 +31398,6 @@ CVE-2009-3103 - https://github.com/Exript/MS09-050-CVE-2009-3103-exploit-
 CVE-2026-132470 - https://github.com/3j27/sl0pra1n
 CVE-2026-159153 - https://github.com/Keller-EC/CVE-2026-159153
 CVE-2026-161174 - https://github.com/ph0neh0me/CVE-2026-161174
+CVE-2025-24071 - https://github.com/00x777/CVE-2025-24071
+CVE-2026-160840 - https://github.com/jennofrie/CVE-2026-160840-PoC
+CVE-2026-84255 - https://github.com/Mushr00w/CVE-2026-84255
