@@ -31394,3 +31394,7 @@ CVE-2026-109618 - https://github.com/Yordanosmelaku/php2shell-hunter
 CVE-2026-109619 - https://github.com/Yordanosmelaku/php2shell-hunter
 CVE-2026-123158 - https://github.com/d0t0toxin/cve-2026-123158-poc
 CVE-2026-160967 - https://github.com/googlesky/CVE-2026-160967
+CVE-2009-3103 - https://github.com/Exript/MS09-050-CVE-2009-3103-exploit-
+CVE-2026-132470 - https://github.com/3j27/sl0pra1n
+CVE-2026-159153 - https://github.com/Keller-EC/CVE-2026-159153
+CVE-2026-161174 - https://github.com/ph0neh0me/CVE-2026-161174
