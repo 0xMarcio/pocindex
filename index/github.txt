@@ -31390,3 +31390,7 @@ CVE-2026-143204 - https://github.com/fzsz-mrjiang32/DirtyFrag-NDL-W00
 CVE-2026-27626 - https://github.com/Amoru-Bek/CVE-2026-27626-POC
 CVE-2026-43499 - https://github.com/SafestST/PEAQ-AI-PONT-MT5867-ghostlock-debloat-exploit-kit
 CVE-2026-53362 - https://github.com/AwesomeHyper/CVE-2026-53362
+CVE-2026-109618 - https://github.com/Yordanosmelaku/php2shell-hunter
+CVE-2026-109619 - https://github.com/Yordanosmelaku/php2shell-hunter
+CVE-2026-123158 - https://github.com/d0t0toxin/cve-2026-123158-poc
+CVE-2026-160967 - https://github.com/googlesky/CVE-2026-160967
