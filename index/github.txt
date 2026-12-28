@@ -31372,3 +31372,5 @@ CVE-2026-160651 - https://github.com/googlesky/CVE-2026-160651
 CVE-2026-80778 - https://github.com/AwesomeHyper/CVE-2026-80778
 CVE-2026-143204 - https://github.com/xkou/Pixel4XL-CVE143204
 CVE-2026-156901 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-160603 - https://github.com/xiaobai718-ab/CVE-2026-160603
+CVE-2024-2961 - https://github.com/BTtea/BTteaLFI
