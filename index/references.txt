@@ -117744,11 +117744,6 @@ CVE-2018-12582 - https://github.com/p8w/akcms/issues/1
 CVE-2018-19432 - https://github.com/erikd/libsndfile/issues/427
 CVE-2018-8810 - https://github.com/radare/radare2/issues/9727
 CVE-2021-32435 - https://github.com/leesavide/abcm2ps/issues/84
-CVE-2021-41461 - https://github.com/concrete5/concrete5-legacy/issues/2006
-CVE-2021-41462 - https://github.com/concrete5/concrete5-legacy/issues/2006
-CVE-2021-41463 - https://github.com/concrete5/concrete5-legacy/issues/2006
-CVE-2021-41464 - https://github.com/concrete5/concrete5-legacy/issues/2006
-CVE-2021-41465 - https://github.com/concrete5/concrete5-legacy/issues/2006
 CVE-2021-42196 - https://github.com/matthiaskramm/swftools/issues/172
 CVE-2021-42200 - https://github.com/matthiaskramm/swftools/issues/170
 CVE-2022-21711 - https://github.com/liyansong2018/elfspirit/issues/1

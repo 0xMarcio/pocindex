@@ -31370,3 +31370,5 @@ CVE-2026-157961 - https://github.com/amidamarush/msi-service2-deputy
 CVE-2026-6102 - https://github.com/amidamarush/msi-service2-deputy
 CVE-2026-160651 - https://github.com/googlesky/CVE-2026-160651
 CVE-2026-80778 - https://github.com/AwesomeHyper/CVE-2026-80778
+CVE-2026-143204 - https://github.com/xkou/Pixel4XL-CVE143204
+CVE-2026-156901 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
