@@ -31366,3 +31366,4 @@ CVE-2026-6102 - https://github.com/amidamarush/msi-center-lpe
 CVE-2026-145683 - https://github.com/Dannners/CVE-2026-145683_POC
 CVE-2026-43499 - https://github.com/llllllllqpwo/quest2-v66-ghostlock
 CVE-2026-132519 - https://github.com/0xbadbeeef/Safari-27.2.1-arw
+CVE-2026-25302 - https://github.com/plomens/fold6-toolsfv-unlock
