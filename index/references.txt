@@ -117737,7 +117737,6 @@ CVE-2026-144407 - https://github.com/advisories/GHSA-7356-3q55-jvxm
 CVE-2026-149205 - https://github.com/advisories/GHSA-jqc8-qjfv-5m6r
 CVE-2026-59182 - https://github.com/advisories/GHSA-22pj-m7g6-rh43
 CVE-2016-8654 - https://github.com/mdadams/jasper/issues/93
-CVE-2017-16114 - https://github.com/chjj/marked/issues/937
 CVE-2017-16890 - https://github.com/matthiaskramm/swftools/issues/57
 CVE-2018-1098 - https://github.com/coreos/etcd/issues/9353
 CVE-2018-1099 - https://github.com/coreos/etcd/issues/9353

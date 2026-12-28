@@ -31368,3 +31368,5 @@ CVE-2026-160639 - https://github.com/googlesky/CVE-2026-160639
 CVE-2026-105478 - https://github.com/suce0155/CVE-2026-105478
 CVE-2026-157961 - https://github.com/amidamarush/msi-service2-deputy
 CVE-2026-6102 - https://github.com/amidamarush/msi-service2-deputy
+CVE-2026-160651 - https://github.com/googlesky/CVE-2026-160651
+CVE-2026-80778 - https://github.com/AwesomeHyper/CVE-2026-80778
