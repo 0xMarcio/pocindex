@@ -31375,3 +31375,5 @@ CVE-2013-6282 - https://github.com/Xzst3/Letv-X3-43
 CVE-2026-0124 - https://github.com/tiezhuSeek/pixel8pro-arb-unbrick-guide
 CVE-2026-160591 - https://github.com/YuzuSa1t/CVE-2026-160591-vim
 CVE-2019-2215 - https://github.com/diknom/diknom-l01j-root
+CVE-2026-160591 - https://github.com/ashrafzaryouh/CVE-2026-160591
+CVE-2026-160591 - https://github.com/Nullbyte0x/CVE-2026-160591-WSL-PoC

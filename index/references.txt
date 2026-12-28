@@ -73619,7 +73619,6 @@ CVE-2024-33332 - https://github.com/wy876/cve/issues/3
 CVE-2024-33338 - https://github.com/7akahash1/POC/blob/main/1.md
 CVE-2024-33345 - https://github.com/n0wstr/IOTVuln/tree/main/DIR-823g/UploadFirmware
 CVE-2024-33350 - https://github.com/majic-banana/vulnerability/blob/main/POC/taocms-3.0.2%20Arbitrary%20File%20Writing%20Vulnerability.md
-CVE-2024-33365 - https://github.com/johnathanhuutri/CVE_report/blob/master/CVE-2024-33365/README.md
 CVE-2024-33371 - https://gitee.com/zchuanwen/cve/issues/I9HQRY
 CVE-2024-33383 - https://juvl1ne.github.io/2024/04/18/novel-plus-vulnerability/
 CVE-2024-33398 - https://github.com/HouqiyuA/k8s-rbac-poc
