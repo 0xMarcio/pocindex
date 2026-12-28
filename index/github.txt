@@ -31380,3 +31380,5 @@ CVE-2025-20281 - https://github.com/mister-utka/CVE-2025-20281-PoC
 CVE-2026-160414 - https://github.com/Christbowel/CVE-2026-160414-POC
 CVE-2026-160591 - https://github.com/evenomn/CVE-2026-160591
 CVE-2026-43499 - https://github.com/sofa7320/CVE-2026-43499-for-nova6
+CVE-2013-6282 - https://github.com/Xzst3/Letv-X3-43
+CVE-2026-0124 - https://github.com/tiezhuSeek/pixel8pro-arb-unbrick-guide
