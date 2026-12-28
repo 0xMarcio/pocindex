@@ -12005,7 +12005,6 @@ CVE-2022-41674 - https://github.com/c0ld21/linux_kernel_ndays
 CVE-2022-41674 - https://github.com/c0ld21/ndays
 CVE-2022-41678 - https://github.com/mbadanoiu/CVE-2022-41678
 CVE-2022-41717 - https://github.com/domdom82/h2conn-exploit
-CVE-2022-41723 - https://github.com/knabben/dos-poc
 CVE-2022-4174 - https://github.com/moften/CVE-2022-4174_CVE-2022-41742
 CVE-2022-41741 - https://github.com/dumbbutt0/evilMP4
 CVE-2022-41742 - https://github.com/moften/CVE-2022-4174_CVE-2022-41742
@@ -13765,7 +13764,6 @@ CVE-2023-39063 - https://github.com/AndreGNogueira/CVE-2023-39063
 CVE-2023-39141 - https://github.com/MartiSabate/CVE-2023-39141-LFI-enumerator
 CVE-2023-39144 - https://github.com/cduram/CVE-2023-39144
 CVE-2023-39320 - https://github.com/ayrustogaru/cve-2023-39320
-CVE-2023-39325 - https://github.com/knabben/dos-poc
 CVE-2023-39361 - https://github.com/ChoDeokCheol/CVE-2023-39361
 CVE-2023-39361 - https://github.com/HPT-Intern-Task-Submission/CVE-2023-39361
 CVE-2023-39362 - https://github.com/jakabakos/CVE-2023-39362-cacti-snmp-command-injection-poc
@@ -13783,7 +13781,6 @@ CVE-2023-39710 - https://github.com/Arajawat007/CVE-2023-39710
 CVE-2023-39711 - https://github.com/Arajawat007/CVE-2023-39711
 CVE-2023-39712 - https://github.com/Arajawat007/CVE-2023-39712
 CVE-2023-39714 - https://github.com/Arajawat007/CVE-2023-39714
-CVE-2023-3978 - https://github.com/knabben/dos-poc
 CVE-2023-39910 - https://github.com/z1ph1us/MilkSad-Mnemonic-Generator
 CVE-2023-40000 - https://github.com/iveresk/cve-2023-40000
 CVE-2023-40000 - https://github.com/quantiom/litespeed-cache-xss-poc
@@ -14032,7 +14029,6 @@ CVE-2023-44487 - https://github.com/BMG-Black-Magic/CVE-2023-44487
 CVE-2023-44487 - https://github.com/ByteHackr/CVE-2023-44487
 CVE-2023-44487 - https://github.com/gmh5225/CVE_2023_44487-Rapid_Reset
 CVE-2023-44487 - https://github.com/imabee101/CVE-2023-44487
-CVE-2023-44487 - https://github.com/knabben/dos-poc
 CVE-2023-44487 - https://github.com/moften/CVE-2022-4174_CVE-2022-41742
 CVE-2023-44487 - https://github.com/moften/CVE-2023-44487-HTTP-2-Rapid-Reset-Attack
 CVE-2023-44487 - https://github.com/nxenon/cve-2023-44487
