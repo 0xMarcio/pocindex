@@ -31389,3 +31389,6 @@ CVE-2026-21877 - https://github.com/renadg0/CVE-2026-21877
 CVE-2026-50229 - https://github.com/l2z2c/CVE-2026-50229
 CVE-2026-64865 - https://github.com/TerryHank/newapi-quota-cve-kit
 CVE-2026-145930 - https://github.com/hylivibecoder/6.12.96-altlinux-temp-root
+CVE-2025-34073 - https://github.com/Anirudh958/CVE-2025-34073
+CVE-2026-153129 - https://github.com/xaocx-poc/le_grind_v2
+CVE-2026-99730 - https://github.com/xaocx-poc/le_grind_v2
