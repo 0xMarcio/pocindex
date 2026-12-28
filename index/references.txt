@@ -118049,7 +118049,6 @@ CVE-2026-155228 - https://wpscan.com/vulnerability/9b70c5b7-42f7-45eb-bffb-16042
 CVE-2026-155229 - https://wpscan.com/vulnerability/5d8c86f8-753e-49ae-8ec6-e6d523345b05/
 CVE-2026-155234 - https://wpscan.com/vulnerability/fb743148-367b-4153-8e1b-13b38c0f0c3a/
 CVE-2026-155776 - https://wpscan.com/vulnerability/47f4d940-223e-4c17-af7a-aed4de136d9e/
-CVE-2026-160077 - https://github.com/jakop311/research/blob/main/XSS/tfm_XSS.md
 CVE-2026-160134 - https://github.com/simalexan/api-lambda-get-one-dynamodb
 CVE-2026-160136 - https://gist.github.com/raster0x2a/ef1951c777c4a24c571e7fb4b088ed43
 CVE-2026-160141 - https://github.com/zast-ai/vulnerability-reports/blob/main/DoraCMS/brute_force.md

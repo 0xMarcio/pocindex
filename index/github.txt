@@ -31204,8 +31204,6 @@ CVE-2017-10951 - https://github.com/SpiralBL0CK/CVE-2017-10951
 CVE-2025-46279 - https://github.com/SpiralBL0CK/CVE-2025-46279
 CVE-2026-67467 - https://github.com/Dannners/CVE-2026-67467_POC
 CVE-2026-159159 - https://github.com/googlesky/CVE-2026-159159
-CVE-2026-43499 - https://github.com/Jamlee/oppo_r17pro_su
-CVE-2026-98432 - https://github.com/Jamlee/oppo_r17pro_su
 CVE-2026-158826 - https://github.com/jennofrie/cve-2026-158826
 CVE-2026-33704 - https://github.com/duypt02/CVE-2026-33704-PoC
 CVE-2026-35628 - https://github.com/Halimovku/CVE-2026-35628-Demon-Atack
@@ -31392,3 +31390,7 @@ CVE-2026-145930 - https://github.com/hylivibecoder/6.12.96-altlinux-temp-root
 CVE-2025-34073 - https://github.com/Anirudh958/CVE-2025-34073
 CVE-2026-153129 - https://github.com/xaocx-poc/le_grind_v2
 CVE-2026-99730 - https://github.com/xaocx-poc/le_grind_v2
+CVE-2026-143204 - https://github.com/fzsz-mrjiang32/DirtyFrag-NDL-W00
+CVE-2026-27626 - https://github.com/Amoru-Bek/CVE-2026-27626-POC
+CVE-2026-43499 - https://github.com/SafestST/PEAQ-AI-PONT-MT5867-ghostlock-debloat-exploit-kit
+CVE-2026-53362 - https://github.com/AwesomeHyper/CVE-2026-53362
