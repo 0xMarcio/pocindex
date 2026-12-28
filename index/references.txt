@@ -117762,7 +117762,6 @@ CVE-2024-22914 - https://github.com/matthiaskramm/swftools/issues/214
 CVE-2024-22920 - https://github.com/matthiaskramm/swftools/issues/211
 CVE-2024-22956 - https://github.com/matthiaskramm/swftools/issues/208
 CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
-CVE-2025-5206 - https://github.com/be2398/aaa/issues/4
 CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-46495_OpenDJ_RCE_Proof-of-Concept
 CVE-2026-157312 - https://johnjean.io/advisories/proxmox-ve-hypervisor-takeover-from-console/
@@ -118016,7 +118015,6 @@ CVE-2026-159651 - https://www.pruva.dev/reproductions/REPRO-2026-00464
 CVE-2026-159712 - https://github.com/seidnerj/advisories/blob/main/advisories/2026/SA-2026-001-starling-home-hub.md
 CVE-2026-160125 - https://unpkg.com/@inverz/shield@0.4.0/src/detectors/payload.js
 CVE-2026-160131 - https://gist.github.com/VanyaCherneha/66e906dcbfd15e8b9ada615a20f0e583#file-writeup-smenikdov-libreoffice-convert-md
-CVE-2017-8418 - https://github.com/bbatsov/rubocop/issues/4336
 CVE-2018-6594 - https://github.com/dlitz/pycrypto/issues/253
 CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
 CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346

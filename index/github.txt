@@ -31366,3 +31366,5 @@ CVE-2026-25302 - https://github.com/plomens/fold6-toolsfv-unlock
 CVE-2020-13151 - https://github.com/muhammadhendro/CVE-2020-13151-
 CVE-2026-160639 - https://github.com/googlesky/CVE-2026-160639
 CVE-2026-105478 - https://github.com/suce0155/CVE-2026-105478
+CVE-2026-157961 - https://github.com/amidamarush/msi-service2-deputy
+CVE-2026-6102 - https://github.com/amidamarush/msi-service2-deputy
