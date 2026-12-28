@@ -117504,7 +117504,6 @@ CVE-2026-155973 - https://github.com/opaquevector/advisories/blob/main/2026/help
 CVE-2026-155974 - https://github.com/recyvan/cve/issues/1
 CVE-2026-155978 - https://github.com/jac40577-art/EasyAdmin/blob/main/EasyAdmin%20NginxUI%20Configuration%20Read%20Function%20Arbitrary%20File%20Read%20Vulnerability.md
 CVE-2026-155987 - https://github.com/elunez/eladmin/issues/945
-CVE-2017-7571 - https://github.com/ladybirdweb/faveo-helpdesk/issues/446
 CVE-2018-14017 - https://github.com/radare/radare2/issues/10498
 CVE-2019-15701 - https://github.com/BloodHoundAD/BloodHound/issues/267
 CVE-2021-46089 - https://github.com/jeecgboot/jeecg-boot/issues/3331
@@ -117734,7 +117733,6 @@ CVE-2018-1098 - https://github.com/coreos/etcd/issues/9353
 CVE-2018-1099 - https://github.com/coreos/etcd/issues/9353
 CVE-2018-12582 - https://github.com/p8w/akcms/issues/1
 CVE-2018-8810 - https://github.com/radare/radare2/issues/9727
-CVE-2021-32435 - https://github.com/leesavide/abcm2ps/issues/84
 CVE-2021-42196 - https://github.com/matthiaskramm/swftools/issues/172
 CVE-2021-42200 - https://github.com/matthiaskramm/swftools/issues/170
 CVE-2022-21711 - https://github.com/liyansong2018/elfspirit/issues/1
@@ -117895,7 +117893,6 @@ CVE-2026-158974 - https://github.com/corazawaf/coraza/security/advisories/GHSA-5
 CVE-2026-56273 - https://github.com/advisories/GHSA-w6v6-49gh-mc9w
 CVE-2019-6129 - https://github.com/glennrp/libpng/issues/269
 CVE-2022-45208 - https://github.com/jeecgboot/jeecg-boot/issues/4126
-CVE-2024-37568 - https://github.com/lepture/authlib/issues/654
 CVE-2025-6166 - https://github.com/frdel/agent-zero/issues/383
 CVE-2026-105952 - https://wpscan.com/vulnerability/64e059a1-3d06-4466-b826-78b6a96871c3/
 CVE-2026-105954 - https://wpscan.com/vulnerability/ef4081dc-5472-425b-afb5-5e51cef3b2f1/
