@@ -31377,3 +31377,14 @@ CVE-2026-160591 - https://github.com/YuzuSa1t/CVE-2026-160591-vim
 CVE-2019-2215 - https://github.com/diknom/diknom-l01j-root
 CVE-2026-160591 - https://github.com/ashrafzaryouh/CVE-2026-160591
 CVE-2026-160591 - https://github.com/Nullbyte0x/CVE-2026-160591-WSL-PoC
+CVE-2019-2215 - https://github.com/marinkovicPavle/w204-ch007-root
+CVE-2022-31630 - https://github.com/Subpebble/CVE-2022-31630---Proof-of-Concept-Exploit-untuk-PHP-7.4.33
+CVE-2022-31630 - https://github.com/Subpebble/php-exploit_cve-2022-31630
+CVE-2022-38694 - https://github.com/GensOsOfc/oem-unlock
+CVE-2024-42009 - https://github.com/chadzaid/CVE-2024-42009
+CVE-2026-1357 - https://github.com/renadg0/CVE-2026-1357
+CVE-2026-145717 - https://github.com/GoubaLab/BIG-IP-F5-CVE-2026-145717
+CVE-2026-21876 - https://github.com/renadg0/CVE-2026-21876
+CVE-2026-21877 - https://github.com/renadg0/CVE-2026-21877
+CVE-2026-50229 - https://github.com/l2z2c/CVE-2026-50229
+CVE-2026-64865 - https://github.com/TerryHank/newapi-quota-cve-kit
