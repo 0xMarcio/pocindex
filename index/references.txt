@@ -117023,7 +117023,6 @@ CVE-2026-81157 - https://wpscan.com/vulnerability/90be0d70-72d8-49a0-ba03-41c851
 CVE-2026-92884 - https://hackerone.com/reports/3977245
 CVE-2026-94362 - https://wpscan.com/vulnerability/ff4093fc-ccfa-45eb-8787-02089fc66b13/
 CVE-2026-94363 - https://wpscan.com/vulnerability/2fc01ee0-f795-4312-bd5f-19267097ecd0/
-CVE-2018-20452 - https://github.com/evanmiller/libxls/issues/35
 CVE-2022-4051 - https://github.com/itzmehedi/Hostel-searching-project-using-PHP-Mysql/issues/1
 CVE-2026-100284 - https://wiki.exploitee.rs/index.php/Western_Digital_MyCloud#/cgi-bin/snmp_mgr.cgi
 CVE-2026-100285 - https://wiki.exploitee.rs/index.php/Western_Digital_MyCloud#/web/backups/usb_backup.php
@@ -117510,8 +117509,6 @@ CVE-2026-155978 - https://github.com/jac40577-art/EasyAdmin/blob/main/EasyAdmin%
 CVE-2026-155987 - https://github.com/elunez/eladmin/issues/945
 CVE-2017-7571 - https://github.com/ladybirdweb/faveo-helpdesk/issues/446
 CVE-2018-14017 - https://github.com/radare/radare2/issues/10498
-CVE-2018-19661 - https://github.com/erikd/libsndfile/issues/429
-CVE-2018-19662 - https://github.com/erikd/libsndfile/issues/429
 CVE-2019-15701 - https://github.com/BloodHoundAD/BloodHound/issues/267
 CVE-2020-23534 - https://github.com/gopeak/masterlab/issues/254
 CVE-2021-46089 - https://github.com/jeecgboot/jeecg-boot/issues/3331
@@ -117740,7 +117737,6 @@ CVE-2017-16890 - https://github.com/matthiaskramm/swftools/issues/57
 CVE-2018-1098 - https://github.com/coreos/etcd/issues/9353
 CVE-2018-1099 - https://github.com/coreos/etcd/issues/9353
 CVE-2018-12582 - https://github.com/p8w/akcms/issues/1
-CVE-2018-19432 - https://github.com/erikd/libsndfile/issues/427
 CVE-2018-8810 - https://github.com/radare/radare2/issues/9727
 CVE-2021-32435 - https://github.com/leesavide/abcm2ps/issues/84
 CVE-2021-42196 - https://github.com/matthiaskramm/swftools/issues/172
@@ -118009,7 +118005,6 @@ CVE-2026-159712 - https://github.com/seidnerj/advisories/blob/main/advisories/20
 CVE-2026-160125 - https://unpkg.com/@inverz/shield@0.4.0/src/detectors/payload.js
 CVE-2026-160131 - https://gist.github.com/VanyaCherneha/66e906dcbfd15e8b9ada615a20f0e583#file-writeup-smenikdov-libreoffice-convert-md
 CVE-2018-6594 - https://github.com/dlitz/pycrypto/issues/253
-CVE-2023-33660 - https://github.com/emqx/nanomq/issues/1155
 CVE-2024-34250 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/3346
 CVE-2024-57097 - https://github.com/ClassCMS/ClassCMS/issues/5
 CVE-2026-3616 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/1#issue-3972001812
