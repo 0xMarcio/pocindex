@@ -117510,7 +117510,6 @@ CVE-2026-155987 - https://github.com/elunez/eladmin/issues/945
 CVE-2017-7571 - https://github.com/ladybirdweb/faveo-helpdesk/issues/446
 CVE-2018-14017 - https://github.com/radare/radare2/issues/10498
 CVE-2019-15701 - https://github.com/BloodHoundAD/BloodHound/issues/267
-CVE-2020-23534 - https://github.com/gopeak/masterlab/issues/254
 CVE-2021-46089 - https://github.com/jeecgboot/jeecg-boot/issues/3331
 CVE-2023-39662 - https://github.com/jerryjliu/llama_index/issues/7054
 CVE-2023-42278 - https://github.com/dromara/hutool/issues/3289

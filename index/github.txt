@@ -29484,7 +29484,6 @@ CVE-2024-2319 - https://github.com/Yasinnozbek/django-markdownx-cve-2024-2319-po
 CVE-2025-47812 - https://github.com/0xrevers3r/CVE-2025-47812
 CVE-2026-111183 - https://github.com/googlesky/CVE-2026-111183
 CVE-2026-11824 - https://github.com/googlesky/CVE-2026-11824
-CVE-2026-31431 - https://github.com/1m1ssher/copy-fail-python
 CVE-2026-43499 - https://github.com/Ywbjxk/iQOO-Neo3-temp-root
 CVE-2026-43499 - https://github.com/barmxds6ch/ghostlock-pd2156
 CVE-2017-7494 - https://github.com/TarunYenni/Sambacry-exploit-CVE-2017-7494-go
@@ -30587,7 +30586,6 @@ CVE-2026-111497 - https://github.com/basesixtythree/B63-POC-CVE-2026-111497
 CVE-2026-115400 - https://github.com/mansurmavlankulov/CVE-2026-115400
 CVE-2026-115411 - https://github.com/mansurmavlankulov/CVE-2026-115411
 CVE-2026-115717 - https://github.com/mansurmavlankulov/CVE-2026-115717
-CVE-2026-142748 - https://github.com/1m1ssher/NemesIIS-CVE-2026-142748
 CVE-2026-115718 - https://github.com/mansurmavlankulov/CVE-2026-115718
 CVE-2026-116845 - https://github.com/mansurmavlankulov/CVE-2026-116845
 CVE-2026-121729 - https://github.com/mansurmavlankulov/CVE-2026-121729
