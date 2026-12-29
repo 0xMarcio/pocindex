@@ -94784,8 +94784,6 @@ CVE-2025-2120 - https://github.com/geo-chen/Thinkware-Dashcam
 CVE-2025-2121 - https://github.com/geo-chen/Thinkware-Dashcam
 CVE-2025-2122 - https://github.com/geo-chen/Thinkware-Dashcam
 CVE-2025-2130 - https://www.singto.io/pocsforexploits/openxe/openxe-xss-ticket.html
-CVE-2025-2132 - https://github.com/ahieafe/zpp/issues/2
-CVE-2025-2133 - https://github.com/ahieafe/zpp/issues/3
 CVE-2025-21333 - https://www.exploit-db.com/exploits/52436
 CVE-2025-2147 - https://github.com/fubxx/CVE/blob/main/%E7%91%9E%E7%94%B0%E7%8E%B0%E4%BB%A3%E5%86%9C%E5%9C%BA%E6%95%B0%E5%AD%97%E5%8C%96%E7%BB%BC%E5%90%88%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F%E7%9B%AE%E5%BD%95%E9%81%8D%E5%8E%86.md
 CVE-2025-2149 - https://github.com/pytorch/pytorch/issues/147818#issue-2877301660
