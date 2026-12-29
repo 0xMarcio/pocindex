@@ -41096,3 +41096,7 @@ CVE-2026-132051 - https://wpscan.com/vulnerability/d1863f6d-fc0a-4c0a-a794-3a9a5
 CVE-2026-132053 - https://wpscan.com/vulnerability/eb56e3f2-2fda-472c-b60a-4162f33b5b7d/
 CVE-2026-160777 - https://github.com/MSPNightmare/CVEs/tree/main/0-Days/Halo/Halo2Shell
 CVE-2026-87982 - https://wpscan.com/vulnerability/98866c64-79db-46bb-b841-1b3538edd2db/
+CVE-2025-2385 - https://github.com/MiniSweetBeen/src/issues/2
+CVE-2025-5137 - https://github.com/CyberPunk-Infernity/Advisory/issues/2
+CVE-2026-10254 - https://github.com/MICHEY-Ben/cve/issues/2
+CVE-2026-81847 - https://github.com/MAA-AI/MaaMCP/issues/31
