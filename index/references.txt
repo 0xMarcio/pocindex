@@ -109261,8 +109261,6 @@ CVE-2026-32110 - https://github.com/advisories/GHSA-56cv-c5p2-j2wg
 CVE-2026-32136 - https://github.com/advisories/GHSA-5fg6-wrq4-w5gh
 CVE-2026-32230 - https://github.com/advisories/GHSA-c7hf-c5p5-5g6h
 CVE-2026-32231 - https://github.com/advisories/GHSA-46q5-g3j9-wx5c
-CVE-2026-32245 - https://github.com/advisories/GHSA-xg2q-62g2-cvcm
-CVE-2026-32246 - https://github.com/advisories/GHSA-3q28-qjrv-qr39
 CVE-2026-32254 - https://github.com/advisories/GHSA-phqm-jgc3-qf8g
 CVE-2026-32267 - https://github.com/advisories/GHSA-cc7p-2j3x-x7xf
 CVE-2026-32301 - https://github.com/advisories/GHSA-j77h-rr39-c552
@@ -118145,3 +118143,5 @@ CVE-2026-132051 - https://wpscan.com/vulnerability/d1863f6d-fc0a-4c0a-a794-3a9a5
 CVE-2026-132053 - https://wpscan.com/vulnerability/eb56e3f2-2fda-472c-b60a-4162f33b5b7d/
 CVE-2026-160777 - https://github.com/MSPNightmare/CVEs/tree/main/0-Days/Halo/Halo2Shell
 CVE-2026-87982 - https://wpscan.com/vulnerability/98866c64-79db-46bb-b841-1b3538edd2db/
+CVE-2026-161167 - https://github.com/advisories/GHSA-jpf2-wjmq-x6cf
+CVE-2026-161176 - https://github.com/advisories/GHSA-3rhv-q43w-vpjg
