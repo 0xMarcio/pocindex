@@ -31416,3 +31416,4 @@ CVE-2026-125615 - https://github.com/Christbowel/movabletype2shell
 CVE-2026-139968 - https://github.com/Christbowel/movabletype2shell
 CVE-2026-142383 - https://github.com/Christbowel/fortiweb2admin
 CVE-2026-160850 - https://github.com/im0xfay/CVE-2026-160850
+CVE-2026-161581 - https://github.com/xiaobai718-ab/CVE-2026-161581
