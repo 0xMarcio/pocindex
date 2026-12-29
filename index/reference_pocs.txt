@@ -41094,3 +41094,8 @@ CVE-2026-94237 - https://wpscan.com/vulnerability/2f6c67df-4bc5-480a-b322-bedbeb
 CVE-2026-96528 - https://wpscan.com/vulnerability/7e79e5ab-2b8d-4eb6-b6c8-5561e9ea27d1/
 CVE-2026-97214 - https://wpscan.com/vulnerability/6d7f67bd-5687-4026-906a-fe5021f503d4/
 CVE-2026-97215 - https://wpscan.com/vulnerability/7cd8038d-4f82-4258-8c65-2a20ed7cdbfa/
+CVE-2026-132050 - https://wpscan.com/vulnerability/a5b7f4ca-cba5-4079-a7eb-cf9f0cbe9914/
+CVE-2026-132051 - https://wpscan.com/vulnerability/d1863f6d-fc0a-4c0a-a794-3a9a59a981eb/
+CVE-2026-132053 - https://wpscan.com/vulnerability/eb56e3f2-2fda-472c-b60a-4162f33b5b7d/
+CVE-2026-160777 - https://github.com/MSPNightmare/CVEs/tree/main/0-Days/Halo/Halo2Shell
+CVE-2026-87982 - https://wpscan.com/vulnerability/98866c64-79db-46bb-b841-1b3538edd2db/
