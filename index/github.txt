@@ -31413,3 +31413,6 @@ CVE-2025-39964 - https://github.com/daodaoshao/CVE-2025-39964-centos7-escape
 CVE-2026-98260 - https://github.com/Yunxi422/opd2405-MultiRoot
 CVE-2026-99491 - https://github.com/Yunxi422/opd2405-MultiRoot
 CVE-2026-125615 - https://github.com/Christbowel/movabletype2shell
+CVE-2026-139968 - https://github.com/Christbowel/movabletype2shell
+CVE-2026-142383 - https://github.com/Christbowel/fortiweb2admin
+CVE-2026-160850 - https://github.com/im0xfay/CVE-2026-160850
