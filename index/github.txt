@@ -31409,3 +31409,4 @@ CVE-2026-159417 - https://github.com/jennofrie/CVE-2026-159417
 CVE-2026-159420 - https://github.com/jennofrie/CVE-2026-159420
 CVE-2026-159421 - https://github.com/jennofrie/CVE-2026-159421
 CVE-2026-160603 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2025-39964 - https://github.com/daodaoshao/CVE-2025-39964-centos7-escape
