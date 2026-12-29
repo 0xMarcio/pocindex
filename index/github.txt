@@ -31419,3 +31419,4 @@ CVE-2019-8601 - https://github.com/ziad626/My_Exploit_CVE-2019-8601
 CVE-2026-98260 - https://github.com/OswaldBrown/Root-OnePlusAce5Racing-Edition-Using-CVE-2026-98260
 CVE-2026-154827 - https://github.com/CrashizVok/CVE-2026-154827
 CVE-2026-143204 - https://github.com/mingyu0401/CVE-2026-143204-PCLM50
+CVE-2026-82505 - https://github.com/zombieli21/CVE-2026-82505-MediaCMS
