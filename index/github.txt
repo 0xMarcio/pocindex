@@ -31420,3 +31420,4 @@ CVE-2026-98260 - https://github.com/OswaldBrown/Root-OnePlusAce5Racing-Edition-U
 CVE-2026-154827 - https://github.com/CrashizVok/CVE-2026-154827
 CVE-2026-143204 - https://github.com/mingyu0401/CVE-2026-143204-PCLM50
 CVE-2026-82505 - https://github.com/zombieli21/CVE-2026-82505-MediaCMS
+CVE-2026-162129 - https://github.com/yerodin/CVE-2026-162129
