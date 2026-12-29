@@ -31403,3 +31403,5 @@ CVE-2026-84255 - https://github.com/Mushr00w/CVE-2026-84255
 CVE-2026-141323 - https://github.com/Sirbu-Boeti-Eduard/better-auth-cve-2026-141323-poc
 CVE-2026-161211 - https://github.com/googlesky/CVE-2026-161211
 CVE-2026-84255 - https://github.com/dan-codeScript/CVE-2026-84255
+CVE-2026-145930 - https://github.com/K3ysTr0K3R/CVE-2026-145930
+CVE-2026-154827 - https://github.com/Keller-EC/CVE-2026-154827
