@@ -31417,3 +31417,4 @@ CVE-2026-161581 - https://github.com/xiaobai718-ab/CVE-2026-161581
 CVE-2026-161582 - https://github.com/xiaobai718-ab/CVE-2026-161582
 CVE-2026-113929 - https://github.com/dragonkeep/CVE-2026-113929
 CVE-2019-8601 - https://github.com/ziad626/My_Exploit_CVE-2019-8601
+CVE-2026-98260 - https://github.com/OswaldBrown/Root-OnePlusAce5Racing-Edition-Using-CVE-2026-98260
