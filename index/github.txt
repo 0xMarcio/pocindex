@@ -31423,3 +31423,5 @@ CVE-2026-82505 - https://github.com/zombieli21/CVE-2026-82505-MediaCMS
 CVE-2026-162129 - https://github.com/yerodin/CVE-2026-162129
 CVE-2025-43510 - https://github.com/kolbicz/Cyanide-terminus
 CVE-2025-43520 - https://github.com/kolbicz/Cyanide-terminus
+CVE-2019-2215 - https://github.com/KanameRana0222/xperia-xzs-cve-2019-2215-temproot
+CVE-2026-99491 - https://github.com/RXHrxh520/honor-pad-ndlw09-root
