@@ -31222,7 +31222,6 @@ CVE-2025-32463 - https://github.com/DeddCode31251/CVE-2025-32463-Sudo-Chroot-Pri
 CVE-2026-142621 - https://github.com/Christbowel/CVE-2026-142621-POC
 CVE-2026-43499 - https://github.com/466pdx/JEF-Nova7-Exploit
 CVE-2026-82104 - https://github.com/Christbowel/CVE-2026-82104-POC
-CVE-2026-12118 - https://github.com/overflowed7/CVE-2026-12118-PoC
 CVE-2026-155801 - https://github.com/banshpalharsh/emacs-ses-etags-rce-poc
 CVE-2026-155802 - https://github.com/banshpalharsh/emacs-ses-etags-rce-poc
 CVE-2019-11932 - https://github.com/Ahm1t/cve-2019-11932-lab
@@ -31346,7 +31345,6 @@ CVE-2026-144304 - https://github.com/foxxxymiron/appsec-messenger-flask
 CVE-2026-145683 - https://github.com/Dannners/CVE-2026-145683_POC
 CVE-2026-43499 - https://github.com/llllllllqpwo/quest2-v66-ghostlock
 CVE-2026-132519 - https://github.com/0xbadbeeef/Safari-27.2.1-arw
-CVE-2026-25302 - https://github.com/plomens/fold6-toolsfv-unlock
 CVE-2020-13151 - https://github.com/muhammadhendro/CVE-2020-13151-
 CVE-2026-160639 - https://github.com/googlesky/CVE-2026-160639
 CVE-2026-105478 - https://github.com/suce0155/CVE-2026-105478
@@ -31418,3 +31416,4 @@ CVE-2026-160850 - https://github.com/im0xfay/CVE-2026-160850
 CVE-2026-161581 - https://github.com/xiaobai718-ab/CVE-2026-161581
 CVE-2026-161582 - https://github.com/xiaobai718-ab/CVE-2026-161582
 CVE-2026-113929 - https://github.com/dragonkeep/CVE-2026-113929
+CVE-2019-8601 - https://github.com/ziad626/My_Exploit_CVE-2019-8601
