@@ -31409,7 +31409,6 @@ CVE-2026-159417 - https://github.com/jennofrie/CVE-2026-159417
 CVE-2026-159420 - https://github.com/jennofrie/CVE-2026-159420
 CVE-2026-159421 - https://github.com/jennofrie/CVE-2026-159421
 CVE-2026-160603 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
-CVE-2025-39964 - https://github.com/daodaoshao/CVE-2025-39964-centos7-escape
 CVE-2026-98260 - https://github.com/Yunxi422/opd2405-MultiRoot
 CVE-2026-99491 - https://github.com/Yunxi422/opd2405-MultiRoot
 CVE-2026-125615 - https://github.com/Christbowel/movabletype2shell
@@ -31418,3 +31417,4 @@ CVE-2026-142383 - https://github.com/Christbowel/fortiweb2admin
 CVE-2026-160850 - https://github.com/im0xfay/CVE-2026-160850
 CVE-2026-161581 - https://github.com/xiaobai718-ab/CVE-2026-161581
 CVE-2026-161582 - https://github.com/xiaobai718-ab/CVE-2026-161582
+CVE-2026-113929 - https://github.com/dragonkeep/CVE-2026-113929
