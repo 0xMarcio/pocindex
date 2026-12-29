@@ -31410,3 +31410,5 @@ CVE-2026-159420 - https://github.com/jennofrie/CVE-2026-159420
 CVE-2026-159421 - https://github.com/jennofrie/CVE-2026-159421
 CVE-2026-160603 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2025-39964 - https://github.com/daodaoshao/CVE-2025-39964-centos7-escape
+CVE-2026-98260 - https://github.com/Yunxi422/opd2405-MultiRoot
+CVE-2026-99491 - https://github.com/Yunxi422/opd2405-MultiRoot
