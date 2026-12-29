@@ -117134,7 +117134,6 @@ CVE-2017-11682 - https://github.com/s3inlc/hashtopussy/issues/241
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2025-5709 - https://github.com/YanHanQihomework/cve/issues/2
 CVE-2025-8330 - https://github.com/zgqsdx/cve/issues/1
-CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
 CVE-2021-46743 - https://github.com/firebase/php-jwt/issues/351
 CVE-2023-48105 - https://github.com/bytecodealliance/wasm-micro-runtime/issues/2726
@@ -117734,7 +117733,6 @@ CVE-2022-21711 - https://github.com/liyansong2018/elfspirit/issues/1
 CVE-2022-24278 - https://github.com/neocotic/convert-svg/issues/86
 CVE-2023-5015 - https://github.com/Num-Nine/CVE/issues/3
 CVE-2024-5049 - https://github.com/polaris0x1/CVE/issues/2
-CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-46495_OpenDJ_RCE_Proof-of-Concept
 CVE-2026-157312 - https://johnjean.io/advisories/proxmox-ve-hypervisor-takeover-from-console/
 CVE-2026-77229 - https://codeant.ai/security-research/cve-2026-77229-camunda-zeebe-kryo-deserialization
@@ -118061,8 +118059,6 @@ CVE-2026-160204 - https://github.com/piuppi/Proof-of-Concepts/blob/ea4e94fce79d7
 CVE-2026-16040 - https://wpscan.com/vulnerability/3cb05b62-763b-429c-8367-68a43de04f92/
 CVE-2017-5516 - https://github.com/semplon/GeniXCMS/issues/65
 CVE-2022-45207 - https://github.com/jeecgboot/jeecg-boot/issues/4127
-CVE-2024-53473 - https://github.com/nilsonLazarin/WeGIA/issues/791
-CVE-2026-7088 - https://github.com/nidieaaa/test/issues/3
 CVE-2026-160040 - https://hackmd.io/zfjctsCSQTitkiE-TfnskQ
 CVE-2026-160162 - https://github.com/DJWOMS/useful/issues/5
 CVE-2026-160163 - https://github.com/DEENUU1/property-aggregator/issues/3

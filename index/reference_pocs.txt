@@ -40169,7 +40169,6 @@ CVE-2026-150718 - https://github.com/user-attachments/files/34924278/poc_crx_no_
 CVE-2026-150719 - https://github.com/chenfan0/fideo-live-record/issues/86
 CVE-2026-150720 - https://github.com/BlueBubblesApp/bluebubbles-server/issues/858
 CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
-CVE-2026-9383 - https://github.com/nidieaaa/test/issues/11
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
 CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588
 CVE-2026-149827 - https://sourceforge.net/p/djvu/bugs/375/attachment/djvu-iw44-dimension-allocation-dos-poc.zip
@@ -40734,7 +40733,6 @@ CVE-2026-75074 - https://github.com/Caycon/cve-advisories/blob/main/2026/MMGIS/C
 CVE-2026-77230 - https://codeant.ai/security-research/cve-2026-77230-camunda-8-session-deserialization
 CVE-2026-97216 - https://wpscan.com/vulnerability/895d77de-c2df-43c7-92dc-291fdd93449f/
 CVE-2026-97221 - https://wpscan.com/vulnerability/bed8ccde-6bc5-49af-b975-cde948d7a9d8/
-CVE-2026-7087 - https://github.com/nidieaaa/test/issues/2
 CVE-2026-156840 - https://github.com/CXu0630/CVE-2026-46495_OpenDJ_RCE_Proof-of-Concept
 CVE-2026-157312 - https://johnjean.io/advisories/proxmox-ve-hypervisor-takeover-from-console/
 CVE-2026-77229 - https://codeant.ai/security-research/cve-2026-77229-camunda-zeebe-kryo-deserialization
@@ -41012,7 +41010,6 @@ CVE-2026-160203 - https://github.com/drbloop2000/Project-Zomboid-RCE/blob/b1852f
 CVE-2026-160203 - https://github.com/drbloop2000/Project-Zomboid-RCE/blob/b1852f1ce1fb73d79f07591aabdf7873b151e885/README.md
 CVE-2026-160204 - https://github.com/piuppi/Proof-of-Concepts/blob/ea4e94fce79d7c38770a083b3ad749043bf7c993/MuseHub/README.md
 CVE-2026-16040 - https://wpscan.com/vulnerability/3cb05b62-763b-429c-8367-68a43de04f92/
-CVE-2026-7088 - https://github.com/nidieaaa/test/issues/3
 CVE-2026-160040 - https://hackmd.io/zfjctsCSQTitkiE-TfnskQ
 CVE-2026-160162 - https://github.com/DJWOMS/useful/issues/5
 CVE-2026-160163 - https://github.com/DEENUU1/property-aggregator/issues/3
