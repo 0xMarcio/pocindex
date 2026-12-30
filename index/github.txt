@@ -31434,3 +31434,5 @@ CVE-2026-161211 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-136270 - https://github.com/CaptainAI-Labs/CVE-2026-136270
 CVE-2026-136270 - https://github.com/robertlane0/CVE-2026-136270-exploit
 CVE-2026-43499 - https://github.com/xuqianhui1001/P40pro-ghostlock
+CVE-2026-143204 - https://github.com/sofa7320/CVE-2026-143204-for-nova6
+CVE-2026-149139 - https://github.com/hosun-hwang/CVE-2026-149139
