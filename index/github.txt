@@ -31111,7 +31111,6 @@ CVE-2026-8452 - https://github.com/maxprog-svg/CitrixBleedCVE-2026-8452-2025-577
 CVE-2026-138046 - https://github.com/Xeyalm/CVE-2026-138046
 CVE-2026-43499 - https://github.com/67yttuyt/CVE-2026-43499-OCE-AN50-TempRoot
 CVE-2022-22965 - https://github.com/jonathan-k05/CVE-2022-22965
-CVE-2017-9248 - https://github.com/flagsheikhemporium/mharcf
 CVE-2020-1472 - https://github.com/Extenedi/ZeroLogon-PoC-DC-Pwn
 CVE-2022-0847 - https://github.com/unisocsu/deeppipe
 CVE-2024-31317 - https://github.com/MrFruitDude/portal-wireless-adb
@@ -31426,3 +31425,5 @@ CVE-2025-43520 - https://github.com/kolbicz/Cyanide-terminus
 CVE-2019-2215 - https://github.com/KanameRana0222/xperia-xzs-cve-2019-2215-temproot
 CVE-2026-99491 - https://github.com/RXHrxh520/honor-pad-ndlw09-root
 CVE-2026-43499 - https://github.com/donturimon/GhostLock-CVE-2026-43499-Mate-40-Pro-NOH-NX9
+CVE-2026-136270 - https://github.com/ul0gic/glibc-cve-2026-136270
+CVE-2026-157840 - https://github.com/re4/ConfusedTCP-CVE-2026-157840-POC
