@@ -41179,3 +41179,4 @@ CVE-2026-56108 - https://h00die-gr3y.github.io/research/cve-2026-56108/
 CVE-2026-56110 - https://h00die-gr3y.github.io/research/cve-2026-56110/
 CVE-2026-58117 - https://h00die-gr3y.github.io/research/cve-2026-58117/
 CVE-2026-89018 - https://signal11.io/advisories/skyline-dataminer-orchestrator-remote-code-execution/
+CVE-2026-162129 - https://gist.github.com/yerodin/ce99cc7a235ff86a94b0c57bbaf475ea

@@ -118145,7 +118145,6 @@ CVE-2017-8418 - https://github.com/bbatsov/rubocop/issues/4336
 CVE-2018-14015 - https://github.com/radare/radare2/issues/10465
 CVE-2018-18919 - https://github.com/JaxsonWang/WP-Editor.md/issues/275
 CVE-2019-11770 - https://github.com/eclipse/buildship/issues/855
-CVE-2020-22312 - https://github.com/wlx65003/HZNUOJ/issues/17
 CVE-2021-39553 - https://github.com/matthiaskramm/swftools/issues/103
 CVE-2021-39558 - https://github.com/matthiaskramm/swftools/issues/106
 CVE-2021-39563 - https://github.com/matthiaskramm/swftools/issues/115
@@ -118277,3 +118276,4 @@ CVE-2026-162180 - https://github.com/advisories/GHSA-9hp4-wvx6-pwcw
 CVE-2026-162188 - https://github.com/advisories/GHSA-49pp-h3pg-v763
 CVE-2026-162207 - https://github.com/advisories/GHSA-p9q2-3w37-w9wr
 CVE-2026-73246 - https://github.com/advisories/GHSA-m65f-q5gj-hg46
+CVE-2026-162129 - https://gist.github.com/yerodin/ce99cc7a235ff86a94b0c57bbaf475ea
