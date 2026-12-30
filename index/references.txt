@@ -118051,7 +118051,6 @@ CVE-2026-160203 - https://github.com/drbloop2000/Project-Zomboid-RCE/blob/b1852f
 CVE-2026-160203 - https://github.com/drbloop2000/Project-Zomboid-RCE/blob/b1852f1ce1fb73d79f07591aabdf7873b151e885/README.md
 CVE-2026-160204 - https://github.com/piuppi/Proof-of-Concepts/blob/ea4e94fce79d7c38770a083b3ad749043bf7c993/MuseHub/README.md
 CVE-2026-16040 - https://wpscan.com/vulnerability/3cb05b62-763b-429c-8367-68a43de04f92/
-CVE-2017-5516 - https://github.com/semplon/GeniXCMS/issues/65
 CVE-2022-45207 - https://github.com/jeecgboot/jeecg-boot/issues/4127
 CVE-2026-160040 - https://hackmd.io/zfjctsCSQTitkiE-TfnskQ
 CVE-2026-160162 - https://github.com/DJWOMS/useful/issues/5
