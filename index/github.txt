@@ -31448,3 +31448,5 @@ CVE-2025-43520 - https://github.com/jbjfnb666/Cyanide-terminus-plugins
 CVE-2026-136270 - https://github.com/sweetpotatohack/CVE-2026-136270
 CVE-2026-137688 - https://github.com/afdulfauzan/cve-2026-137688-poc
 CVE-2026-20305 - https://github.com/mister-utka/CVE-2026-20305-PoC-Reverse-Shell
+CVE-2026-136270 - https://github.com/ashrafzaryouh/CVE-2026-136270
+CVE-2026-99235 - https://github.com/jejhssy/xiaomi13-fuxi-515-root
