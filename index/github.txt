@@ -31466,3 +31466,8 @@ CVE-2026-160661 - https://github.com/superslop/CVE-2026-160661
 CVE-2026-160662 - https://github.com/superslop/CVE-2026-160662
 CVE-2026-161175 - https://github.com/superslop/CVE-2026-161175
 CVE-2026-162442 - https://github.com/MohamedXploit/CVE-2026-162442
+CVE-2019-2215 - https://github.com/KanameRana0222/xperia-xzs-oneclick-temproot-apk
+CVE-2021-22204 - https://github.com/Exript/CVE-2021-22204-Exiftool-Privesc
+CVE-2026-142748 - https://github.com/HackingLZ/nemesiis-poc
+CVE-2026-43499 - https://github.com/nanguaxian-mooncake/GhostLock
+CVE-2026-64638 - https://github.com/MR-LeonardoGomes/XSS2Shell-CVE-2026-64638
