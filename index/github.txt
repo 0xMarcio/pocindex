@@ -31466,3 +31466,6 @@ CVE-2026-142748 - https://github.com/HackingLZ/nemesiis-poc
 CVE-2026-43499 - https://github.com/nanguaxian-mooncake/GhostLock
 CVE-2026-64638 - https://github.com/MR-LeonardoGomes/XSS2Shell-CVE-2026-64638
 CVE-2026-159389 - https://github.com/im0xfay/CVE-2026-159389
+CVE-2025-5548 - https://github.com/saulftw/stack-bof-freefloat-cve-2025-5548
+CVE-2026-142748 - https://github.com/Globules/CVE-2026-142748-NemesIIS
+CVE-2026-99491 - https://github.com/nsy1637964915-collab/iQOO12Pro-17.3.11.8-CVE-2026-99491-symbols

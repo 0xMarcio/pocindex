@@ -40168,7 +40168,6 @@ CVE-2026-150710 - https://github.com/user-attachments/files/35117267/attachments
 CVE-2026-150718 - https://github.com/user-attachments/files/34924278/poc_crx_no_stsc.zip
 CVE-2026-150719 - https://github.com/chenfan0/fideo-live-record/issues/86
 CVE-2026-150720 - https://github.com/BlueBubblesApp/bluebubbles-server/issues/858
-CVE-2025-0561 - https://github.com/yunhai666/cve/issues/1
 CVE-2026-151114 - https://github.com/Usama-Hanif131/CVE-2026-151114
 CVE-2026-4623 - https://github.com/DefaultFuction/Jeson-Customer-Relationship-Management-System/issues/2#issue-4045330588
 CVE-2026-149827 - https://sourceforge.net/p/djvu/bugs/375/attachment/djvu-iw44-dimension-allocation-dos-poc.zip
