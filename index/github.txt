@@ -26735,7 +26735,6 @@ CVE-2026-50229 - https://github.com/qsuv/CVE-2026-50229
 CVE-2026-92262 - https://github.com/SeanDishman/mariadb-cve-2026-92262
 CVE-2026-104736 - https://github.com/murrez/CVE-2026-104736
 CVE-2025-3248 - https://github.com/cpwjdgh/CVE-2025-3248-CTF-Lab
-CVE-2026-97941 - https://github.com/ylh440104/InfinityCore-Android-CVE-2026-97941
 CVE-2025-55182 - https://github.com/0xRAM-bit/CVE-2025-55182
 CVE-2026-64560 - https://github.com/Feng1586/CVE-2026-64560-public
 CVE-2025-21298 - https://github.com/mohamedbrek/LetsDefend-SOC-Labs
@@ -27454,10 +27453,6 @@ CVE-2026-109618 - https://github.com/struttonpigeon/phppoc
 CVE-2026-109619 - https://github.com/struttonpigeon/phppoc
 CVE-2026-111497 - https://github.com/GlobularOne/HTTP2Shell-PoC
 CVE-2026-86426 - https://github.com/Guila95/CVE-2026-86426
-CVE-2026-80775 - https://github.com/ylh440104/InfinityCore-Android-CVE-2026-80775
-CVE-2026-89754 - https://github.com/ylh440104/InfinityCore-Android-CVE-2026-89754
-CVE-2026-98256 - https://github.com/ylh440104/InfinityCore-Android-CVE-2026-98256
-CVE-2026-98385 - https://github.com/ylh440104/InfinityCore-Android-CVE-2026-98385
 CVE-2026-115560 - https://github.com/al4n4n/CVE-2026-115560
 CVE-2026-99999 - https://github.com/unixreaper/CVE-2026-99999-Research
 CVE-2026-21627 - https://github.com/SAIM28826/CVE-2026-21627
@@ -30968,7 +30963,6 @@ CVE-2024-3400 - https://github.com/hackingyseguridad/webaudit/tree/ca7b87b991d4d
 CVE-2026-111497 - https://github.com/and910805/cve-repro-2026
 CVE-2026-134814 - https://github.com/and910805/cve-repro-2026
 CVE-2026-143204 - https://github.com/AwesomeHyper/CVE-2026-143204
-CVE-2026-143466 - https://github.com/ylh440104/UAR-Android-CVE-2026-143466/tree/97af9199d0e3ac47e5a1d3682289cb1970917900
 CVE-2019-19783 - https://github.com/3453-315h/CVE-2019-19783
 CVE-2021-41773 - https://github.com/Th3D4rkst4r/CVE-2021-41773
 CVE-2026-109619 - https://github.com/NyxCatOno/php2shell-619-poc
@@ -31471,3 +31465,4 @@ CVE-2021-22204 - https://github.com/Exript/CVE-2021-22204-Exiftool-Privesc
 CVE-2026-142748 - https://github.com/HackingLZ/nemesiis-poc
 CVE-2026-43499 - https://github.com/nanguaxian-mooncake/GhostLock
 CVE-2026-64638 - https://github.com/MR-LeonardoGomes/XSS2Shell-CVE-2026-64638
+CVE-2026-159389 - https://github.com/im0xfay/CVE-2026-159389
