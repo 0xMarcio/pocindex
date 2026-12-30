@@ -31427,3 +31427,7 @@ CVE-2026-99491 - https://github.com/RXHrxh520/honor-pad-ndlw09-root
 CVE-2026-43499 - https://github.com/donturimon/GhostLock-CVE-2026-43499-Mate-40-Pro-NOH-NX9
 CVE-2026-136270 - https://github.com/ul0gic/glibc-cve-2026-136270
 CVE-2026-157840 - https://github.com/re4/ConfusedTCP-CVE-2026-157840-POC
+CVE-2026-114938 - https://github.com/SharpIceX/CVE-2026-114938
+CVE-2026-139968 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-158536 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-161211 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
