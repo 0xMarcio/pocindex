@@ -31469,3 +31469,4 @@ CVE-2026-159389 - https://github.com/im0xfay/CVE-2026-159389
 CVE-2025-5548 - https://github.com/saulftw/stack-bof-freefloat-cve-2025-5548
 CVE-2026-142748 - https://github.com/Globules/CVE-2026-142748-NemesIIS
 CVE-2026-99491 - https://github.com/nsy1637964915-collab/iQOO12Pro-17.3.11.8-CVE-2026-99491-symbols
+CVE-2026-136270 - https://github.com/ylh440104/CVE-2026-136270
