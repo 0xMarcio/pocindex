@@ -31472,3 +31472,7 @@ CVE-2026-99491 - https://github.com/nsy1637964915-collab/iQOO12Pro-17.3.11.8-CVE
 CVE-2026-136270 - https://github.com/ylh440104/CVE-2026-136270
 CVE-2026-136270 - https://github.com/Faton6/CVE-2026-136270
 CVE-2026-98276 - https://github.com/Jamman101213/Cranberry-Quest-3-Root
+CVE-2026-136270 - https://github.com/oz9un/CVE-2026-136270
+CVE-2026-162436 - https://github.com/superslop/CVE-2026-162436
+CVE-2026-162538 - https://github.com/superslop/CVE-2026-162538
+CVE-2026-162579 - https://github.com/superslop/CVE-2026-162579
