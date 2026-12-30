@@ -31480,3 +31480,7 @@ CVE-2025-5419 - https://github.com/himazawa/CVE-2025-5419
 CVE-2026-136270 - https://github.com/0xSalik/glibchit
 CVE-2026-157637 - https://github.com/tsalulsatou/AtzmaitKizuna
 CVE-2026-154967 - https://github.com/Nxploited/CVE-2026-154967
+CVE-2023-22809 - https://github.com/K3ysTr0K3R/CVE-2023-22809
+CVE-2026-136270 - https://github.com/AshGreen1/CVE-2026-136270-POC
+CVE-2026-162745 - https://github.com/Andoreatta/CVE-2026-162745-froala-iframe-javascript-url-bypass
+CVE-2026-162746 - https://github.com/Andoreatta/CVE-2026-162746-froala-5.6.1-encoded-colon-bypass
