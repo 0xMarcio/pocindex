@@ -31425,3 +31425,4 @@ CVE-2025-43510 - https://github.com/kolbicz/Cyanide-terminus
 CVE-2025-43520 - https://github.com/kolbicz/Cyanide-terminus
 CVE-2019-2215 - https://github.com/KanameRana0222/xperia-xzs-cve-2019-2215-temproot
 CVE-2026-99491 - https://github.com/RXHrxh520/honor-pad-ndlw09-root
+CVE-2026-43499 - https://github.com/donturimon/GhostLock-CVE-2026-43499-Mate-40-Pro-NOH-NX9
