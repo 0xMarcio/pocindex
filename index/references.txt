@@ -117945,7 +117945,6 @@ CVE-2020-21496 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2021-39594 - https://github.com/matthiaskramm/swftools/issues/142
 CVE-2021-41729 - https://github.com/meiko-S/BaiCloud-cms/issues/3
 CVE-2022-36579 - https://github.com/wellcms/wellcms/issues/11
-CVE-2022-44096 - https://github.com/upasvi/CVE-/issues/1
 CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
 CVE-2025-10321 - https://github.com/ZZ2266/.github.io/tree/main/WAVLINK/WL-WN578W2/live_online.shtml
 CVE-2025-10322 - https://github.com/ZZ2266/.github.io/tree/main/WAVLINK/WL-WN578W2/sysinit.html
@@ -118147,7 +118146,6 @@ CVE-2018-14015 - https://github.com/radare/radare2/issues/10465
 CVE-2018-18919 - https://github.com/JaxsonWang/WP-Editor.md/issues/275
 CVE-2019-11770 - https://github.com/eclipse/buildship/issues/855
 CVE-2020-22312 - https://github.com/wlx65003/HZNUOJ/issues/17
-CVE-2021-26812 - https://github.com/udima-university/moodle-mod_jitsi/issues/67
 CVE-2021-39553 - https://github.com/matthiaskramm/swftools/issues/103
 CVE-2021-39558 - https://github.com/matthiaskramm/swftools/issues/106
 CVE-2021-39563 - https://github.com/matthiaskramm/swftools/issues/115
