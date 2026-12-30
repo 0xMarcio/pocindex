@@ -117944,7 +117944,6 @@ CVE-2020-21495 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2020-21496 - https://github.com/wanghaiwei/xiuno-docker/issues/5
 CVE-2021-39594 - https://github.com/matthiaskramm/swftools/issues/142
 CVE-2021-41729 - https://github.com/meiko-S/BaiCloud-cms/issues/3
-CVE-2022-25104 - https://github.com/ttimot24/HorizontCMS/issues/43
 CVE-2022-36579 - https://github.com/wellcms/wellcms/issues/11
 CVE-2022-44096 - https://github.com/upasvi/CVE-/issues/1
 CVE-2023-6772 - https://github.com/Num-Nine/CVE/issues/8
