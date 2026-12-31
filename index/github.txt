@@ -27013,7 +27013,6 @@ CVE-2023-4966 - https://github.com/mathanprakash-Project/VulnBastion
 CVE-2024-32868 - https://github.com/taiwoonileowo16-creator/CVE-2024-32868-Assignment-1
 CVE-2024-37309 - https://github.com/bilusss/tls-vuln-poc
 CVE-2024-38077 - https://github.com/TheLearningHubOrg/learn-crewai
-CVE-2024-51567 - https://github.com/tajulasri/cyberpanel-poc
 CVE-2024-9264 - https://github.com/dragonhackOS/satan
 CVE-2025-64702 - https://github.com/HORKimhab/CVE-2025-64702-more
 CVE-2026-109618 - https://github.com/suleymanpetek/shadowphp
@@ -31491,3 +31490,5 @@ CVE-2026-162003 - https://github.com/superslop/CVE-2026-162003
 CVE-2026-43499 - https://github.com/KippCodes/s10-ghostlock
 CVE-2026-18963 - https://github.com/Boybelajar/CVE-2026-18963_-_consentchain
 CVE-2026-1337 - https://github.com/L11UM/CVE-2026-1337
+CVE-2025-5781 - https://github.com/iamrajkumar1995/cve-2025-5781_FreePBX
+CVE-2026-43499 - https://github.com/GnuTLam/samsung-galaxy-s25fe-root-CVE-2026-43499-ghostlock
