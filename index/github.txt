@@ -31509,3 +31509,10 @@ CVE-2024-37084 - https://github.com/lynaere/CVE-2024-37084
 CVE-2025-49132 - https://github.com/jesusgavancho/CVE-2025-49132-PHP-PEAR
 CVE-2026-143466 - https://github.com/gsymasd/UAR-Android-CVE-2026-143466
 CVE-2026-97941 - https://github.com/imeiplus/InfinityCore-Android-CVE-2026-97941
+CVE-2026-114015 - https://github.com/lofivo/cve-2026-114015
+CVE-2026-132825 - https://github.com/david-botelho-mariano/CVE-2026-132825
+CVE-2026-161715 - https://github.com/FuckYourAndroid/CVE-2026-161715
+CVE-2026-163456 - https://github.com/zapstiko/CVE-2026-163456
+CVE-2026-163458 - https://github.com/zapstiko/CVE-2026-163458
+CVE-2026-163459 - https://github.com/zapstiko/CVE-2026-163459
+CVE-2026-98260 - https://github.com/hatsuraide/questlab-console
