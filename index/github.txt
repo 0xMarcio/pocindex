@@ -19859,7 +19859,6 @@ CVE-2026-43499 - https://github.com/fusiondrive/CVE-2026-43499-S24U
 CVE-2026-43499 - https://github.com/fusiondrive/CVE-2026-43499-ZFOLD4
 CVE-2026-43499 - https://github.com/gagaltotal/CVE-2026-43499-PoC-Scanner
 CVE-2026-43499 - https://github.com/gitchw/ghostlock-cve-2026-43499
-CVE-2026-43499 - https://github.com/hackyangwen-lgtm/rmg-s9180-fzg1
 CVE-2026-43499 - https://github.com/hdoublearp/Root-My-Galaxy-Payloads
 CVE-2026-43499 - https://github.com/inforcqb/CVE-2026-43499-pja110
 CVE-2026-43499 - https://github.com/jason5545/ghostlock-myron-tw
