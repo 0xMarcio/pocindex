@@ -21174,7 +21174,6 @@ CVE-2023-2235 - https://github.com/ChristopherPatrickKuntz/bifrost-infrastructur
 CVE-2023-22496 - https://github.com/jstjep00/CVE-2023-22496-PoC
 CVE-2023-22515 - https://github.com/DataDog/security-labs-pocs
 CVE-2023-22515 - https://github.com/chengbochuan3/CVE-Confluence
-CVE-2023-22515 - https://github.com/dkq-k/cve-2023-22515-1
 CVE-2023-22515 - https://github.com/getdrive/PoC
 CVE-2023-22515 - https://github.com/s1d6point7bugcrowd/CVE-2023-22515-check
 CVE-2023-22515 - https://github.com/s1incere/CVE-2023-22515
@@ -31502,3 +31501,7 @@ CVE-2026-53361 - https://github.com/cardkejm/HesRoot
 CVE-2026-98260 - https://github.com/JJJJCG/sm-f7410-temp-root
 CVE-2026-136270 - https://github.com/Baba01hacker666/CVE-2026-136270
 CVE-2026-162896 - https://github.com/sbani/CVE-2026-162896-PoC
+CVE-2017-6548 - https://github.com/Igor-Pupk0/CVE-2017-6548
+CVE-2026-162808 - https://github.com/superslop/CVE-2026-162808
+CVE-2026-162819 - https://github.com/superslop/CVE-2026-162819
+CVE-2026-143204 - https://github.com/zhaojianzhong23/s25u-uar-root
