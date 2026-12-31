@@ -31490,3 +31490,4 @@ CVE-2026-161950 - https://github.com/superslop/CVE-2026-161950
 CVE-2026-162003 - https://github.com/superslop/CVE-2026-162003
 CVE-2026-43499 - https://github.com/KippCodes/s10-ghostlock
 CVE-2026-18963 - https://github.com/Boybelajar/CVE-2026-18963_-_consentchain
+CVE-2026-1337 - https://github.com/L11UM/CVE-2026-1337
