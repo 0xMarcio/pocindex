@@ -118275,3 +118275,4 @@ CVE-2026-162207 - https://github.com/advisories/GHSA-p9q2-3w37-w9wr
 CVE-2026-73246 - https://github.com/advisories/GHSA-m65f-q5gj-hg46
 CVE-2026-162129 - https://gist.github.com/yerodin/ce99cc7a235ff86a94b0c57bbaf475ea
 CVE-2026-162122 - https://github.com/Axelioc/CVE/blob/main/SUCHAI/suchai-fsw/obc_system/obc_system.md
+CVE-2026-162745 - https://serial.experiments.network/security/froala-iframe-javascript-url-bypass/

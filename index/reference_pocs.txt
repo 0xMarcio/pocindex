@@ -41180,3 +41180,4 @@ CVE-2026-58117 - https://h00die-gr3y.github.io/research/cve-2026-58117/
 CVE-2026-89018 - https://signal11.io/advisories/skyline-dataminer-orchestrator-remote-code-execution/
 CVE-2026-162129 - https://gist.github.com/yerodin/ce99cc7a235ff86a94b0c57bbaf475ea
 CVE-2026-162122 - https://github.com/Axelioc/CVE/blob/main/SUCHAI/suchai-fsw/obc_system/obc_system.md
+CVE-2026-162745 - https://serial.experiments.network/security/froala-iframe-javascript-url-bypass/
