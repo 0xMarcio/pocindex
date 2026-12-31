@@ -29375,23 +29375,15 @@ CVE-2026-85046 - https://github.com/CaptainAI-Labs/Chrome-Chain-87491-85046-7895
 CVE-2026-87491 - https://github.com/CaptainAI-Labs/Chrome-Chain-87491-85046-78952-WIN
 CVE-2026-133968 - https://github.com/evenomn/CVE-2026-133968
 CVE-2026-135690 - https://github.com/heilig-682/CVE-2026-135690
-CVE-2020-35749 - https://github.com/M4xSec/Wordpress-CVE-2020-35749
-CVE-2022-24112 - https://github.com/M4xSec/Apache-APISIX-CVE-2022-24112
-CVE-2025-55182 - https://github.com/M4xSec/CVE-2025-55182-React2Shell-RCE-Shell
 CVE-2026-109618 - https://github.com/franckferman/CVE-2026-109618
 CVE-2026-109619 - https://github.com/franckferman/CVE-2026-109619
-CVE-2026-18963 - https://github.com/M4xSec/My-Exploits
 CVE-2026-20182 - https://github.com/portbuster1337/CVE-2026-20182
 CVE-2026-24061 - https://github.com/franckferman/CVE-2026-24061
 CVE-2026-27771 - https://github.com/portbuster1337/CVE-2026-27771
-CVE-2026-31431 - https://github.com/M4xSec/CVE-2026-31431-RCE-Exploit
 CVE-2026-33137 - https://github.com/portbuster1337/CVE-2026-33137
 CVE-2026-33712 - https://github.com/portbuster1337/CVE-2026-33712
-CVE-2026-39816 - https://github.com/M4xSec/My-Exploits
 CVE-2026-46376 - https://github.com/portbuster1337/CVE-2026-46376
-CVE-2026-5006 - https://github.com/M4xSec/My-Exploits
 CVE-2026-52806 - https://github.com/portbuster1337/CVE-2026-52806
-CVE-2026-7474 - https://github.com/M4xSec/My-Exploits
 CVE-2014-6287 - https://github.com/wizardy0ga/THM-Steel_Mountain-CVE-2014-6287
 CVE-2018-16763 - https://github.com/wizardy0ga/THM-Vulnerability_Capstone-CVE-2018-16763
 CVE-2019-16098 - https://github.com/Fl0sec/RTCore64-CVE-2019-16098
@@ -31414,7 +31406,6 @@ CVE-2025-43510 - https://github.com/kolbicz/Cyanide-terminus
 CVE-2025-43520 - https://github.com/kolbicz/Cyanide-terminus
 CVE-2019-2215 - https://github.com/KanameRana0222/xperia-xzs-cve-2019-2215-temproot
 CVE-2026-99491 - https://github.com/RXHrxh520/honor-pad-ndlw09-root
-CVE-2026-43499 - https://github.com/donturimon/GhostLock-CVE-2026-43499-Mate-40-Pro-NOH-NX9
 CVE-2026-136270 - https://github.com/ul0gic/glibc-cve-2026-136270
 CVE-2026-157840 - https://github.com/re4/ConfusedTCP-CVE-2026-157840-POC
 CVE-2026-114938 - https://github.com/SharpIceX/CVE-2026-114938
@@ -31515,3 +31506,4 @@ CVE-2026-163456 - https://github.com/zapstiko/CVE-2026-163456
 CVE-2026-163458 - https://github.com/zapstiko/CVE-2026-163458
 CVE-2026-163459 - https://github.com/zapstiko/CVE-2026-163459
 CVE-2026-98260 - https://github.com/hatsuraide/questlab-console
+CVE-2026-43499 - https://github.com/Sasni/s25-ayb4-temproot
