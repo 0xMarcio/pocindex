@@ -31492,3 +31492,8 @@ CVE-2026-18963 - https://github.com/Boybelajar/CVE-2026-18963_-_consentchain
 CVE-2026-1337 - https://github.com/L11UM/CVE-2026-1337
 CVE-2025-5781 - https://github.com/iamrajkumar1995/cve-2025-5781_FreePBX
 CVE-2026-43499 - https://github.com/GnuTLam/samsung-galaxy-s25fe-root-CVE-2026-43499-ghostlock
+CVE-2025-43510 - https://github.com/Ryyym3333/cyanide-rym
+CVE-2025-43520 - https://github.com/Ryyym3333/cyanide-rym
+CVE-2026-149118 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-162121 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-162122 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol

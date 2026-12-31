@@ -69738,7 +69738,6 @@ CVE-2023-4862 - https://wpscan.com/vulnerability/81821bf5-69e1-4005-b3eb-d541490
 CVE-2023-4863 - https://blog.isosceles.com/the-webp-0day/
 CVE-2023-4863 - https://bugzilla.suse.com/show_bug.cgi?id=1215231
 CVE-2023-4863 - https://news.ycombinator.com/item?id=37478403
-CVE-2023-4863 - https://stackdiary.com/critical-vulnerability-in-webp-codec-cve-2023-4863/
 CVE-2023-4864 - https://skypoc.wordpress.com/2023/09/05/sourcecodester-take-note-app-v1-0-has-multiple-vulnerabilities/
 CVE-2023-4865 - https://skypoc.wordpress.com/2023/09/05/sourcecodester-take-note-app-v1-0-has-multiple-vulnerabilities/
 CVE-2023-4865 - https://vuldb.com/?id.239350
@@ -118275,3 +118274,4 @@ CVE-2026-162188 - https://github.com/advisories/GHSA-49pp-h3pg-v763
 CVE-2026-162207 - https://github.com/advisories/GHSA-p9q2-3w37-w9wr
 CVE-2026-73246 - https://github.com/advisories/GHSA-m65f-q5gj-hg46
 CVE-2026-162129 - https://gist.github.com/yerodin/ce99cc7a235ff86a94b0c57bbaf475ea
+CVE-2026-162122 - https://github.com/Axelioc/CVE/blob/main/SUCHAI/suchai-fsw/obc_system/obc_system.md
