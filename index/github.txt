@@ -20708,7 +20708,6 @@ CVE-2026-19598 - https://github.com/HackfutSecRoot/multi_exploit_wp/blob/main/mu
 CVE-2026-19632 - https://github.com/HackfutSecRoot/multi_exploit_wp/blob/main/multi_exploit.py
 CVE-2026-8206 - https://github.com/HackfutSecRoot/multi_exploit_wp/blob/main/multi_exploit.py
 CVE-2025-10161 - https://github.com/feritozner/My_CVE_Records
-CVE-2025-12345 - https://github.com/Youngstown2600/SwitchGhost
 CVE-2025-14343 - https://github.com/feritozner/My_CVE_Records
 CVE-2025-24813 - https://github.com/leonzhao7/jvuln-platform
 CVE-2025-24813 - https://github.com/s1lentf00thold/ZoneMinder-v1.29.0
@@ -31497,3 +31496,6 @@ CVE-2025-43520 - https://github.com/Ryyym3333/cyanide-rym
 CVE-2026-149118 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-162121 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-162122 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2025-43510 - https://github.com/wuyoubiao2010-source/wybcy
+CVE-2025-43520 - https://github.com/wuyoubiao2010-source/wybcy
+CVE-2026-20253 - https://github.com/itstarsec/CVE-2026-20253
