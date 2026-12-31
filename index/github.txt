@@ -31500,3 +31500,5 @@ CVE-2025-43520 - https://github.com/wuyoubiao2010-source/wybcy
 CVE-2026-20253 - https://github.com/itstarsec/CVE-2026-20253
 CVE-2026-53361 - https://github.com/cardkejm/HesRoot
 CVE-2026-98260 - https://github.com/JJJJCG/sm-f7410-temp-root
+CVE-2026-136270 - https://github.com/Baba01hacker666/CVE-2026-136270
+CVE-2026-162896 - https://github.com/sbani/CVE-2026-162896-PoC
