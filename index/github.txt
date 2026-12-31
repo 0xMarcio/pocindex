@@ -25919,7 +25919,6 @@ CVE-2026-48519 - https://github.com/lukehebe/IBM-Langflow-CVE-2026-48519-poc
 CVE-2026-87902 - https://github.com/ressl/cve-2026-87902-poc
 CVE-2026-23921 - https://github.com/qucklecrabik/CVE-2026-23921
 CVE-2026-87902 - https://github.com/abraxas/CVE-2026-87902
-CVE-2026-87902 - https://github.com/vulpecuna/CVE-2026-87902
 CVE-2026-17089 - https://github.com/pwnVader/CVE-2026-17089-PoC-pwnVader
 CVE-2026-87902 - https://github.com/pwnVader/CVE-2026-87902-PoC-pwnVader
 CVE-2026-87915 - https://github.com/pwnVader/CVE-2026-87915-PoC-pwnVader
@@ -31269,8 +31268,6 @@ CVE-2026-43284 - https://github.com/fzsz-mrjiang32/DirtyFrag-NDL-W00
 CVE-2015-3636 - https://github.com/rastral-null/sc8830-ixion-p140-mainline
 CVE-2025-32023 - https://github.com/Ssss4562/redis-strike
 CVE-2026-35628 - https://github.com/GaelzinLucky/CVE-2026-35628-Demon-Atack
-CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC
-CVE-2026-143147 - https://github.com/tsalulsatou/CVE-2026-143147-PoC-SMAP-OFF-1
 CVE-2026-143466 - https://github.com/NanalyCollins/cve-2026-143466-sukisu-nova
 CVE-2026-157312 - https://github.com/momika233/CVE-2026-157312
 CVE-2016-5195 - https://github.com/Snat87-M/sm-t210-dirtycow-root
