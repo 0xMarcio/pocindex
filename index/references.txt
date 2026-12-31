@@ -118348,3 +118348,14 @@ CVE-2026-59712 - https://vokecyber.com/research/leantime-jsonrpc-editown-account
 CVE-2026-81752 - https://codeant.ai/security-research/cve-2026-81752
 CVE-2026-82030 - https://gist.github.com/mtholmquist/d1d92cf9a8de21fc960b0e0d3ed35e76
 CVE-2026-82031 - https://github.com/aaronamran/CVE-Disclosures/tree/main/CVE-2026/CVE-2026-82031
+CVE-2026-162208 - https://github.com/advisories/GHSA-69rp-mmxg-f33g
+CVE-2026-162209 - https://github.com/advisories/GHSA-x3pc-7mcg-p4r2
+CVE-2026-162211 - https://github.com/advisories/GHSA-49wm-jrhm-7jr8
+CVE-2026-162249 - https://github.com/advisories/GHSA-2mvf-44v5-7m6v
+CVE-2026-162250 - https://github.com/advisories/GHSA-8862-65x6-997w
+CVE-2026-162251 - https://github.com/advisories/GHSA-25qv-j4h4-x525
+CVE-2026-162268 - https://github.com/advisories/GHSA-w4g8-mp59-hhc3
+CVE-2026-162274 - https://github.com/advisories/GHSA-c2rc-mfgr-7g6v
+CVE-2026-162277 - https://github.com/advisories/GHSA-hp5p-9wvv-f553
+CVE-2026-162278 - https://github.com/advisories/GHSA-2xrw-5p2q-h55j
+CVE-2026-162296 - https://github.com/advisories/GHSA-g5gj-723m-2f9x
