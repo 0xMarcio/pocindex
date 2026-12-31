@@ -14447,7 +14447,6 @@ CVE-2023-5360 - https://github.com/MataKucing-OFC/NemesisTools
 CVE-2023-5360 - https://github.com/nastar-id/CVE-2023-5360
 CVE-2023-5360 - https://github.com/phankz/Worpress-CVE-2023-5360
 CVE-2023-5360 - https://github.com/Pushkarup/CVE-2023-5360
-CVE-2023-5360 - https://github.com/sagsooz/CVE-2023-5360
 CVE-2023-5360 - https://github.com/X3RX3SSec/CVE-2023-5360
 CVE-2023-5412 - https://github.com/RandomRobbieBF/CVE-2023-5412
 CVE-2023-5521 - https://github.com/Ylarod/CVE-2023-5521
@@ -17435,7 +17434,6 @@ CVE-2025-29927 - https://github.com/rgvillanueva28/vulnbox-easy-CVE-2025-29927
 CVE-2025-29927 - https://github.com/ricsirigu/CVE-2025-29927
 CVE-2025-29927 - https://github.com/RoyCampos/CVE-2025-29927
 CVE-2025-29927 - https://github.com/rubbxalc/CVE-2025-29927
-CVE-2025-29927 - https://github.com/sagsooz/CVE-2025-29927
 CVE-2025-29927 - https://github.com/sdrtba/CVE-2025-29927
 CVE-2025-29927 - https://github.com/serhalp/test-cve-2025-29927
 CVE-2025-29927 - https://github.com/sn1p3rt3s7/NextJS_CVE-2025-29927
@@ -20258,7 +20256,6 @@ CVE-2026-56129 - https://github.com/valium007/qiomem
 CVE-2026-56139 - https://github.com/oscerd/CVE-2026-56139
 CVE-2026-5615 - https://github.com/sahmsec/CVE-2026-5615
 CVE-2026-56164 - https://github.com/sam00/POC-CVE-2026-56164-exploit
-CVE-2026-56290 - https://github.com/sagsooz/PageBuilderCK-CVE-2026-56290-Exploit
 CVE-2026-56291 - https://github.com/rimbadirgantara/CVE-2026-56291.yaml
 CVE-2026-56291 - https://github.com/shinthink/CVE-2026-56291
 CVE-2026-5682 - https://github.com/honestcorrupt/meesho-android-improper-encryption-cve-2026-5682
@@ -31507,3 +31504,5 @@ CVE-2026-163458 - https://github.com/zapstiko/CVE-2026-163458
 CVE-2026-163459 - https://github.com/zapstiko/CVE-2026-163459
 CVE-2026-98260 - https://github.com/hatsuraide/questlab-console
 CVE-2026-43499 - https://github.com/Sasni/s25-ayb4-temproot
+CVE-2026-49451 - https://github.com/BrunoCoelho-dev/CVE-2026-49451-Microsoft-OpenAPI-Research
+CVE-2026-151070 - https://github.com/voidfnc/cve-2026-151070-poc
