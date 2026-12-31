@@ -31488,3 +31488,4 @@ CVE-2026-115422 - https://github.com/piratemoo/389-Directory-Server-CVE-2026-115
 CVE-2026-136270 - https://github.com/0xVyper/CVE-2026-136270-PoC
 CVE-2026-161950 - https://github.com/superslop/CVE-2026-161950
 CVE-2026-162003 - https://github.com/superslop/CVE-2026-162003
+CVE-2026-132825 - https://github.com/david-botelho-mariano/CVE-2026-132825
