@@ -31521,3 +31521,4 @@ CVE-2026-143466 - https://github.com/AshValkan/RootMySam
 CVE-2026-99491 - https://github.com/AshValkan/RootMySam
 CVE-2027-21409 - https://github.com/ashrafzaryouh/CVE-2027-21409
 CVE-2026-60004 - https://github.com/bongaDB/cve-breakdown
+CVE-2026-143152 - https://github.com/meeeeeeeeeeeeeeepo/cve-2026-143152-arm64-lab
