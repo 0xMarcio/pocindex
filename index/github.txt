@@ -19771,7 +19771,6 @@ CVE-2026-42945 - https://github.com/ChamsBouzaiene/ai-vuln-rediscovery-nginx-cve
 CVE-2026-42945 - https://github.com/F2u0a0d3/CVE-2026-42945-nginx-rift-poc
 CVE-2026-42945 - https://github.com/RedCrazyGhost/CVE-2026-42945
 CVE-2026-42945 - https://github.com/Renison-Gohel/CVE-2026-42945-NGINX-Rift
-CVE-2026-42945 - https://github.com/aratane/CVE-2026-42945
 CVE-2026-42945 - https://github.com/cipherspy/CVE-2026-42945-POC
 CVE-2026-42945 - https://github.com/forxiucn/nginx-cve-2026-42945-poc
 CVE-2026-42945 - https://github.com/hulina9900-boop/DIY-CVE-2026-42945-POC
@@ -31525,3 +31524,4 @@ CVE-2026-143152 - https://github.com/meeeeeeeeeeeeeeepo/cve-2026-143152-arm64-la
 CVE-2026-142748 - https://github.com/5p1r1tu5/CVE-2026-142748
 CVE-2026-142748 - https://github.com/5p1r1tu5/CVE-2026-142748-PoC
 CVE-2026-145705 - https://github.com/5p1r1tu5/CVE-2026-145705-PoC
+CVE-2026-34990 - https://github.com/5p1r1tu5/CVE-2026-34990-PoC
