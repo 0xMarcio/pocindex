@@ -19136,7 +19136,6 @@ CVE-2026-31431 - https://github.com/KhaosFarbauti/CVE-2026-31431
 CVE-2026-31431 - https://github.com/Lyutoon/CopyFail-Experiment
 CVE-2026-31431 - https://github.com/MartinPham/copy-fail-CVE-2026-31431-php
 CVE-2026-31431 - https://github.com/Maxime288/CVE-2026-31431-Copy-Fail-R-pertoire-de-Pr-vention
-CVE-2026-31431 - https://github.com/MetaspIoit/CVE-2026-31431
 CVE-2026-31431 - https://github.com/MohamedKarrab/Copy-Fail-CVE-2026-31431
 CVE-2026-31431 - https://github.com/Morton-Li/copy-fail-CVE-2026-31431
 CVE-2026-31431 - https://github.com/Mr-bv/Copy-fail-CVE-2026-31431-Exploit-in-C
