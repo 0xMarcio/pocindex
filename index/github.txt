@@ -31509,3 +31509,6 @@ CVE-2026-21155 - https://github.com/TouseefX/Bunnyloader-t815
 CVE-2026-160777 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
 CVE-2026-163604 - https://github.com/0xNanzaa25/CVE_2026_163604
 CVE-2026-43499 - https://github.com/ccss0101/ghostlock-pecm30-f21
+CVE-2026-163740 - https://github.com/superslop/CVE-2026-163740
+CVE-2026-8452 - https://github.com/ashrafzaryouh/CVE-2026-8452
+CVE-2026-9198 - https://github.com/ashrafzaryouh/CVE-2026-9198
