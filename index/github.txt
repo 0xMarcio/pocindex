@@ -30785,10 +30785,8 @@ CVE-2026-142748 - https://github.com/Mydxx/NemesIIS-Sentinel
 CVE-2026-145693 - https://github.com/Fland0ru/CVE-2026-145693-Exploit
 CVE-2026-145930 - https://github.com/sweetpotatohack/CVE-2026-145930
 CVE-2026-147577 - https://github.com/Fland0ru/CVE-2026-147577-Exploit
-CVE-2026-43284 - https://github.com/itselinachan/time-my-galaxy
 CVE-2026-57124 - https://github.com/Ghost-Bx1/amasty-exploits
 CVE-2026-62891 - https://github.com/Ghost-Bx1/amasty-exploits
-CVE-2026-98260 - https://github.com/itselinachan/time-my-galaxy
 CVE-2025-24799 - https://github.com/Ryuk0x01/GLPI-10.0.17-To-RCE
 CVE-2026-109618 - https://github.com/sweetpotatohack/CVE-2026-109618
 CVE-2026-109619 - https://github.com/sweetpotatohack/CVE-2026-109619
@@ -31354,7 +31352,6 @@ CVE-2026-21876 - https://github.com/renadg0/CVE-2026-21876
 CVE-2026-21877 - https://github.com/renadg0/CVE-2026-21877
 CVE-2026-50229 - https://github.com/l2z2c/CVE-2026-50229
 CVE-2026-64865 - https://github.com/TerryHank/newapi-quota-cve-kit
-CVE-2026-145930 - https://github.com/hylivibecoder/6.12.96-altlinux-temp-root
 CVE-2025-34073 - https://github.com/Anirudh958/CVE-2025-34073
 CVE-2026-143204 - https://github.com/fzsz-mrjiang32/DirtyFrag-NDL-W00
 CVE-2026-27626 - https://github.com/Amoru-Bek/CVE-2026-27626-POC
@@ -31511,3 +31508,4 @@ CVE-2026-160591 - https://github.com/daemoncibsec/CVE-2026-160591
 CVE-2026-162177 - https://github.com/roit-wolf/CVE
 CVE-2026-21155 - https://github.com/TouseefX/Bunnyloader-t815
 CVE-2026-160777 - https://github.com/kerk1/Zurriyetsiz_Exploit_Kontrol
+CVE-2026-163604 - https://github.com/0xNanzaa25/CVE_2026_163604
