@@ -31525,3 +31525,5 @@ CVE-2026-34990 - https://github.com/5p1r1tu5/CVE-2026-34990-PoC
 CVE-2026-163990 - https://github.com/kaaangumus/litespeed-stderr-root
 CVE-2026-49176 - https://github.com/RMPOfficial/WalletServiceLPE
 CVE-2026-163905 - https://github.com/superslop/CVE-2026-163905
+CVE-2026-160013 - https://github.com/1xPwn/CVE-2026-160013
+CVE-2026-161273 - https://github.com/wioui/arangodb-CVE-2026-161273-exploit-provefinch
