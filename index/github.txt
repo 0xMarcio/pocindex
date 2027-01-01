@@ -31505,3 +31505,5 @@ CVE-2026-151070 - https://github.com/voidfnc/cve-2026-151070-poc
 CVE-2026-132519 - https://github.com/neonmodder123/Safari-27.2.1-arw
 CVE-2026-162448 - https://github.com/Nexxus67/cve-2026-162448
 CVE-2026-145930 - https://github.com/lengyue520/MotoRoot
+CVE-2026-109880 - https://github.com/synapes620/CVE-2026-109880
+CVE-2026-162826 - https://github.com/superslop/CVE-2026-162826
