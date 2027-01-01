@@ -2132,7 +2132,6 @@ CVE-2017-1000170 - https://github.com/Nickguitar/Jquery-File-Tree-1.6.6-Path-Tra
 CVE-2017-1000219 - https://github.com/ossf-cve-benchmark/CVE-2017-1000219
 CVE-2017-1000250 - https://github.com/olav-st/CVE-2017-1000250-PoC
 CVE-2017-1000251 - https://github.com/ArmisSecurity/blueborne
-CVE-2017-1000251 - https://github.com/chouaibhm/Bleuborn-POC-overflow
 CVE-2017-1000251 - https://github.com/hayzamjs/Blueborne-CVE-2017-1000251
 CVE-2017-1000251 - https://github.com/istanescu/CVE-2017-1000251_Exploit
 CVE-2017-1000251 - https://github.com/Lexus89/blueborne
@@ -31525,3 +31524,4 @@ CVE-2026-145705 - https://github.com/5p1r1tu5/CVE-2026-145705-PoC
 CVE-2026-34990 - https://github.com/5p1r1tu5/CVE-2026-34990-PoC
 CVE-2026-163990 - https://github.com/kaaangumus/litespeed-stderr-root
 CVE-2026-49176 - https://github.com/RMPOfficial/WalletServiceLPE
+CVE-2026-163905 - https://github.com/superslop/CVE-2026-163905
