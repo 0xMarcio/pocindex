@@ -117365,7 +117365,6 @@ CVE-2026-154852 - https://github.com/Kembolle/Advisory/blob/main/advisory_geo_zo
 CVE-2026-154853 - https://github.com/Kembolle/Advisory/blob/main/advisory_backup_path_traversal_EN.md
 CVE-2026-154854 - https://github.com/andersongonzaga/Advisory/blob/main/security_advisory_modified_shop_3_3_0.md
 CVE-2026-154855 - https://github.com/modified-shop/modified-shop/security/advisories/GHSA-vmxc-8499-wfqh
-CVE-2026-154856 - https://github.com/DBTxx/Sec-Advisories/blob/main/Modified-Shop/Stored-XSS/ADVISORY.md
 CVE-2026-154860 - https://gist.github.com/king1998hw/0c2b3d92bd7ee889190b920ea0a69a38
 CVE-2026-154861 - https://gist.github.com/king1998hw/adb93fee2e969fcc61af3e6c2e073415
 CVE-2026-154862 - https://gist.github.com/k4z01/1699d99319c77c951f91a039cbe47089
