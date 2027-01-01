@@ -41854,7 +41854,6 @@ CVE-2019-19958 - https://github.com/mz-automation/libiec61850/issues/198
 CVE-2019-19965 - https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f70267f379b5e5e11bdc5d72a56bf17e5feed01f
 CVE-2019-19966 - https://cdn.kernel.org/pub/linux/kernel/v5.x/ChangeLog-5.1.6
 CVE-2019-19966 - https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=dea37a97265588da604c6ba80160a287b72c7bfd
-CVE-2019-19967 - https://github.com/filipi86/ConnectBoxDOCSIS-3.0
 CVE-2019-19979 - https://www.wordfence.com/blog/2019/11/high-severity-vulnerability-patched-in-wp-maintenance-plugin/
 CVE-2019-19985 - http://packetstormsecurity.com/files/158563/WordPress-Email-Subscribers-And-Newsletters-4.2.2-File-Disclosure.html
 CVE-2019-19986 - https://www.telecomitalia.com/tit/it/innovazione/cybersecurity/red-team.html
