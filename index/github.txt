@@ -31516,3 +31516,4 @@ CVE-2026-160414 - https://github.com/KOGA-AR/CVE-2026-160414
 CVE-2020-1938 - https://github.com/younestasra/CVE-2020-1938
 CVE-2026-132519 - https://github.com/TRACEBOX-Group/Safari-27.2.1-arw
 CVE-2026-87902 - https://github.com/rafaelchriss/CVE-2026-87902
+CVE-2026-98499 - https://github.com/Mich1993it/cph2551-temporary-root
