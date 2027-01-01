@@ -31512,3 +31512,4 @@ CVE-2026-43499 - https://github.com/ccss0101/ghostlock-pecm30-f21
 CVE-2026-163740 - https://github.com/superslop/CVE-2026-163740
 CVE-2026-8452 - https://github.com/ashrafzaryouh/CVE-2026-8452
 CVE-2026-9198 - https://github.com/ashrafzaryouh/CVE-2026-9198
+CVE-2026-160414 - https://github.com/KOGA-AR/CVE-2026-160414
