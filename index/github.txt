@@ -31504,3 +31504,4 @@ CVE-2026-43499 - https://github.com/Sasni/s25-ayb4-temproot
 CVE-2026-49451 - https://github.com/BrunoCoelho-dev/CVE-2026-49451-Microsoft-OpenAPI-Research
 CVE-2026-151070 - https://github.com/voidfnc/cve-2026-151070-poc
 CVE-2026-132519 - https://github.com/neonmodder123/Safari-27.2.1-arw
+CVE-2026-162448 - https://github.com/Nexxus67/cve-2026-162448
