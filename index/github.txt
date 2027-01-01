@@ -31318,7 +31318,6 @@ CVE-2026-160567 - https://github.com/googlesky/CVE-2026-160567
 CVE-2026-144304 - https://github.com/foxxxymiron/appsec-messenger-flask
 CVE-2026-145683 - https://github.com/Dannners/CVE-2026-145683_POC
 CVE-2026-43499 - https://github.com/llllllllqpwo/quest2-v66-ghostlock
-CVE-2026-132519 - https://github.com/0xbadbeeef/Safari-27.2.1-arw
 CVE-2020-13151 - https://github.com/muhammadhendro/CVE-2020-13151-
 CVE-2026-160639 - https://github.com/googlesky/CVE-2026-160639
 CVE-2026-105478 - https://github.com/suce0155/CVE-2026-105478
@@ -31505,3 +31504,4 @@ CVE-2026-49451 - https://github.com/BrunoCoelho-dev/CVE-2026-49451-Microsoft-Ope
 CVE-2026-151070 - https://github.com/voidfnc/cve-2026-151070-poc
 CVE-2026-132519 - https://github.com/neonmodder123/Safari-27.2.1-arw
 CVE-2026-162448 - https://github.com/Nexxus67/cve-2026-162448
+CVE-2026-145930 - https://github.com/lengyue520/MotoRoot
