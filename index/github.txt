@@ -519,7 +519,6 @@ CVE-2013-0236 - https://github.com/bogdanovist2061/Project-7---WordPress-Pentest
 CVE-2013-0269 - https://github.com/heroku/heroku-CVE-2013-0269
 CVE-2013-0303 - https://github.com/CiscoCXSecurity/ownCloud_RCE_CVE-2013-0303
 CVE-2013-0333 - https://github.com/heroku/heroku-CVE-2013-0333
-CVE-2013-0422 - https://github.com/binkeys/k8tools
 CVE-2013-0422 - https://github.com/cc8700619/K8
 CVE-2013-0422 - https://github.com/GrapeFruitWolfs/hei
 CVE-2013-0422 - https://github.com/loadbxh/K8tools
@@ -3602,7 +3601,6 @@ CVE-2018-2628 - https://github.com/0xMJ/CVE-2018-2628
 CVE-2018-2628 - https://github.com/9uest/CVE-2018-2628
 CVE-2018-2628 - https://github.com/aedoo/CVE-2018-2628-MultiThreading
 CVE-2018-2628 - https://github.com/BabyTeam1024/cve-2018-2628
-CVE-2018-2628 - https://github.com/binkeys/k8tools
 CVE-2018-2628 - https://github.com/cc8700619/K8
 CVE-2018-2628 - https://github.com/forlin/CVE-2018-2628
 CVE-2018-2628 - https://github.com/GrapeFruitWolfs/hei
@@ -31525,3 +31523,5 @@ CVE-2026-142748 - https://github.com/5p1r1tu5/CVE-2026-142748
 CVE-2026-142748 - https://github.com/5p1r1tu5/CVE-2026-142748-PoC
 CVE-2026-145705 - https://github.com/5p1r1tu5/CVE-2026-145705-PoC
 CVE-2026-34990 - https://github.com/5p1r1tu5/CVE-2026-34990-PoC
+CVE-2026-163990 - https://github.com/kaaangumus/litespeed-stderr-root
+CVE-2026-49176 - https://github.com/RMPOfficial/WalletServiceLPE
