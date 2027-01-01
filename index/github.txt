@@ -31523,3 +31523,5 @@ CVE-2027-21409 - https://github.com/ashrafzaryouh/CVE-2027-21409
 CVE-2026-60004 - https://github.com/bongaDB/cve-breakdown
 CVE-2026-143152 - https://github.com/meeeeeeeeeeeeeeepo/cve-2026-143152-arm64-lab
 CVE-2026-142748 - https://github.com/5p1r1tu5/CVE-2026-142748
+CVE-2026-142748 - https://github.com/5p1r1tu5/CVE-2026-142748-PoC
+CVE-2026-145705 - https://github.com/5p1r1tu5/CVE-2026-145705-PoC
