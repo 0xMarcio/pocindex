@@ -33200,7 +33200,6 @@ CVE-2018-1000510 - https://advisories.dxw.com/advisories/wp-image-zoom-dos/
 CVE-2018-1000511 - https://advisories.dxw.com/advisories/wp-ulike-delete-rows/
 CVE-2018-1000512 - https://advisories.dxw.com/advisories/xss-in-tooltipy/
 CVE-2018-1000519 - https://github.com/aio-libs/aiohttp-session/issues/272
-CVE-2018-1000520 - https://github.com/ARMmbed/mbedtls/issues/1561
 CVE-2018-1000524 - https://github.com/fatcerberus/minisphere/commit/252c1ca184cb38e1acb917aa0e451c5f08519996
 CVE-2018-1000524 - https://github.com/fatcerberus/minisphere/pull/268
 CVE-2018-1000529 - https://github.com/martinfrancois/CVE-2018-1000529
@@ -44040,7 +44039,6 @@ CVE-2020-10567 - https://github.com/trippo/ResponsiveFilemanager/issues/600
 CVE-2020-10568 - https://medium.com/%40arall/sitepress-multilingual-cms-wplugin-wpml-4-3-7-b-2-9c9486c13577
 CVE-2020-10568 - https://medium.com/@arall/sitepress-multilingual-cms-wplugin-wpml-4-3-7-b-2-9c9486c13577
 CVE-2020-10569 - http://packetstormsecurity.com/files/157314/Sysaid-20.1.11-b26-Remote-Command-Execution.html
-CVE-2020-10570 - https://github.com/VijayT007/Vulnerability-Database/blob/master/Telegram:CVE-2020-10570
 CVE-2020-10580 - https://cwe.mitre.org/data/definitions/77.html
 CVE-2020-10591 - https://github.com/walmartlabs/concord/issues/22
 CVE-2020-10596 - http://packetstormsecurity.com/files/157908/OpenCart-3.0.3.2-Cross-Site-Scripting.html
@@ -44514,7 +44512,6 @@ CVE-2020-12443 - https://github.com/mclab-hbrs/BBB-POC
 CVE-2020-12446 - https://github.com/active-labs/Advisories/blob/master/2020/ACTIVE-2020-003.md
 CVE-2020-12460 - https://github.com/trusteddomainproject/OpenDMARC/issues/64
 CVE-2020-12464 - https://cdn.kernel.org/pub/linux/kernel/v5.x/ChangeLog-5.6.8
-CVE-2020-12474 - https://github.com/VijayT007/Vulnerability-Database/blob/master/Telegram:CVE-2020-12474
 CVE-2020-12480 - https://www.playframework.com/security/vulnerability
 CVE-2020-12494 - https://cert.vde.com/en-us/advisories/vde-2020-019
 CVE-2020-12495 - https://cert.vde.com/en-us/advisories/vde-2020-021
@@ -45616,7 +45613,6 @@ CVE-2020-17381 - https://github.com/OffensiveOceloot/advisories/blob/main/CVE-20
 CVE-2020-17381 - https://github.com/an0ry/advisories/blob/main/CVE-2020-17381.md
 CVE-2020-17382 - http://packetstormsecurity.com/files/159315/MSI-Ambient-Link-Driver-1.0.0.8-Privilege-Escalation.html
 CVE-2020-17382 - https://www.coresecurity.com/core-labs/advisories/msi-ambient-link-multiple-vulnerabilities
-CVE-2020-17448 - https://github.com/VijayT007/Vulnerability-Database/blob/master/Telegram-CVE-2020-17448
 CVE-2020-17449 - https://sec-consult.com/en/blog/advisories/multiple-cross-site-scripting-xss-vulnerabilities-in-php-fusion-cms/
 CVE-2020-1745 - https://www.tenable.com/blog/cve-2020-1938-ghostcat-apache-tomcat-ajp-file-readinclusion-vulnerability-cnvd-2020-10487
 CVE-2020-17450 - https://sec-consult.com/en/blog/advisories/multiple-cross-site-scripting-xss-vulnerabilities-in-php-fusion-cms/
@@ -105728,7 +105724,6 @@ CVE-2024-53614 - https://geochen.medium.com/cve-2024-53614-61b48c3b45d6
 CVE-2024-53617 - https://github.com/ii5mai1/CVE-2024-53617
 CVE-2024-53623 - https://github.com/Crane-c/CVE_Request/blob/main/TP-Link/C7v5/TPLink_ARCHERC7v5_unauthorized_access_vulnerability_first.md
 CVE-2024-5363 - https://vuldb.com/?id.266275
-CVE-2024-53636 - https://github.com/VvV1per/Vulnerability-Research-CVEs/tree/main/CVE-2024-53636
 CVE-2024-5365 - https://vuldb.com/?id.266277
 CVE-2024-5370 - https://vuldb.com/?id.266282
 CVE-2024-5372 - https://vuldb.com/?id.266284
@@ -115917,13 +115912,6 @@ CVE-2026-126754 - https://blog.voorivex.team/two-cpanel-zero-day-vulnerabilities
 CVE-2026-126755 - https://www.pruva.dev/reproductions/REPRO-2026-00355
 CVE-2026-126757 - https://mcniyfj5bw9b.feishu.cn/docx/IZ43dY0wzoDtnUxGgy7cQ6xcnFh
 CVE-2026-126758 - https://mcniyfj5bw9b.feishu.cn/docx/LsJldjpjXomkb4xTJ6CcWzdFnvd
-CVE-2026-126766 - https://gist.github.com/neelkotnis/e11fb4f70d8ec850fa601566b95472a4
-CVE-2026-126767 - https://gist.github.com/neelkotnis/548bfde3e45bc3793f3f26e1f9a43efe
-CVE-2026-126768 - https://gist.github.com/neelkotnis/4676fe10859d84900025cf52188dae46
-CVE-2026-126769 - https://gist.github.com/neelkotnis/493d542098b328570f821dc152146732
-CVE-2026-126770 - https://gist.github.com/neelkotnis/3c4a44d71e8f08747fbac13b2be87427
-CVE-2026-126771 - https://gist.github.com/neelkotnis/ddf75e2cb7192180e6c9618d27d1e99b
-CVE-2026-126772 - https://gist.github.com/neelkotnis/5a5c810e16a3f242f336198b32213629
 CVE-2026-126795 - https://github.com/ToolJet/ToolJet/security/advisories/GHSA-rrx6-r9rr-g396
 CVE-2026-126994 - https://github.com/user-attachments/files/33599402/poc.zip
 CVE-2026-126995 - https://github.com/user-attachments/files/33599742/poc.zip
@@ -115936,15 +115924,6 @@ CVE-2026-127021 - https://wpscan.com/vulnerability/ad5a0f9f-714c-4bf3-9f98-fc962
 CVE-2026-127024 - https://wpscan.com/vulnerability/b5f717e6-730f-439f-b223-222ef44a85e4/
 CVE-2026-127026 - https://wpscan.com/vulnerability/89c1bf4a-3f94-4405-804e-cf1142d132a8/
 CVE-2026-127048 - https://wpscan.com/vulnerability/b88c5a75-56ab-4722-8994-bbd6d97d2844/
-CVE-2026-127073 - https://gist.github.com/neelkotnis/7bc715e190e5be2c2fc5be15c4035ce7
-CVE-2026-127074 - https://gist.github.com/neelkotnis/58e88fa3decf9e0145bf28a4b61a394a
-CVE-2026-127075 - https://gist.github.com/neelkotnis/ce44dc92c964b43008eb714343e4de82
-CVE-2026-127076 - https://gist.github.com/neelkotnis/2c7f64bebb810f565223b6916551df36
-CVE-2026-127077 - https://gist.github.com/neelkotnis/e6ba937a2ea3f06fc0a79bd6193e4574
-CVE-2026-127078 - https://gist.github.com/neelkotnis/26f637bfda3513ab255d8f8e46bcf8d1
-CVE-2026-127079 - https://gist.github.com/neelkotnis/c3c9d02c324a73937ca4db81f223435e
-CVE-2026-127080 - https://gist.github.com/neelkotnis/b8c1cf47f829c28086fe78d8187eb938
-CVE-2026-127081 - https://gist.github.com/neelkotnis/0f4aaf3d9ab99950c7f643546fd7d713
 CVE-2026-127203 - https://gist.github.com/mtholmquist/9b9683104fc3b5d78a488c06a6674e5c
 CVE-2026-127206 - https://hackmd.io/@buiih/S1pRnCeCfl
 CVE-2026-127207 - https://hackmd.io/@buiih/HJ39N1-0Mx

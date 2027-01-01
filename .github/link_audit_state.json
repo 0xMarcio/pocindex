@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-29T11:58:04.557538+00:00",
-  "cursor": "2714925725/cms-bug",
-  "recovery_cursor": "https://hackmd.io/@haind-pwn/ytnef-decompressrtf-oob-read",
-  "reference_cursor": "https://gist.github.com/P0cas/5aa55f62781364a750ac4a4d47f319fa#file-cve-2021-45802-md",
-  "repository_recovery_cursor": "theendofabbys/cve-2026-48907"
+  "checked": "2027-01-01T11:54:14.451498+00:00",
+  "cursor": "blindma1den/cve-2025-47812",
+  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/TOTOLINK/A3600R/setWiFiAclAddConfig.md",
+  "reference_cursor": "https://github.com/ZZCTD/CVE/issues/6",
+  "repository_recovery_cursor": "jonathan1010/cve-2026-85714"
 }
