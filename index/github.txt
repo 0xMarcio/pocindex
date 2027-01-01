@@ -31508,3 +31508,4 @@ CVE-2026-145930 - https://github.com/lengyue520/MotoRoot
 CVE-2026-109880 - https://github.com/synapes620/CVE-2026-109880
 CVE-2026-162826 - https://github.com/superslop/CVE-2026-162826
 CVE-2026-160591 - https://github.com/daemoncibsec/CVE-2026-160591
+CVE-2026-162177 - https://github.com/roit-wolf/CVE
