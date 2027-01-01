@@ -31513,3 +31513,6 @@ CVE-2026-163740 - https://github.com/superslop/CVE-2026-163740
 CVE-2026-8452 - https://github.com/ashrafzaryouh/CVE-2026-8452
 CVE-2026-9198 - https://github.com/ashrafzaryouh/CVE-2026-9198
 CVE-2026-160414 - https://github.com/KOGA-AR/CVE-2026-160414
+CVE-2020-1938 - https://github.com/younestasra/CVE-2020-1938
+CVE-2026-132519 - https://github.com/TRACEBOX-Group/Safari-27.2.1-arw
+CVE-2026-87902 - https://github.com/rafaelchriss/CVE-2026-87902
