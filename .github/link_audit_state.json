@@ -1,7 +1,7 @@
 {
-  "checked": "2027-01-01T11:54:14.451498+00:00",
-  "cursor": "blindma1den/cve-2025-47812",
-  "recovery_cursor": "https://github.com/abcdefg-png/iot-vulnerable/blob/main/TOTOLINK/A3600R/setWiFiAclAddConfig.md",
-  "reference_cursor": "https://github.com/ZZCTD/CVE/issues/6",
-  "repository_recovery_cursor": "jonathan1010/cve-2026-85714"
+  "checked": "2027-01-02T10:53:51.853379+00:00",
+  "cursor": "dnobori/dn_eolpatch_261210_buag84_nemesiis_guard_win2008_to_win2025",
+  "recovery_cursor": "https://github.com/slims/slims8_akasia/issues/48",
+  "reference_cursor": "https://github.com/huverse/submit/issues/1",
+  "repository_recovery_cursor": "havbay/cve-2025-47812-poc"
 }
