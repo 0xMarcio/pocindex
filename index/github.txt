@@ -30907,7 +30907,6 @@ CVE-2026-109618 - https://github.com/and910805/cve-repro-2026
 CVE-2026-114938 - https://github.com/and910805/cve-repro-2026
 CVE-2026-126187 - https://github.com/and910805/cve-repro-2026
 CVE-2026-127507 - https://github.com/l3tchupkt/Oracle24Shell-CVE-2026-127507
-CVE-2026-98260 - https://github.com/malachinum/SamTimerPrime
 CVE-2026-145930 - https://github.com/BusyBox13/CVE-2026-145930
 CVE-2026-148969 - https://github.com/wawdaneshankar/CVE-2026-148969
 CVE-2026-44573 - https://github.com/CrashizVok/CVE-2026-44573
@@ -31529,3 +31528,5 @@ CVE-2026-161273 - https://github.com/wioui/arangodb-CVE-2026-161273-exploit-prov
 CVE-2026-145930 - https://github.com/mx0341/Dirty2Adb
 CVE-2026-43284 - https://github.com/mx0341/Dirty2Adb
 CVE-2026-43499 - https://github.com/buptczq/dizi-unlock
+CVE-2026-146217 - https://github.com/FuckYourAndroid/CVE-2026-146217
+CVE-2026-163803 - https://github.com/YongSheng109/CVE-2026-163803
