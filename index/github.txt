@@ -22581,7 +22581,6 @@ CVE-2025-47445 - https://github.com/inverterad/CVE-2025-47445-PoC
 CVE-2025-47811 - https://github.com/popyue/CVE-2025-47812
 CVE-2025-47812 - https://github.com/0xS4N4TG/CVE-2025-47812
 CVE-2025-47812 - https://github.com/0xjuarez/CVE-2025-47812
-CVE-2025-47812 - https://github.com/H3XploR/Exploit_CVE-2025-47812
 CVE-2025-47812 - https://github.com/Majdae/CVE-2025-47812-Research
 CVE-2025-47812 - https://github.com/d3vn0mi/CVE-2025-471812-POC
 CVE-2025-47812 - https://github.com/dkstar11q/Blackash-CVE-2025-47812
