@@ -31537,3 +31537,4 @@ CVE-2026-143204 - https://github.com/asd75399/HAN-Root-Magic5
 CVE-2026-97935 - https://github.com/asd75399/HAN-Root-Magic5
 CVE-2026-98260 - https://github.com/asd75399/HAN-Root-Magic5
 CVE-2026-99491 - https://github.com/asd75399/HAN-Root-Magic5
+CVE-2026-43499 - https://github.com/void0x14/ghostlock-redmi9t-lime
