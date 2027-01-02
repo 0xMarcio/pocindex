@@ -3764,7 +3764,6 @@ CVE-2018-4415 - https://github.com/T1V0h/CVE-2018-4415
 CVE-2018-4416 - https://github.com/erupmi/CVE-2018-4416
 CVE-2018-4416 - https://github.com/erupmi/CVE-2018-4416-exploit
 CVE-2018-4431 - https://github.com/ktiOSz/PoC_iOS12
-CVE-2018-4441 - https://github.com/CloudFTL/6.20
 CVE-2018-4441 - https://github.com/Cryptogenic/PS4-6.20-WebKit-Code-Execution-Exploit
 CVE-2018-4441 - https://github.com/jakubolsaki/ja
 CVE-2018-4878 - https://github.com/B0fH/CVE-2018-4878
@@ -31548,3 +31547,4 @@ CVE-2026-135251 - https://github.com/SunKimsroul/cve-2026-135251
 CVE-2026-163815 - https://github.com/Igor-Pupk0/CVE-2026-163815
 CVE-2026-60137 - https://github.com/safrir9/wp2shell-PoC
 CVE-2026-63030 - https://github.com/safrir9/wp2shell-PoC
+CVE-2026-161903 - https://github.com/Dannners/CVE-2026-161903_POC
