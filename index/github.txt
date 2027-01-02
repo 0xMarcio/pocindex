@@ -31532,3 +31532,4 @@ CVE-2026-146217 - https://github.com/FuckYourAndroid/CVE-2026-146217
 CVE-2026-163803 - https://github.com/YongSheng109/CVE-2026-163803
 CVE-2026-43284 - https://github.com/ChrishSec/DirtyFrag
 CVE-2026-43500 - https://github.com/ChrishSec/DirtyFrag
+CVE-2026-156503 - https://github.com/dan-codeScript/CVE-2026-156503
