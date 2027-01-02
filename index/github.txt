@@ -31541,3 +31541,10 @@ CVE-2026-43499 - https://github.com/void0x14/ghostlock-redmi9t-lime
 CVE-2022-38181 - https://github.com/theSoberSobber/bifrost-lpe-ksu-app
 CVE-2025-21479 - https://github.com/otherdrums/SM-F721U-root
 CVE-2018-10583 - https://github.com/usmankhan7327/CVE-2018-10583-python3
+CVE-2026-107443 - https://github.com/SunKimsroul/cve-2026-107443
+CVE-2026-110844 - https://github.com/SunKimsroul/cve-2026-110844
+CVE-2026-121553 - https://github.com/SunKimsroul/cve-2026-121553
+CVE-2026-135251 - https://github.com/SunKimsroul/cve-2026-135251
+CVE-2026-163815 - https://github.com/Igor-Pupk0/CVE-2026-163815
+CVE-2026-60137 - https://github.com/safrir9/wp2shell-PoC
+CVE-2026-63030 - https://github.com/safrir9/wp2shell-PoC
