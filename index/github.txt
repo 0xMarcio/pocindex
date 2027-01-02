@@ -31540,3 +31540,4 @@ CVE-2026-99491 - https://github.com/asd75399/HAN-Root-Magic5
 CVE-2026-43499 - https://github.com/void0x14/ghostlock-redmi9t-lime
 CVE-2022-38181 - https://github.com/theSoberSobber/bifrost-lpe-ksu-app
 CVE-2025-21479 - https://github.com/otherdrums/SM-F721U-root
+CVE-2018-10583 - https://github.com/usmankhan7327/CVE-2018-10583-python3
