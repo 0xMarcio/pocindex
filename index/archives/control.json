@@ -1,1 +1,1 @@
-{"retry_after": "2027-01-01T12:08:05Z", "reason": "error:job-failed", "capture_interval": 30, "capacity_retry_after": "2027-01-02T17:12:11Z", "capture_retry_after": "2027-01-02T14:41:17Z"}
+{"retry_after": "2027-01-01T12:08:05Z", "reason": "error:job-failed", "capture_interval": 30, "capacity_retry_after": "2027-01-02T18:03:03Z", "capture_retry_after": "2027-01-02T18:18:13Z"}
