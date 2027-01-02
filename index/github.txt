@@ -31533,3 +31533,7 @@ CVE-2026-163803 - https://github.com/YongSheng109/CVE-2026-163803
 CVE-2026-43284 - https://github.com/ChrishSec/DirtyFrag
 CVE-2026-43500 - https://github.com/ChrishSec/DirtyFrag
 CVE-2026-156503 - https://github.com/dan-codeScript/CVE-2026-156503
+CVE-2026-143204 - https://github.com/asd75399/HAN-Root-Magic5
+CVE-2026-97935 - https://github.com/asd75399/HAN-Root-Magic5
+CVE-2026-98260 - https://github.com/asd75399/HAN-Root-Magic5
+CVE-2026-99491 - https://github.com/asd75399/HAN-Root-Magic5
