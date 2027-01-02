@@ -31550,3 +31550,4 @@ CVE-2026-63030 - https://github.com/safrir9/wp2shell-PoC
 CVE-2026-161903 - https://github.com/Dannners/CVE-2026-161903_POC
 CVE-2026-163604 - https://github.com/Igor-Pupk0/CVE-2026-163604
 CVE-2026-98260 - https://github.com/Aocaca4109/GRL_MateXT
+CVE-2026-164076 - https://github.com/superslop/CVE-2026-164076
